@@ -23,11 +23,19 @@ def _conformal_q80(errs: np.ndarray) -> float:
     return float(np.sort(clean)[rank - 1])
 
 
-def run_forecasting_pipeline(kg_df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+def run_forecasting_pipeline(
+    kg_df: pd.DataFrame, *, ridge_alpha: float = 50.0, ridge_weight: float = 0.35
+) -> tuple[pd.DataFrame, pd.DataFrame]:
     """
     Construit la grille calendaire complète, entraîne le modèle hybride Mean-Reversion
     (65% Moyenne Mobile 3m + 35% Régression Log-Return) et génère les prévisions t+1.
     """
+    if not np.isfinite(ridge_alpha) or ridge_alpha <= 0:
+        raise ValueError("ridge_alpha doit être un nombre fini strictement positif.")
+    if not np.isfinite(ridge_weight) or not 0.0 <= ridge_weight <= 1.0:
+        raise ValueError("ridge_weight doit être compris entre 0 et 1.")
+    ma3_weight = 1.0 - ridge_weight
+
     min_ym, max_ym = kg_df["year_month"].min(), kg_df["year_month"].max()
     all_months = pd.period_range(min_ym, max_ym + 1, freq="M")
 
@@ -64,12 +72,12 @@ def run_forecasting_pipeline(kg_df: pd.DataFrame) -> tuple[pd.DataFrame, pd.Data
     dummy_columns = X_cat_df.columns.tolist()
 
     X_train = np.column_stack([np.ones(len(train_full)), train_full[num_cols].values, X_cat_df.values])
-    weights = fit_ridge_numpy(X_train, y_train_logret, alpha=50.0) if len(train_full) > 0 else np.zeros(X_train.shape[1])
+    weights = fit_ridge_numpy(X_train, y_train_logret, alpha=ridge_alpha) if len(train_full) > 0 else np.zeros(X_train.shape[1])
 
     pred_logret_hist = np.clip(X_train @ weights, -0.5, 0.5)
     pred_mr_hist = train_full["lag_1"].values * np.exp(pred_logret_hist)
     roll3 = train_full["roll_mean_3"].fillna(train_full["lag_1"]).values
-    train_full["predicted_price"] = np.round(0.65 * roll3 + 0.35 * pred_mr_hist, 2)
+    train_full["predicted_price"] = np.round(ma3_weight * roll3 + ridge_weight * pred_mr_hist, 2)
     train_full["residual_xaf"] = np.round(train_full["value"] - train_full["predicted_price"], 2)
     train_full["deviation_pct"] = np.round((train_full["residual_xaf"] / train_full["predicted_price"]) * 100.0, 2)
 
@@ -87,7 +95,7 @@ def run_forecasting_pipeline(kg_df: pd.DataFrame) -> tuple[pd.DataFrame, pd.Data
     X_next = np.column_stack([np.ones(len(latest)), next_num, next_cat])
 
     pred_next_mr = latest["value"].values * np.exp(np.clip(X_next @ weights, -0.5, 0.5))
-    latest["forecast_t1"] = np.round(0.65 * latest["f_roll_mean_3"].values + 0.35 * pred_next_mr, 2)
+    latest["forecast_t1"] = np.round(ma3_weight * latest["f_roll_mean_3"].values + ridge_weight * pred_next_mr, 2)
     latest["forecast_quality"] = "standard"
 
     # Séries dont le relevé le plus récent suit un trou (pas de mois précédent) : le modèle ci-dessus ne peut pas
@@ -103,7 +111,7 @@ def run_forecasting_pipeline(kg_df: pd.DataFrame) -> tuple[pd.DataFrame, pd.Data
     if not orphans.empty:
         mean3 = observed.groupby(keys)["value"].apply(lambda v: v.tail(3).mean()).rename("f_roll_mean_3").reset_index()
         orphans = orphans.drop(columns=["f_roll_mean_3"], errors="ignore").merge(mean3, on=keys, how="left")
-        orphans["forecast_t1"] = np.round(0.65 * orphans["f_roll_mean_3"] + 0.35 * orphans["value"], 2)
+        orphans["forecast_t1"] = np.round(ma3_weight * orphans["f_roll_mean_3"] + ridge_weight * orphans["value"], 2)
         orphans["forecast_quality"] = "reduced"
         # Alertes : prix attendu = moyenne des (jusqu'à) 3 relevés PRÉCÉDENTS ; écart du dernier relevé par rapport à cette attente.
         prior = observed.groupby(keys)["value"].apply(lambda v: v.iloc[:-1].tail(3).mean()).rename("predicted_price").reset_index()
@@ -134,14 +142,14 @@ def run_forecasting_pipeline(kg_df: pd.DataFrame) -> tuple[pd.DataFrame, pd.Data
                 cal_cols = X_tr_cal_cat.columns.tolist()
                 X_tr_cal = np.column_stack([np.ones(len(tr_cal)), tr_cal[num_cols].values, X_tr_cal_cat.values])
                 y_tr_cal = np.log(tr_cal["value"].values / tr_cal["lag_1"].values)
-                w_cal = fit_ridge_numpy(X_tr_cal, y_tr_cal, alpha=50.0)
+                w_cal = fit_ridge_numpy(X_tr_cal, y_tr_cal, alpha=ridge_alpha)
 
                 X_va_cal_cat = pd.get_dummies(va_cal[cat_cols], dtype=float).reindex(columns=cal_cols, fill_value=0.0)
                 X_va_cal = np.column_stack([np.ones(len(va_cal)), va_cal[num_cols].values, X_va_cal_cat.values])
                 pred_va_logret = np.clip(X_va_cal @ w_cal, -0.5, 0.5)
                 pred_va_mr = va_cal["lag_1"].values * np.exp(pred_va_logret)
                 roll3_va = va_cal["roll_mean_3"].fillna(va_cal["lag_1"]).values
-                pred_va = np.round(0.65 * roll3_va + 0.35 * pred_va_mr, 2)
+                pred_va = np.round(ma3_weight * roll3_va + ridge_weight * pred_va_mr, 2)
                 oos_residuals = pd.DataFrame({
                     "province": va_cal["province"].values,
                     "commodity_std": va_cal["commodity_std"].values,
