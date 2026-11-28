@@ -1084,7 +1084,8 @@ def compute_farm_operating_account(
 
     loan_val = max(0.0, float(loan_amount_xaf))
     rate_val = max(0.0, float(interest_rate_pct))
-    debt_service = round(loan_val * (1.0 + rate_val / 100.0))
+    # A DSCR fiable exige une durée et un échéancier de remboursement, absents des entrées actuelles.
+    debt_service = None
 
     # Prix vérifiés (WFP/FEWS NET + ML t+1)
     stress_px: Optional[float] = None
@@ -1133,7 +1134,7 @@ def compute_farm_operating_account(
         net_after_capex = round(ca - total_investment)
         roi_opex = round((ebitda / opex_total) * 100.0, 1) if opex_total > 0 else None
         roi_total = round((net_after_capex / total_investment) * 100.0, 1) if total_investment > 0 else None
-        dscr = round(ebitda / debt_service, 2) if debt_service > 0 else None
+        dscr = None
         return {
             "id": sid,
             "label": label,
@@ -1162,8 +1163,10 @@ def compute_farm_operating_account(
     mape = rec_tr.get("mape_pct") if rec_tr.get("mape_pct") is not None else rec_tr.get("MAPE_pct")
 
     notes: list[str] = []
-    if opex_total == 0 and capex_total == 0:
-        notes.append("Aucun coût OPEX/CAPEX saisi : renseignez vos coûts réels (semences, engrais, main-d'œuvre, aménagement) pour obtenir la marge nette.")
+    if opex_total <= 0:
+        notes.append("Aucune charge OPEX n'a été renseignée : l'EBITDA et le résultat net ne représentent pas une rentabilité opérationnelle fiable. Renseignez les coûts réels avant toute décision.")
+    if loan_val > 0:
+        notes.append("DSCR non calculé : la durée, la fréquence et l'échéancier de remboursement du prêt ne sont pas renseignés. Le montant et le taux seuls ne suffisent pas.")
     if yield_is_proxy:
         notes.append(f"Rendement basé sur le proxy céréalier national World Bank ({y_ha:.1f} kg/ha) : saisir un rendement parcellaire cible pour un dossier investisseur.")
     if isinstance(mape, (int, float)):
@@ -1191,6 +1194,8 @@ def compute_farm_operating_account(
         "total_investment_xaf": total_investment,
         "loan_amount_xaf": round(loan_val),
         "debt_service_xaf": debt_service,
+        "debt_service_status": "unavailable_missing_repayment_schedule" if loan_val > 0 else "not_applicable",
+        "interest_rate_pct": round(rate_val, 2),
         "breakeven_price_opex_xaf_kg": be_opex_px,
         "breakeven_price_total_xaf_kg": be_total_px,
         "breakeven_yield_kg_ha": be_yield_ha,
