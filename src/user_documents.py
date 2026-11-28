@@ -743,7 +743,7 @@ class UserDocumentStore:
                 doc_rows = {
                     r["doc_id"]: dict(r)
                     for r in conn.execute(
-                        "SELECT doc_id, filename, extension, embedding_provider, project_id FROM user_documents WHERE owner_id = ? AND project_id = ?",
+                        "SELECT doc_id, filename, extension, embedding_provider, project_id, chunks_count, total_chunks, indexing_status FROM user_documents WHERE owner_id = ? AND project_id = ?",
                         (owner_id, clean_pid),
                     ).fetchall()
                 }
@@ -757,7 +757,7 @@ class UserDocumentStore:
                 doc_rows = {
                     r["doc_id"]: dict(r)
                     for r in conn.execute(
-                        "SELECT doc_id, filename, extension, embedding_provider, project_id FROM user_documents WHERE owner_id = ? AND (project_id IS NULL OR project_id = '')",
+                        "SELECT doc_id, filename, extension, embedding_provider, project_id, chunks_count, total_chunks, indexing_status FROM user_documents WHERE owner_id = ? AND (project_id IS NULL OR project_id = '')",
                         (owner_id,),
                     ).fetchall()
                 }
@@ -860,6 +860,13 @@ class UserDocumentStore:
                 "compressed_excerpt": excerpt,
                 "similarity": round(min(0.99, float(score)), 4),
                 "embedding_provider": doc_meta.get("embedding_provider", "local_hybrid"),
+                "indexing_status": doc_meta.get("indexing_status", "complete"),
+                "indexed_chunks": int(doc_meta.get("chunks_count") or 0),
+                "total_chunks": int(doc_meta.get("total_chunks") or 0),
+                "coverage_pct": round(
+                    int(doc_meta.get("chunks_count") or 0)
+                    / max(1, int(doc_meta.get("total_chunks") or 0)) * 100.0, 1
+                ),
                 "metadata": {"owner_id": owner_id, "doc_id": d["doc_id"], "private": True},
             })
         return out
