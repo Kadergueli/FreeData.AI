@@ -349,3 +349,44 @@ def test_private_jina_embedding_rejects_wrong_dimension_and_falls_back(monkeypat
     monkeypatch.setattr(user_documents.requests, "post", lambda *args, **kwargs: FakeResponse())
 
     assert user_documents.compute_jina_embeddings(["question"]) is None
+
+
+def test_progressive_indexing_reuses_one_document_and_rejects_invalid_resume(tmp_path, monkeypatch):
+    store = UserDocumentStore(db_path=str(tmp_path / "docs.db"))
+    monkeypatch.setattr("src.user_documents.compute_jina_embeddings", lambda texts: None)
+    owner = "user:" + "u" + "p" * 32
+    body = ("Rapport marché du mil au Salamat : prix, stock, transport, capital et marge. " * 180).encode()
+    first = store.ingest_document(
+        owner, filename="rapport_mil.txt", content_bytes=body,
+        mime_type="text/plain", max_chunks=2,
+    )
+    assert first["truncated"] is True
+    assert store.list_documents(owner)[0]["doc_id"] == first["doc_id"]
+    with pytest.raises(ValueError, match="Identifiant du document"):
+        store.ingest_document(
+            owner, filename="rapport_mil.txt", content_bytes=body,
+            mime_type="text/plain", max_chunks=2, chunk_offset=2,
+        )
+    with pytest.raises(ValueError, match="Offset de reprise"):
+        store.ingest_document(
+            owner, filename="rapport_mil.txt", content_bytes=body,
+            mime_type="text/plain", max_chunks=2, chunk_offset=4, doc_id=first["doc_id"],
+        )
+    second = store.ingest_document(
+        owner, filename="rapport_mil.txt", content_bytes=body,
+        mime_type="text/plain", max_chunks=2, chunk_offset=2, doc_id=first["doc_id"],
+    )
+    assert second["doc_id"] == first["doc_id"]
+    docs = store.list_documents(owner)
+    assert len(docs) == 1
+    assert docs[0]["chunks_count"] == 4
+    assert docs[0]["indexing_status"] == "partial"
+
+
+def test_pdf_chunk_page_provenance_uses_actual_page_markers():
+    from src.user_documents import _page_number_for_chunk
+
+    text = "[Page 2] " + ("contenu du rapport marché mil " * 40) + " [Page 7] " + ("suite du rapport prix transport " * 60)
+    assert _page_number_for_chunk(text, 0) == 2
+    assert _page_number_for_chunk(text, 3) == 7
+    assert _page_number_for_chunk("texte sans marqueur PDF", 0) is None
