@@ -3721,7 +3721,7 @@ class FreeDataAIAgent(FormattersMixin):
                         "page": c.get("page"),
                         "title": c.get("titre"),
                         "source": c.get("editeur", "Espace personnel"),
-                        "details": f"{c.get('editeur', 'Espace personnel')} · p.{c.get('page', 1)}",
+                        "details": (f"{c.get('editeur', 'Espace personnel')} · p.{c['page']}" if c.get("page") is not None else c.get("editeur", "Espace personnel")),
                         "similarity": c.get("similarity"),
                     }
                     for c in private_chunks
@@ -3735,7 +3735,7 @@ class FreeDataAIAgent(FormattersMixin):
                 doc_facts = (
                     "**Analyse de vos documents personnels (indexation sémantique Jina) :**\n"
                     + "\n".join(
-                        f"- **{c.get('titre')}** (segment {c.get('page', 1)}) : {c.get('content', '')}"
+                        f"- **{c.get('titre')}**" + (f" (page {c['page']})" if c.get("page") is not None else " (page non disponible)") + f" : {c.get('content', '')}"
                         for c in private_chunks
                     )
                     + calc_block
