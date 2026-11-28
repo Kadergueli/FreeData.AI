@@ -1,4 +1,4 @@
-"""Intelligence marché : fiche produit, comparateur de marchés, pouls, panier, contexte mondial, brief d'entrée.
+"""Intelligence marché : fiche produit, panier, contexte mondial, brief d'entrée marché.
 
 Principe : suivre et expliquer, jamais prédire. Toutes les fonctions sont pures (DataFrame -> dict) et chaque sortie
 porte ses limites : prix de détail mensuels (pas de gros), saisonnalité indicative tant que < 3 années observées,
@@ -11,7 +11,7 @@ from typing import Any, Optional
 import numpy as np
 import pandas as pd
 
-from src.seasonality import MONTHS_FR, seasonal_calendar
+from src.seasonality import MONTHS_FR
 
 # Produits suivis. `names` : graphies de commodity_std (comparées en minuscules). `import_exposed` : produit
 # majoritairement importé -> le prix dépend aussi de coûts qui ne sont pas dans nos données.
@@ -144,49 +144,12 @@ def _direction(move_pct: Optional[float], product_id: str) -> str:
     return "hausse" if move_pct > 0 else "baisse"
 
 
-def _seasonality(df: pd.DataFrame, product_id: str) -> dict[str, Any]:
-    names = PRODUCTS[product_id]["names"]
-    sub = df[df["commodity_std"].astype(str).str.strip().str.lower().isin(names)]
-    if sub.empty:
-        return {"status": "insufficient_data"}
-    commodity = str(sub["commodity_std"].iloc[0])
-    try:
-        cal = seasonal_calendar(sub, commodity)
-    except Exception:  # noqa: BLE001 - la saisonnalité est un plus, jamais bloquante
-        return {"status": "insufficient_data"}
-    if cal.get("status") != "ok":
-        return {"status": "insufficient_data"}
-    years = int(cal.get("min_years_observed", 0))
-    prof = cal["profile"]
-    return {
-        "status": "ok",
-        "reliable": bool(cal["reliable"]),
-        "label": "fiable (≥3 saisons)" if cal["reliable"] else f"indicative ({years} saison(s) observée(s))",
-        "buy_months": [MONTHS_FR[m - 1] for m in cal["buy_months"]],
-        "sell_months": [MONTHS_FR[m - 1] for m in cal["sell_months"]],
-        "buy_month_numbers": cal["buy_months"],
-        "sell_month_numbers": cal["sell_months"],
-        "buy_discount_pct": round(cal["buy_discount_pct"], 1),
-        "sell_premium_pct": round(cal["sell_premium_pct"], 1),
-        "amplitude_pct": round(cal["amplitude_pct"], 1),
-        "min_years_observed": years,
-        "profile": [
-            {"month": int(r.month), "index": None if pd.isna(r.index) else round(float(r.index), 3)}
-            for r in prof.itertuples()
-        ],
-    }
-
-
-def _limits(product_id: str, n_markets: int, n_months: int, seasonality: dict) -> list[str]:
+def _limits(product_id: str, n_markets: int, n_months: int) -> list[str]:
     out = ["Prix de détail mensuels depuis 2024 (pas de prix de gros).", "Les prix sont en XAF/kg."]
     if PRODUCTS[product_id].get("import_exposed"):
         out.append("Produit largement importé : son prix dépend de coûts (change, transport, taxes) absents de nos données.")
     if not PRODUCTS[product_id].get("world"):
         out.append("Pas de prix mondial de référence disponible pour ce produit.")
-    if seasonality.get("status") == "ok" and not seasonality.get("reliable"):
-        out.append("Saisonnalité calculée sur moins de 3 années : à lire comme une tendance, pas une règle.")
-    if seasonality.get("status") != "ok":
-        out.append("Historique insuffisant pour une saisonnalité.")
     if n_markets < 8:
         out.append(f"Couverture limitée : {n_markets} marché(s) observé(s) le dernier mois.")
     if n_months < 24:
@@ -216,7 +179,6 @@ def product_brief(df: Optional[pd.DataFrame], product_id: str) -> dict[str, Any]
     series = nat.dropna()
     last12 = series.tail(12)
     pct_rank = float((series <= series.iloc[-1]).mean() * 100.0)
-    seas = _seasonality(df, pid)
     return {
         **base,
         "status": "ok",
@@ -231,31 +193,23 @@ def product_brief(df: Optional[pd.DataFrame], product_id: str) -> dict[str, Any]
         "range_12m": {"min": round(float(last12.min()), 1), "max": round(float(last12.max()), 1)},
         "percentile_vs_history": round(pct_rank, 0),
         "history_months": int(series.shape[0]),
-        "seasonality": seas,
         "series": [{"month": _ym(i), "value": round(float(v), 1)} for i, v in series.tail(24).items()],
         "world_benchmark_available": bool(meta.get("world")),
-        "limits": _limits(pid, cur_markets, int(series.shape[0]), seas),
+        "limits": _limits(pid, cur_markets, int(series.shape[0])),
     }
 
 
 # ----------------------------------------------------------------------------
-# 2. Comparateur de marchés + fenêtre de stockage (PRO)
+# 2. Où acheter / vendre : prix observés par marché (utilisé par le brief d'entrée)
 # ----------------------------------------------------------------------------
-def market_comparison(
-    df: Optional[pd.DataFrame],
-    product_id: str,
-    *,
-    storage_cost_pct_month: float = 0.0,
-    loss_pct: float = 0.0,
-) -> dict[str, Any]:
+def market_spread(df: Optional[pd.DataFrame], product_id: str) -> dict[str, Any]:
     pid = normalize_product(product_id)
     frame = _product_frame(df, pid)
     wide = _wide(frame)
     nat = _national(wide)
     last = _last_valid_month(nat)
-    base = {"product_id": pid, "label_fr": PRODUCTS[pid]["label_fr"], "unit": "XAF/kg", "disclaimer": DISCLAIMER}
     if last is None:
-        return {**base, "status": "insufficient_data", "markets": []}
+        return {"status": "insufficient_data", "markets": [], "spread": None}
     wide = wide.loc[:last]
     median = float(nat.loc[last])
     rows = []
@@ -278,57 +232,38 @@ def market_comparison(
         spread = {
             "cheapest_quartile_xaf_kg": round(low, 1), "dearest_quartile_xaf_kg": round(high, 1),
             "gross_gap_pct": round((high / low - 1.0) * 100.0, 1),
-            "note": "Écart brut entre marchés, avant transport, taxes, pertes et financement.",
+            "note": "Écart brut entre marchés, avant transport, taxes, pertes et financement. "
+                    "Pour une marge nette, utilisez l'arbitrage de Marché PRO.",
         }
-    seas = _seasonality(df, pid)
-    storage: dict[str, Any] = {"status": "insufficient_data"}
-    if seas.get("status") == "ok":
-        idx = {p["month"]: p["index"] for p in seas["profile"] if p["index"] is not None}
-        buy = min(seas["buy_month_numbers"], key=lambda m: idx.get(m, 9))
-        sell = max(seas["sell_month_numbers"], key=lambda m: idx.get(m, 0))
-        months = (sell - buy) % 12 or 12
-        gross = (idx[sell] / idx[buy] - 1.0) * 100.0
-        net = gross - storage_cost_pct_month * months - loss_pct
-        storage = {
-            "status": "ok", "buy_month": MONTHS_FR[buy - 1], "sell_month": MONTHS_FR[sell - 1],
-            "months_stored": months, "gross_gain_pct": round(gross, 1),
-            "storage_cost_pct_month": storage_cost_pct_month, "loss_pct": loss_pct,
-            "net_gain_pct": round(net, 1), "reliability": seas["label"], "reliable": seas["reliable"],
-            "verdict": ("Gain brut positif après vos coûts saisis." if net > 0 else
-                        "Gain nul ou négatif après vos coûts saisis : stocker n'est pas justifié par la saisonnalité seule."),
-            "note": "Gain théorique moyen. Il ignore le financement, le risque de prix et les variations d'une année à l'autre.",
-        }
-    return {**base, "status": "ok", "as_of": _ym(last), "national_median_xaf_kg": round(median, 1),
-            "markets": rows, "spread": spread, "storage_window": storage}
+    return {"status": "ok", "as_of": _ym(last), "national_median_xaf_kg": round(median, 1),
+            "markets": rows, "spread": spread}
 
 
-# ----------------------------------------------------------------------------
-# 3. Pouls du marché (PRO)
-# ----------------------------------------------------------------------------
-def market_pulse(df: Optional[pd.DataFrame]) -> dict[str, Any]:
-    items = []
-    for pid, meta in PRODUCTS.items():
-        b = product_brief(df, pid)
-        if b["status"] != "ok":
-            continue
-        typical = VOL_REF.get(pid, (8.0, 30.0))[0]
-        score = abs(b["mom_pct"]) / typical if b["mom_pct"] is not None else 0.0
-        items.append({
-            "product_id": pid, "label_fr": meta["label_fr"], "as_of": b["as_of"],
-            "price_xaf_kg": b["national_median_xaf_kg"], "mom_pct": b["mom_pct"], "yoy_pct": b["yoy_pct"],
-            "direction": b["direction"], "volatility_label": b["volatility"]["label"],
-            "percentile_vs_history": b["percentile_vs_history"], "intensity": round(score, 2),
-        })
-    items.sort(key=lambda i: i["intensity"], reverse=True)
-    up = sum(1 for i in items if i["direction"] == "hausse")
-    down = sum(1 for i in items if i["direction"] == "baisse")
-    return {
-        "status": "ok" if items else "insufficient_data",
-        "items": items,
-        "summary": {"rising": up, "falling": down, "stable": len(items) - up - down, "tracked": len(items)},
-        "headline": (items[0]["label_fr"] + " : " + items[0]["volatility_label"]) if items else None,
-        "disclaimer": DISCLAIMER,
+def study_digest(study: Optional[dict]) -> dict[str, Any]:
+    """Résumé de l'étude saisonnière EXISTANTE (Gold, avec backtest) : on la réutilise, on ne la recalcule pas."""
+    if not study or study.get("status") != "ok":
+        return {"status": "unavailable",
+                "message": "Étude saisonnière indisponible pour ce produit (historique insuffisant)."}
+    cal = study.get("calendar", {})
+    st = study.get("storage_strategy", {}) or {}
+    out: dict[str, Any] = {
+        "status": "ok",
+        "scope_province": study.get("scope_province"),
+        "buy_months": [MONTHS_FR[m - 1] for m in cal.get("buy_months", [])],
+        "sell_months": [MONTHS_FR[m - 1] for m in cal.get("sell_months", [])],
+        "amplitude_pct": round(float(cal.get("amplitude_pct", 0.0)), 1),
+        "reliable": bool(cal.get("reliable")),
+        "min_years_observed": int(cal.get("min_years_observed", 0)),
+        "caveats": list(study.get("caveats", []))[:3],
+        "backtest": None,
+        "details": "Détail complet : Prévisions > Saisonnalité & Stockage.",
     }
+    if st.get("status") == "ok":
+        out["backtest"] = {
+            "n_cycles": st["n_cycles"], "n_years": st["n_years"], "hit_rate_pct": round(st["hit_rate_pct"], 0),
+            "median_return_pct": round(st["median_return_pct"], 1), "typical_gap_months": st["typical_gap_months"],
+        }
+    return out
 
 
 # ----------------------------------------------------------------------------
@@ -447,16 +382,20 @@ def entry_brief(
     *,
     province: Optional[str] = None,
     world: Optional[pd.DataFrame] = None,
+    study: Optional[dict] = None,
+    arbitrage: Optional[list] = None,
 ) -> dict[str, Any]:
+    """Brief d'entrée : assemble prix observés (panneau), étude saisonnière et arbitrage EXISTANTS, contexte mondial."""
     pid = normalize_product(product_id)
     brief = product_brief(df, pid)
     base = {"product_id": pid, "label_fr": PRODUCTS[pid]["label_fr"], "disclaimer": DISCLAIMER}
     if brief["status"] != "ok":
         return {**base, "status": "insufficient_data", "limits": brief.get("limits", [])}
-    comp = market_comparison(df, pid)
+    comp = market_spread(df, pid)
     markets = comp.get("markets", [])
     if province:
         markets = [m for m in markets if m["province"].lower() == province.strip().lower()]
+    seasonal = study_digest(study)
     risks = []
     vol = brief["volatility"]
     if vol["label"] != "dans la normale":
@@ -473,13 +412,16 @@ def entry_brief(
         risks.append("Produit importé : exposé au change, au transport et aux taxes non visibles dans nos données.")
     if brief["n_markets"] < 8:
         risks.append("Peu de marchés observés : la médiane nationale est moins représentative.")
+    if seasonal["status"] == "ok" and not seasonal["reliable"]:
+        risks.append("Saisonnalité calculée sur moins de 3 années : une tendance, pas une règle.")
     out = {
         **base, "status": "ok", "as_of": brief["as_of"], "province": province,
         "snapshot": {k: brief[k] for k in ("national_median_xaf_kg", "mom_pct", "three_month_pct", "yoy_pct",
                                            "direction", "range_12m", "percentile_vs_history", "n_markets")},
-        "volatility": vol, "seasonality": brief["seasonality"],
+        "volatility": vol,
         "where": {"cheapest": markets[:3], "dearest": markets[-3:][::-1], "spread": spread},
-        "storage_window": comp.get("storage_window"),
+        "when": seasonal,
+        "arbitrage": list(arbitrage or [])[:3],
         "risks": risks, "questions_before_committing": _CHECKLIST, "limits": brief["limits"],
         "series": brief["series"],
     }

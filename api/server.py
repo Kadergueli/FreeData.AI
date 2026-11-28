@@ -70,7 +70,6 @@ from src.market_pro import (
 )
 from src import market_data as market_data_provider
 from src import market_intel
-from src.market_alerts import MarketAlertStore, evaluate_rules as evaluate_market_alert_rules
 from src.entitlements import EntitlementManager
 from src.auth import AuthStore, DEFAULT_TOKEN_TTL_SECONDS, MAX_SESSION_LIFETIME_SECONDS, get_auth_secret
 from src.conversations import ConversationStore
@@ -2092,16 +2091,6 @@ def delete_market_watchlist_endpoint(
 # ---------------------------------------------------------------------------
 # Intelligence marché : fiche produit (Standard) ; comparateur, pouls, panier, contexte, brief, alertes (PRO)
 # ---------------------------------------------------------------------------
-_MARKET_ALERT_STORE: Optional[MarketAlertStore] = None
-
-
-def get_market_alert_store() -> MarketAlertStore:
-    global _MARKET_ALERT_STORE
-    if _MARKET_ALERT_STORE is None:
-        _MARKET_ALERT_STORE = MarketAlertStore()
-    return _MARKET_ALERT_STORE
-
-
 def get_market_history() -> Any:
     """Historique des prix de détail (chargé à la demande, mis en cache)."""
     return market_data_provider.load_price_history()
@@ -2128,16 +2117,6 @@ def _intel_value_error(exc: ValueError) -> HTTPException:
     return HTTPException(status_code=422, detail=str(exc))
 
 
-class MarketAlertRuleRequest(BaseModel):
-    kind: Literal["threshold", "variation", "gap", "new_data"]
-    product_id: str = Field(..., min_length=2, max_length=40)
-    value: float = Field(0.0, ge=0.0, le=10000000.0)
-    direction: Literal["above", "below", "up", "down", "any"] = "above"
-    province: str = Field("", max_length=80)
-    market_name: str = Field("", max_length=80)
-    note: str = Field("", max_length=240)
-
-
 class MarketBasketRequest(BaseModel):
     weights: dict[str, float] = Field(..., min_length=2, max_length=8)
 
@@ -2161,38 +2140,6 @@ def market_intel_product_endpoint(product_id: str, history: Any = Depends(get_ma
         return market_intel.product_brief(_intel_history_or_503(history), product_id)
     except ValueError as exc:
         raise _intel_value_error(exc) from exc
-
-
-@app.get("/api/v1/market-intel/compare/{product_id}", dependencies=[Depends(_data_rate_limit_dependency)])
-def market_intel_compare_endpoint(
-    product_id: str,
-    storage_cost_pct_month: float = Query(0.0, ge=0.0, le=20.0),
-    loss_pct: float = Query(0.0, ge=0.0, le=100.0),
-    history: Any = Depends(get_market_history),
-    owner_id: str = Depends(_require_project_owner),
-    x_premium_key: Optional[str] = Header(default=None),
-    sub_store: SubscriptionStore = Depends(get_subscription_store),
-):
-    _require_pro_access(owner_id, x_premium_key, sub_store, "Comparateur de marchés PRO")
-    try:
-        market_intel.normalize_product(product_id)
-        return market_intel.market_comparison(
-            _intel_history_or_503(history), product_id,
-            storage_cost_pct_month=storage_cost_pct_month, loss_pct=loss_pct,
-        )
-    except ValueError as exc:
-        raise _intel_value_error(exc) from exc
-
-
-@app.get("/api/v1/market-intel/pulse", dependencies=[Depends(_data_rate_limit_dependency)])
-def market_intel_pulse_endpoint(
-    history: Any = Depends(get_market_history),
-    owner_id: str = Depends(_require_project_owner),
-    x_premium_key: Optional[str] = Header(default=None),
-    sub_store: SubscriptionStore = Depends(get_subscription_store),
-):
-    _require_pro_access(owner_id, x_premium_key, sub_store, "Pouls du marché PRO")
-    return market_intel.market_pulse(_intel_history_or_503(history))
 
 
 @app.post("/api/v1/market-intel/basket", dependencies=[Depends(_data_rate_limit_dependency)])
@@ -2230,87 +2177,35 @@ def market_intel_world_context_endpoint(
 def market_intel_entry_brief_endpoint(
     product_id: str,
     province: Optional[str] = Query(None, max_length=80),
+    state: dict = Depends(get_state),
     history: Any = Depends(get_market_history),
     world: Any = Depends(get_world_prices),
     owner_id: str = Depends(_require_project_owner),
     x_premium_key: Optional[str] = Header(default=None),
     sub_store: SubscriptionStore = Depends(get_subscription_store),
 ):
-    """Brief d'entrée marché : comprendre un marché avant de s'y engager."""
+    """Brief d'entrée marché : réutilise l'étude saisonnière et l'arbitrage existants (pas de second calcul)."""
     _require_pro_access(owner_id, x_premium_key, sub_store, "Brief d'entrée marché PRO")
     try:
-        market_intel.normalize_product(product_id)
-        return market_intel.entry_brief(_intel_history_or_503(history), product_id, province=province, world=world)
+        pid = market_intel.normalize_product(product_id)
+        study = None
+        book: Optional[StudyBook] = state.get("studies")
+        fc = state.get("forecast_df")
+        if book is not None and fc is not None and not getattr(fc, "empty", True):
+            names = {str(c).lower(): str(c) for c in fc["commodity_std"].dropna().unique()}
+            comm = next((names[n] for n in market_intel.PRODUCTS[pid]["names"] if n in names), None)
+            if comm:
+                study = book.get(comm, province.strip() if province else None)
+        arbitrage: list = []
+        crop_id = {"groundnut": "groundnut_raw", "cowpea": "cowpeas"}.get(pid, pid)
+        try:  # produit absent des 4 cultures validées de Marché PRO : pas d'arbitrage, sans erreur
+            arbitrage = compute_inter_province_arbitrage(fc, crop_id=crop_id)
+        except ValueError:
+            arbitrage = []
+        return market_intel.entry_brief(
+            _intel_history_or_503(history), pid, province=province, world=world, study=study, arbitrage=arbitrage)
     except ValueError as exc:
         raise _intel_value_error(exc) from exc
-
-
-@app.get("/api/v1/market-intel/alerts", dependencies=[Depends(_data_rate_limit_dependency)])
-def market_intel_alerts_endpoint(
-    history: Any = Depends(get_market_history),
-    owner_id: str = Depends(_require_project_owner),
-    x_premium_key: Optional[str] = Header(default=None),
-    alert_store: MarketAlertStore = Depends(get_market_alert_store),
-    sub_store: SubscriptionStore = Depends(get_subscription_store),
-):
-    """Fil d'alertes évaluées (dans l'application ; aucun envoi externe)."""
-    _require_pro_access(owner_id, x_premium_key, sub_store, "Alertes marché PRO")
-    rules = alert_store.list_rules(owner_id)
-    evaluated = evaluate_market_alert_rules(rules, history) if rules else []
-    return {"rules": evaluated, "triggered": [r for r in evaluated if r["triggered"]]}
-
-
-@app.post("/api/v1/market-intel/alerts", dependencies=[Depends(_data_rate_limit_dependency)])
-def market_intel_create_alert_endpoint(
-    payload: MarketAlertRuleRequest,
-    owner_id: str = Depends(_require_project_owner),
-    x_premium_key: Optional[str] = Header(default=None),
-    alert_store: MarketAlertStore = Depends(get_market_alert_store),
-    sub_store: SubscriptionStore = Depends(get_subscription_store),
-):
-    _require_pro_access(owner_id, x_premium_key, sub_store, "Alertes marché PRO")
-    try:
-        return alert_store.create_rule(
-            owner_id, kind=payload.kind, product_id=payload.product_id, value=payload.value,
-            direction=payload.direction, province=payload.province, market_name=payload.market_name,
-            note=payload.note,
-        )
-    except ValueError as exc:
-        raise _intel_value_error(exc) from exc
-
-
-@app.delete("/api/v1/market-intel/alerts/{rule_id}", dependencies=[Depends(_data_rate_limit_dependency)])
-def market_intel_delete_alert_endpoint(
-    rule_id: str,
-    owner_id: str = Depends(_require_project_owner),
-    x_premium_key: Optional[str] = Header(default=None),
-    alert_store: MarketAlertStore = Depends(get_market_alert_store),
-    sub_store: SubscriptionStore = Depends(get_subscription_store),
-):
-    _require_pro_access(owner_id, x_premium_key, sub_store, "Alertes marché PRO")
-    if not alert_store.delete_rule(owner_id, rule_id):
-        raise HTTPException(status_code=404, detail="Alerte introuvable.")
-    return {"deleted": True, "rule_id": rule_id}
-
-
-@app.post("/api/v1/market-intel/alerts/{rule_id}/ack", dependencies=[Depends(_data_rate_limit_dependency)])
-def market_intel_ack_alert_endpoint(
-    rule_id: str,
-    history: Any = Depends(get_market_history),
-    owner_id: str = Depends(_require_project_owner),
-    x_premium_key: Optional[str] = Header(default=None),
-    alert_store: MarketAlertStore = Depends(get_market_alert_store),
-    sub_store: SubscriptionStore = Depends(get_subscription_store),
-):
-    """Marque une alerte « nouvelles données » comme lue (jusqu'au prochain mois publié)."""
-    _require_pro_access(owner_id, x_premium_key, sub_store, "Alertes marché PRO")
-    rule = next((r for r in alert_store.list_rules(owner_id) if r["rule_id"] == rule_id), None)
-    if rule is None:
-        raise HTTPException(status_code=404, detail="Alerte introuvable.")
-    ev = evaluate_market_alert_rules([rule], history)[0]
-    if ev.get("as_of"):
-        alert_store.ack_rule(owner_id, rule_id, ev["as_of"])
-    return {"acknowledged": True, "rule_id": rule_id, "month": ev.get("as_of")}
 
 
 @app.get("/api/v1/market-pro/export.csv", dependencies=[Depends(_data_rate_limit_dependency)])
@@ -3063,7 +2958,6 @@ def export_my_privacy_data_endpoint(
     agro_assessments = []
     agro_official_profile = None
     market_watchlists = []
-    market_alert_rules = []
     try:
         agro_assessments = get_agro_assessment_store().list_assessments(owner_id, limit=100)
     except Exception:
@@ -3074,10 +2968,6 @@ def export_my_privacy_data_endpoint(
         pass
     try:
         market_watchlists = get_market_watch_store().list_watches(owner_id)
-    except Exception:
-        pass
-    try:
-        market_alert_rules = get_market_alert_store().list_rules(owner_id)
     except Exception:
         pass
     return {
@@ -3091,7 +2981,6 @@ def export_my_privacy_data_endpoint(
         "agro_assessments": agro_assessments,
         "agro_official_profile": agro_official_profile,
         "market_watchlists": market_watchlists,
-        "market_alert_rules": market_alert_rules,
     }
 
 
@@ -3122,10 +3011,6 @@ def delete_my_data_endpoint(
         out["deleted_market_watchlists"] = get_market_watch_store().purge_owner(owner_id)
     except Exception:
         out["deleted_market_watchlists"] = 0
-    try:
-        out["deleted_market_alert_rules"] = get_market_alert_store().purge_owner(owner_id)
-    except Exception:
-        out["deleted_market_alert_rules"] = 0
     return out
 
 
@@ -3171,13 +3056,13 @@ def analytics_trends_endpoint(
     state: dict = Depends(get_state),
     svc: AnalyticsService = Depends(get_analytics_service),
 ):
-    return svc.get_trends(
-        state.get("hist_df", pd.DataFrame()),
-        commodity=commodity,
-        province=province,
-        limit=limit,
-        offset=offset,
-    )
+    hist = state.get("hist_df", pd.DataFrame())
+    if hist is None or getattr(hist, "empty", True) or "date" not in hist.columns:
+        # En production l'état ne garde qu'une ligne par série : l'historique mensuel vient du panneau pré-agrégé.
+        panel = market_data_provider.load_price_history()
+        if panel is not None and not panel.empty:
+            hist = panel.assign(date=panel["year_month"].dt.to_timestamp())
+    return svc.get_trends(hist, commodity=commodity, province=province, limit=limit, offset=offset)
 
 
 @app.get("/api/v1/analytics/regional-comparison", dependencies=[Depends(_data_rate_limit_dependency)])
@@ -4206,7 +4091,6 @@ def auth_delete_account_endpoint(
         ("agro_assessments", lambda: get_agro_assessment_store().purge_owner(owner_id)),
         ("agro_profiles", lambda: get_agro_profile_store().purge_owner(owner_id)),
         ("market_watchlists", lambda: get_market_watch_store().purge_owner(owner_id)),
-        ("market_alert_rules", lambda: get_market_alert_store().purge_owner(owner_id)),
         ("projects_and_pdf_artifacts", lambda: project_store.purge_owner(owner_id)),
     )
     for label, purge in purge_steps:
