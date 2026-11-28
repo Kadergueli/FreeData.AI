@@ -14,7 +14,8 @@ def make_synthetic_markets() -> pd.DataFrame:
     - Lac / Maize (white) : série périmée, s'arrête fin 2023.
     """
     rng = np.random.default_rng(0)
-    months = pd.period_range("2023-01", "2025-12", freq="M")
+    end_month = pd.Period.now("M")
+    months = pd.period_range(end_month - 35, end_month, freq="M")
     rows = []
     for prov in ["Lac", "Salamat", "N'Djamena"]:
         for comm in ["Millet", "Maize (white)"]:
