@@ -515,14 +515,53 @@ class UserDocumentStore:
                     raise ValueError("Le document de reprise ne correspond pas à cet espace projet.")
                 if resumed_doc.get("filename") != validation["filename"]:
                     raise ValueError("Le nom du fichier ne correspond pas au document initial.")
-                if resumed_doc.get("indexing_status") != "partial":
-                    raise ValueError("Ce document n'attend aucune reprise d'indexation.")
                 indexed = conn.execute(
                     "SELECT COUNT(*) AS n FROM user_document_chunks WHERE owner_id = ? AND doc_id = ?",
                     (owner_id, doc_id),
                 ).fetchone()
-                if int(indexed["n"] or 0) != int(chunk_offset):
+                indexed_count = int(indexed["n"] or 0)
+                if indexed_count > int(chunk_offset):
+                    # Une réponse réseau perdue peut provoquer le renvoi du même lot :
+                    # reconnaître ce lot exact sans réinsérer les segments.
+                    replay_rows = conn.execute(
+                        """
+                        SELECT chunk_index, content FROM user_document_chunks
+                        WHERE owner_id = ? AND doc_id = ? AND chunk_index >= ? AND chunk_index < ?
+                        ORDER BY chunk_index
+                        """,
+                        (owner_id, doc_id, int(chunk_offset), int(chunk_offset) + len(text_chunks)),
+                    ).fetchall()
+                    replay_matches = (
+                        len(replay_rows) == len(text_chunks)
+                        and all(
+                            int(row["chunk_index"]) == int(chunk_offset) + idx
+                            and row["content"] == piece
+                            for idx, (row, piece) in enumerate(zip(replay_rows, text_chunks))
+                        )
+                    )
+                    if replay_matches:
+                        current = self.list_documents(owner_id, project_id=clean_project_id)
+                        current_doc = next((d for d in current if d["doc_id"] == doc_id), resumed_doc)
+                        current_count = int(current_doc.get("chunks_count") or indexed_count)
+                        total = int(current_doc.get("total_chunks") or chunk_meta["total_chunks"])
+                        still_partial = current_doc.get("indexing_status") == "partial"
+                        return {
+                            **current_doc,
+                            "duplicate": True,
+                            "truncated": still_partial,
+                            "coverage_pct": round(current_count / max(1, total) * 100.0, 1),
+                            "next_offset": current_count if still_partial else None,
+                            "indexing_warning": (
+                                f"Reprise déjà enregistrée : {current_count} segments indexés sur {total}."
+                                if still_partial else None
+                            ),
+                            "raw_binary_stored": False,
+                        }
+                    raise ValueError("Offset de reprise déjà traité avec un contenu différent.")
+                if indexed_count != int(chunk_offset):
                     raise ValueError("Offset de reprise invalide : reprenez à partir du dernier segment confirmé.")
+                if resumed_doc.get("indexing_status") != "partial":
+                    raise ValueError("Ce document n'attend aucune reprise d'indexation.")
 
         jina_vecs = compute_jina_embeddings(text_chunks)
         emb_provider = "jina-embeddings-v3" if jina_vecs is not None else "local_hybrid_bm25"
