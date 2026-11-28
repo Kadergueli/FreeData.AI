@@ -3402,6 +3402,39 @@ class FreeDataAIAgent(FormattersMixin):
             return structured_facts, []
         return structured_facts + "\n\n" + "\n\n".join(extra_blocks), secondary_intents
 
+    @staticmethod
+    def _partial_private_document_notice(chunks: Optional[list[dict]]) -> tuple[list[dict], Optional[str]]:
+        """Build a user-facing coverage warning for incomplete private document indexing."""
+        partial_by_id: dict[str, dict] = {}
+        for chunk in chunks or []:
+            if not isinstance(chunk, dict) or not chunk.get("doc_id"):
+                continue
+            total = int(chunk.get("total_chunks") or 0)
+            indexed = int(chunk.get("indexed_chunks") or 0)
+            if chunk.get("indexing_status") != "partial" and not (total > 0 and indexed < total):
+                continue
+            doc_id = str(chunk["doc_id"])
+            partial_by_id[doc_id] = {
+                "doc_id": doc_id,
+                "filename": str(chunk.get("filename") or chunk.get("titre") or "Document privé"),
+                "indexed_chunks": indexed,
+                "total_chunks": total,
+                "coverage_pct": float(chunk.get("coverage_pct") or 0.0),
+            }
+        documents = list(partial_by_id.values())
+        if not documents:
+            return [], None
+        details = "; ".join(
+            f"{doc['filename']} : {doc['indexed_chunks']}/{doc['total_chunks']} segments ({doc['coverage_pct']:.1f} %)"
+            for doc in documents
+        )
+        notice = (
+            "ATTENTION — INDEXATION INCOMPLÈTE : seuls certains segments du document ont été indexés "
+            f"({details}). Cette réponse repose uniquement sur les passages actuellement disponibles. "
+            "Elle ne constitue pas un résumé exhaustif du document. Poursuivez l’indexation avant de "
+            "tirer une conclusion globale ou de considérer des informations absentes comme inexistantes."
+        )
+        return documents, notice
     def _rag_evidence_response(
         self,
         query: str,
@@ -3420,6 +3453,7 @@ class FreeDataAIAgent(FormattersMixin):
             return None
         valid.sort(key=lambda c: float(c.get("similarity") or 0.0), reverse=True)
         selected = valid[:4]
+        partial_docs, partial_notice = self._partial_private_document_notice(selected)
         source_rows = []
         excerpts = []
         for chunk in selected:
@@ -3443,6 +3477,9 @@ class FreeDataAIAgent(FormattersMixin):
                 excerpt = excerpt[:1097].rsplit(" ", 1)[0] + "…"
             excerpts.append(f"**{title}** ({detail})\n> {excerpt}")
         reply = (
+            ("⚠️ **Indexation partielle — réponse non exhaustive.** " + partial_notice + "\n\n")
+            if partial_notice else ""
+        ) + (
             "J’ai retrouvé des passages documentaires correspondant à votre question. "
             "Voici les éléments disponibles dans les sources indexées :\n\n"
             + "\n\n".join(excerpts)
@@ -3473,6 +3510,8 @@ class FreeDataAIAgent(FormattersMixin):
             "sources": source_rows,
             "chart": None,
             "client_state": client_state,
+            "document_coverage": partial_docs,
+            "document_indexing_warning": partial_notice,
         }
 
     @staticmethod
