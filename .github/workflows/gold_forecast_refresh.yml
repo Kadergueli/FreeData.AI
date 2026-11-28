@@ -23,8 +23,9 @@ concurrency:
 
 jobs:
   refresh:
-    # Scheduled runs execute automatically. Manual runs require an explicit confirmation.
-    if: github.event_name == 'schedule' || inputs.confirm_production == true
+    # Scheduled runs stay disabled until GOLD_REFRESH_ENABLED=true is set in repository Actions variables.
+    # Manual production runs require an explicit confirmation.
+    if: (github.event_name == 'schedule' && vars.GOLD_REFRESH_ENABLED == 'true') || (github.event_name == 'workflow_dispatch' && inputs.confirm_production == true)
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
