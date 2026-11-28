@@ -600,10 +600,13 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
               style: TextStyle(fontWeight: FontWeight.w700),
             ),
             if (when['status'] == 'ok') ...[
-              _row('Mois moins chers', '${(when['buy_months'] as List).join(', ')}'),
-              _row('Mois plus chers', '${(when['sell_months'] as List).join(', ')}'),
+              _row('Mois moins chers',
+                  '${(when['buy_months'] as List).join(', ')}'),
+              _row('Mois plus chers',
+                  '${(when['sell_months'] as List).join(', ')}'),
               if (when['reliable'] != true)
-                _note('Moins de 3 années observées : une tendance, pas une règle.'),
+                _note(
+                    'Moins de 3 années observées : une tendance, pas une règle.'),
               if (when['backtest'] is Map)
                 _note(
                   'Sur ${_asMap(when['backtest'])['n_years']} ans, '
@@ -624,7 +627,8 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
                   '${a['origin_province']} → ${a['dest_province']}',
                   '${_pct(a['spread_pct'])}',
                 ),
-              _note('Écart brut hors transport et pertes : voir Marché PRO pour la marge nette.'),
+              _note(
+                  'Écart brut hors transport et pertes : voir Marché PRO pour la marge nette.'),
             ],
             const SizedBox(height: 10),
             const Text(
