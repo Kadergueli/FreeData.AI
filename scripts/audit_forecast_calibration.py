@@ -54,7 +54,8 @@ def main() -> int:
     )
     model = results[results["method"] == "model"].copy() if not results.empty else pd.DataFrame()
     if model.empty:
-        print(json.dumps({"status": "insufficient_data", "message": "Aucune prévision t+1 évaluable."}, ensure_ascii=False))
+        payload = {"status": "insufficient_data", "message": "Aucune prévision t+1 évaluable."}
+        print(json.dumps(payload, ensure_ascii=False))
         return 2
 
     overall = float(model["in_ci"].mean())
