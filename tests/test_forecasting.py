@@ -237,3 +237,28 @@ def test_temporal_feature_candidate_is_opt_in_and_finite():
     # Le paramètre est strictement opt-in : le chemin standard reste déterministe.
     _, default_again = run_forecasting_pipeline(df)
     assert np.allclose(default_latest["forecast_t1"], default_again["forecast_t1"])
+
+
+@pytest.mark.parametrize("features", [
+    ("ret_3m",),
+    ("shock_1m",),
+    ("month_sin", "month_cos"),
+    ("ret_3m", "shock_1m"),
+])
+def test_temporal_features_can_be_ablated_individually(features):
+    """Chaque groupe temporel peut être activé isolément sans produire de valeurs invalides."""
+    months = pd.period_range("2023-01", periods=36, freq="M")
+    values = [350.0 + i * 1.4 + 12.0 * np.sin(2 * np.pi * (m.month - 1) / 12) for i, m in enumerate(months)]
+    df = _make_series("WFP", "Lac", "Bol", "Millet", [str(m) for m in months], values)
+    _, latest = run_forecasting_pipeline(df, temporal_features=features)
+    assert len(latest) == 1
+    assert np.isfinite(latest["forecast_t1"]).all()
+    assert np.isfinite(latest["ci_low_80"]).all()
+    assert np.isfinite(latest["ci_high_80"]).all()
+
+
+def test_unknown_temporal_feature_is_rejected():
+    months = pd.period_range("2024-01", periods=8, freq="M")
+    df = _make_series("WFP", "Lac", "Bol", "Millet", [str(m) for m in months], [300.0 + i for i in range(8)])
+    with pytest.raises(ValueError, match="Variables temporelles inconnues"):
+        run_forecasting_pipeline(df, temporal_features=("unknown_feature",))
