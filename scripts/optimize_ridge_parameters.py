@@ -149,12 +149,14 @@ def main() -> int:
         and holdout_coverage is not None and 75.0 <= holdout_coverage <= 85.0
     )
 
+    dev_origins = [str(max_ym - k) for k in (6, 5, 4, 3)]
+    holdout_origins = [str(max_ym - k) for k in (2, 1)]
     report = {
         "status": "completed",
         "backend": settings.data_backend,
         "input_rows": int(len(prices)),
-        "development_origins": ["2026-04", "2026-05", "2026-06", "2026-07"],
-        "holdout_origins": ["2026-08", "2026-09"],
+        "development_origins": dev_origins,
+        "holdout_origins": holdout_origins,
         "baseline_development_mae": round(float(dev_base_model["abs_err"].mean()), 3),
         "baseline_development_ma3_mae": round(float(dev_ma3["abs_err"].mean()), 3),
         "alpha_sweep": alpha_results,
