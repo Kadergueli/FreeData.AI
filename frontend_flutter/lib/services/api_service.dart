@@ -2648,7 +2648,8 @@ class ApiService {
             if (projectId != null && projectId.trim().isNotEmpty)
               'project_id': projectId.trim(),
             if (chunkOffset > 0) 'chunk_offset': chunkOffset,
-            if (docId != null && docId.trim().isNotEmpty) 'doc_id': docId.trim(),
+            if (docId != null && docId.trim().isNotEmpty)
+              'doc_id': docId.trim(),
           }),
         )
         .timeout(const Duration(seconds: 120));
