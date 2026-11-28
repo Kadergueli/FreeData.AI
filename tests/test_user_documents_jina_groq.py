@@ -377,6 +377,12 @@ def test_progressive_indexing_reuses_one_document_and_rejects_invalid_resume(tmp
         mime_type="text/plain", max_chunks=2, chunk_offset=2, doc_id=first["doc_id"],
     )
     assert second["doc_id"] == first["doc_id"]
+    replay = store.ingest_document(
+        owner, filename="rapport_mil.txt", content_bytes=body,
+        mime_type="text/plain", max_chunks=2, chunk_offset=2, doc_id=first["doc_id"],
+    )
+    assert replay["duplicate"] is True
+    assert replay["doc_id"] == first["doc_id"]
     docs = store.list_documents(owner)
     assert len(docs) == 1
     assert docs[0]["chunks_count"] == 4
