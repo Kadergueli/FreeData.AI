@@ -182,6 +182,71 @@ def build_report(raw: pd.DataFrame) -> dict:
         if not moves.empty
         else []
     )
+
+    # Preserve row-level provenance around each flagged transition. The "region"
+    # field is the market key used by the existing matched-market calculation.
+    market_month = (
+        df.groupby(["indicateur", "region", "month"], as_index=False)
+        .agg(median_value=("value", "median"))
+    )
+    market_tracks = []
+    for event in possible_breaks:
+        indicator = event["indicator"]
+        break_month = pd.Period(event["month"], freq="M")
+        previous_month = str(break_month - 1)
+        follow_months = [str(break_month + offset) for offset in (1, 2)]
+        before = market_month[
+            (market_month["indicateur"] == indicator)
+            & (market_month["month"] == previous_month)
+        ]
+        for market in sorted(before["region"].dropna().unique()):
+            track_months = [previous_month, event["month"], *follow_months]
+            track = df[
+                (df["indicateur"] == indicator)
+                & (df["region"] == market)
+                & (df["month"].isin(track_months))
+            ].copy()
+            medians = market_month[
+                (market_month["indicateur"] == indicator)
+                & (market_month["region"] == market)
+                & (market_month["month"].isin(track_months))
+            ].set_index("month")["median_value"].to_dict()
+            prior_value = medians.get(previous_month)
+            break_value = medians.get(event["month"])
+            market_change_pct = (
+                round((break_value / prior_value - 1) * 100, 2)
+                if prior_value is not None and prior_value > 0 and break_value is not None
+                else None
+            )
+            for row in track.sort_values(["month", "id"]).to_dict("records"):
+                market_tracks.append(
+                    {
+                        "indicator": indicator,
+                        "market_key_region": str(market),
+                        "break_month": event["month"],
+                        "previous_month": previous_month,
+                        "market_change_pct": market_change_pct,
+                        "row_id": int(row["id"]),
+                        "month": row["month"],
+                        "value": float(row["value"]),
+                        "unit": str(row["unite"]),
+                        "date_reference": row["date_reference"].date().isoformat(),
+                        "date_publication": (
+                            row["date_publication"].isoformat()
+                            if pd.notna(row["date_publication"])
+                            else None
+                        ),
+                        "quality": (
+                            float(row["quality"]) if pd.notna(row["quality"]) else None
+                        ),
+                        "is_flagged_outlier": bool(row["is_flagged"]),
+                        "notes": (
+                            str(row["notes_publiques"])
+                            if pd.notna(row["notes_publiques"])
+                            else None
+                        ),
+                    }
+                )
     return {
         "status": "completed",
         "rows_read": int(len(df)),
@@ -191,6 +256,7 @@ def build_report(raw: pd.DataFrame) -> dict:
             moves.to_dict("records") if not moves.empty else []
         ),
         "source_batch_metadata": batch_rows,
+        "row_level_market_tracks": market_tracks,
         "interpretation": {
             "possible_synchronized_break": (
                 "At least 20 matched markets, median month-over-month ratio "
