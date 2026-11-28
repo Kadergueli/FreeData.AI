@@ -16,6 +16,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from src.config import settings
 from src.backtest import run_backtest
 from src.data_loader import load_clean_markets
 from src.forecasting import run_forecasting_pipeline
@@ -77,7 +78,7 @@ def main() -> int:
 
     report = {
         "status": "completed",
-        "backend": "configured_read_only",
+        "backend": settings.data_backend,
         "origins": args.origins,
         "min_history": args.min_history,
         "evaluated_forecasts": int(len(model)),
