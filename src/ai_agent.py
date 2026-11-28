@@ -3492,6 +3492,7 @@ class FreeDataAIAgent(FormattersMixin):
                 "ou des connaissances externes. Distingue explicitement les faits du document et tes explications. "
                 "Si les extraits ne permettent pas de répondre, dis-le clairement. N'invente aucun chiffre, date, "
                 "source ou causalité."
+                + (" IMPORTANT : " + partial_notice if partial_notice else "")
             )
             synthesized = self._synthesize_with_llm(
                 query,
@@ -3771,8 +3772,10 @@ class FreeDataAIAgent(FormattersMixin):
                     if calc_notes
                     else ""
                 )
+                partial_docs, partial_notice = self._partial_private_document_notice(private_chunks)
                 doc_facts = (
-                    "**Analyse de vos documents personnels (indexation sémantique Jina) :**\n"
+                    (("⚠️ **INDEXATION PARTIELLE — ANALYSE NON EXHAUSTIVE :** " + partial_notice + "\n\n") if partial_notice else "")
+                    + "**Analyse de vos documents personnels (indexation sémantique Jina) :**\n"
                     + "\n".join(
                         f"- **{c.get('titre')}**" + (f" (page {c['page']})" if c.get("page") is not None else " (page non disponible)") + f" : {c.get('content', '')}"
                         for c in private_chunks
@@ -3800,6 +3803,8 @@ class FreeDataAIAgent(FormattersMixin):
                     "sources": doc_sources,
                     "chart": None,
                     "client_state": client_state,
+                    "document_coverage": partial_docs,
+                    "document_indexing_warning": partial_notice,
                     "follow_ups": [
                         "Simuler la rentabilité complète avec ces paramètres",
                         "Comparer les prix du document aux marchés officiels du Tchad",
@@ -3938,6 +3943,9 @@ class FreeDataAIAgent(FormattersMixin):
                 return evidence_answer
 
         free_reply = self._format_free_reply(structured_facts, intent, chunks, entities)
+        partial_docs, partial_notice = self._partial_private_document_notice(private_chunks)
+        if partial_notice:
+            free_reply = "⚠️ **Attention : les documents privés ne sont indexés que partiellement.** " + partial_notice + "\n\n" + free_reply
 
         if tier == "premium" and settings.llm_api_key:
             causal = self._build_causal_context(entities)
@@ -3966,6 +3974,8 @@ class FreeDataAIAgent(FormattersMixin):
             "chart": self._extract_chart_data(intent, meta["provider_data"]),
             "summary": self._extract_summary_data(intent, meta["provider_data"]),
             "client_state": client_state,
+            "document_coverage": partial_docs,
+            "document_indexing_warning": partial_notice,
             "follow_ups": self._build_dynamic_follow_ups(client_state, entities, intent=intent),
         }
 
