@@ -14,7 +14,9 @@ def make_synthetic_markets() -> pd.DataFrame:
     - Lac / Maize (white) : série périmée, s'arrête fin 2023.
     """
     rng = np.random.default_rng(0)
-    months = pd.period_range("2023-01", "2025-12", freq="M")
+    end_month = pd.Period.now("M")
+    months = pd.period_range(end_month - 35, end_month, freq="M")
+    stale_cutoff = months[11]
     rows = []
     for prov in ["Lac", "Salamat", "N'Djamena"]:
         for comm in ["Millet", "Maize (white)"]:
@@ -25,7 +27,7 @@ def make_synthetic_markets() -> pd.DataFrame:
     df = pd.DataFrame(rows, columns=["source", "province", "market_name", "commodity_std", "year_month", "value"])
     spike = (df.province == "Salamat") & (df.commodity_std == "Millet") & (df.year_month == months[-1])
     df.loc[spike, "value"] *= 1.30
-    stale = (df.province == "Lac") & (df.commodity_std == "Maize (white)") & (df.year_month > pd.Period("2023-12"))
+    stale = (df.province == "Lac") & (df.commodity_std == "Maize (white)") & (df.year_month > stale_cutoff)
     return df[~stale].reset_index(drop=True)
 
 
