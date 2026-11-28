@@ -27,8 +27,8 @@ def run_forecasting_pipeline(
     kg_df: pd.DataFrame, *, ridge_alpha: float = 50.0, ridge_weight: float = 0.35
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """
-    Construit la grille calendaire complète, entraîne le modèle hybride Mean-Reversion
-    (65% Moyenne Mobile 3m + 35% Régression Log-Return) et génère les prévisions t+1.
+    Construit la grille calendaire complète et génère les prévisions t+1.
+    ridge_weight règle la part Ridge ; le poids MA3 est son complément.
     """
     if not np.isfinite(ridge_alpha) or ridge_alpha <= 0:
         raise ValueError("ridge_alpha doit être un nombre fini strictement positif.")
