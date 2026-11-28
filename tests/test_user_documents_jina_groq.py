@@ -135,6 +135,8 @@ def test_chat_passes_jina_retrieved_chunks_to_groq_for_interpretation(tmp_path, 
     assert "18 XAF/kg" in ans["reply"]
     assert groq_captured["chunks"][0]["filename"] == "contrat_transport.txt"
     assert ans["sources"][0]["title"] == "contrat_transport.txt (Document privé)"
+    assert "p.1" not in ans["sources"][0]["details"]
+    assert "(page non disponible)" in ans["reply"]
 
 
 def test_out_of_domain_and_malicious_documents_are_rejected(tmp_path):
