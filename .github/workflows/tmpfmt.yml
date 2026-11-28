@@ -1,7 +1,7 @@
 name: tmpfmt
 on:
   push:
-    branches: [tmp-fmt-intel]
+    branches: [tmp-fmt-intel2]
 permissions:
   contents: write
 jobs:
@@ -24,4 +24,4 @@ jobs:
           git checkout -- pubspec.lock || true
           git add lib test
           git diff --cached --quiet || git commit -m "tmp: dart format"
-          git push origin HEAD:tmp-fmt-intel
+          git push origin HEAD:tmp-fmt-intel2
