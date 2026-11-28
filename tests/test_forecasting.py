@@ -209,3 +209,31 @@ def test_reduced_forecast_is_explicit_and_uses_wider_interval():
     assert (reduced["ci_high_80"] - reduced["ci_low_80"]) > (
         standard["ci_high_80"] - standard["ci_low_80"]
     )
+
+
+def test_temporal_feature_candidate_is_opt_in_and_finite():
+    """Le candidat temporel ajoute ses variables sans changer le chemin par défaut."""
+    rng = np.random.default_rng(123)
+    months = pd.period_range("2023-01", periods=36, freq="M")
+    rows = []
+    for market in ("Bol", "Moundou"):
+        for i, month in enumerate(months):
+            seasonal = 1.0 + 0.08 * np.sin(2 * np.pi * (month.month - 1) / 12)
+            value = 400.0 * seasonal + i * 1.2 + float(rng.normal(0, 8))
+            rows.append(("WFP", "Lac", market, "Millet", month, value))
+    df = pd.DataFrame(
+        rows,
+        columns=["source", "province", "market_name", "commodity_std", "year_month", "value"],
+    )
+
+    _, default_latest = run_forecasting_pipeline(df)
+    _, temporal_latest = run_forecasting_pipeline(df, use_temporal_features=True)
+
+    assert len(default_latest) == len(temporal_latest) == 2
+    assert np.isfinite(temporal_latest["forecast_t1"]).all()
+    assert np.isfinite(temporal_latest["ci_low_80"]).all()
+    assert np.isfinite(temporal_latest["ci_high_80"]).all()
+    assert (temporal_latest["ci_high_80"] >= temporal_latest["ci_low_80"]).all()
+    # Le paramètre est strictement opt-in : le chemin standard reste déterministe.
+    _, default_again = run_forecasting_pipeline(df)
+    assert np.allclose(default_latest["forecast_t1"], default_again["forecast_t1"])
