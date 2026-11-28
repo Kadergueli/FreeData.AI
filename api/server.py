@@ -28,7 +28,7 @@ from src.forecasting import run_forecasting_pipeline
 from src.credit_passport import INDEX_NAME, PASSPORT_METHODOLOGY, compute_credit_passport, compute_recommended_max_loan
 from src.ai_agent import FreeDataAIAgent
 from src.disclaimers import CREDIT_PASSPORT_DISCLAIMER
-from src.freshness import assess_dataset_freshness, filter_fresh
+from src.freshness import assess_dataset_freshness, build_series_freshness_report, filter_fresh
 from src.reports import build_market_study_dossier, render_market_study_pdf
 from src.reports.jobs import ReportJobManager, ReportJobQueueFull
 from src.anomalies import detect_anomalies, recent_anomalies
@@ -70,6 +70,7 @@ from src.market_pro import (
 )
 from src import market_data as market_data_provider
 from src import market_intel
+from src.market_alerts import MarketAlertStore, evaluate_rules as evaluate_market_alert_rules
 from src.entitlements import EntitlementManager
 from src.auth import AuthStore, DEFAULT_TOKEN_TTL_SECONDS, MAX_SESSION_LIFETIME_SECONDS, get_auth_secret
 from src.conversations import ConversationStore
@@ -268,32 +269,54 @@ def _fetch_gold_table(table_name: str, privileged: bool = False) -> pd.DataFrame
 def _finalize_state(hist_df, forecast_df, passport_df, mode: str, alerts_source: str,
                     studies: StudyBook | None = None, track_record: dict | None = None,
                     anomalies: pd.DataFrame | None = None) -> dict:
-    """Applique le filtre de fraîcheur (couche API, le modèle n'est pas touché) et construit l'agent."""
+    """Applique le filtre de fraîcheur et conserve un diagnostic par série sans toucher au modèle."""
     now_utc = datetime.now(timezone.utc)
-    pub_dt = now_utc
-    if not forecast_df.empty and "generated_at" in forecast_df.columns:
-        parsed_pub = pd.to_datetime(forecast_df["generated_at"], utc=True, errors="coerce").dropna()
-        if not parsed_pub.empty:
-            pub_dt = parsed_pub.max().to_pydatetime()
 
-    hist_df, _ = filter_fresh(hist_df, "year_month", settings.max_staleness_months)
-    forecast_df, stale_excluded = filter_fresh(forecast_df, "last_observed_month", settings.max_staleness_months)
+    # En mode Gold, date_calcul est l'horodatage persistant du run de calcul.
+    # Ne jamais remplacer une date absente/ancienne par l'heure du démarrage de l'API.
+    computation_dt = now_utc if mode == "full_compute" else None
+    publication_dt = None
+    if not forecast_df.empty:
+        for col in ("date_calcul", "generated_at"):
+            if col in forecast_df.columns:
+                parsed = pd.to_datetime(forecast_df[col], utc=True, errors="coerce").dropna()
+                if not parsed.empty:
+                    computation_dt = parsed.max().to_pydatetime()
+                    break
+        if "published_at" in forecast_df.columns:
+            parsed_pub = pd.to_datetime(forecast_df["published_at"], utc=True, errors="coerce").dropna()
+            if not parsed_pub.empty:
+                publication_dt = parsed_pub.max().to_pydatetime()
+
+    # Rapport calculé AVANT le filtre : les séries anciennes restent visibles au diagnostic.
+    current_month = pd.Period(f"{now_utc.year:04d}-{now_utc.month:02d}", freq="M")
+    series_freshness = build_series_freshness_report(
+        forecast_df,
+        max_staleness_months=settings.max_staleness_months,
+        now_utc=now_utc,
+    )
+    hist_df, _ = filter_fresh(
+        hist_df, "year_month", settings.max_staleness_months, reference_month=current_month
+    )
+    forecast_df, stale_excluded = filter_fresh(
+        forecast_df, "last_observed_month", settings.max_staleness_months, reference_month=current_month
+    )
     freshness = {
         "forecasts": assess_dataset_freshness(
             forecast_df,
             "last_observed_month",
             settings.max_staleness_months,
             now_utc=now_utc,
-            last_successful_computation_at=now_utc,
-            last_publication_at=pub_dt,
+            last_successful_computation_at=computation_dt,
+            last_publication_at=publication_dt,
         ),
         "historical": assess_dataset_freshness(
             hist_df,
             "year_month",
             settings.max_staleness_months,
             now_utc=now_utc,
-            last_successful_computation_at=now_utc,
-            last_publication_at=pub_dt,
+            last_successful_computation_at=computation_dt,
+            last_publication_at=publication_dt,
         ),
     }
     return {
@@ -309,6 +332,7 @@ def _finalize_state(hist_df, forecast_df, passport_df, mode: str, alerts_source:
         "alerts_source": alerts_source,
         "stale_excluded": stale_excluded,
         "freshness": freshness,
+        "series_freshness": series_freshness,
     }
 
 
@@ -817,7 +841,7 @@ def get_agro_store() -> AgroIndicatorStore:
 
 @app.get("/api/v1/agro/zones", dependencies=[Depends(_data_rate_limit_dependency)])
 def agro_zones_endpoint(store: AgroIndicatorStore = Depends(get_agro_store)):
-    """Pôles agro-climatiques couverts (NASA POWER Agro) et fraîcheur, avec provenance et limites."""
+    """Pôles agro-climatiques couverts (NASA POWER Agro, NASA POWER et Copernicus ERA5-Land) et fraîcheur/provenance."""
     return build_zones_overview(store.rows())
 
 
@@ -826,7 +850,7 @@ def agro_zone_profile_endpoint(
     region: str = Query(..., min_length=2, max_length=80),
     store: AgroIndicatorStore = Depends(get_agro_store),
 ):
-    """Pré-diagnostic agro-climatique de zone : humidité des sols, PAR, anomalies vs normale 2020–2023, indicateurs nationaux."""
+    """Pré-diagnostic agro-climatique régional : humidité/PAR NASA POWER Agro, précipitations/températures NASA POWER et Copernicus, provenance et anomalies calculables."""
     hub = canonical_region(region)
     if hub is None or hub == AGRO_NATIONAL:
         raise HTTPException(
@@ -1276,6 +1300,40 @@ def get_forecasts(
         df["interval_status"] = "uncalibrated"
     out = df[cols].rename(columns={"value": "last_observed_price"}).head(limit)
     return {"count": len(out), "items": out.to_dict(orient="records")}
+
+
+@app.get("/api/v1/market-data/freshness", dependencies=[Depends(_data_rate_limit_dependency)])
+def market_data_freshness_endpoint(
+    commodity: Optional[str] = Query(None, max_length=120),
+    province: Optional[str] = Query(None, max_length=120),
+    market: Optional[str] = Query(None, max_length=160),
+    source: Optional[str] = Query(None, max_length=40),
+    status: Optional[str] = Query(None, pattern="^(fresh|aging|stale|unavailable)$"),
+    limit: int = Query(200, ge=1, le=2000),
+    state: dict = Depends(get_state),
+):
+    """Expose la fraîcheur par produit/province/marché, y compris les séries exclues des prévisions."""
+    df = state.get("series_freshness", pd.DataFrame()).copy()
+    if df.empty:
+        return {"count": 0, "summary": {}, "items": []}
+
+    summary = {str(key): int(value) for key, value in df["freshness_status"].value_counts(dropna=False).items()}
+    for col, value in (
+        ("commodity_std", commodity), ("province", province),
+        ("market_name", market), ("source", source),
+        ("freshness_status", status),
+    ):
+        if value:
+            df = df[df[col].astype(str).str.casefold() == value.strip().casefold()]
+    df = df.sort_values(["data_age_months", "commodity_std", "province", "market_name"],
+                        ascending=[False, True, True, True], na_position="last")
+    out = df.head(limit)
+    return {
+        "count": len(out),
+        "total_matching": len(df),
+        "summary": summary,
+        "items": out.astype(object).where(pd.notna(out), None).to_dict(orient="records"),
+    }
 
 
 @app.get("/api/v1/alerts", dependencies=[Depends(_data_rate_limit_dependency)])
@@ -2091,6 +2149,16 @@ def delete_market_watchlist_endpoint(
 # ---------------------------------------------------------------------------
 # Intelligence marché : fiche produit (Standard) ; comparateur, pouls, panier, contexte, brief, alertes (PRO)
 # ---------------------------------------------------------------------------
+_MARKET_ALERT_STORE: Optional[MarketAlertStore] = None
+
+
+def get_market_alert_store() -> MarketAlertStore:
+    global _MARKET_ALERT_STORE
+    if _MARKET_ALERT_STORE is None:
+        _MARKET_ALERT_STORE = MarketAlertStore()
+    return _MARKET_ALERT_STORE
+
+
 def get_market_history() -> Any:
     """Historique des prix de détail (chargé à la demande, mis en cache)."""
     return market_data_provider.load_price_history()
@@ -2115,6 +2183,16 @@ def _intel_history_or_503(df: Any) -> Any:
 
 def _intel_value_error(exc: ValueError) -> HTTPException:
     return HTTPException(status_code=422, detail=str(exc))
+
+
+class MarketAlertRuleRequest(BaseModel):
+    kind: Literal["threshold", "variation", "gap", "new_data"]
+    product_id: str = Field(..., min_length=2, max_length=40)
+    value: float = Field(0.0, ge=0.0, le=10000000.0)
+    direction: Literal["above", "below", "up", "down", "any"] = "above"
+    province: str = Field("", max_length=80)
+    market_name: str = Field("", max_length=80)
+    note: str = Field("", max_length=240)
 
 
 class MarketBasketRequest(BaseModel):
@@ -2206,6 +2284,74 @@ def market_intel_entry_brief_endpoint(
             _intel_history_or_503(history), pid, province=province, world=world, study=study, arbitrage=arbitrage)
     except ValueError as exc:
         raise _intel_value_error(exc) from exc
+
+
+@app.get("/api/v1/market-intel/alerts", dependencies=[Depends(_data_rate_limit_dependency)])
+def market_intel_alerts_endpoint(
+    history: Any = Depends(get_market_history),
+    owner_id: str = Depends(_require_project_owner),
+    x_premium_key: Optional[str] = Header(default=None),
+    alert_store: MarketAlertStore = Depends(get_market_alert_store),
+    sub_store: SubscriptionStore = Depends(get_subscription_store),
+):
+    """Fil d'alertes évaluées (dans l'application ; aucun envoi externe)."""
+    _require_pro_access(owner_id, x_premium_key, sub_store, "Alertes marché PRO")
+    rules = alert_store.list_rules(owner_id)
+    evaluated = evaluate_market_alert_rules(rules, history) if rules else []
+    return {"rules": evaluated, "triggered": [r for r in evaluated if r["triggered"]]}
+
+
+@app.post("/api/v1/market-intel/alerts", dependencies=[Depends(_data_rate_limit_dependency)])
+def market_intel_create_alert_endpoint(
+    payload: MarketAlertRuleRequest,
+    owner_id: str = Depends(_require_project_owner),
+    x_premium_key: Optional[str] = Header(default=None),
+    alert_store: MarketAlertStore = Depends(get_market_alert_store),
+    sub_store: SubscriptionStore = Depends(get_subscription_store),
+):
+    _require_pro_access(owner_id, x_premium_key, sub_store, "Alertes marché PRO")
+    try:
+        return alert_store.create_rule(
+            owner_id, kind=payload.kind, product_id=payload.product_id, value=payload.value,
+            direction=payload.direction, province=payload.province, market_name=payload.market_name,
+            note=payload.note,
+        )
+    except ValueError as exc:
+        raise _intel_value_error(exc) from exc
+
+
+@app.delete("/api/v1/market-intel/alerts/{rule_id}", dependencies=[Depends(_data_rate_limit_dependency)])
+def market_intel_delete_alert_endpoint(
+    rule_id: str,
+    owner_id: str = Depends(_require_project_owner),
+    x_premium_key: Optional[str] = Header(default=None),
+    alert_store: MarketAlertStore = Depends(get_market_alert_store),
+    sub_store: SubscriptionStore = Depends(get_subscription_store),
+):
+    _require_pro_access(owner_id, x_premium_key, sub_store, "Alertes marché PRO")
+    if not alert_store.delete_rule(owner_id, rule_id):
+        raise HTTPException(status_code=404, detail="Alerte introuvable.")
+    return {"deleted": True, "rule_id": rule_id}
+
+
+@app.post("/api/v1/market-intel/alerts/{rule_id}/ack", dependencies=[Depends(_data_rate_limit_dependency)])
+def market_intel_ack_alert_endpoint(
+    rule_id: str,
+    history: Any = Depends(get_market_history),
+    owner_id: str = Depends(_require_project_owner),
+    x_premium_key: Optional[str] = Header(default=None),
+    alert_store: MarketAlertStore = Depends(get_market_alert_store),
+    sub_store: SubscriptionStore = Depends(get_subscription_store),
+):
+    """Marque une alerte « nouvelles données » comme lue (jusqu'au prochain mois publié)."""
+    _require_pro_access(owner_id, x_premium_key, sub_store, "Alertes marché PRO")
+    rule = next((r for r in alert_store.list_rules(owner_id) if r["rule_id"] == rule_id), None)
+    if rule is None:
+        raise HTTPException(status_code=404, detail="Alerte introuvable.")
+    ev = evaluate_market_alert_rules([rule], history)[0]
+    if ev.get("as_of"):
+        alert_store.ack_rule(owner_id, rule_id, ev["as_of"])
+    return {"acknowledged": True, "rule_id": rule_id, "month": ev.get("as_of")}
 
 
 @app.get("/api/v1/market-pro/export.csv", dependencies=[Depends(_data_rate_limit_dependency)])
@@ -2958,6 +3104,7 @@ def export_my_privacy_data_endpoint(
     agro_assessments = []
     agro_official_profile = None
     market_watchlists = []
+    market_alert_rules = []
     try:
         agro_assessments = get_agro_assessment_store().list_assessments(owner_id, limit=100)
     except Exception:
@@ -2968,6 +3115,10 @@ def export_my_privacy_data_endpoint(
         pass
     try:
         market_watchlists = get_market_watch_store().list_watches(owner_id)
+    except Exception:
+        pass
+    try:
+        market_alert_rules = get_market_alert_store().list_rules(owner_id)
     except Exception:
         pass
     return {
@@ -2981,6 +3132,7 @@ def export_my_privacy_data_endpoint(
         "agro_assessments": agro_assessments,
         "agro_official_profile": agro_official_profile,
         "market_watchlists": market_watchlists,
+        "market_alert_rules": market_alert_rules,
     }
 
 
@@ -3011,6 +3163,10 @@ def delete_my_data_endpoint(
         out["deleted_market_watchlists"] = get_market_watch_store().purge_owner(owner_id)
     except Exception:
         out["deleted_market_watchlists"] = 0
+    try:
+        out["deleted_market_alert_rules"] = get_market_alert_store().purge_owner(owner_id)
+    except Exception:
+        out["deleted_market_alert_rules"] = 0
     return out
 
 
@@ -3446,6 +3602,16 @@ def platform_chat_endpoint(
                 rag=rag,
                 owner_id=owner_id,
             )
+        if domain_mod.domain_id == "environment":
+            return _handle_environment_chat(
+                payload=payload,
+                agent=agent,
+                eff_tier=eff_tier,
+                private_chunks=private_chunks,
+                quota_info=quota_info,
+                domain_mod=domain_mod,
+                rag=rag,
+            )
         res = agent.answer(
             payload.message,
             history=payload.history,
@@ -3541,6 +3707,94 @@ def _match_agro_hub_in_query(query: str) -> Optional[str]:
     return None
 
 
+def _climate_series_lines(profile: dict[str, Any]) -> list[str]:
+    """Formate les dernières observations climatiques sans fusionner NASA POWER et Copernicus."""
+    series = profile.get("series") or {}
+    labels = profile.get("indicator_labels") or {}
+    lines: list[str] = []
+    for key, points in sorted(series.items()):
+        if not (key.startswith("precipitation_") or key.startswith("temperature_")) or not points:
+            continue
+        latest = max(points, key=lambda item: str(item.get("reference_date") or ""))
+        source = "Copernicus ERA5-Land" if key.endswith("_copernicus") else "NASA POWER"
+        value = latest.get("value")
+        unit = latest.get("unit") or ("mm/day" if key.startswith("precipitation_") else "°C")
+        line = "- **" + str(labels.get(key, key)) + "** : " + str(value) + " " + str(unit) + " (observation du " + str(latest.get("reference_date", "—")) + " ; source : " + source + ")."
+        anomaly = latest.get("anomaly_pct")
+        if isinstance(anomaly, (int, float)):
+            line += " Écart à la normale 2020–2023 du même mois : " + str(round(float(anomaly), 1)) + " %."
+        elif source == "Copernicus ERA5-Land":
+            line += " Pas d'anomalie calculée : la série disponible débute en novembre 2025 et ne couvre pas la période de référence 2020–2023."
+        else:
+            line += " Écart à la normale non calculable avec au moins trois années de référence pour ce mois."
+        lines.append(line)
+    return lines
+
+
+def _handle_environment_chat(
+    *,
+    payload: PlatformChatRequest,
+    agent: FreeDataAIAgent,
+    eff_tier: Literal["free", "premium"],
+    private_chunks: list[dict],
+    quota_info: dict,
+    domain_mod: Any,
+    rag: Optional[HybridRAGEngine] = None,
+) -> dict[str, Any]:
+    """Répond aux questions environnementales à partir des séries NASA POWER/Copernicus stockées."""
+    try:
+        all_rows = get_agro_store().rows()
+    except Exception as exc:
+        logger.warning("Données climatiques indisponibles dans le chat (%s)", exc)
+        all_rows = []
+    climate_rows = [row for row in all_rows if row.get("sector") == "environment" and row.get("source") in ("NASA POWER", "Copernicus ERA5-Land")]
+    if not climate_rows:
+        return {"reply": "Les séries climatiques structurées ne sont pas accessibles actuellement. Aucune valeur de température ou de précipitation ne sera estimée sans observation vérifiable.", "intent": "environment_climate_data_unavailable", "sources": [], "domain": domain_mod.domain_id, "domain_label": domain_mod.label_fr, "quota": quota_info}
+    matched_hub = _match_agro_hub_in_query(payload.message)
+    source_meta = {"NASA POWER": "CC BY 4.0", "Copernicus ERA5-Land": "Licence to use Copernicus Products"}
+    active_sources = sorted({str(row["source"]) for row in climate_rows})
+    sources = [{"title": source + " — observations climatiques régionales", "source": source + " · " + source_meta[source]} for source in active_sources]
+    if matched_hub:
+        regional_rows = [row for row in climate_rows if row.get("region") == matched_hub]
+        profile = build_zone_profile(matched_hub, regional_rows, [])
+        climate_lines = _climate_series_lines(profile)
+        if climate_lines:
+            period_dates = [str(row["reference_date"]) for row in regional_rows if row.get("reference_date")]
+            period = min(period_dates) + " à " + max(period_dates) if period_dates else "non précisée"
+            facts = ["### Observations climatiques régionales — " + matched_hub, "- **Périmètre** : pôle régional, pas une mesure parcellaire ni une prévision météorologique.", "- **Période couverte dans ce pôle** : " + period + ".", *climate_lines, "- **Interprétation** : les précipitations sont des moyennes quotidiennes en mm/jour ; elles ne représentent pas directement un cumul mensuel.", "- Les séries NASA POWER et Copernicus ERA5-Land restent séparées : leurs valeurs ne sont ni moyennées ni fusionnées.", "- **Provenance** : " + ", ".join(active_sources) + " ; résolution regional_city_hub ; confiance Satellite_Modeled_Regional."]
+        else:
+            facts = ["### Données climatiques — " + matched_hub, "Aucune série de précipitation ou de température n'est disponible pour ce pôle dans la table structurée."]
+    else:
+        grouped: dict[str, list[dict[str, Any]]] = {}
+        for row in climate_rows:
+            grouped.setdefault(str(row["source"]), []).append(row)
+        facts = ["### Couverture des observations climatiques du Tchad", "- **Observations disponibles** : " + str(len(climate_rows)) + " lignes dans " + str(len({row.get("region") for row in climate_rows})) + " pôles/régions."]
+        for source, rows in sorted(grouped.items()):
+            dates = [str(row["reference_date"]) for row in rows if row.get("reference_date")]
+            indicators = sorted({str(row["indicator"]) for row in rows})
+            regions = sorted({str(row["region"]) for row in rows})
+            facts.append("- **" + source + "** (" + source_meta[source] + ") : " + str(len(rows)) + " observations, " + str(len(regions)) + " régions, période " + min(dates) + " à " + max(dates) + " ; variables : " + ", ".join(indicators) + ".")
+        facts.append("- Les valeurs sont des observations mensuelles modélisées à l'échelle régionale, pas des mesures parcellaires ni des prévisions météo.")
+    climate_facts = "\n".join(facts)
+    rag_hits: list[dict[str, Any]] = []
+    if rag is not None:
+        try:
+            rag_hits = rag.search(payload.message, top_k=3)
+        except Exception:
+            rag_hits = []
+    for hit in rag_hits:
+        sources.append({"title": hit.get("title", "Référence méthodologique"), "source": hit.get("source", "RAG FreeData"), "score": hit.get("score")})
+    if private_chunks:
+        climate_facts += "\n\n**Documents privés pertinents :**\n" + "\n".join("- **" + str(chunk.get("titre") or chunk.get("title", "Document")) + "** : " + str(chunk.get("content", ""))[:320] for chunk in private_chunks[:3])
+    if rag_hits:
+        climate_facts += "\n\n**Références méthodologiques :**\n" + "\n".join("- *" + str(hit.get("source", "RAG")) + "* : " + str(hit.get("compressed_excerpt", ""))[:240] for hit in rag_hits[:2])
+    reply = climate_facts
+    if eff_tier == "premium" and settings.llm_api_key:
+        llm_reply = agent._synthesize_with_llm(payload.message, climate_facts, list(private_chunks) + rag_hits, history=payload.history)
+        if llm_reply and llm_reply.strip():
+            reply = llm_reply
+    return {"reply": reply, "intent": "environment_climate_observations", "entities": {"region": matched_hub} if matched_hub else {}, "sources": sources, "domain": domain_mod.domain_id, "domain_label": domain_mod.label_fr, "quota": quota_info}
+
 def _handle_agriculture_chat(
     *,
     payload: PlatformChatRequest,
@@ -3575,6 +3829,12 @@ def _handle_agriculture_chat(
     sources: list[dict[str, Any]] = [
         {"title": "NASA POWER Agro (12 pôles Tchad, 2020–2026)", "source": "NASA POWER Agro · Public Domain"},
         {"title": "World Bank — Indicateurs agricoles nationaux Tchad (2000–2025)", "source": "World Bank · CC BY 4.0"},
+    ] + [
+        {"title": "NASA POWER — précipitations et températures mensuelles", "source": "NASA POWER · CC BY 4.0"}
+        for _ in [0] if any(r.get("source") == "NASA POWER" and r.get("sector") == "environment" for r in all_rows)
+    ] + [
+        {"title": "Copernicus ERA5-Land — précipitations et températures mensuelles", "source": "Copernicus ERA5-Land · Licence to use Copernicus Products"}
+        for _ in [0] if any(r.get("source") == "Copernicus ERA5-Land" and r.get("sector") == "environment" for r in all_rows)
     ] + [
         {"title": c.get("titre") or c.get("title", "Document privé"), "source": c.get("source", "Document privé"), "score": c.get("similarity")}
         for c in private_chunks
@@ -3627,9 +3887,13 @@ def _handle_agriculture_chat(
                 f"années critiques (< 0,45 en juil.–août) = `{risks.get('critical_july_aug_years', 0)}`, "
                 f"rendement céréalier moyen national (World Bank 2020–2024) = `{risks.get('cereal_yield_mean_2020_2024_kg_ha', '—')} kg/ha`."
             )
-        lines.append(
-            "- **Limites strictes** : aucune donnée de température, de précipitations ou de pH automatique n'est présente dans ce jeu de données."
-        )
+        climate_lines = _climate_series_lines(profile)
+        if climate_lines:
+            lines.append("- **Précipitations et températures observées** :")
+            lines.extend(climate_lines)
+            lines.append("- Les séries NASA POWER et Copernicus ERA5-Land restent séparées ; les précipitations sont exprimées en mm/jour et ne sont pas un cumul mensuel.")
+        else:
+            lines.append("- Aucune série de précipitations ou de températures n'est disponible pour cette zone.")
         agro_facts = "\n".join(lines)
     else:
         overview = build_zones_overview(all_rows)
@@ -3637,10 +3901,11 @@ def _handle_agriculture_chat(
         latest_dates = [z.get("last_reference_date") for z in zones_list if z.get("last_reference_date")]
         latest_period = max(latest_dates) if latest_dates else "—"
         lines = [
-            "### Synthèse agro-climatique du Tchad (12 pôles NASA POWER Agro + World Bank)",
+            "### Synthèse agro-climatique du Tchad",
             f"- **Pôles couverts ({len(zones_list)})** : {', '.join(z.get('region', '') for z in zones_list)}.",
             f"- **Dernière période observée** : `{latest_period}`.",
-            "- **Limites strictes** : données modélisées au niveau pôle régional (`NASA POWER Agro`) et macro national (`World Bank CC BY 4.0`). Aucune température ni pluviométrie disponible.",
+            f"- **Observations climatiques structurées** : {sum(1 for r in all_rows if r.get('sector') == 'environment' and r.get('source') in ('NASA POWER', 'Copernicus ERA5-Land'))} lignes issues de NASA POWER et Copernicus ERA5-Land ; les séries sont séparées par source.",
+            "- Les précipitations et températures sont des observations modélisées au niveau régional ; elles ne constituent ni des mesures parcellaires ni des prévisions météorologiques.",
         ]
         agro_facts = "\n".join(lines)
 
@@ -4091,6 +4356,7 @@ def auth_delete_account_endpoint(
         ("agro_assessments", lambda: get_agro_assessment_store().purge_owner(owner_id)),
         ("agro_profiles", lambda: get_agro_profile_store().purge_owner(owner_id)),
         ("market_watchlists", lambda: get_market_watch_store().purge_owner(owner_id)),
+        ("market_alert_rules", lambda: get_market_alert_store().purge_owner(owner_id)),
         ("projects_and_pdf_artifacts", lambda: project_store.purge_owner(owner_id)),
     )
     for label, purge in purge_steps:
@@ -4519,6 +4785,7 @@ class DocumentValidateRequest(BaseModel):
     mime_type: Optional[str] = Field(None, max_length=100)
     project_id: Optional[str] = Field(None, max_length=80)
     chunk_offset: int = Field(0, ge=0, le=5000)
+    doc_id: Optional[str] = Field(None, min_length=1, max_length=40)
 
 
 @app.post("/api/v1/documents/validate", dependencies=[Depends(_data_rate_limit_dependency)])
@@ -4591,6 +4858,7 @@ def upload_user_document_endpoint(
             max_bytes=max_bytes,
             max_docs=max_docs,
             chunk_offset=payload.chunk_offset,
+            doc_id=payload.doc_id,
         )
     except OverflowError as exc:
         raise HTTPException(status_code=429, detail=str(exc)) from exc

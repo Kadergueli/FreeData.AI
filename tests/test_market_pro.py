@@ -4,7 +4,11 @@ import pytest
 from fastapi import HTTPException
 
 from api import server
-from src.market_pro import MarketWatchlistStore, compute_campaign_investment_plan
+from src.market_pro import (
+    MarketWatchlistStore,
+    compute_campaign_investment_plan,
+    compute_farm_operating_account,
+)
 from src.monetization import SubscriptionStore
 
 
@@ -343,3 +347,48 @@ def test_legacy_market_overview_arbitrage_uses_latest_shared_month():
     assert result[0]["dest_province"] == "N'Djamena"
     assert result[0]["spread_xaf_kg"] == 90.0
 
+
+
+
+def test_farm_account_flags_missing_opex_and_does_not_invent_dscr():
+    hist = pd.DataFrame([
+        {
+            "province": "Lac",
+            "commodity_std": "Millet",
+            "value": 250.0,
+            "year_month": "2025-10",
+        }
+    ])
+    forecast = pd.DataFrame([
+        {
+            "province": "Lac",
+            "commodity_std": "Millet",
+            "forecast_t1": 270.0,
+        }
+    ])
+
+    result = compute_farm_operating_account(
+        province="Lac",
+        crop_id="millet",
+        area_hectares=1.0,
+        hist_df=hist,
+        forecast_df=forecast,
+        national_agro_rows=[],
+        target_yield_kg_ha=1000.0,
+        seed_cost_per_ha_xaf=0.0,
+        fertilizer_cost_per_ha_xaf=0.0,
+        labor_cost_per_ha_xaf=0.0,
+        land_prep_irrigation_per_ha_xaf=0.0,
+        harvest_postharvest_per_ha_xaf=0.0,
+        other_opex_per_ha_xaf=0.0,
+        capex_total_xaf=200_000.0,
+        loan_amount_xaf=50_000.0,
+        interest_rate_pct=12.0,
+    )
+
+    notes = " ".join(result["investor_readiness_notes"])
+    assert "Aucune charge OPEX" in notes
+    assert "DSCR non calculé" in notes
+    assert result["debt_service_xaf"] is None
+    assert result["debt_service_status"] == "unavailable_missing_repayment_schedule"
+    assert all(scenario["dscr"] is None for scenario in result["scenarios"])

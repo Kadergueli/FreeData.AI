@@ -7,19 +7,34 @@
 DROP MATERIALIZED VIEW IF EXISTS public.mv_market_panel;
 
 CREATE MATERIALIZED VIEW public.mv_market_panel AS
-WITH monthly AS (
+WITH by_source AS (
     SELECT lower(commodity_std)           AS commodity,
            COALESCE(province, '')         AS province,
            COALESCE(market_name, '')      AS market_name,
            month_date,
-           avg(price_value)               AS price   -- WFP et FEWS NET se recoupent : moyenne par mois
+           source,
+           count(*)                       AS n_obs,
+           avg(price_value)               AS price
     FROM public.v_clean_markets
     WHERE unit_clean = 'xaf/kg'
       AND is_flagged_outlier = 0
       AND price_value > 0
       AND lower(commodity_std) IN (
-          'millet', 'sorghum (red)', 'maize (white)', 'groundnuts (shelled)', 'rice (local)',
-          'rice (imported)', 'sesame', 'beans (niebe)', 'onions (red)', 'sugar', 'wheat flour')
+          'millet', 'sorghum (red)', 'maize (white)', 'maize (corn)', 'maize grain (white)',
+          'groundnuts (shelled)', 'rice (local)', 'rice (imported)', 'sesame', 'beans (niebe)',
+          'onions (red)', 'sugar', 'wheat flour')
+    GROUP BY 1, 2, 3, 4, 5
+),
+ranked AS (
+    SELECT *, max(n_obs) OVER (PARTITION BY commodity, province, market_name, month_date) AS max_obs
+    FROM by_source
+),
+monthly AS (
+    -- Même règle que src/market_intel.py : source ayant le plus d'observations pour le marché-mois ;
+    -- en cas d'égalité, moyenne des moyennes de source.
+    SELECT commodity, province, market_name, month_date, avg(price) AS price
+    FROM ranked
+    WHERE n_obs = max_obs
     GROUP BY 1, 2, 3, 4
 )
 SELECT commodity,

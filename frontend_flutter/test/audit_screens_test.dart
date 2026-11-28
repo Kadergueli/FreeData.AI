@@ -270,9 +270,10 @@ class _AuditFakeApiService extends ApiService {
     String? mimeType,
     String? projectId,
     int chunkOffset = 0,
+    String? docId,
   }) async {
     final doc = {
-      'doc_id': 'doc-${uploadedDocs.length + 1}',
+      'doc_id': docId ?? 'doc-${uploadedDocs.length + 1}',
       'project_id': projectId,
       'filename': filename,
       'mime_type': mimeType ?? 'application/octet-stream',

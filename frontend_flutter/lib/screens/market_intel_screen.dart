@@ -201,11 +201,11 @@ class MarketIntelScreen extends StatefulWidget {
 class _MarketIntelScreenState extends State<MarketIntelScreen> {
   String _product = 'millet';
   bool _loading = true;
+  bool _loadingProSections = false;
+  int _loadToken = 0;
   String? _error;
   Map<String, dynamic>? _brief;
   Map<String, dynamic>? _entry;
-  Map<String, dynamic>? _compare;
-  Map<String, dynamic>? _pulse;
   Map<String, dynamic>? _basket;
   Map<String, dynamic>? _world;
   Map<String, dynamic>? _alerts;
@@ -242,44 +242,74 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
   }
 
   Future<void> _load() async {
+    final token = ++_loadToken;
+    final keepVisibleData = _brief != null;
     setState(() {
-      _loading = true;
+      _loading = !keepVisibleData;
+      _loadingProSections = _isPro;
       _error = null;
+      _entry = null;
+      _basket = null;
+      _world = null;
+      _alerts = null;
     });
     final api = widget.apiService;
     try {
+      // La fiche principale est prioritaire : l'utilisateur n'attend plus les blocs PRO.
       final brief = await api.getMarketIntelProduct(_product);
-      Map<String, dynamic>? entry;
-      Map<String, dynamic>? compare;
-      Map<String, dynamic>? pulse;
-      Map<String, dynamic>? basket;
-      Map<String, dynamic>? world;
-      Map<String, dynamic>? alerts;
-      if (_isPro) {
-        entry = await _safe(api.getMarketIntelEntryBrief(_product));
-        compare = await _safe(api.getMarketIntelCompare(_product));
-        pulse = await _safe(api.getMarketIntelPulse());
-        basket = await _safe(api.getMarketIntelBasket());
-        world = await _safe(api.getMarketIntelWorld(_product));
-        alerts = await _safe(api.getMarketIntelAlerts());
-      }
-      if (!mounted) return;
+      if (!mounted || token != _loadToken) return;
       setState(() {
         _brief = brief;
-        _entry = entry;
-        _compare = compare;
-        _pulse = pulse;
-        _basket = basket;
-        _world = world;
-        _alerts = alerts;
         _loading = false;
       });
+
+      if (!_isPro) {
+        if (mounted && token == _loadToken) {
+          setState(() => _loadingProSections = false);
+        }
+        return;
+      }
+
+      // Les quatre blocs complémentaires sont indépendants : les charger en parallèle
+      // réduit le temps total sans retarder l'affichage de la fiche produit.
+      Future<Map<String, dynamic>?> publish(
+        Future<Map<String, dynamic>?> request,
+        void Function(Map<String, dynamic>?) assign,
+      ) async {
+        final value = await request;
+        if (mounted && token == _loadToken) {
+          setState(() => assign(value));
+        }
+        return value;
+      }
+
+      await Future.wait([
+        publish(
+          _safe(api.getMarketIntelEntryBrief(_product)),
+          (value) => _entry = value,
+        ),
+        publish(
+          _safe(api.getMarketIntelBasket()),
+          (value) => _basket = value,
+        ),
+        publish(
+          _safe(api.getMarketIntelWorld(_product)),
+          (value) => _world = value,
+        ),
+        publish(
+          _safe(api.getMarketIntelAlerts()),
+          (value) => _alerts = value,
+        ),
+      ]);
+      if (!mounted || token != _loadToken) return;
+      setState(() => _loadingProSections = false);
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted || token != _loadToken) return;
       final message = errText(e);
       setState(() {
         _error = message;
         _loading = false;
+        _loadingProSections = false;
       });
     }
   }
@@ -371,6 +401,22 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
       else ...[
         ..._briefSection(),
         if (_isPro) ..._proSections() else _proLock(),
+        if (_loadingProSections)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 18),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+                SizedBox(width: 10),
+                Text('Chargement des analyses complémentaires…'),
+              ],
+            ),
+          ),
       ],
     ];
   }
@@ -385,7 +431,10 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
             label: Text(p[1]),
             selected: _product == p[0],
             onSelected: (_) {
-              setState(() => _product = p[0]);
+              setState(() {
+                _product = p[0];
+                _brief = null;
+              });
               _load();
             },
           ),
@@ -430,8 +479,8 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
             ),
             const SizedBox(height: 10),
             const Text(
-              'Brief d’entrée marché, comparateur de marchés, fenêtre de '
-              'stockage, pouls du marché, panier, contexte mondial et alertes.',
+              'Brief d’entrée marché (où, quand, risques), panier, '
+              'contexte mondial et alertes.',
               style: TextStyle(fontSize: 13.5, color: AppColors.body),
             ),
             if (widget.onRequestPro != null) ...[
@@ -459,7 +508,6 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
     }
     final vol = _asMap(b['volatility']);
     final range = _asMap(b['range_12m']);
-    final seas = _asMap(b['seasonality']);
     return [
       _sectionTitle('Fiche produit · ${b['label_fr']} (${b['as_of']})'),
       FDCard(
@@ -493,11 +541,6 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
               'Position dans l’historique',
               '${b['percentile_vs_history']} %',
             ),
-            if (seas['status'] == 'ok') ...[
-              _row('Mois les moins chers', '${seas['buy_months']}'),
-              _row('Mois les plus chers', '${seas['sell_months']}'),
-              _note('Saisonnalité ${seas['label']}.'),
-            ],
             const SizedBox(height: 8),
             _bullets(b['limits'] is List ? b['limits'] as List : const []),
           ],
@@ -509,8 +552,6 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
   List<Widget> _proSections() {
     return [
       ..._entrySection(),
-      ..._compareSection(),
-      ..._pulseSection(),
       ..._basketSection(),
       ..._worldSection(),
       ..._alertsSection(),
@@ -521,7 +562,9 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
     final e = _entry;
     if (e == null || e['status'] != 'ok') return const [];
     final where = _asMap(e['where']);
-    final storage = _asMap(e['storage_window']);
+    final when = _asMap(e['when']);
+    final spread = _asMap(where['spread']);
+    final arbitrage = _asList(e['arbitrage']);
     return [
       _sectionTitle('Brief d’entrée marché'),
       FDCard(
@@ -534,7 +577,9 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
             ),
             for (final m in _asList(where['cheapest']))
               _row(
-                  '${m['market']} (${m['province']})', _xaf(m['price_xaf_kg'])),
+                '${m['market']} (${m['province']})',
+                _xaf(m['price_xaf_kg']),
+              ),
             const SizedBox(height: 10),
             const Text(
               'Où le prix est le plus haut',
@@ -542,19 +587,44 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
             ),
             for (final m in _asList(where['dearest']))
               _row(
-                  '${m['market']} (${m['province']})', _xaf(m['price_xaf_kg'])),
-            if (storage['status'] == 'ok') ...[
+                '${m['market']} (${m['province']})',
+                _xaf(m['price_xaf_kg']),
+              ),
+            if (spread.isNotEmpty) ...[
+              _row('Écart brut entre marchés', _pct(spread['gross_gap_pct'])),
+              _note('${spread['note']}'),
+            ],
+            const SizedBox(height: 10),
+            const Text(
+              'Quand (étude saisonnière)',
+              style: TextStyle(fontWeight: FontWeight.w700),
+            ),
+            if (when['status'] == 'ok') ...[
+              _row('Mois moins chers', '${(when['buy_months'] as List).join(', ')}'),
+              _row('Mois plus chers', '${(when['sell_months'] as List).join(', ')}'),
+              if (when['reliable'] != true)
+                _note('Moins de 3 années observées : une tendance, pas une règle.'),
+              if (when['backtest'] is Map)
+                _note(
+                  'Sur ${_asMap(when['backtest'])['n_years']} ans, '
+                  '${_asMap(when['backtest'])['hit_rate_pct']} % des cycles '
+                  'ont été gagnants (brut, avant coûts).',
+                ),
+              _note('${when['details']}'),
+            ] else
+              _note('${when['message']}'),
+            if (arbitrage.isNotEmpty) ...[
               const SizedBox(height: 10),
               const Text(
-                'Fenêtre de stockage',
+                'Écarts entre provinces (prévus, bruts)',
                 style: TextStyle(fontWeight: FontWeight.w700),
               ),
-              _row(
-                'Acheter en ${storage['buy_month']}, '
-                'vendre en ${storage['sell_month']}',
-                _pct(storage['gross_gain_pct']),
-              ),
-              _note('${storage['note']}'),
+              for (final a in arbitrage)
+                _row(
+                  '${a['origin_province']} → ${a['dest_province']}',
+                  '${_pct(a['spread_pct'])}',
+                ),
+              _note('Écart brut hors transport et pertes : voir Marché PRO pour la marge nette.'),
             ],
             const SizedBox(height: 10),
             const Text(
@@ -572,60 +642,6 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
                   ? e['questions_before_committing'] as List
                   : const [],
             ),
-          ],
-        ),
-      ),
-    ];
-  }
-
-  List<Widget> _compareSection() {
-    final c = _compare;
-    if (c == null || c['status'] != 'ok') return const [];
-    final markets = _asList(c['markets']);
-    final spread = _asMap(c['spread']);
-    return [
-      _sectionTitle('Comparateur de marchés'),
-      FDCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _row('Médiane nationale', _xaf(c['national_median_xaf_kg'])),
-            if (spread.isNotEmpty) ...[
-              _row('Écart brut entre marchés', _pct(spread['gross_gap_pct'])),
-              _note('${spread['note']}'),
-            ],
-            const SizedBox(height: 8),
-            for (final m in markets.take(15))
-              _row(
-                '${m['market']} (${m['province']})',
-                '${_xaf(m['price_xaf_kg'])}  ${_pct(m['gap_vs_median_pct'])}',
-              ),
-          ],
-        ),
-      ),
-    ];
-  }
-
-  List<Widget> _pulseSection() {
-    final p = _pulse;
-    if (p == null || p['status'] != 'ok') return const [];
-    final summary = _asMap(p['summary']);
-    return [
-      _sectionTitle('Pouls du marché'),
-      FDCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _note(
-              '${summary['rising']} en hausse · ${summary['falling']} en '
-              'baisse · ${summary['stable']} stables',
-            ),
-            const SizedBox(height: 6),
-            for (final i in _asList(p['items']))
-              _row(
-                '${i['label_fr']} · ${i['volatility_label']}',
-                '${_pct(i['mom_pct'])} / mois',
-              ),
           ],
         ),
       ),
@@ -700,12 +716,16 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
     final a = _alerts;
     final rules = a == null ? <Map<String, dynamic>>[] : _asList(a['rules']);
     return [
-      _sectionTitle('Mes alertes'),
+      _sectionTitle('Alertes personnalisées · prix observés'),
       FDCard(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (rules.isEmpty) _note('Aucune alerte pour le moment.'),
+            _note(
+              'Ces règles sont évaluées sur les prix observés dans l’historique : seuil, variation, écart à la médiane ou nouvelle donnée. Elles ne surveillent pas le prix prévisionnel.',
+            ),
+            if (rules.isEmpty)
+              _note('Aucune alerte personnalisée pour le moment.'),
             for (final r in rules) _alertRow(r),
             const Divider(height: 24),
             _alertForm(),
@@ -768,7 +788,7 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text(
-          'Nouvelle alerte sur ce produit',
+          'Nouvelle règle sur les prix observés',
           style: TextStyle(fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 8),

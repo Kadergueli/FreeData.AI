@@ -137,8 +137,10 @@ def test_endpoints_gate_pro_and_keep_brief_public(tmp_path):
     assert e.value.status_code in (401, 402, 403, 503)
     # les doublons retirés ne doivent plus être exposés
     paths = {r.path for r in server.app.routes}
-    for gone in ("/api/v1/market-intel/pulse", "/api/v1/market-intel/alerts", "/api/v1/market-intel/compare/{product_id}"):
+    for gone in ("/api/v1/market-intel/pulse", "/api/v1/market-intel/compare/{product_id}"):
         assert gone not in paths
+    # les alertes sont conservées : le centre d'alertes unifié les utilise
+    assert "/api/v1/market-intel/alerts" in paths and "/api/v1/market-intel/alerts/{rule_id}/ack" in paths
 
 
 def test_analytics_trends_filled_from_panel_when_state_has_no_history():
@@ -249,3 +251,60 @@ def test_status_reports_loading_error_without_secrets():
         server._intel_history_or_503(pd.DataFrame())
     assert e.value.status_code == 503 and "401" in e.value.detail and "SECRET" not in e.value.detail
     md.clear_cache()
+
+
+def test_maize_fews_indicators_are_exposed_as_separate_products():
+    rows = []
+    for product, value in [("Maize (Corn)", 310.0), ("Maize Grain (White)", 470.0)]:
+        for prov, market in MARKETS:
+            rows.append({
+                "source": "FEWS NET", "province": prov, "market_name": market,
+                "commodity_std": product, "year_month": pd.Period("2025-01", freq="M"),
+                "value": value, "is_flagged_outlier": 0,
+            })
+    df = pd.DataFrame(rows)
+
+    corn = mi.product_brief(df, "maize_corn")
+    grain = mi.product_brief(df, "maize_grain_white")
+
+    assert corn["status"] == "ok" and grain["status"] == "ok"
+    assert corn["national_median_xaf_kg"] == 310.0
+    assert grain["national_median_xaf_kg"] == 470.0
+    assert corn["product_id"] != grain["product_id"]
+    assert mi.PRODUCTS["maize_corn"]["world"] is None
+    assert mi.PRODUCTS["maize_grain_white"]["world"] is None
+
+
+def test_market_intel_prefers_source_with_more_records_for_same_market_month():
+    rows = []
+    for value in [200.0, 202.0, 204.0]:
+        rows.append({
+            "source": "WFP", "province": "Salamat", "market_name": "Am Timan",
+            "commodity_std": "Millet", "year_month": pd.Period("2025-01", freq="M"),
+            "value": value,
+        })
+    rows.append({
+        "source": "FEWS NET", "province": "Salamat", "market_name": "Am Timan",
+        "commodity_std": "Millet", "year_month": pd.Period("2025-01", freq="M"),
+        "value": 500.0,
+    })
+
+    frame = mi._product_frame(pd.DataFrame(rows), "millet")
+
+    assert len(frame) == 1
+    assert frame.iloc[0]["value"] == pytest.approx(202.0)
+
+
+def test_market_intel_keeps_both_sources_when_record_counts_tie():
+    rows = []
+    for source, value in [("WFP", 200.0), ("FEWS NET", 300.0)]:
+        rows.append({
+            "source": source, "province": "Salamat", "market_name": "Am Timan",
+            "commodity_std": "Millet", "year_month": pd.Period("2025-01", freq="M"),
+            "value": value,
+        })
+
+    frame = mi._product_frame(pd.DataFrame(rows), "millet")
+
+    assert len(frame) == 1
+    assert frame.iloc[0]["value"] == pytest.approx(250.0)

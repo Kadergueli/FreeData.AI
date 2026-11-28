@@ -119,18 +119,74 @@ class _FarmOperatingAccountScreenState
   double _num(TextEditingController c, [double fallback = 0]) =>
       double.tryParse(c.text.trim().replaceAll(',', '.')) ?? fallback;
 
+  String? _validateNumericField(
+    TextEditingController controller,
+    String label, {
+    bool required = true,
+    double min = 0,
+    double max = 1000000000000,
+    bool exclusiveMin = false,
+  }) {
+    final raw = controller.text.trim();
+    if (raw.isEmpty) {
+      return required ? 'Renseignez le champ « $label ».' : null;
+    }
+    final value = double.tryParse(raw.replaceAll(',', '.'));
+    if (value == null || !value.isFinite) {
+      return 'La valeur du champ « $label » doit être un nombre fini.';
+    }
+    if (exclusiveMin ? value <= min : value < min) {
+      return 'La valeur du champ « $label » est trop faible.';
+    }
+    if (value > max) {
+      return 'La valeur du champ « $label » dépasse la limite autorisée.';
+    }
+    return null;
+  }
+
   Future<void> _compute() async {
-    final area = _num(_areaCtrl, 0);
-    if (area <= 0) {
-      setState(() => _error = 'Saisissez une superficie supérieure à 0 ha.');
+    final validationErrors = <String?>[
+      _validateNumericField(_areaCtrl, 'Superficie (ha)',
+          min: 0, max: 100000, exclusiveMin: true),
+      _validateNumericField(_yieldCtrl, 'Rendement cible (kg/ha)',
+          required: false, min: 0, max: 100000, exclusiveMin: true),
+      _validateNumericField(_discCtrl, 'Décote bord-champ (%)',
+          min: 0, max: 100),
+      _validateNumericField(_seedCtrl, 'Semences / ha (FCFA)'),
+      _validateNumericField(_fertCtrl, 'Engrais & phyto / ha (FCFA)'),
+      _validateNumericField(_laborCtrl, 'Main-d’œuvre / ha (FCFA)'),
+      _validateNumericField(_prepCtrl, 'Labour & irrigation / ha (FCFA)'),
+      _validateNumericField(_harvestCtrl, 'Récolte & sacs / ha (FCFA)'),
+      _validateNumericField(_otherCtrl, 'Autres charges / ha (FCFA)'),
+      _validateNumericField(_capexCtrl, 'CAPEX initial total (FCFA)'),
+      _validateNumericField(_loanCtrl, 'Montant prêt demandé (FCFA)'),
+      _validateNumericField(_rateCtrl, 'Taux intérêt (%)', max: 100),
+    ];
+    String? validationError;
+    for (final error in validationErrors) {
+      if (error != null) {
+        validationError = error;
+        break;
+      }
+    }
+    if (validationError != null) {
+      setState(() {
+        _error = validationError;
+        _result = null;
+      });
       return;
     }
+
+    final area = _num(_areaCtrl);
     setState(() {
       _loading = true;
       _error = null;
+      _result = null;
     });
     try {
-      final yRaw = double.tryParse(_yieldCtrl.text.trim().replaceAll(',', '.'));
+      final yRaw = _yieldCtrl.text.trim().isEmpty
+          ? null
+          : double.parse(_yieldCtrl.text.trim().replaceAll(',', '.'));
       final res = await widget.apiService.computeFarmOperatingAccount(
         province: _province,
         cropId: _cropId,
@@ -188,7 +244,7 @@ class _FarmOperatingAccountScreenState
       'OPEX total : ${result['opex_total_xaf'] ?? 'N/D'} XAF.',
       'CAPEX initial saisi : ${result['capex_total_xaf'] ?? 'N/D'} XAF.',
       'Investissement total : ${result['total_investment_xaf'] ?? 'N/D'} XAF.',
-      'Prêt demandé : ${_num(_loanCtrl)} XAF ; taux saisi : ${_num(_rateCtrl, 12)} %. ',
+      'Prêt demandé (accord non vérifié) : ${_num(_loanCtrl)} XAF ; taux saisi : ${_num(_rateCtrl, 12)} %. ',
       'Seuil de rentabilité OPEX : ${result['breakeven_price_opex_xaf_kg'] ?? 'N/D'} XAF/kg.',
       'Rendement au point mort : ${result['breakeven_yield_kg_ha'] ?? 'N/D'} kg/ha.',
       'Scénarios calculés :',
@@ -200,8 +256,10 @@ class _FarmOperatingAccountScreenState
         ? <String>[
             'Prépare un business plan agricole et un dossier de financement pour cette exploitation.',
             commonContext,
-            if ((_num(_capexCtrl) <= 0) && (_num(_loanCtrl) <= 0))
-              'Le capital initial et le financement ne sont pas renseignés : demande le capital réellement disponible et les besoins de financement avant toute projection financière.',
+            'Le CAPEX saisi et le montant de prêt demandé ne prouvent ni le capital propre réellement disponible ni l’accord du prêteur. Avant toute projection financière ou conclusion de financement, demande de confirmer le capital initial et les fonds propres réellement mobilisables, le statut du prêt (accordé ou simplement demandé), sa durée, sa fréquence et son échéancier de remboursement, ainsi que les devis CAPEX. Ne présente jamais un prêt demandé comme un financement acquis.',
+            'Le DSCR ne doit pas être calculé ni présenté comme un ratio bancaire tant que la durée et l’échéancier du prêt ne sont pas confirmés.',
+            if ((result['opex_total_xaf'] as num? ?? 0) <= 0)
+              'Aucune charge OPEX n’a été renseignée : bloque toute conclusion de rentabilité opérationnelle et demande les coûts réels avant de finaliser le business plan.',
             'Utilise les résultats du compte d’exploitation comme données de départ, pas comme preuves indépendantes. '
                 'Distingue les coûts déclarés, les données de marché observées, les prévisions et les hypothèses.',
             'Ne fabrique aucun prix, rendement, coût, taux, calendrier ou source. Signale les informations manquantes et les risques agronomiques, commerciaux et financiers.',
@@ -209,7 +267,7 @@ class _FarmOperatingAccountScreenState
         : <String>[
             'Explique le compte d’exploitation agricole et la rentabilité de cette parcelle.',
             commonContext,
-            'Explique la différence entre chiffre d’affaires, OPEX, marge EBITDA, résultat net après CAPEX, ROI, DSCR et seuil de rentabilité.',
+            'Explique la différence entre chiffre d’affaires, OPEX, marge EBITDA, résultat net après CAPEX, ROI et seuil de rentabilité. Précise que le DSCR n’est pas calculé faute d’échéancier de remboursement.',
             'Analyse les écarts entre scénarios, les postes de coûts qui pèsent le plus et la sensibilité au prix bord-champ et au rendement.',
             'Ne modifie pas les chiffres du simulateur. Sépare clairement les valeurs saisies, les références de marché, les prévisions et les limites de calcul.',
           ].join('\n');
@@ -532,16 +590,18 @@ class _FarmOperatingAccountScreenState
                                     ),
                                   ),
                                   Text(
-                                    'Net : ${_fmtXaf(sc['net_profit_after_capex_xaf'])}',
+                                    '${opexTotal > 0 ? 'Net' : 'Net indicatif (OPEX incomplet)'} : ${_fmtXaf(sc['net_profit_after_capex_xaf'])}',
                                     style: TextStyle(
                                       fontSize: 12.5,
                                       fontWeight: FontWeight.w800,
-                                      color: (sc['net_profit_after_capex_xaf']
-                                                      as num? ??
-                                                  0) >=
-                                              0
-                                          ? AppColors.greenDark
-                                          : AppColors.danger,
+                                      color: opexTotal <= 0
+                                          ? AppColors.muted
+                                          : ((sc['net_profit_after_capex_xaf']
+                                                          as num? ??
+                                                      0) >=
+                                                  0
+                                              ? AppColors.greenDark
+                                              : AppColors.danger),
                                     ),
                                   ),
                                 ],
@@ -610,7 +670,7 @@ class _FarmOperatingAccountScreenState
                                   '• Production : ${res['production_kg']} kg (${res['yield_kg_ha']} kg/ha)\n'
                                   '• OPEX Total : ${_fmtXaf(res['opex_total_xaf'])} | CAPEX : ${_fmtXaf(res['capex_total_xaf'])}\n'
                                   '• Point Mort OPEX : ${res['breakeven_price_opex_xaf_kg'] ?? '—'} F/kg\n'
-                                  '• Scénario Central ML : CA ${_fmtXaf(cScen['gross_revenue_xaf'])} | Net ${_fmtXaf(cScen['net_profit_after_capex_xaf'])} (ROI ${cScen['roi_on_opex_pct'] ?? '—'}%)';
+                                  '• Scénario Central ML : CA ${_fmtXaf(cScen['gross_revenue_xaf'])} | ${opexTotal > 0 ? 'Net' : 'Net indicatif (OPEX incomplet)'} ${_fmtXaf(cScen['net_profit_after_capex_xaf'])} (ROI ${cScen['roi_on_opex_pct'] ?? '—'}%)';
                               await Clipboard.setData(
                                   ClipboardData(text: summary));
                               if (!context.mounted) return;

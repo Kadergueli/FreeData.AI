@@ -1033,14 +1033,6 @@ class ApiService {
     return _marketIntelGet('entry-brief/$id', 'Brief d’entrée indisponible');
   }
 
-  Future<Map<String, dynamic>> getMarketIntelCompare(String id) {
-    return _marketIntelGet('compare/$id', 'Comparateur indisponible');
-  }
-
-  Future<Map<String, dynamic>> getMarketIntelPulse() {
-    return _marketIntelGet('pulse', 'Pouls du marché indisponible');
-  }
-
   Future<Map<String, dynamic>> getMarketIntelWorld(String id) {
     return _marketIntelGet(
       'world-context?product_id=$id',
@@ -2633,6 +2625,7 @@ class ApiService {
     String? mimeType,
     String? projectId,
     int chunkOffset = 0,
+    String? docId,
   }) async {
     final uri = Uri.parse('$baseUrl/api/v1/documents/upload');
     final resp = await _client
@@ -2647,6 +2640,8 @@ class ApiService {
             if (projectId != null && projectId.trim().isNotEmpty)
               'project_id': projectId.trim(),
             if (chunkOffset > 0) 'chunk_offset': chunkOffset,
+            if (docId != null && docId.trim().isNotEmpty)
+              'doc_id': docId.trim(),
           }),
         )
         .timeout(const Duration(seconds: 120));
