@@ -855,7 +855,7 @@ class UserDocumentStore:
                 "editeur": "Espace personnel",
                 "title": f"{fname} (Document privé)",
                 "source": "Espace personnel",
-                "page": int(d["page_number"]) if d.get("page_number") is not None else None,
+                **({"page": int(d["page_number"])} if d.get("page_number") is not None else {}),
                 "content": excerpt,
                 "compressed_excerpt": excerpt,
                 "similarity": round(min(0.99, float(score)), 4),
