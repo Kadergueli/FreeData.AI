@@ -91,6 +91,7 @@ def test_long_document_reports_partial_indexing_and_supports_progressive_offset(
         mime_type="text/plain",
         max_chunks=100,
         chunk_offset=res1["next_offset"],
+        doc_id=res1["doc_id"],
     )
     assert res2["truncated"] is False
     assert res2["indexing_status"] == "complete"
