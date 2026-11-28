@@ -130,6 +130,18 @@ def main() -> int:
     )
     market_groups.sort(key=lambda x: x["gain_vs_current_ma3"])
 
+    # A market series is "best" only if it beats BOTH reference baselines.
+    # Keep the unfiltered ranked list for transparency; do not label a series
+    # best merely because it beats MA3 while losing to the naive baseline.
+    eligible_best_market_groups = [
+        row for row in market_groups
+        if row["gain_vs_current_ma3"] > 0 and row["gain_vs_naive"] > 0
+    ]
+    eligible_best_market_groups.sort(
+        key=lambda x: (x["gain_vs_current_ma3"], x["gain_vs_naive"]),
+        reverse=True,
+    )
+
     model_abs = wide["abs_err_model"]
     overall = {
         "n": int(len(wide)),
@@ -162,7 +174,8 @@ def main() -> int:
         "worst_product_origin_groups": product_origin[:20],
         "worst_province_origin_groups": province_origin[:20],
         "worst_market_series": market_groups[:25],
-        "best_market_series": list(reversed(market_groups[-10:])),
+        "best_market_series_beats_ma3_and_naive": eligible_best_market_groups[:15],
+        "market_series_ranked_by_gain_vs_ma3": market_groups[-15:][::-1],
         "interpretation": {
             "gain_vs_current_ma3_positive": "FreeData a une MAE plus faible que MA3.",
             "gain_vs_naive_positive": "FreeData a une MAE plus faible que le prix naïf du dernier mois.",
