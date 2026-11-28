@@ -244,7 +244,7 @@ class _FarmOperatingAccountScreenState
       'OPEX total : ${result['opex_total_xaf'] ?? 'N/D'} XAF.',
       'CAPEX initial saisi : ${result['capex_total_xaf'] ?? 'N/D'} XAF.',
       'Investissement total : ${result['total_investment_xaf'] ?? 'N/D'} XAF.',
-      'Prêt demandé : ${_num(_loanCtrl)} XAF ; taux saisi : ${_num(_rateCtrl, 12)} %. ',
+      'Prêt demandé (accord non vérifié) : ${_num(_loanCtrl)} XAF ; taux saisi : ${_num(_rateCtrl, 12)} %. ',
       'Seuil de rentabilité OPEX : ${result['breakeven_price_opex_xaf_kg'] ?? 'N/D'} XAF/kg.',
       'Rendement au point mort : ${result['breakeven_yield_kg_ha'] ?? 'N/D'} kg/ha.',
       'Scénarios calculés :',
@@ -256,8 +256,10 @@ class _FarmOperatingAccountScreenState
         ? <String>[
             'Prépare un business plan agricole et un dossier de financement pour cette exploitation.',
             commonContext,
-            if ((_num(_capexCtrl) <= 0) && (_num(_loanCtrl) <= 0))
-              'Le capital initial et le financement ne sont pas renseignés : demande le capital réellement disponible et les besoins de financement avant toute projection financière.',
+            'Le CAPEX saisi et le montant de prêt demandé ne prouvent ni le capital propre réellement disponible ni l’accord du prêteur. Avant toute projection financière ou conclusion de financement, demande de confirmer le capital propre mobilisable, le statut du prêt (accordé ou simplement demandé), sa durée, sa fréquence et son échéancier de remboursement, ainsi que les devis CAPEX. Ne présente jamais un prêt demandé comme un financement acquis.',
+            'Le DSCR ne doit pas être calculé ni présenté comme un ratio bancaire tant que la durée et l’échéancier du prêt ne sont pas confirmés.',
+            if ((result['opex_total_xaf'] as num? ?? 0) <= 0)
+              'Aucune charge OPEX n’a été renseignée : bloque toute conclusion de rentabilité opérationnelle et demande les coûts réels avant de finaliser le business plan.',
             'Utilise les résultats du compte d’exploitation comme données de départ, pas comme preuves indépendantes. '
                 'Distingue les coûts déclarés, les données de marché observées, les prévisions et les hypothèses.',
             'Ne fabrique aucun prix, rendement, coût, taux, calendrier ou source. Signale les informations manquantes et les risques agronomiques, commerciaux et financiers.',
@@ -265,7 +267,7 @@ class _FarmOperatingAccountScreenState
         : <String>[
             'Explique le compte d’exploitation agricole et la rentabilité de cette parcelle.',
             commonContext,
-            'Explique la différence entre chiffre d’affaires, OPEX, marge EBITDA, résultat net après CAPEX, ROI, DSCR et seuil de rentabilité.',
+            'Explique la différence entre chiffre d’affaires, OPEX, marge EBITDA, résultat net après CAPEX, ROI et seuil de rentabilité. Précise que le DSCR n’est pas calculé faute d’échéancier de remboursement.',
             'Analyse les écarts entre scénarios, les postes de coûts qui pèsent le plus et la sensibilité au prix bord-champ et au rendement.',
             'Ne modifie pas les chiffres du simulateur. Sépare clairement les valeurs saisies, les références de marché, les prévisions et les limites de calcul.',
           ].join('\n');
