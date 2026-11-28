@@ -590,16 +590,18 @@ class _FarmOperatingAccountScreenState
                                     ),
                                   ),
                                   Text(
-                                    'Net : ${_fmtXaf(sc['net_profit_after_capex_xaf'])}',
+                                    '${opexTotal > 0 ? 'Net' : 'Net indicatif (OPEX incomplet)'} : ${_fmtXaf(sc['net_profit_after_capex_xaf'])}',
                                     style: TextStyle(
                                       fontSize: 12.5,
                                       fontWeight: FontWeight.w800,
-                                      color: (sc['net_profit_after_capex_xaf']
-                                                      as num? ??
-                                                  0) >=
-                                              0
-                                          ? AppColors.greenDark
-                                          : AppColors.danger,
+                                      color: opexTotal <= 0
+                                          ? AppColors.muted
+                                          : ((sc['net_profit_after_capex_xaf']
+                                                          as num? ??
+                                                      0) >=
+                                                  0
+                                              ? AppColors.greenDark
+                                              : AppColors.danger),
                                     ),
                                   ),
                                 ],
@@ -668,7 +670,7 @@ class _FarmOperatingAccountScreenState
                                   '• Production : ${res['production_kg']} kg (${res['yield_kg_ha']} kg/ha)\n'
                                   '• OPEX Total : ${_fmtXaf(res['opex_total_xaf'])} | CAPEX : ${_fmtXaf(res['capex_total_xaf'])}\n'
                                   '• Point Mort OPEX : ${res['breakeven_price_opex_xaf_kg'] ?? '—'} F/kg\n'
-                                  '• Scénario Central ML : CA ${_fmtXaf(cScen['gross_revenue_xaf'])} | Net ${_fmtXaf(cScen['net_profit_after_capex_xaf'])} (ROI ${cScen['roi_on_opex_pct'] ?? '—'}%)';
+                                  '• Scénario Central ML : CA ${_fmtXaf(cScen['gross_revenue_xaf'])} | ${opexTotal > 0 ? 'Net' : 'Net indicatif (OPEX incomplet)'} ${_fmtXaf(cScen['net_profit_after_capex_xaf'])} (ROI ${cScen['roi_on_opex_pct'] ?? '—'}%)';
                               await Clipboard.setData(
                                   ClipboardData(text: summary));
                               if (!context.mounted) return;
