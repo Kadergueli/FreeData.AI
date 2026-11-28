@@ -21,7 +21,7 @@ def _row(row_id: int, month: str, market: str, value: float) -> dict:
 
 def test_detects_synchronized_increase_across_markets():
     rows = []
-    for index in range(5):
+    for index in range(20):
         market = f"Market {index}"
         rows.append(_row(index + 1, "2026-03", market, 100))
         rows.append(_row(index + 6, "2026-04", market, 160))
@@ -32,8 +32,10 @@ def test_detects_synchronized_increase_across_markets():
     assert len(report["possible_synchronized_breaks"]) == 1
     event = report["possible_synchronized_breaks"][0]
     assert event["month"] == "2026-04"
-    assert event["matched_markets"] == 5
-    assert event["markets_up_50pct"] == 5
+    assert event["matched_markets"] == 20
+    assert event["markets_up_50pct"] == 20
+    assert len(report["row_level_market_tracks"]) == 40
+    assert {row["month"] for row in report["row_level_market_tracks"]} == {"2026-03", "2026-04"}
 
 
 def test_does_not_flag_when_market_breadth_is_below_threshold():
@@ -42,7 +44,7 @@ def test_does_not_flag_when_market_breadth_is_below_threshold():
         market = f"Market {index}"
         rows.append(_row(index + 1, "2026-03", market, 100))
         rows.append(
-            _row(index + 6, "2026-04", market, 160 if index < 3 else 100)
+            _row(index + 6, "2026-04", market, 160 if index < 12 else 100)
         )
 
     report = build_report(pd.DataFrame(rows))
