@@ -1317,7 +1317,7 @@ def market_data_freshness_endpoint(
     if df.empty:
         return {"count": 0, "summary": {}, "items": []}
 
-    summary = df["freshness_status"].value_counts(dropna=False).to_dict()
+    summary = {str(key): int(value) for key, value in df["freshness_status"].value_counts(dropna=False).items()}
     for col, value in (
         ("commodity_std", commodity), ("province", province),
         ("market_name", market), ("source", source),
