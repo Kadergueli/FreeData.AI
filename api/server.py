@@ -4788,6 +4788,7 @@ class DocumentValidateRequest(BaseModel):
     mime_type: Optional[str] = Field(None, max_length=100)
     project_id: Optional[str] = Field(None, max_length=80)
     chunk_offset: int = Field(0, ge=0, le=5000)
+    doc_id: Optional[str] = Field(None, min_length=1, max_length=40)
 
 
 @app.post("/api/v1/documents/validate", dependencies=[Depends(_data_rate_limit_dependency)])
@@ -4860,6 +4861,7 @@ def upload_user_document_endpoint(
             max_bytes=max_bytes,
             max_docs=max_docs,
             chunk_offset=payload.chunk_offset,
+            doc_id=payload.doc_id,
         )
     except OverflowError as exc:
         raise HTTPException(status_code=429, detail=str(exc)) from exc

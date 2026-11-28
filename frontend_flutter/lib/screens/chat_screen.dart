@@ -254,6 +254,7 @@ class _ChatScreenState extends State<ChatScreen> {
   Future<void> _uploadPickedFileWithProgressiveIndexing(
     PickedDocumentFile picked, {
     required int chunkOffset,
+    String? docId,
   }) async {
     final uploaded = await widget.apiService.uploadUserDocument(
       filename: picked.name,
@@ -261,6 +262,7 @@ class _ChatScreenState extends State<ChatScreen> {
       mimeType: picked.mimeType,
       projectId: _activeProjectId(),
       chunkOffset: chunkOffset,
+      docId: docId,
     );
     await _loadUserDocuments();
     if (!mounted) return;
@@ -291,6 +293,7 @@ class _ChatScreenState extends State<ChatScreen> {
                     _uploadPickedFileWithProgressiveIndexing(
                       picked,
                       chunkOffset: nextOffset,
+                      docId: uploaded['doc_id']?.toString(),
                     ).catchError((_) {});
                   },
                 )
