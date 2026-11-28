@@ -70,7 +70,7 @@ def compare_period(label: str, data: pd.DataFrame, n_origins: int) -> dict:
         model_fn=partial(run_forecasting_pipeline, use_temporal_features=True),
     )
     result = paired_metrics(baseline, temporal)
-    print(f"\\n=== {label} ===")
+    print(f"\n=== {label} ===")
     print(f"Comparaisons communes : {result['n']}")
     print(f"MAE modèle actuel     : {result['base_mae']:.2f} XAF/kg")
     print(f"MAE candidat temporel : {result['candidate_mae']:.2f} XAF/kg")
@@ -99,7 +99,7 @@ def main() -> None:
     dev = compare_period("DÉVELOPPEMENT — 4 ORIGINES", development, 4)
     holdout = compare_period("VALIDATION INDÉPENDANTE — 2 ORIGINES", prices, 2)
 
-    print("\\n=== DÉCISION ===")
+    print("\n=== DÉCISION ===")
     if holdout["ci_low"] > 0:
         print("Candidat à retenir pour une revue approfondie ; pas de déploiement automatique.")
     elif holdout["ci_high"] < 0:
