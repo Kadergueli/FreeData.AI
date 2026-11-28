@@ -253,6 +253,19 @@ def chunk_document_text_with_meta(
     }
 
 
+def _page_number_for_chunk(text: str, chunk_index: int, *, chunk_size: int = 1000, overlap: int = 180) -> Optional[int]:
+    """Return the actual PDF page marker for a chunk, or None if provenance is unavailable."""
+    cleaned = " ".join((text or "").split())
+    start = max(0, int(chunk_index)) * max(1, chunk_size - overlap)
+    markers = list(re.finditer(r"\[Page\s+(\d+)\]", cleaned, flags=re.IGNORECASE))
+    page = None
+    for marker in markers:
+        if marker.start() > start:
+            break
+        page = int(marker.group(1))
+    return page
+
+
 def chunk_document_text(text: str, *, chunk_size: int = 1000, overlap: int = 180, max_chunks: int = 80) -> list[str]:
     """Splits document text into overlapping chunks capped at `max_chunks` to control token/embedding costs."""
     return chunk_document_text_with_meta(
@@ -377,6 +390,7 @@ class UserDocumentStore:
                     chunk_index INTEGER NOT NULL,
                     content TEXT NOT NULL,
                     jina_embedding_json TEXT,
+                    page_number INTEGER,
                     created_at TEXT NOT NULL
                 );
                 CREATE INDEX IF NOT EXISTS idx_user_doc_chunks_owner
@@ -392,6 +406,7 @@ class UserDocumentStore:
                 f"ALTER TABLE user_documents {alter_kw} indexing_status TEXT NOT NULL DEFAULT 'complete'",
                 f"ALTER TABLE user_documents {alter_kw} content_hash TEXT",
                 f"ALTER TABLE user_document_chunks {alter_kw} project_id TEXT",
+                f"ALTER TABLE user_document_chunks {alter_kw} page_number INTEGER",
                 "CREATE INDEX IF NOT EXISTS idx_user_documents_owner_project ON user_documents(owner_id, project_id, created_at DESC)",
                 "CREATE INDEX IF NOT EXISTS idx_user_doc_chunks_owner_project ON user_document_chunks(owner_id, project_id)",
             )):
@@ -421,6 +436,7 @@ class UserDocumentStore:
         max_docs: int = 10,
         max_chunks: int = 40,
         chunk_offset: int = 0,
+        doc_id: Optional[str] = None,
     ) -> dict[str, Any]:
         """Validates, extracts text, checks duplicates, indexes chunks via Jina (or local fallback),
         and persists under `owner_id` (and optional `project_id`) with explicit truncation metadata.
@@ -462,6 +478,11 @@ class UserDocumentStore:
                         ),
                     }
 
+        if chunk_offset > 0 and not doc_id:
+            raise ValueError("Identifiant du document requis pour poursuivre son indexation.")
+        if chunk_offset == 0 and doc_id:
+            raise ValueError("Un nouvel upload ne doit pas fournir d'identifiant de reprise.")
+
         existing = self.list_documents(owner_id)
         if chunk_offset == 0 and len(existing) >= max_docs:
             raise OverflowError(
@@ -480,6 +501,29 @@ class UserDocumentStore:
         if not text_chunks:
             raise ValueError("Aucun segment de texte exploitable n'a pu être extrait.")
 
+        resumed_doc = None
+        if chunk_offset > 0:
+            with self._connect() as conn:
+                resumed = conn.execute(
+                    "SELECT * FROM user_documents WHERE doc_id = ? AND owner_id = ? AND content_hash = ?",
+                    (doc_id, owner_id, content_hash),
+                ).fetchone()
+                if not resumed:
+                    raise ValueError("Document de reprise introuvable ou non autorisé.")
+                resumed_doc = dict(resumed)
+                if (resumed_doc.get("project_id") or None) != clean_project_id:
+                    raise ValueError("Le document de reprise ne correspond pas à cet espace projet.")
+                if resumed_doc.get("filename") != validation["filename"]:
+                    raise ValueError("Le nom du fichier ne correspond pas au document initial.")
+                if resumed_doc.get("indexing_status") != "partial":
+                    raise ValueError("Ce document n'attend aucune reprise d'indexation.")
+                indexed = conn.execute(
+                    "SELECT COUNT(*) AS n FROM user_document_chunks WHERE owner_id = ? AND doc_id = ?",
+                    (owner_id, doc_id),
+                ).fetchone()
+                if int(indexed["n"] or 0) != int(chunk_offset):
+                    raise ValueError("Offset de reprise invalide : reprenez à partir du dernier segment confirmé.")
+
         jina_vecs = compute_jina_embeddings(text_chunks)
         emb_provider = "jina-embeddings-v3" if jina_vecs is not None else "local_hybrid_bm25"
         indexing_status = "partial" if chunk_meta["truncated"] else "complete"
@@ -491,38 +535,45 @@ class UserDocumentStore:
             else None
         )
 
-        doc_id = f"DOC-{uuid.uuid4().hex[:12].upper()}"
+        if chunk_offset == 0:
+            doc_id = f"DOC-{uuid.uuid4().hex[:12].upper()}"
+        else:
+            doc_id = str(doc_id)
         now = _utc_now_iso()
 
         with self._connect() as conn:
-            conn.execute(
-                """
-                INSERT INTO user_documents (
-                    doc_id, owner_id, project_id, filename, extension, size_bytes,
-                    page_count, chunks_count, total_chunks, indexing_status, content_hash,
-                    embedding_provider, created_at
+            if chunk_offset == 0:
+                conn.execute(
+                    """
+                    INSERT INTO user_documents (
+                        doc_id, owner_id, project_id, filename, extension, size_bytes,
+                        page_count, chunks_count, total_chunks, indexing_status, content_hash,
+                        embedding_provider, created_at
+                    )
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        doc_id, owner_id, clean_project_id, validation["filename"],
+                        validation["extension"], validation["size_bytes"], page_count,
+                        len(text_chunks), int(chunk_meta["total_chunks"]), indexing_status,
+                        content_hash, emb_provider, now,
+                    ),
                 )
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                """,
-                (
-                    doc_id,
-                    owner_id,
-                    clean_project_id,
-                    validation["filename"],
-                    validation["extension"],
-                    validation["size_bytes"],
-                    page_count,
-                    len(text_chunks),
-                    int(chunk_meta["total_chunks"]),
-                    indexing_status,
-                    content_hash,
-                    emb_provider,
-                    now,
-                ),
-            )
+            else:
+                conn.execute(
+                    """
+                    UPDATE user_documents
+                    SET chunks_count = chunks_count + ?, indexing_status = ?,
+                        embedding_provider = ?, page_count = ?, total_chunks = ?
+                    WHERE doc_id = ? AND owner_id = ? AND content_hash = ?
+                    """,
+                    (len(text_chunks), indexing_status, emb_provider, page_count,
+                     int(chunk_meta["total_chunks"]), doc_id, owner_id, content_hash),
+                )
             for idx, piece in enumerate(text_chunks):
                 abs_idx = int(chunk_meta["chunk_offset"]) + idx
                 chunk_id = f"{doc_id}#{abs_idx}"
+                page_number = _page_number_for_chunk(text, abs_idx)
                 # Compress float precision to 4 decimals to prevent database bloat while preserving >99.9% cosine accuracy
                 vec_json = (
                     json.dumps([round(float(v), 4) for v in jina_vecs[idx]], separators=(",", ":"))
@@ -532,11 +583,12 @@ class UserDocumentStore:
                 conn.execute(
                     """
                     INSERT INTO user_document_chunks (
-                        chunk_id, doc_id, owner_id, project_id, chunk_index, content, jina_embedding_json, created_at
+                        chunk_id, doc_id, owner_id, project_id, chunk_index, content,
+                        jina_embedding_json, page_number, created_at
                     )
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
-                    (chunk_id, doc_id, owner_id, clean_project_id, abs_idx, piece, vec_json, now),
+                    (chunk_id, doc_id, owner_id, clean_project_id, abs_idx, piece, vec_json, page_number, now),
                 )
 
         return {
@@ -659,7 +711,7 @@ class UserDocumentStore:
                 if not doc_rows:
                     return []
                 chunk_rows = conn.execute(
-                    "SELECT chunk_id, doc_id, chunk_index, content, jina_embedding_json FROM user_document_chunks WHERE owner_id = ? AND project_id = ?",
+                    "SELECT chunk_id, doc_id, chunk_index, content, jina_embedding_json, page_number FROM user_document_chunks WHERE owner_id = ? AND project_id = ?",
                     (owner_id, clean_pid),
                 ).fetchall()
             else:
@@ -673,7 +725,7 @@ class UserDocumentStore:
                 if not doc_rows:
                     return []
                 chunk_rows = conn.execute(
-                    "SELECT chunk_id, doc_id, chunk_index, content, jina_embedding_json FROM user_document_chunks WHERE owner_id = ? AND (project_id IS NULL OR project_id = '')",
+                    "SELECT chunk_id, doc_id, chunk_index, content, jina_embedding_json, page_number FROM user_document_chunks WHERE owner_id = ? AND (project_id IS NULL OR project_id = '')",
                     (owner_id,),
                 ).fetchall()
 
@@ -764,7 +816,7 @@ class UserDocumentStore:
                 "editeur": "Espace personnel",
                 "title": f"{fname} (Document privé)",
                 "source": "Espace personnel",
-                "page": int(d["chunk_index"]) + 1,
+                "page": int(d["page_number"]) if d.get("page_number") is not None else None,
                 "content": excerpt,
                 "compressed_excerpt": excerpt,
                 "similarity": round(min(0.99, float(score)), 4),
