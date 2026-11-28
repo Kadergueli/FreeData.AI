@@ -23,10 +23,15 @@ def _conformal_q80(errs: np.ndarray) -> float:
     return float(np.sort(clean)[rank - 1])
 
 
-def run_forecasting_pipeline(kg_df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+def run_forecasting_pipeline(
+    kg_df: pd.DataFrame, *, use_temporal_features: bool = False
+) -> tuple[pd.DataFrame, pd.DataFrame]:
     """
     Construit la grille calendaire complète, entraîne le modèle hybride Mean-Reversion
     (65% Moyenne Mobile 3m + 35% Régression Log-Return) et génère les prévisions t+1.
+
+    `use_temporal_features=True` active un candidat expérimental (momentum 3m,
+    mois cyclique et choc normalisé) sans modifier le comportement par défaut.
     """
     min_ym, max_ym = kg_df["year_month"].min(), kg_df["year_month"].max()
     all_months = pd.period_range(min_ym, max_ym + 1, freq="M")
@@ -54,11 +59,18 @@ def run_forecasting_pipeline(kg_df: pd.DataFrame) -> tuple[pd.DataFrame, pd.Data
     panel["ret_2m"] = np.log(panel["lag_2"] / panel["lag_3"]).fillna(0.0)
     panel["log_ratio_roll3"] = np.log(panel["lag_1"] / panel["roll_mean_3"]).fillna(0.0)
     panel["rel_vol_3"] = (panel["roll_std_3"] / (panel["roll_mean_3"] + 1e-6)).fillna(0.0)
+    panel["ret_3m"] = np.log(panel["lag_1"] / grp.shift(4)).replace([np.inf, -np.inf], np.nan).fillna(0.0)
+    panel["shock_1m"] = (panel["ret_1m"] / panel["rel_vol_3"].clip(lower=0.01)).clip(-5.0, 5.0)
+    month_angle = 2.0 * np.pi * (panel["year_month"].map(lambda p: p.month) - 1) / 12.0
+    panel["month_sin"] = np.sin(month_angle)
+    panel["month_cos"] = np.cos(month_angle)
 
     train_full = panel[(panel["year_month"] <= max_ym) & panel["value"].notna() & panel["lag_1"].notna()].copy()
     y_train_logret = np.log(train_full["value"].values / train_full["lag_1"].values)
 
-    num_cols = ["ret_1m", "ret_2m", "log_ratio_roll3", "rel_vol_3"]
+    base_num_cols = ["ret_1m", "ret_2m", "log_ratio_roll3", "rel_vol_3"]
+    temporal_num_cols = ["ret_3m", "shock_1m", "month_sin", "month_cos"]
+    num_cols = base_num_cols + temporal_num_cols if use_temporal_features else base_num_cols
     cat_cols = ["source", "province", "commodity_std"]
     X_cat_df = pd.get_dummies(train_full[cat_cols], dtype=float)
     dummy_columns = X_cat_df.columns.tolist()
@@ -77,12 +89,21 @@ def run_forecasting_pipeline(kg_df: pd.DataFrame) -> tuple[pd.DataFrame, pd.Data
     latest["f_roll_mean_3"] = latest[["value", "lag_1", "lag_2"]].mean(axis=1)
     latest["f_roll_std_3"] = latest[["value", "lag_1", "lag_2"]].std(axis=1).fillna(0)
 
-    next_num = np.column_stack([
-        np.log(latest["value"] / latest["lag_1"]).fillna(0.0).values,
-        np.log(latest["lag_1"] / latest["lag_2"]).fillna(0.0).values,
-        np.log(latest["value"] / latest["f_roll_mean_3"]).fillna(0.0).values,
-        (latest["f_roll_std_3"] / (latest["f_roll_mean_3"] + 1e-6)).fillna(0.0).values,
-    ])
+    next_ret_1m = np.log(latest["value"] / latest["lag_1"]).replace([np.inf, -np.inf], np.nan).fillna(0.0)
+    next_rel_vol = (latest["f_roll_std_3"] / (latest["f_roll_mean_3"] + 1e-6)).replace([np.inf, -np.inf], np.nan).fillna(0.0)
+    next_num_cols = [
+        next_ret_1m.values,
+        np.log(latest["lag_1"] / latest["lag_2"]).replace([np.inf, -np.inf], np.nan).fillna(0.0).values,
+        np.log(latest["value"] / latest["f_roll_mean_3"]).replace([np.inf, -np.inf], np.nan).fillna(0.0).values,
+        next_rel_vol.values,
+    ]
+    if use_temporal_features:
+        next_month = (latest["year_month"] + 1).map(lambda p: p.month)
+        next_angle = 2.0 * np.pi * (next_month - 1) / 12.0
+        next_ret_3m = np.log(latest["value"] / latest["lag_3"]).replace([np.inf, -np.inf], np.nan).fillna(0.0)
+        next_shock = (next_ret_1m / next_rel_vol.clip(lower=0.01)).clip(-5.0, 5.0)
+        next_num_cols.extend([next_ret_3m.values, next_shock.values, np.sin(next_angle), np.cos(next_angle)])
+    next_num = np.column_stack(next_num_cols)
     next_cat = pd.get_dummies(latest[cat_cols], dtype=float).reindex(columns=dummy_columns, fill_value=0.0).values
     X_next = np.column_stack([np.ones(len(latest)), next_num, next_cat])
 
