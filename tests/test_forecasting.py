@@ -209,3 +209,33 @@ def test_reduced_forecast_is_explicit_and_uses_wider_interval():
     assert (reduced["ci_high_80"] - reduced["ci_low_80"]) > (
         standard["ci_high_80"] - standard["ci_low_80"]
     )
+
+
+
+def test_ridge_parameter_defaults_preserve_current_forecasts():
+    """Les nouveaux paramètres doivent conserver exactement le modèle actuel par défaut."""
+    months = pd.period_range("2024-01", periods=24, freq="M")
+    values = [300.0 + i * 2.0 + (i % 4) * 7.0 for i in range(24)]
+    df = pd.DataFrame({
+        "source": "WFP", "province": "Salamat", "market_name": "Am-Timan",
+        "commodity_std": "Millet", "year_month": months, "value": values,
+    })
+    default_train, default_latest = run_forecasting_pipeline(df)
+    explicit_train, explicit_latest = run_forecasting_pipeline(
+        df, ridge_alpha=50.0, ridge_weight=0.35
+    )
+    pd.testing.assert_frame_equal(default_train, explicit_train)
+    pd.testing.assert_frame_equal(default_latest, explicit_latest)
+
+
+def test_ridge_parameter_bounds_are_validated():
+    """Les hyperparamètres invalides sont rejetés explicitement."""
+    df = _make_series(
+        "WFP", "Salamat", "Am-Timan", "Millet",
+        ["2025-01", "2025-02", "2025-03", "2025-04"],
+        [200.0, 210.0, 220.0, 230.0],
+    )
+    with pytest.raises(ValueError):
+        run_forecasting_pipeline(df, ridge_alpha=0.0)
+    with pytest.raises(ValueError):
+        run_forecasting_pipeline(df, ridge_weight=1.1)
