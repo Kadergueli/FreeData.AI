@@ -132,6 +132,9 @@ def test_backtest_chronological_no_future_leakage():
     df_future_mutated = df.copy()
     df_future_mutated.loc[df_future_mutated.index[-1], "value"] = 99_999.0
     res_b = run_backtest(df_future_mutated, n_origins=3, min_history=12, model_fn=run_forecasting_pipeline)
+    model_rows = res_a[res_a["method"] == "model"]
+    assert not model_rows.empty
+    assert {"forecast_quality", "interval_status"} <= set(model_rows.columns)
 
     # Les deux origines antérieures au dernier mois doivent être strictement identiques
     first_origins = sorted(res_a["origin"].unique())[:-1]
