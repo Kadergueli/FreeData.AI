@@ -15,7 +15,7 @@ def make_synthetic_markets() -> pd.DataFrame:
     """
     rng = np.random.default_rng(0)
     end_month = pd.Period.now("M")
-    months = pd.period_range(end_month - 35, end_month, freq="M")
+    months = pd.period_range("2023-01", end_month, freq="M")
     rows = []
     for prov in ["Lac", "Salamat", "N'Djamena"]:
         for comm in ["Millet", "Maize (white)"]:
