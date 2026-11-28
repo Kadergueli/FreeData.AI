@@ -10,6 +10,8 @@ import os
 import sys
 from datetime import datetime, timezone
 
+import numpy as np
+import pandas as pd
 import requests
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
@@ -23,12 +25,7 @@ FORECAST_SRC_COLS = [
     "source", "province", "market_name", "commodity_std",
     "last_observed_month", "value", "forecast_month",
     "forecast_t1", "ci_low_80", "ci_high_80", "hist_mae",
-    # Sorties déjà calculées par le modèle pour le dernier mois observé (alertes de tension).
-    "predicted_price", "deviation_pct",
-    # 'standard' ou 'reduced' (dernier relevé après un trou) : sql/06 doit être appliqué avant ce script.
-    "forecast_quality",
-    # Statut de calibration de l'intervalle à 80 % : sql/15 doit être appliqué avant ce script.
-    "interval_status",
+    "predicted_price", "deviation_pct", "forecast_quality", "interval_status",
 ]
 
 PASSPORT_COLS = [
@@ -46,13 +43,76 @@ def build_exports(forecast_df, passport_df):
     return fc_export, cp_export
 
 
+def validate_pipeline_outputs(kg_df, forecast_df, passport_df):
+    """Bloque la publication si l'entrée ou une sortie Gold est vide/incohérente."""
+    if kg_df is None or kg_df.empty:
+        raise ValueError("Publication annulée : aucune observation marché chargée.")
+
+    required_input = {"year_month", "value", "source", "province", "market_name", "commodity_std"}
+    missing_input = required_input - set(kg_df.columns)
+    if missing_input:
+        raise ValueError(f"Publication annulée : colonnes d'entrée absentes : {sorted(missing_input)}")
+
+    values = pd.to_numeric(kg_df["value"], errors="coerce").to_numpy(dtype=float)
+    if not np.isfinite(values).all() or (values <= 0).any():
+        raise ValueError("Publication annulée : prix d'entrée non finis ou non positifs.")
+
+    if forecast_df is None or forecast_df.empty:
+        raise ValueError("Publication annulée : aucune prévision produite.")
+    if passport_df is None or passport_df.empty:
+        raise ValueError("Publication annulée : aucun Credit Passport produit.")
+
+    missing_forecasts = set(FORECAST_SRC_COLS) - set(forecast_df.columns)
+    missing_passports = set(PASSPORT_COLS) - set(passport_df.columns)
+    if missing_forecasts:
+        raise ValueError(f"Publication annulée : colonnes prévisions absentes : {sorted(missing_forecasts)}")
+    if missing_passports:
+        raise ValueError(f"Publication annulée : colonnes Credit Passport absentes : {sorted(missing_passports)}")
+
+    forecast_keys = ["source", "province", "market_name", "commodity_std"]
+    if forecast_df[forecast_keys].isna().any().any() or forecast_df.duplicated(forecast_keys).any():
+        raise ValueError("Publication annulée : clés de prévision nulles ou dupliquées.")
+
+    for col in ("forecast_t1", "ci_low_80", "ci_high_80", "hist_mae", "value"):
+        vals = pd.to_numeric(forecast_df[col], errors="coerce").to_numpy(dtype=float)
+        if not np.isfinite(vals).all():
+            raise ValueError(f"Publication annulée : valeurs non finies dans {col}.")
+    if (pd.to_numeric(forecast_df["forecast_t1"], errors="coerce") <= 0).any():
+        raise ValueError("Publication annulée : prévisions non positives.")
+    if (forecast_df["ci_low_80"] > forecast_df["ci_high_80"]).any():
+        raise ValueError("Publication annulée : intervalle de prévision inversé.")
+    if (forecast_df["forecast_t1"] < forecast_df["ci_low_80"]).any() or (
+        forecast_df["forecast_t1"] > forecast_df["ci_high_80"]
+    ).any():
+        raise ValueError("Publication annulée : prévision située hors de son intervalle.")
+
+    for last_month, target_month in zip(forecast_df["last_observed_month"], forecast_df["forecast_month"]):
+        if pd.Period(str(target_month), freq="M") != pd.Period(str(last_month), freq="M") + 1:
+            raise ValueError("Publication annulée : une prévision n'est pas exactement à T+1.")
+
+    passport_keys = ["province", "commodity_std"]
+    if passport_df[passport_keys].isna().any().any() or passport_df.duplicated(passport_keys).any():
+        raise ValueError("Publication annulée : clés Credit Passport nulles ou dupliquées.")
+    scores = pd.to_numeric(passport_df["credit_score"], errors="coerce").to_numpy(dtype=float)
+    if not np.isfinite(scores).all() or ((scores < 0) | (scores > 100)).any():
+        raise ValueError("Publication annulée : score Credit Passport hors de [0, 100].")
+
+    return {
+        "input_rows": int(len(kg_df)),
+        "forecast_rows": int(len(forecast_df)),
+        "passport_rows": int(len(passport_df)),
+        "latest_input_month": str(kg_df["year_month"].max()),
+    }
+
+
 def _records(df) -> list[dict]:
     """DataFrame -> liste de dicts JSON valides (NaN/inf deviennent null)."""
     return json.loads(df.to_json(orient="records"))
 
 
 def _headers(extra: dict | None = None) -> dict:
-    key = settings.write_key
+    # La publication Gold doit impérativement utiliser la clé service_role dédiée.
+    key = settings.supabase_service_key
     headers = {"apikey": key, "Authorization": f"Bearer {key}"}
     if extra:
         headers.update(extra)
@@ -71,10 +131,7 @@ def _upsert_supabase_rest(table_name: str, records: list[dict], conflict_cols: s
 
 
 def _purge_stale_rest(table_name: str, run_ts: str):
-    """Supprime les lignes non mises à jour par ce run (séries disparues).
-
-    À n'appeler qu'APRÈS le succès de tous les upserts du run.
-    """
+    """Supprime les lignes non mises à jour par ce run, seulement après les deux upserts."""
     base = settings.supabase_url.rstrip("/")
     endpoint = f"{base}/rest/v1/{table_name}"
     resp = requests.delete(endpoint, headers=_headers(), params={"date_calcul": f"lt.{run_ts}"}, timeout=30)
@@ -82,44 +139,43 @@ def _purge_stale_rest(table_name: str, run_ts: str):
 
 
 def main():
-    print(f"[FreeData.AI] Démarrage du pipeline mensuel (Backend: {settings.data_backend})...")
+    # Fail closed : interdit le chemin PostgreSQL qui tronquait les tables Gold avant insertion,
+    # et interdit tout repli d'écriture vers une clé anon/publique.
+    if settings.data_backend != "supabase_rest":
+        raise RuntimeError(
+            "Publication annulée : backend supabase_rest requis. "
+            "Aucun fallback CSV/PostgreSQL n'est autorisé pour ce job."
+        )
+    if not settings.supabase_service_key:
+        raise RuntimeError(
+            "Publication annulée : SUPABASE_SERVICE_ROLE_KEY est obligatoire pour écrire les tables Gold."
+        )
+
+    print(f"[FreeData.AI] Démarrage du pipeline Gold (Backend: {settings.data_backend})...")
     kg_df = load_clean_markets()
     print(f"[FreeData.AI] {len(kg_df)} observations homogènes XAF/kg chargées.")
 
     _, forecast_df = run_forecasting_pipeline(kg_df)
     passport_df = compute_credit_passport(kg_df)
-    print(f"[FreeData.AI] {len(forecast_df)} prévisions t+1 et {len(passport_df)} scores Credit Passport calculés.")
+    checks = validate_pipeline_outputs(kg_df, forecast_df, passport_df)
+    print(f"[FreeData.AI] Pré-publication validée : {checks}")
 
     fc_export, cp_export = build_exports(forecast_df, passport_df)
+    run_ts = datetime.now(timezone.utc).replace(tzinfo=None, microsecond=0).isoformat()
+    fc_records = [dict(r, date_calcul=run_ts) for r in _records(fc_export)]
+    cp_records = [dict(r, date_calcul=run_ts) for r in _records(cp_export)]
 
-    if settings.data_backend == "supabase_rest":
-        if not settings.supabase_service_key:
-            print("[FreeData.AI] ATTENTION : SUPABASE_SERVICE_ROLE_KEY absente, l'écriture utilise SUPABASE_KEY "
-                  "(refusée si le RLS est activé).")
-        # Horodatage UTC naïf : les colonnes date_calcul sont des TIMESTAMP WITHOUT TIME ZONE.
-        run_ts = datetime.now(timezone.utc).replace(tzinfo=None, microsecond=0).isoformat()
-        fc_records = [dict(r, date_calcul=run_ts) for r in _records(fc_export)]
-        cp_records = [dict(r, date_calcul=run_ts) for r in _records(cp_export)]
+    # Les deux lots sont entièrement calculés et validés avant toute écriture.
+    _upsert_supabase_rest("table_ml_forecasts", fc_records, "source,province,market_name,commodity_std")
+    _upsert_supabase_rest("table_ml_credit_passport", cp_records, "province,commodity_std")
 
-        _upsert_supabase_rest("table_ml_forecasts", fc_records, "source,province,market_name,commodity_std")
-        _upsert_supabase_rest("table_ml_credit_passport", cp_records, "province,commodity_std")
-        if fc_records and cp_records:
-            _purge_stale_rest("table_ml_forecasts", run_ts)
-            _purge_stale_rest("table_ml_credit_passport", run_ts)
-        print("[FreeData.AI] Tables Gold Supabase mises à jour via HTTPS REST (séries disparues purgées).")
-    elif settings.data_backend == "supabase":
-        from sqlalchemy import create_engine, text
-        engine = create_engine(settings.supabase_db_url)
-        with engine.begin() as conn:
-            conn.execute(text("TRUNCATE TABLE public.table_ml_forecasts RESTART IDENTITY;"))
-            conn.execute(text("TRUNCATE TABLE public.table_ml_credit_passport RESTART IDENTITY;"))
-        fc_export.to_sql("table_ml_forecasts", engine, schema="public", if_exists="append", index=False)
-        cp_export.to_sql("table_ml_credit_passport", engine, schema="public", if_exists="append", index=False)
-        print("[FreeData.AI] Tables Gold Supabase mises à jour via PostgreSQL.")
-    else:
-        fc_export.to_csv("freedata_forecasts_t1.csv", index=False)
-        cp_export.to_csv("freedata_credit_passport.csv", index=False)
-        print("[FreeData.AI] Exports CSV locaux mis à jour (mode hors-ligne).")
+    # Purge uniquement après le succès des deux publications.
+    _purge_stale_rest("table_ml_forecasts", run_ts)
+    _purge_stale_rest("table_ml_credit_passport", run_ts)
+    print(
+        "[FreeData.AI] Publication Gold terminée : "
+        f"{len(fc_records)} prévisions, {len(cp_records)} Credit Passports."
+    )
 
 
 if __name__ == "__main__":
