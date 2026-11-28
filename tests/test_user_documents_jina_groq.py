@@ -415,6 +415,27 @@ def test_partial_private_document_notice_is_explicit_and_reports_coverage():
     assert "INDEXATION INCOMPLÈTE" in notice
     assert "8/20 segments" in notice
     assert "résumé exhaustif" in notice
+    agent = FreeDataAIAgent.__new__(FreeDataAIAgent)
+    answer = agent._rag_evidence_response(
+        "Résume ce rapport",
+        [{
+            "doc_id": "DOC-PARTIAL",
+            "filename": "rapport_mil.pdf",
+            "titre": "rapport_mil.pdf (Document privé)",
+            "editeur": "Espace personnel",
+            "content": "Le rapport décrit le marché du mil.",
+            "similarity": 0.8,
+            "indexing_status": "partial",
+            "indexed_chunks": 8,
+            "total_chunks": 20,
+            "coverage_pct": 40.0,
+        }],
+        tier="free",
+    )
+    assert answer is not None
+    assert "réponse non exhaustive" in answer["reply"]
+    assert answer["document_coverage"][0]["coverage_pct"] == 40.0
+    assert answer["document_indexing_warning"] == notice
 
 def test_pdf_chunk_page_provenance_uses_actual_page_markers():
     from src.user_documents import _page_number_for_chunk
