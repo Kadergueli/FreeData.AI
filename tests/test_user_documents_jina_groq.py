@@ -389,7 +389,32 @@ def test_progressive_indexing_reuses_one_document_and_rejects_invalid_resume(tmp
     assert len(docs) == 1
     assert docs[0]["chunks_count"] == 4
     assert docs[0]["indexing_status"] == "partial"
+    retrieved = store.retrieve_for_owner(owner, "résume le rapport marché mil Salamat prix stock transport", top_k=2)
+    assert retrieved
+    assert all(hit["indexing_status"] == "partial" for hit in retrieved)
+    assert all(hit["indexed_chunks"] == 4 for hit in retrieved)
+    assert all(hit["total_chunks"] > hit["indexed_chunks"] for hit in retrieved)
+    assert all(hit["coverage_pct"] < 100 for hit in retrieved)
 
+
+def test_partial_private_document_notice_is_explicit_and_reports_coverage():
+    from src.ai_agent import FreeDataAIAgent
+
+    docs, notice = FreeDataAIAgent._partial_private_document_notice([
+        {
+            "doc_id": "DOC-PARTIAL",
+            "filename": "rapport_mil.pdf",
+            "indexing_status": "partial",
+            "indexed_chunks": 8,
+            "total_chunks": 20,
+            "coverage_pct": 40.0,
+        }
+    ])
+    assert len(docs) == 1
+    assert docs[0]["coverage_pct"] == 40.0
+    assert "INDEXATION INCOMPLÈTE" in notice
+    assert "8/20 segments" in notice
+    assert "résumé exhaustif" in notice
 
 def test_pdf_chunk_page_provenance_uses_actual_page_markers():
     from src.user_documents import _page_number_for_chunk
