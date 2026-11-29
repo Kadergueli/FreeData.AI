@@ -87,6 +87,14 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.enterText(
+      find.widgetWithText(TextField, 'Superficie (ha)'),
+      '2',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Décote bord-champ (%)'),
+      '8',
+    );
+    await tester.enterText(
       find.widgetWithText(TextField, 'CAPEX initial total (FCFA)'),
       'Infinity',
     );
@@ -102,5 +110,36 @@ void main() {
     expect(find.textContaining('nombre fini'), findsOneWidget);
     expect(api.calls, 0);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('farm account no longer invents area or discount', (tester) async {
+    tester.view.physicalSize = const Size(1200, 1600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    final api = _FarmAccountFakeApi();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: FarmOperatingAccountScreen(apiService: api),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final calculate = find.text('Calculer le Compte d’Exploitation');
+    await tester.scrollUntilVisible(
+      calculate,
+      160,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(calculate);
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Renseignez le champ'), findsOneWidget);
+    expect(api.calls, 0);
   });
 }

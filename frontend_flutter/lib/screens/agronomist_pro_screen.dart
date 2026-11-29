@@ -471,33 +471,55 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
   }
 
   Future<void> _openCreditPassportFromAssessment(String assessmentId) async {
-    final loanCtrl = TextEditingController(text: '500000');
+    final loanCtrl = TextEditingController();
+    String? loanError;
     final loanAmount = await showDialog<double>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Générer un Credit Passport Agro'),
-        content: TextField(
-          controller: loanCtrl,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: const InputDecoration(
-            labelText: 'Montant du prêt demandé (FCFA)',
-            helperText: 'Utilisé pour calculer le DSCR et l\'échéancier',
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setLocal) => AlertDialog(
+          title: const Text('Générer un Credit Passport Agro'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              TextField(
+                controller: loanCtrl,
+                autofocus: true,
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
+                decoration: InputDecoration(
+                  labelText: 'Montant du prêt envisagé (FCFA)',
+                  helperText:
+                      'Scénario de simulation saisi par vous, utilisé pour le DSCR et l\'échéancier.',
+                  errorText: loanError,
+                ),
+              ),
+              const SizedBox(height: 10),
+              const Text(
+                'Résultat indicatif : il ne constitue ni une décision de crédit ni une promesse de financement.',
+                style: TextStyle(fontSize: 12, color: AppColors.muted),
+              ),
+            ],
           ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: const Text('Annuler'),
+            ),
+            FilledButton(
+              onPressed: () {
+                final v =
+                    double.tryParse(loanCtrl.text.trim().replaceAll(',', '.'));
+                if (v == null || !v.isFinite || v <= 0) {
+                  setLocal(() => loanError = 'Saisissez un montant supérieur à 0.');
+                  return;
+                }
+                Navigator.of(ctx).pop(v);
+              },
+              child: const Text('Calculer'),
+            ),
+          ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Annuler'),
-          ),
-          FilledButton(
-            onPressed: () {
-              final v =
-                  double.tryParse(loanCtrl.text.trim().replaceAll(',', '.'));
-              Navigator.of(ctx).pop(v != null && v > 0 ? v : 500000.0);
-            },
-            child: const Text('Calculer'),
-          ),
-        ],
       ),
     );
     loanCtrl.dispose();
@@ -585,7 +607,7 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
         'assessment': item,
         'qa': {
           'can_deliver_pdf': hasArea,
-          'blocking_reasons': hasArea
+          'blockers': hasArea
               ? const <String>[]
               : const <String>['Superficie parcellaire manquante.'],
           'has_lab_measurements': scores['has_lab_measurements'] == true,
@@ -2240,10 +2262,12 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                   final topId = crops.isNotEmpty
                       ? crops.first['crop_id']?.toString()
                       : null;
+                  // Pas de valeur de repli inventée : si le diagnostic n'a pas
+                  // de superficie ou de décote, le champ reste vide et l'utilisateur le renseigne.
                   final areaVal =
-                      (assessment['area_hectares'] as num?)?.toDouble() ?? 2.0;
+                      (assessment['area_hectares'] as num?)?.toDouble();
                   final discVal =
-                      (gps['farmgate_discount_pct'] as num?)?.toDouble() ?? 8.0;
+                      (gps['farmgate_discount_pct'] as num?)?.toDouble();
                   showDialog<void>(
                     context: context,
                     builder: (ctx) => Dialog(

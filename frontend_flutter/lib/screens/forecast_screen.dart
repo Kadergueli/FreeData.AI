@@ -570,10 +570,27 @@ class _ForecastScreenState extends State<ForecastScreen> {
                 const SizedBox(height: 10),
                 ..._items.map((raw) {
                   final r = Map<String, dynamic>.from(raw as Map);
-                  final last = parseNum(r['last_observed_price']) ?? 0;
-                  final forecast = parseNum(r['forecast_t1']) ?? 0;
-                  final pct =
-                      last == 0 ? 0.0 : ((forecast - last) / last) * 100;
+                  final lastRaw = parseNum(r['last_observed_price']);
+                  final forecastRaw = parseNum(r['forecast_t1']);
+                  if (lastRaw == null || forecastRaw == null || lastRaw <= 0) {
+                    // Donnée absente : on le dit, on n'affiche ni 0 XAF/kg ni -100 %.
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: FDCard(
+                        padding: const EdgeInsets.all(16),
+                        child: Text(
+                          '${r['market_name'] ?? 'Marché non précisé'} : prix observé ou prévision indisponible pour cette série.',
+                          style: const TextStyle(
+                            color: FDTheme.muted,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ),
+                    );
+                  }
+                  final last = lastRaw;
+                  final forecast = forecastRaw;
+                  final pct = ((forecast - last) / last) * 100;
                   final up = pct >= 0;
                   final ciLow = parseNum(r['ci_low_80']);
                   final ciHigh = parseNum(r['ci_high_80']);
@@ -832,7 +849,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
                         borderRadius: BorderRadius.circular(30),
                       ),
                       child: Text(
-                        '+${dev.toStringAsFixed(1)}%',
+                        '${dev >= 0 ? '+' : ''}${dev.toStringAsFixed(1)}%',
                         style: const TextStyle(
                           color: FDTheme.danger,
                           fontWeight: FontWeight.w800,
