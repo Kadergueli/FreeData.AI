@@ -1,0 +1,27 @@
+name: tmpfmt
+on:
+  push:
+    branches: [tmp-fmt-p1]
+permissions:
+  contents: write
+jobs:
+  fmt:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend_flutter
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: dart format lib test
+      - run: |
+          git config user.name fmt-bot
+          git config user.email fmt-bot@users.noreply.github.com
+          git checkout -- pubspec.lock || true
+          git add lib test
+          git diff --cached --quiet || git commit -m "tmp: dart format"
+          git push origin HEAD:tmp-fmt-p1
