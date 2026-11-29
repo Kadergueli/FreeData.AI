@@ -81,13 +81,23 @@ class _FarmOperatingAccountScreenState
   bool _resultUsedDefaultCosts = false;
 
   static const _defaultCostTexts = <String>[
-    '25000', '45000', '60000', '35000', '25000', '10000',
+    '25000',
+    '45000',
+    '60000',
+    '35000',
+    '25000',
+    '10000',
   ];
 
   /// Vrai si les six coûts par hectare sont encore les repères génériques préremplis.
   bool _costsAreReferenceDefaults() {
     final current = [
-      _seedCtrl, _fertCtrl, _laborCtrl, _prepCtrl, _harvestCtrl, _otherCtrl,
+      _seedCtrl,
+      _fertCtrl,
+      _laborCtrl,
+      _prepCtrl,
+      _harvestCtrl,
+      _otherCtrl,
     ].map((c) => c.text.trim()).toList();
     for (var i = 0; i < current.length; i++) {
       if (current[i] != _defaultCostTexts[i]) return false;

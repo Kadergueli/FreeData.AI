@@ -112,7 +112,8 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('farm account no longer invents area or discount', (tester) async {
+  testWidgets('farm account no longer invents area or discount',
+      (tester) async {
     tester.view.physicalSize = const Size(1200, 1600);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(() {
