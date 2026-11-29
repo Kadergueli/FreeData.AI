@@ -511,7 +511,8 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                 final v =
                     double.tryParse(loanCtrl.text.trim().replaceAll(',', '.'));
                 if (v == null || !v.isFinite || v <= 0) {
-                  setLocal(() => loanError = 'Saisissez un montant supérieur à 0.');
+                  setLocal(
+                      () => loanError = 'Saisissez un montant supérieur à 0.');
                   return;
                 }
                 Navigator.of(ctx).pop(v);
