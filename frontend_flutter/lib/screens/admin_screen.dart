@@ -1086,8 +1086,7 @@ class _AdminScreenState extends State<AdminScreen> {
                                     confirmMessage: v
                                         ? 'Ce profil sera utilisé pour les prochaines prévisions.'
                                         : 'Ce profil ne sera plus utilisé pour les prévisions. Les utilisateurs verront d\'autres modèles ou une prévision indisponible.',
-                                    confirmLabel:
-                                        v ? 'Activer' : 'Désactiver',
+                                    confirmLabel: v ? 'Activer' : 'Désactiver',
                                     confirmDanger: !v,
                                   )
                               : null,
@@ -1456,8 +1455,7 @@ class _AdminScreenState extends State<AdminScreen> {
                                           periodDays: 30,
                                         ),
                                         'Paiement approuvé : PRO activé (30 j).',
-                                        confirmTitle:
-                                            'Approuver ce paiement ?',
+                                        confirmTitle: 'Approuver ce paiement ?',
                                         confirmMessage:
                                             'Montant déclaré : ${r['amount_xaf'] ?? 0} XAF (${r['provider']}, réf. ${r['transaction_ref']}).\n'
                                             'Utilisateur : ${r['user_id']}.\n\n'
