@@ -453,6 +453,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(api.lastReviewedRequestId, isNull);
 
+    await tester.ensureVisible(find.text('Approuver'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Approuver'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Approuver (30 j)'));
