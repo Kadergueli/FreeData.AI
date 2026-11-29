@@ -78,6 +78,32 @@ class _FarmOperatingAccountScreenState
   bool _loading = false;
   String? _error;
   Map<String, dynamic>? _result;
+  bool _resultUsedDefaultCosts = false;
+
+  static const _defaultCostTexts = <String>[
+    '25000',
+    '45000',
+    '60000',
+    '35000',
+    '25000',
+    '10000',
+  ];
+
+  /// Vrai si les six coûts par hectare sont encore les repères génériques préremplis.
+  bool _costsAreReferenceDefaults() {
+    final current = [
+      _seedCtrl,
+      _fertCtrl,
+      _laborCtrl,
+      _prepCtrl,
+      _harvestCtrl,
+      _otherCtrl,
+    ].map((c) => c.text.trim()).toList();
+    for (var i = 0; i < current.length; i++) {
+      if (current[i] != _defaultCostTexts[i]) return false;
+    }
+    return true;
+  }
 
   @override
   void initState() {
@@ -92,10 +118,12 @@ class _FarmOperatingAccountScreenState
       text: (widget.initialAreaHectares != null &&
               widget.initialAreaHectares! > 0)
           ? widget.initialAreaHectares!.toString()
-          : '2.0',
+          : '',
     );
     _discCtrl = TextEditingController(
-      text: (widget.initialDiscountPct ?? 8.0).toStringAsFixed(0),
+      text: widget.initialDiscountPct != null
+          ? widget.initialDiscountPct!.toStringAsFixed(0)
+          : '',
     );
   }
 
@@ -178,6 +206,7 @@ class _FarmOperatingAccountScreenState
     }
 
     final area = _num(_areaCtrl);
+    final usedDefaultCosts = _costsAreReferenceDefaults();
     setState(() {
       _loading = true;
       _error = null;
@@ -192,7 +221,7 @@ class _FarmOperatingAccountScreenState
         cropId: _cropId,
         areaHectares: area,
         targetYieldKgHa: (yRaw != null && yRaw > 0) ? yRaw : null,
-        farmgateDiscountPct: _num(_discCtrl, 8.0),
+        farmgateDiscountPct: _num(_discCtrl),
         seedCostPerHaXaf: _num(_seedCtrl),
         fertilizerCostPerHaXaf: _num(_fertCtrl),
         laborCostPerHaXaf: _num(_laborCtrl),
@@ -206,6 +235,7 @@ class _FarmOperatingAccountScreenState
       if (!mounted) return;
       setState(() {
         _result = res;
+        _resultUsedDefaultCosts = usedDefaultCosts;
         _loading = false;
       });
     } catch (e) {
@@ -333,6 +363,18 @@ class _FarmOperatingAccountScreenState
                     const Text(
                       'Estimez la rentabilité de votre parcelle avant d’engager vos dépenses. Renseignez vos coûts réels ; les références de marché et les rendements indicatifs sont signalés séparément.',
                       style: TextStyle(fontSize: 12.5, color: AppColors.muted),
+                    ),
+                    const SizedBox(height: 10),
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: AppColors.blueSoft,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: const Text(
+                        'Les coûts par hectare sont préremplis avec des repères génériques, pas avec vos coûts. Remplacez-les par vos montants réels : tant qu\'ils ne changent pas, le résultat est signalé comme non confirmé.',
+                        style: TextStyle(fontSize: 12.5, color: AppColors.body),
+                      ),
                     ),
                     const SizedBox(height: 14),
                     const Text(
@@ -467,6 +509,23 @@ class _FarmOperatingAccountScreenState
               ),
               if (res != null) ...[
                 const SizedBox(height: 14),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.blueSoft,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    'Estimation indicative : ni offre, ni décision de crédit, ni promesse de financement.'
+                    '${_resultUsedDefaultCosts ? ' Les coûts par hectare n\'ont pas été modifiés : ce résultat repose sur des repères génériques, pas sur votre compte réel.' : ''}',
+                    style: const TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.body,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
                 FDCard(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -666,6 +725,7 @@ class _FarmOperatingAccountScreenState
                                       ? scenarios[1] as Map
                                       : const {};
                               final summary =
+                                  'ESTIMATION INDICATIVE — pas une promesse de financement.${_resultUsedDefaultCosts ? ' Coûts par hectare : repères génériques, non saisis.' : ''}\n'
                                   'Compte d’Exploitation FreeData.td — ${res['label_fr']} (${res['province']}, ${res['area_hectares']} ha)\n'
                                   '• Production : ${res['production_kg']} kg (${res['yield_kg_ha']} kg/ha)\n'
                                   '• OPEX Total : ${_fmtXaf(res['opex_total_xaf'])} | CAPEX : ${_fmtXaf(res['capex_total_xaf'])}\n'

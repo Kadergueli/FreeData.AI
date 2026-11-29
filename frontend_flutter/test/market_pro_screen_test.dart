@@ -379,6 +379,15 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Superficie (ha)'),
+      '2',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Décote bord-champ (%)'),
+      '8',
+    );
+
     final calculate = find.text('Calculer le Compte d’Exploitation');
     await tester.scrollUntilVisible(
       calculate,
