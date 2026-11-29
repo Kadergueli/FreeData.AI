@@ -1033,14 +1033,6 @@ class ApiService {
     return _marketIntelGet('entry-brief/$id', 'Brief d’entrée indisponible');
   }
 
-  Future<Map<String, dynamic>> getMarketIntelCompare(String id) {
-    return _marketIntelGet('compare/$id', 'Comparateur indisponible');
-  }
-
-  Future<Map<String, dynamic>> getMarketIntelPulse() {
-    return _marketIntelGet('pulse', 'Pouls du marché indisponible');
-  }
-
   Future<Map<String, dynamic>> getMarketIntelWorld(String id) {
     return _marketIntelGet(
       'world-context?product_id=$id',

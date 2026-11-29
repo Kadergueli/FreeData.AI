@@ -2170,7 +2170,14 @@ def get_world_prices() -> Any:
 
 def _intel_history_or_503(df: Any) -> Any:
     if df is None or getattr(df, "empty", True):
-        raise HTTPException(status_code=503, detail="Historique des prix momentanément indisponible. Réessayez plus tard.")
+        st = market_data_provider.history_status()
+        if st["state"] == "loading":
+            detail = "Historique des prix en cours de chargement : réessayez dans quelques secondes."
+        elif st.get("error"):
+            detail = f"Historique des prix momentanément indisponible ({st['error']})."
+        else:
+            detail = "Historique des prix momentanément indisponible. Réessayez plus tard."
+        raise HTTPException(status_code=503, detail=detail, headers={"Retry-After": "10"})
     return df
 
 
@@ -2192,6 +2199,12 @@ class MarketBasketRequest(BaseModel):
     weights: dict[str, float] = Field(..., min_length=2, max_length=8)
 
 
+@app.get("/api/v1/market-intel/status", dependencies=[Depends(_data_rate_limit_dependency)])
+def market_intel_status_endpoint():
+    """État du chargement de l'historique (idle/loading/loaded/error), sans donnée sensible."""
+    return market_data_provider.history_status()
+
+
 @app.get("/api/v1/market-intel/products", dependencies=[Depends(_data_rate_limit_dependency)])
 def market_intel_products_endpoint():
     return {"products": market_intel.list_products()}
@@ -2205,38 +2218,6 @@ def market_intel_product_endpoint(product_id: str, history: Any = Depends(get_ma
         return market_intel.product_brief(_intel_history_or_503(history), product_id)
     except ValueError as exc:
         raise _intel_value_error(exc) from exc
-
-
-@app.get("/api/v1/market-intel/compare/{product_id}", dependencies=[Depends(_data_rate_limit_dependency)])
-def market_intel_compare_endpoint(
-    product_id: str,
-    storage_cost_pct_month: float = Query(0.0, ge=0.0, le=20.0),
-    loss_pct: float = Query(0.0, ge=0.0, le=100.0),
-    history: Any = Depends(get_market_history),
-    owner_id: str = Depends(_require_project_owner),
-    x_premium_key: Optional[str] = Header(default=None),
-    sub_store: SubscriptionStore = Depends(get_subscription_store),
-):
-    _require_pro_access(owner_id, x_premium_key, sub_store, "Comparateur de marchés PRO")
-    try:
-        market_intel.normalize_product(product_id)
-        return market_intel.market_comparison(
-            _intel_history_or_503(history), product_id,
-            storage_cost_pct_month=storage_cost_pct_month, loss_pct=loss_pct,
-        )
-    except ValueError as exc:
-        raise _intel_value_error(exc) from exc
-
-
-@app.get("/api/v1/market-intel/pulse", dependencies=[Depends(_data_rate_limit_dependency)])
-def market_intel_pulse_endpoint(
-    history: Any = Depends(get_market_history),
-    owner_id: str = Depends(_require_project_owner),
-    x_premium_key: Optional[str] = Header(default=None),
-    sub_store: SubscriptionStore = Depends(get_subscription_store),
-):
-    _require_pro_access(owner_id, x_premium_key, sub_store, "Pouls du marché PRO")
-    return market_intel.market_pulse(_intel_history_or_503(history))
 
 
 @app.post("/api/v1/market-intel/basket", dependencies=[Depends(_data_rate_limit_dependency)])
@@ -2274,17 +2255,33 @@ def market_intel_world_context_endpoint(
 def market_intel_entry_brief_endpoint(
     product_id: str,
     province: Optional[str] = Query(None, max_length=80),
+    state: dict = Depends(get_state),
     history: Any = Depends(get_market_history),
     world: Any = Depends(get_world_prices),
     owner_id: str = Depends(_require_project_owner),
     x_premium_key: Optional[str] = Header(default=None),
     sub_store: SubscriptionStore = Depends(get_subscription_store),
 ):
-    """Brief d'entrée marché : comprendre un marché avant de s'y engager."""
+    """Brief d'entrée marché : réutilise l'étude saisonnière et l'arbitrage existants (pas de second calcul)."""
     _require_pro_access(owner_id, x_premium_key, sub_store, "Brief d'entrée marché PRO")
     try:
-        market_intel.normalize_product(product_id)
-        return market_intel.entry_brief(_intel_history_or_503(history), product_id, province=province, world=world)
+        pid = market_intel.normalize_product(product_id)
+        study = None
+        book: Optional[StudyBook] = state.get("studies")
+        fc = state.get("forecast_df")
+        if book is not None and fc is not None and not getattr(fc, "empty", True):
+            names = {str(c).lower(): str(c) for c in fc["commodity_std"].dropna().unique()}
+            comm = next((names[n] for n in market_intel.PRODUCTS[pid]["names"] if n in names), None)
+            if comm:
+                study = book.get(comm, province.strip() if province else None)
+        arbitrage: list = []
+        crop_id = {"groundnut": "groundnut_raw", "cowpea": "cowpeas"}.get(pid, pid)
+        try:  # produit absent des 4 cultures validées de Marché PRO : pas d'arbitrage, sans erreur
+            arbitrage = compute_inter_province_arbitrage(fc, crop_id=crop_id)
+        except ValueError:
+            arbitrage = []
+        return market_intel.entry_brief(
+            _intel_history_or_503(history), pid, province=province, world=world, study=study, arbitrage=arbitrage)
     except ValueError as exc:
         raise _intel_value_error(exc) from exc
 
@@ -3215,13 +3212,13 @@ def analytics_trends_endpoint(
     state: dict = Depends(get_state),
     svc: AnalyticsService = Depends(get_analytics_service),
 ):
-    return svc.get_trends(
-        state.get("hist_df", pd.DataFrame()),
-        commodity=commodity,
-        province=province,
-        limit=limit,
-        offset=offset,
-    )
+    hist = state.get("hist_df", pd.DataFrame())
+    if hist is None or getattr(hist, "empty", True) or "date" not in hist.columns:
+        # En production l'état ne garde qu'une ligne par série : l'historique mensuel vient du panneau pré-agrégé.
+        panel = market_data_provider.load_price_history()
+        if panel is not None and not panel.empty:
+            hist = panel.assign(date=panel["year_month"].dt.to_timestamp())
+    return svc.get_trends(hist, commodity=commodity, province=province, limit=limit, offset=offset)
 
 
 @app.get("/api/v1/analytics/regional-comparison", dependencies=[Depends(_data_rate_limit_dependency)])
