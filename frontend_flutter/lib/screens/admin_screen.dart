@@ -237,6 +237,7 @@ class _AdminScreenState extends State<AdminScreen> {
       final plainKey = created['activation_key']?.toString() ?? '';
       await showDialog<void>(
         context: context,
+        barrierDismissible: false,
         builder: (ctx) => AlertDialog(
           title: const Text('Clé PRO unique générée'),
           content: SizedBox(
@@ -366,7 +367,53 @@ class _AdminScreenState extends State<AdminScreen> {
     }
   }
 
-  Future<void> _runAction(Future<void> Function() action, String okMsg) async {
+  /// Demande une confirmation explicite avant une action sensible (irréversible ou financière).
+  Future<bool> _confirmAction({
+    required String title,
+    required String message,
+    required String confirmLabel,
+    bool danger = false,
+  }) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(title),
+        content: Text(message),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Annuler'),
+          ),
+          FilledButton(
+            style: danger
+                ? FilledButton.styleFrom(backgroundColor: AppColors.danger)
+                : null,
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(confirmLabel),
+          ),
+        ],
+      ),
+    );
+    return ok == true && mounted;
+  }
+
+  Future<void> _runAction(
+    Future<void> Function() action,
+    String okMsg, {
+    String? confirmTitle,
+    String? confirmMessage,
+    String confirmLabel = 'Confirmer',
+    bool confirmDanger = false,
+  }) async {
+    if (confirmTitle != null) {
+      final ok = await _confirmAction(
+        title: confirmTitle,
+        message: confirmMessage ?? 'Confirmer cette action ?',
+        confirmLabel: confirmLabel,
+        danger: confirmDanger,
+      );
+      if (!ok) return;
+    }
     try {
       await action();
       await _loadAll();
@@ -1033,6 +1080,14 @@ class _AdminScreenState extends State<AdminScreen> {
                                     () => widget.apiService
                                         .toggleAdminModel(_token, e.key, v),
                                     'Profil ${e.key} ${v ? 'activé' : 'désactivé'}.',
+                                    confirmTitle: v
+                                        ? 'Activer le profil ${e.key} ?'
+                                        : 'Désactiver le profil ${e.key} ?',
+                                    confirmMessage: v
+                                        ? 'Ce profil sera utilisé pour les prochaines prévisions.'
+                                        : 'Ce profil ne sera plus utilisé pour les prévisions. Les utilisateurs verront d\'autres modèles ou une prévision indisponible.',
+                                    confirmLabel: v ? 'Activer' : 'Désactiver',
+                                    confirmDanger: !v,
                                   )
                               : null,
                         );
@@ -1183,6 +1238,16 @@ class _AdminScreenState extends State<AdminScreen> {
                                           suspended
                                               ? 'Utilisateur réactivé.'
                                               : 'Utilisateur suspendu.',
+                                          confirmTitle: suspended
+                                              ? 'Réactiver cet utilisateur ?'
+                                              : 'Suspendre cet utilisateur ?',
+                                          confirmMessage: suspended
+                                              ? '$titleText retrouvera l\'accès à son compte.'
+                                              : '$titleText ne pourra plus se connecter ni utiliser la plateforme tant qu\'il n\'est pas réactivé.',
+                                          confirmLabel: suspended
+                                              ? 'Réactiver'
+                                              : 'Suspendre',
+                                          confirmDanger: !suspended,
                                         ),
                                         child: Text(
                                             suspended
@@ -1318,6 +1383,11 @@ class _AdminScreenState extends State<AdminScreen> {
                                     () => widget.apiService
                                         .revokeAdminProKey(_token, keyId),
                                     'Clé PRO révoquée.',
+                                    confirmTitle: 'Révoquer la clé $prefix ?',
+                                    confirmMessage:
+                                        'Cette clé ne pourra plus être activée. Action définitive.',
+                                    confirmLabel: 'Révoquer',
+                                    confirmDanger: true,
                                   ),
                                   child: const Text(
                                     'Révoquer',
@@ -1385,6 +1455,12 @@ class _AdminScreenState extends State<AdminScreen> {
                                           periodDays: 30,
                                         ),
                                         'Paiement approuvé : PRO activé (30 j).',
+                                        confirmTitle: 'Approuver ce paiement ?',
+                                        confirmMessage:
+                                            'Montant déclaré : ${r['amount_xaf'] ?? 0} XAF (${r['provider']}, réf. ${r['transaction_ref']}).\n'
+                                            'Utilisateur : ${r['user_id']}.\n\n'
+                                            'Vérifiez le montant reçu avant de confirmer : PRO sera activé pour 30 jours.',
+                                        confirmLabel: 'Approuver (30 j)',
                                       ),
                                       child: const Text('Approuver',
                                           style: TextStyle(
@@ -1399,6 +1475,11 @@ class _AdminScreenState extends State<AdminScreen> {
                                           decision: 'rejected',
                                         ),
                                         'Demande de paiement refusée.',
+                                        confirmTitle: 'Refuser ce paiement ?',
+                                        confirmMessage:
+                                            'La demande de ${r['user_id']} (${r['amount_xaf'] ?? 0} XAF, réf. ${r['transaction_ref']}) sera marquée comme refusée.',
+                                        confirmLabel: 'Refuser',
+                                        confirmDanger: true,
                                       ),
                                       child: const Text('Refuser',
                                           style: TextStyle(
@@ -1581,6 +1662,11 @@ class _AdminScreenState extends State<AdminScreen> {
                                               status: 'approved',
                                             ),
                                             'Profil agronome approuvé : génération PDF débloquée.',
+                                            confirmTitle:
+                                                'Approuver ce profil agronome ?',
+                                            confirmMessage:
+                                                'Le cabinet pourra générer des PDF co-brandés. Vérifiez l\'identité et les justificatifs avant de confirmer.',
+                                            confirmLabel: 'Approuver',
                                           ),
                                         ),
                                       if (isPending || isOk)

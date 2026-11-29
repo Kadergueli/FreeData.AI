@@ -446,6 +446,19 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Approuver'));
     await tester.pumpAndSettle();
+    // Action financière : une confirmation est demandée, rien n'est appliqué avant.
+    expect(find.text('Approuver ce paiement ?'), findsOneWidget);
+    expect(api.lastReviewedRequestId, isNull);
+    await tester.tap(find.text('Annuler'));
+    await tester.pumpAndSettle();
+    expect(api.lastReviewedRequestId, isNull);
+
+    await tester.ensureVisible(find.text('Approuver'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Approuver'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Approuver (30 j)'));
+    await tester.pumpAndSettle();
     expect(api.lastReviewedRequestId, 'PAY-001');
     expect(api.lastReviewedDecision, 'approved');
     expect(tester.takeException(), isNull);
