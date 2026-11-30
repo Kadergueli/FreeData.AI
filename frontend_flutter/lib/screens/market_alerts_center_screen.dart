@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/design_system/fd_design_system.dart';
 import '../core/theme/app_theme.dart';
+import '../core/utils/error_text.dart';
 import '../services/api_service.dart';
 
 /// Vue transversale des trois mécanismes de surveillance existants.
@@ -42,7 +43,7 @@ class _MarketAlertsCenterScreenState extends State<MarketAlertsCenterScreen> {
     try {
       return {'data': await request()};
     } catch (error) {
-      return {'error': error.toString()};
+      return {'error': errText(error)};
     }
   }
 
@@ -67,20 +68,59 @@ class _MarketAlertsCenterScreenState extends State<MarketAlertsCenterScreen> {
     final custom = _isPro ? results[1] : <String, dynamic>{};
     final watchlists = _isPro ? results[2] : <String, dynamic>{};
     setState(() {
-      _observedAlerts = (observed['data'] as List?) ?? const [];
+      // En cas d'échec d'une section, on garde les données déjà affichées.
       _observedError = observed['error']?.toString();
-      _customRules = ((custom['data'] as Map?)?['rules'] as List?) ?? const [];
+      if (_observedError == null) {
+        _observedAlerts = (observed['data'] as List?) ?? const [];
+      }
       _customError = custom['error']?.toString();
-      _forecastWatchlists =
-          (((watchlists['data'] as Map?)?['watchlists']) as List?) ?? const [];
+      if (_customError == null && _isPro) {
+        _customRules =
+            ((custom['data'] as Map?)?['rules'] as List?) ?? const [];
+      }
       _watchlistError = watchlists['error']?.toString();
+      if (_watchlistError == null && _isPro) {
+        _forecastWatchlists =
+            (((watchlists['data'] as Map?)?['watchlists']) as List?) ??
+                const [];
+      }
       _loading = false;
       _refreshing = false;
     });
   }
 
-  Future<void> _runAction(String id, Future<void> Function() action) async {
+  Future<bool> _confirm(String title, String message) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(title),
+        content: Text(message),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Annuler'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Supprimer'),
+          ),
+        ],
+      ),
+    );
+    return ok == true && mounted;
+  }
+
+  Future<void> _runAction(
+    String id,
+    Future<void> Function() action, {
+    String? confirmTitle,
+    String? confirmMessage,
+  }) async {
     if (_pendingActions.contains(id)) return;
+    if (confirmTitle != null &&
+        !await _confirm(confirmTitle, confirmMessage ?? '')) {
+      return;
+    }
     setState(() => _pendingActions.add(id));
     try {
       await action();
@@ -88,7 +128,11 @@ class _MarketAlertsCenterScreenState extends State<MarketAlertsCenterScreen> {
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Action impossible : $error')),
+          SnackBar(
+            content: Text(
+              'Action impossible pour le moment : ${errText(error)}',
+            ),
+          ),
         );
       }
     } finally {
@@ -101,6 +145,7 @@ class _MarketAlertsCenterScreenState extends State<MarketAlertsCenterScreen> {
     required String description,
     required List<Widget> children,
     String? error,
+    bool locked = false,
   }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
@@ -124,14 +169,19 @@ class _MarketAlertsCenterScreenState extends State<MarketAlertsCenterScreen> {
                 color: AppColors.muted,
               ),
             ),
-            if (error != null) ...[
-              const SizedBox(height: 8),
-              Text(
-                error,
-                style: const TextStyle(
-                  fontSize: 12,
-                  color: AppColors.danger,
-                ),
+            if (locked) ...[
+              const SizedBox(height: 10),
+              const FDSoftNotice(
+                icon: Icons.lock_outline_rounded,
+                message:
+                    'Cette section fait partie de l’offre PRO. Activez PRO depuis Compte pour surveiller vos prix.',
+              ),
+            ] else if (error != null && children.isEmpty) ...[
+              const SizedBox(height: 10),
+              FDSoftNotice(
+                message:
+                    'Cette section est momentanément indisponible. Vos autres informations restent consultables.',
+                onRetry: _load,
               ),
             ] else if (children.isEmpty) ...[
               const SizedBox(height: 10),
@@ -145,6 +195,14 @@ class _MarketAlertsCenterScreenState extends State<MarketAlertsCenterScreen> {
             ] else ...[
               const Divider(height: 22),
               ...children,
+              if (error != null) ...[
+                const SizedBox(height: 8),
+                FDSoftNotice(
+                  message:
+                      'Actualisation impossible pour le moment : les données ci-dessus peuvent ne pas être à jour.',
+                  onRetry: _load,
+                ),
+              ],
             ],
           ],
         ),
@@ -217,8 +275,7 @@ class _MarketAlertsCenterScreenState extends State<MarketAlertsCenterScreen> {
                       trailing: Text(
                         '${r['deviation_pct'] ?? '—'}%',
                         style: const TextStyle(
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.danger),
+                            fontWeight: FontWeight.w800, color: AppColors.ink),
                       ),
                     ))
                 .toList(),
@@ -227,7 +284,8 @@ class _MarketAlertsCenterScreenState extends State<MarketAlertsCenterScreen> {
             title: 'Règles personnalisées · prix observés',
             description:
                 'Règles créées dans Intelligence : seuil, variation, écart médian ou nouvelle donnée. Elles sont évaluées sur l’historique observé.',
-            error: _isPro ? _customError : 'Fonctionnalité réservée à PRO.',
+            locked: !_isPro,
+            error: _isPro ? _customError : null,
             children: customRows.map((r) {
               final id = r['rule_id']?.toString() ?? '';
               final isNewData = r['kind'] == 'new_data';
@@ -272,6 +330,9 @@ class _MarketAlertsCenterScreenState extends State<MarketAlertsCenterScreen> {
                                 () => widget.apiService.deleteMarketIntelAlert(
                                   id,
                                 ),
+                                confirmTitle: 'Supprimer cette règle ?',
+                                confirmMessage:
+                                    'La règle ne sera plus évaluée. Vous pourrez en créer une nouvelle depuis Intelligence.',
                               ),
                       icon: const Icon(Icons.delete_outline_rounded),
                     ),
@@ -284,7 +345,8 @@ class _MarketAlertsCenterScreenState extends State<MarketAlertsCenterScreen> {
             title: 'Watchlists · prix prévisionnels',
             description:
                 'Seuils comparés au prix prévu ; si aucune prévision n’est disponible, le moteur utilise le dernier prix observé.',
-            error: _isPro ? _watchlistError : 'Fonctionnalité réservée à PRO.',
+            locked: !_isPro,
+            error: _isPro ? _watchlistError : null,
             children: watchRows.map((r) {
               final id = r['watch_id']?.toString() ?? '';
               final triggered = r['triggered'] == true;
@@ -314,6 +376,9 @@ class _MarketAlertsCenterScreenState extends State<MarketAlertsCenterScreen> {
                       : () => _runAction(
                             id,
                             () => widget.apiService.deleteMarketWatchlist(id),
+                            confirmTitle: 'Supprimer cette watchlist ?',
+                            confirmMessage:
+                                'Le seuil ne sera plus surveillé. Cette action est définitive.',
                           ),
                   icon: const Icon(Icons.delete_outline_rounded),
                 ),
