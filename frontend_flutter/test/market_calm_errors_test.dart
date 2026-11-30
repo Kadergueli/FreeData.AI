@@ -126,7 +126,8 @@ void main() {
     expect(find.textContaining('Fonctionnalité réservée'), findsNothing);
   });
 
-  testWidgets('Intelligence: a failed PRO block shows a retry instead of vanishing',
+  testWidgets(
+      'Intelligence: a failed PRO block shows a retry instead of vanishing',
       (tester) async {
     tester.view.physicalSize = const Size(1200, 3000);
     tester.view.devicePixelRatio = 1.0;

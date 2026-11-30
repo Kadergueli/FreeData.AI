@@ -275,8 +275,7 @@ class _MarketAlertsCenterScreenState extends State<MarketAlertsCenterScreen> {
                       trailing: Text(
                         '${r['deviation_pct'] ?? '—'}%',
                         style: const TextStyle(
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.ink),
+                            fontWeight: FontWeight.w800, color: AppColors.ink),
                       ),
                     ))
                 .toList(),
