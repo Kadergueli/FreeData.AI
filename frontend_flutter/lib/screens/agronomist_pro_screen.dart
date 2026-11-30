@@ -448,9 +448,9 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
     try {
       final res = await widget.apiService.createAgroFieldAssessment(
         provinceHub: _hub,
-        gpsLat: _parseOpt(_latCtrl),
-        gpsLon: _parseOpt(_lonCtrl),
-        areaHectares: _parseOpt(_areaCtrl),
+        gpsLat: latitude,
+        gpsLon: longitude,
+        areaHectares: area,
         labSoilInputs: lab,
         agronomistFieldNotes: _notesCtrl.text,
         targetCrops: _selectedCrops.toList(),
