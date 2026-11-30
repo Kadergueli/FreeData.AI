@@ -55,6 +55,9 @@ class AssistantMessage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bool hasError = message.metadata['error'] == true;
+    final bool isStreaming = message.metadata['streaming'] == true;
+    final bool wasInterrupted = message.metadata['interrupted'] == true;
+    final bool stoppedByUser = message.metadata['interrupted_by_user'] == true;
     final List<Map<String, dynamic>> sources =
         (message.sources).cast<Map<String, dynamic>>();
     final dynamic tableData = message.metadata['table'] ??
@@ -129,6 +132,40 @@ class AssistantMessage extends StatelessWidget {
                   ),
                 ),
               ),
+            if (wasInterrupted)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Row(
+                  children: [
+                    const Icon(Icons.pause_circle_outline_rounded,
+                        size: 16, color: FDTheme.subtle),
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        stoppedByUser
+                            ? 'Réponse arrêtée'
+                            : 'Réponse interrompue : le texte ci-dessus est incomplet.',
+                        style: const TextStyle(
+                          fontSize: 12.5,
+                          color: FDTheme.subtle,
+                        ),
+                      ),
+                    ),
+                    if (onRetry != null && !stoppedByUser)
+                      TextButton(
+                        onPressed: () => onRetry!(),
+                        style: TextButton.styleFrom(
+                          minimumSize: const Size(0, 32),
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                        child: const Text('Réessayer',
+                            style: TextStyle(fontSize: 12.5)),
+                      ),
+                  ],
+                ),
+              ),
+            if (!isStreaming) ...[
             const SizedBox(height: 8),
             Wrap(
               crossAxisAlignment: WrapCrossAlignment.center,
@@ -193,6 +230,7 @@ class AssistantMessage extends StatelessWidget {
                   ),
               ],
             ),
+            ],
           ],
         ],
       ),
