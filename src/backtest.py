@@ -163,7 +163,7 @@ def summarize(res: pd.DataFrame) -> dict:
 
     tests = {}
     cmp_naive = common_ok[common_ok["method"] == "naive"]
-    for m in ("model", "seasonal_drift", "ma3", "seasonal_naive"): 
+    for m in ("model", "seasonal_drift", "ma3", "seasonal_naive"):
         if m in wanted:
             tests[m] = _cluster_bootstrap_diff(common_ok[common_ok["method"] == m], cmp_naive)
 
@@ -174,7 +174,7 @@ def summarize(res: pd.DataFrame) -> dict:
 
 def _verdict(methods: pd.DataFrame, tests: dict, coverage: float) -> str:
     lines = []
-    for m in ("model", "seasonal_drift", "ma3", "seasonal_naive"): 
+    for m in ("model", "seasonal_drift", "ma3", "seasonal_naive"):
         t = tests.get(m)
         if not t:
             continue
