@@ -266,6 +266,33 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('campaign plan requires explicit transport and storage costs',
+      (tester) async {
+    tester.view.physicalSize = const Size(1280, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    final api = _CampaignNoRecommendationApi();
+    await tester.pumpWidget(
+      MaterialApp(home: CampaignPlanScreen(apiService: api)),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField).first, '1000000');
+    final simulate = find.text('Simuler mon Plan de Campagne');
+    await tester.ensureVisible(simulate);
+    await tester.tap(simulate);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Renseignez le transport par sac (0 si réellement nul).'),
+        findsOneWidget);
+    expect(api.campaignCalls, 0);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('radar uses readable metric cards on narrow screens',
       (tester) async {
     tester.view.physicalSize = const Size(390, 844);
