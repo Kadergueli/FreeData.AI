@@ -112,7 +112,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('farm account no longer invents area or discount',
+  testWidgets('farm account requires each OPEX cost to be declared',
       (tester) async {
     tester.view.physicalSize = const Size(1200, 1600);
     tester.view.devicePixelRatio = 1.0;
@@ -131,6 +131,14 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Superficie (ha)'),
+      '2',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Décote bord-champ (%)'),
+      '8',
+    );
     final calculate = find.text('Calculer le Compte d’Exploitation');
     await tester.scrollUntilVisible(
       calculate,
@@ -140,7 +148,7 @@ void main() {
     await tester.tap(calculate);
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Renseignez le champ'), findsOneWidget);
+    expect(find.textContaining('Renseignez le champ « Semences'), findsOneWidget);
     expect(api.calls, 0);
   });
 }
