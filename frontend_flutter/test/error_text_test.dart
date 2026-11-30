@@ -33,8 +33,7 @@ void main() {
     const calm =
         'Le service est momentanément indisponible. Réessayez dans un instant.';
     expect(errText(const ApiHttpException(500, 'Internal Server Error')), calm);
-    expect(
-        errText(const ApiHttpException(503, 'supabase postgrest timeout')),
+    expect(errText(const ApiHttpException(503, 'supabase postgrest timeout')),
         calm);
     expect(errText(const ApiHttpException(429, 'rate limit')),
         contains('Trop de demandes'));
