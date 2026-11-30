@@ -737,8 +737,8 @@ void main() {
 
     await openShareDialog();
     expect(find.text('Créer un lien de partage ?'), findsOneWidget);
-    expect(find.textContaining('Désactiver les liens de partage'),
-        findsOneWidget);
+    expect(
+        find.textContaining('Désactiver les liens de partage'), findsOneWidget);
     await tester.tap(find.text('Annuler'));
     await tester.pumpAndSettle();
     expect(api.shareCalls, 0);
@@ -751,7 +751,8 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('ProjectsScreen confirme avant de désactiver les liens de partage',
+  testWidgets(
+      'ProjectsScreen confirme avant de désactiver les liens de partage',
       (tester) async {
     final api = _ShareCountingApiService()
       ..setAuthSession(
