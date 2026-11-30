@@ -45,3 +45,9 @@ def test_summarize_uses_one_common_sample_including_seasonal_naive():
     assert set(counts.values()) == {1}
     assert result["n_points"] == 1
     assert "seasonal_naive" in result["tests"]
+    # Same common sample: MA3 error is 7 and model error is 6,
+    # so MAE(MA3) - MAE(model) must be positive (model wins).
+    paired = result["tests"]["model_vs_ma3"]
+    assert paired is not None
+    assert paired[0] == 1.0
+    assert paired[1] > 0
