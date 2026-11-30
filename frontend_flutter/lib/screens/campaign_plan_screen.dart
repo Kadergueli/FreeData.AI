@@ -141,7 +141,8 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
         !losses.isFinite ||
         losses < 0 ||
         losses > 40) {
-      validationError = 'Renseignez les pertes prévues (0 si aucune perte, maximum 40 %).';
+      validationError =
+          'Renseignez les pertes prévues (0 si aucune perte, maximum 40 %).';
     }
 
     if (validationError != null) {
@@ -306,7 +307,10 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
                     const SizedBox(height: 6),
                     const Text(
                       'Ce plan optimise un cycle d’achat-stockage-revente. Pour tester la rentabilité d’une route précise entre deux provinces avec transport et tonnage, utilisez Agriculture → Marché & Crédit Agro → Arbitrage spatial.',
-                      style: TextStyle(fontSize: 11.5, color: AppColors.muted),
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        color: AppColors.muted,
+                      ),
                     ),
                     const SizedBox(height: 12),
                     const Text(
