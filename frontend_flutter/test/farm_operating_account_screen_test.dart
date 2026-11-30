@@ -155,10 +155,9 @@ void main() {
     expect(find.textContaining('Renseignez le champ'), findsOneWidget);
     expect(api.calls, 0);
   });
-}
 
-testWidgets(
-  'farm account requires explicit OPEX entries instead of generic defaults',
+  testWidgets(
+    'farm account requires explicit OPEX entries instead of generic defaults',
   (tester) async {
     tester.view.physicalSize = const Size(1200, 1600);
     tester.view.devicePixelRatio = 1.0;
@@ -217,3 +216,4 @@ testWidgets(
     await tester.pumpAndSettle();
     expect(api.calls, 1);
   });
+}
