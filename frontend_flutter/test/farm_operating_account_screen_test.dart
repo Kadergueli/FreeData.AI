@@ -27,6 +27,7 @@ class _FarmAccountFakeApi extends ApiService {
     calls++;
     return <String, dynamic>{};
   }
+}
 
 void main() {
   testWidgets('farm account rejects NaN area before calling the API',
