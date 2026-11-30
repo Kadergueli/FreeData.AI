@@ -246,7 +246,9 @@ void main() {
     expect(find.text('Marge centrale négative'), findsOneWidget);
     expect(find.textContaining('résultat -20 000 FCFA'), findsOneWidget);
     expect(
-        find.textContaining('Période de prévision : 2026-11'), findsOneWidget);
+      find.textContaining('Période de prévision : 2026-11'),
+      findsOneWidget,
+    );
     expect(api.campaignCalls, 1);
     expect(tester.takeException(), isNull);
   });
@@ -393,8 +395,14 @@ void main() {
     await tester.tap(simulate);
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Historique : 2026-10 · province · 2 observations'), findsOneWidget);
-    expect(find.textContaining('Prévision : 2026-11 · province · 2 lignes'), findsOneWidget);
+    expect(
+      find.textContaining('Historique : 2026-10 · province · 2 observations'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('Prévision : 2026-11 · province · 2 lignes'),
+      findsOneWidget,
+    );
     expect(find.text('Sources : WFP, FreeData ML'), findsOneWidget);
 
     final explain = find.text('Expliquer avec l’IA');
