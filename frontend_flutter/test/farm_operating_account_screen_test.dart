@@ -148,7 +148,10 @@ void main() {
     await tester.tap(calculate);
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Renseignez le champ « Semences'), findsOneWidget);
+    expect(
+      find.textContaining('Renseignez le champ « Semences'),
+      findsOneWidget,
+    );
     expect(api.calls, 0);
   });
 }
