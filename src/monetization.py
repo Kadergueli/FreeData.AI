@@ -216,6 +216,13 @@ def get_configured_plans() -> list[dict[str, Any]]:
     return plans
 
 
+def expected_plan_price_xaf(plan_id: str) -> int:
+    """Tarif mensuel attendu (FCFA) pour un plan ; 0 si aucun tarif n'est configuré."""
+    if plan_id == "premium":
+        return _env_int("PLAN_PREMIUM_PRICE_XAF", 0)
+    return 0
+
+
 def get_payment_methods() -> dict[str, Any]:
     """Catalogue dynamique des moyens de paiement configurés (Tchad Mobile Money + International Stripe)."""
     airtel = os.getenv("MOBILE_MONEY_AIRTEL_NUMBER", "").strip()
@@ -646,6 +653,12 @@ class SubscriptionStore:
         clean_tx = (transaction_ref or "").strip()[:120]
         if len(clean_phone) < 3 or len(clean_tx) < 3:
             raise ValueError("Numéro / identifiant payeur et référence de transaction requis (min. 3 caractères).")
+        expected = expected_plan_price_xaf(plan_id)
+        declared = max(0, int(amount_xaf))
+        if expected > 0 and 0 < declared < expected:
+            raise ValueError(
+                f"Montant déclaré ({declared} FCFA) inférieur au tarif du plan ({expected} FCFA par mois)."
+            )
         req_id = f"PAY-{uuid.uuid4().hex[:10].upper()}"
         now = _iso(_utc_now()) or ""
         with self._connect() as conn:
@@ -703,6 +716,7 @@ class SubscriptionStore:
         decision: str,
         period_days: int = 30,
         note: str = "",
+        confirm_amount_mismatch: bool = False,
     ) -> dict[str, Any]:
         if decision not in ("approved", "rejected"):
             raise ValueError("Décision invalide : 'approved' ou 'rejected' attendu.")
@@ -714,6 +728,14 @@ class SubscriptionStore:
             req = dict(row)
             if req["status"] != "pending":
                 raise ValueError(f"Demande déjà traitée (statut : {req['status']}).")
+            if decision == "approved" and not confirm_amount_mismatch:
+                expected = expected_plan_price_xaf(str(req.get("plan_id") or ""))
+                declared = int(req.get("amount_xaf") or 0)
+                if expected > 0 and declared < expected:
+                    raise ValueError(
+                        f"Montant déclaré ({declared} FCFA) inférieur au tarif ({expected} FCFA). "
+                        "Vérifiez le paiement réellement reçu, puis confirmez explicitement l'écart (confirm_amount_mismatch) ou rejetez la demande."
+                    )
             final_note = (note or "").strip()[:400] or req.get("note", "")
             conn.execute(
                 """

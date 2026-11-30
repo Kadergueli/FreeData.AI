@@ -120,3 +120,34 @@ def test_env_configured_pricing_and_payment_methods(monkeypatch):
     assert by_provider["airtel_money"]["destination"] == "+23566112233"
     assert by_provider["stripe"]["checkout_url"] == "https://buy.stripe.com/test_freedata"
 
+
+
+def test_payment_amount_is_checked_against_configured_tariff(tmp_path, monkeypatch):
+    monkeypatch.setenv("PLAN_PREMIUM_PRICE_XAF", "15000")
+    store = SubscriptionStore(db_path=str(tmp_path / "billing.db"))
+    owner = "user:u" + "b" * 32
+    kw = dict(provider="airtel_money", phone_or_ref="+23566001122")
+
+    # Montant déclaré trop bas : refusé dès la création.
+    with pytest.raises(ValueError, match="inférieur au tarif"):
+        store.create_payment_request(owner, transaction_ref="TX-LOW-1", amount_xaf=5000, **kw)
+
+    # Montant non déclaré : accepté en attente, mais l'approbation exige une confirmation explicite.
+    unknown = store.create_payment_request(owner, transaction_ref="TX-ZERO-1", amount_xaf=0, **kw)
+    with pytest.raises(ValueError, match="inférieur au tarif"):
+        store.review_payment_request(unknown["request_id"], actor="admin", decision="approved")
+    assert store.list_payment_requests(user_id=owner)[0]["status"] == "pending"
+    ok = store.review_payment_request(
+        unknown["request_id"], actor="admin", decision="approved", confirm_amount_mismatch=True
+    )
+    assert ok["request"]["status"] == "approved"
+
+    # Montant conforme : approbation directe.
+    exact = store.create_payment_request(owner, transaction_ref="TX-OK-1", amount_xaf=15000, **kw)
+    done = store.review_payment_request(exact["request_id"], actor="admin", decision="approved")
+    assert done["request"]["status"] == "approved"
+
+    # Un rejet n'est jamais bloqué par le contrôle de montant.
+    other = store.create_payment_request(owner, transaction_ref="TX-ZERO-2", amount_xaf=0, **kw)
+    rejected = store.review_payment_request(other["request_id"], actor="admin", decision="rejected")
+    assert rejected["request"]["status"] == "rejected"
