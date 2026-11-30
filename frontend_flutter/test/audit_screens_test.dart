@@ -145,8 +145,8 @@ class _AuditFakeApiService extends ApiService {
     reviewCalls++;
     lastConfirmedMismatch = confirmAmountMismatch;
     if (rejectUnderTariff && !confirmAmountMismatch) {
-      throw const ApiHttpException(409,
-          'Montant déclaré (0 FCFA) inférieur au tarif (15000 FCFA).');
+      throw const ApiHttpException(
+          409, 'Montant déclaré (0 FCFA) inférieur au tarif (15000 FCFA).');
     }
     lastReviewedRequestId = requestId;
     lastReviewedDecision = decision;
@@ -521,8 +521,8 @@ void main() {
 
     // Le serveur signale l'écart : une confirmation dédiée apparaît, rien n'est appliqué.
     expect(find.text('Montant inférieur au tarif'), findsOneWidget);
-    expect(find.textContaining('inférieur au tarif (15000 FCFA)'),
-        findsOneWidget);
+    expect(
+        find.textContaining('inférieur au tarif (15000 FCFA)'), findsOneWidget);
     expect(api.lastReviewedRequestId, isNull);
 
     await tester.tap(find.text('Annuler'));
