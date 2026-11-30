@@ -370,6 +370,22 @@ class _AuditFakeApiService extends ApiService {
       };
 }
 
+class _ShareCountingApiService extends _AuditFakeApiService {
+  int shareCalls = 0;
+
+  @override
+  Future<Map<String, dynamic>> createProjectShareLink(
+    String projectId, {
+    int ttlHours = 72,
+  }) async {
+    shareCalls++;
+    return {
+      'share_path': '/api/v1/shared/projects/tok',
+      'expires_at_utc': '2026-12-03T00:00:00+00:00',
+    };
+  }
+}
+
 class _DelayedProjectsApiService extends _AuditFakeApiService {
   final firstProjectsResponse = Completer<List<Map<String, dynamic>>>();
   int projectRequests = 0;
@@ -631,6 +647,37 @@ void main() {
 
     expect(find.text('Projet compte B'), findsOneWidget);
     expect(find.text('Projet compte A'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('ProjectsScreen asks before creating a share link',
+      (tester) async {
+    final api = _ShareCountingApiService()
+      ..setAuthSession(
+          token: 'test-bearer-token', user: const {'email': 'u@test.td'});
+    await tester.pumpWidget(
+        MaterialApp(home: Scaffold(body: ProjectsScreen(apiService: api))));
+    await tester.pumpAndSettle();
+
+    Future<void> openShareDialog() async {
+      await tester.tap(find.byType(PopupMenuButton<String>).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Partager (lecture seule)'));
+      await tester.pumpAndSettle();
+    }
+
+    await openShareDialog();
+    expect(find.text('Créer un lien de partage ?'), findsOneWidget);
+    expect(find.textContaining('ne peut pas être désactivé'), findsOneWidget);
+    await tester.tap(find.text('Annuler'));
+    await tester.pumpAndSettle();
+    expect(api.shareCalls, 0);
+
+    await openShareDialog();
+    await tester.tap(find.byKey(const ValueKey('share-confirm')));
+    await tester.pumpAndSettle();
+    expect(api.shareCalls, 1);
+    expect(find.text('Lien de partage (lecture seule)'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

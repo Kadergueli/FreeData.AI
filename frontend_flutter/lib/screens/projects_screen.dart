@@ -571,6 +571,25 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
   Future<void> _shareProject(Map<String, dynamic> proj) async {
     final pid = proj['project_id']?.toString() ?? '';
     if (pid.isEmpty) return;
+    final proceed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Créer un lien de partage ?'),
+        content: Text(
+            'Toute personne qui reçoit ce lien pourra lire le projet « ${proj['name'] ?? ''} » et ses études, sans compte. Le lien reste valable 72 heures et ne peut pas être désactivé avant son expiration (seule la suppression du projet le rend inutilisable). Vos documents privés ne sont pas inclus.'),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Annuler')),
+          FilledButton(
+            key: const ValueKey('share-confirm'),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Créer le lien'),
+          ),
+        ],
+      ),
+    );
+    if (proceed != true || !mounted) return;
     try {
       final res = await widget.apiService.createProjectShareLink(pid);
       if (!mounted) return;
@@ -1553,13 +1572,43 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                                   icon: const Icon(Icons.delete_outline_rounded,
                                       color: FDTheme.danger, size: 20),
                                   tooltip: 'Supprimer du projet',
-                                  onPressed: () => _guard(() async {
+                                  onPressed: () async {
+                                    final ok = await showDialog<bool>(
+                                      context: context,
+                                      builder: (ctx) => AlertDialog(
+                                        title: const Text(
+                                            'Supprimer ce document ?'),
+                                        content: Text(
+                                            '« $fname » sera supprimé définitivement de votre espace. Cette action est irréversible.'),
+                                        actions: [
+                                          TextButton(
+                                              onPressed: () =>
+                                                  Navigator.pop(ctx, false),
+                                              child: const Text('Annuler')),
+                                          ElevatedButton(
+                                            key: const ValueKey(
+                                                'doc-delete-confirm'),
+                                            style: ElevatedButton.styleFrom(
+                                                backgroundColor:
+                                                    FDTheme.danger,
+                                                foregroundColor:
+                                                    Colors.white),
+                                            onPressed: () =>
+                                                Navigator.pop(ctx, true),
+                                            child: const Text('Supprimer'),
+                                          ),
+                                        ],
+                                      ),
+                                    );
+                                    if (ok != true || !mounted) return;
+                                    await _guard(() async {
                                     await widget.apiService
                                         .deleteUserDocument(docId);
                                     if (mounted) {
                                       await _openWorkspace(proj, silent: true);
                                     }
-                                  }),
+                                  });
+                                  },
                                 ),
                               ),
                             ),
