@@ -300,13 +300,13 @@ void main() {
     expect(find.text('132 000 XAF'), findsWidgets);
     expect(find.text('Copier CSV'), findsOneWidget);
     // Transparence : intervalle, mois prévu et mention « indicatif » visibles d'emblée.
-    expect(find.text('Intervalle indicatif 80 % : 233 – 311 XAF/kg'),
+    expect(find.text('Intervalle indicatif (calibration non confirmée) : 233 – 311 XAF/kg'),
         findsOneWidget);
     expect(find.byKey(const ValueKey('forecast-indicative')), findsWidgets);
     expect(find.textContaining('Mois prévu :'), findsWidgets);
     await tester.tap(find.text('Détails'));
     await tester.pumpAndSettle();
-    expect(find.text('Intervalle indicatif 80 % : 233 – 311 XAF/kg'),
+    expect(find.text('Intervalle indicatif (calibration non confirmée) : 233 – 311 XAF/kg'),
         findsOneWidget);
     expect(tester.takeException(), isNull);
   });
