@@ -1101,7 +1101,9 @@ class _ChatScreenState extends State<ChatScreen> {
               final streaming = messages.isNotEmpty &&
                   messages.last.role != 'user' &&
                   messages.last.metadata['streaming'] == true;
-              return streaming ? const SizedBox.shrink() : const LoadingIndicator();
+              return streaming
+                  ? const SizedBox.shrink()
+                  : const LoadingIndicator();
             }
             final msg = messages[index];
             if (msg.role == 'user') {

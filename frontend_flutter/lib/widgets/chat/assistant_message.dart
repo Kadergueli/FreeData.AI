@@ -166,70 +166,72 @@ class AssistantMessage extends StatelessWidget {
                 ),
               ),
             if (!isStreaming) ...[
-            const SizedBox(height: 8),
-            Wrap(
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: 8,
-              children: [
-                IconButton(
-                  icon: const Icon(Icons.copy_rounded,
-                      size: 18, color: FDTheme.subtle),
-                  tooltip: 'Copier la réponse',
-                  padding: const EdgeInsets.all(10),
-                  constraints:
-                      const BoxConstraints(minWidth: 44, minHeight: 44),
-                  onPressed: () {
-                    Clipboard.setData(ClipboardData(
-                        text: cleanMarkdownForClipboard(message.text)));
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Réponse copiée dans le presse-papiers'),
-                        duration: Duration(seconds: 2),
-                      ),
-                    );
-                  },
-                ),
-                if (showSaveButton)
-                  TextButton.icon(
-                    icon: Icon(
-                      isSavedInLibrary
-                          ? Icons.bookmark_rounded
-                          : Icons.bookmark_border_rounded,
-                      size: 18,
-                      color: isSavedInLibrary ? FDTheme.blue : FDTheme.subtle,
-                    ),
-                    label: Text(
-                      isSavedInLibrary
-                          ? 'Enregistrée dans Library'
-                          : 'Sauvegarder dans Library',
-                      style: TextStyle(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w500,
-                        color: isSavedInLibrary ? FDTheme.blue : FDTheme.subtle,
-                      ),
-                    ),
-                    style: TextButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 10),
-                      minimumSize: const Size(0, 44),
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    ),
+              const SizedBox(height: 8),
+              Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 8,
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.copy_rounded,
+                        size: 18, color: FDTheme.subtle),
+                    tooltip: 'Copier la réponse',
+                    padding: const EdgeInsets.all(10),
+                    constraints:
+                        const BoxConstraints(minWidth: 44, minHeight: 44),
                     onPressed: () {
-                      if (onSaveToLibrary != null) {
-                        onSaveToLibrary!();
-                      } else {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text(
-                                'Analyse enregistrée dans la Bibliothèque locale'),
-                            duration: Duration(seconds: 2),
-                          ),
-                        );
-                      }
+                      Clipboard.setData(ClipboardData(
+                          text: cleanMarkdownForClipboard(message.text)));
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content:
+                              Text('Réponse copiée dans le presse-papiers'),
+                          duration: Duration(seconds: 2),
+                        ),
+                      );
                     },
                   ),
-              ],
-            ),
+                  if (showSaveButton)
+                    TextButton.icon(
+                      icon: Icon(
+                        isSavedInLibrary
+                            ? Icons.bookmark_rounded
+                            : Icons.bookmark_border_rounded,
+                        size: 18,
+                        color: isSavedInLibrary ? FDTheme.blue : FDTheme.subtle,
+                      ),
+                      label: Text(
+                        isSavedInLibrary
+                            ? 'Enregistrée dans Library'
+                            : 'Sauvegarder dans Library',
+                        style: TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w500,
+                          color:
+                              isSavedInLibrary ? FDTheme.blue : FDTheme.subtle,
+                        ),
+                      ),
+                      style: TextButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 10),
+                        minimumSize: const Size(0, 44),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      onPressed: () {
+                        if (onSaveToLibrary != null) {
+                          onSaveToLibrary!();
+                        } else {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                  'Analyse enregistrée dans la Bibliothèque locale'),
+                              duration: Duration(seconds: 2),
+                            ),
+                          );
+                        }
+                      },
+                    ),
+                ],
+              ),
             ],
           ],
         ],
