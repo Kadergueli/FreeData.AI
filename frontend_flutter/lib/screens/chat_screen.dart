@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -59,6 +58,10 @@ class _ChatScreenState extends State<ChatScreen> {
 
   ConversationThread? _thread;
   bool _loading = false;
+  // Flux de réponse en cours : permet d'arrêter la génération sans perdre le texte déjà reçu.
+  StreamSubscription<Map<String, dynamic>>? _streamSub;
+  Completer<void>? _streamDone;
+  bool _stopRequested = false;
   bool _uploadingDoc = false;
   List<Map<String, dynamic>> _userDocuments = const [];
   String? _documentsError;
@@ -373,6 +376,7 @@ class _ChatScreenState extends State<ChatScreen> {
 
   @override
   void dispose() {
+    _streamSub?.cancel();
     _controller.dispose();
     _scrollController.dispose();
     super.dispose();
@@ -554,6 +558,51 @@ class _ChatScreenState extends State<ChatScreen> {
     return null;
   }
 
+  /// Arrête la génération en cours ; le texte déjà reçu est conservé.
+  void _stopGeneration() {
+    if (!_loading) return;
+    _stopRequested = true;
+    _streamSub?.cancel();
+    final done = _streamDone;
+    if (done != null && !done.isCompleted) done.complete();
+  }
+
+  /// Message calme et lisible : jamais de détail technique, d'URL ni de code.
+  String _friendlyChatError(Object e) {
+    if (e is ApiHttpException && e.statusCode == 429) {
+      return 'Vous avez envoyé beaucoup de messages en peu de temps. Patientez environ une minute, puis réessayez.';
+    }
+    if (e is ApiHttpException && (e.statusCode == 401 || e.statusCode == 403)) {
+      return 'Votre session a expiré ou l’accès est refusé. Reconnectez-vous, puis réessayez.';
+    }
+    if (e is ApiHttpException && e.statusCode >= 500) {
+      return 'Le service est momentanément indisponible. Réessayez dans un instant.';
+    }
+    final text = errText(e);
+    // Un texte qui contient un code HTTP ou un détail technique n'est jamais montré tel quel.
+    if (RegExp(r'\b(4\d\d|5\d\d)\b|Exception|Instance of|Failed to fetch')
+        .hasMatch(text)) {
+      return 'La réponse n’a pas pu aboutir. Réessayez dans un instant.';
+    }
+    return text;
+  }
+
+  /// Rejoue la dernière question sans dupliquer le message de l'utilisateur dans le fil.
+  Future<void> _retryLastPrompt() async {
+    final prompt = _lastPrompt;
+    final thread = _thread;
+    if (prompt == null || thread == null || _loading) return;
+    final msgs = [...thread.messages];
+    if (msgs.isNotEmpty && msgs.last.role != 'user') msgs.removeLast();
+    if (msgs.isNotEmpty &&
+        msgs.last.role == 'user' &&
+        msgs.last.text.trim() == prompt) {
+      msgs.removeLast();
+    }
+    setState(() => _thread = thread.copyWith(messages: msgs));
+    await _sendMessage(prompt);
+  }
+
   /// Si une réponse est en cours, le prompt entrant est placé dans le champ de saisie
   /// au lieu d'être abandonné en silence.
   void _sendOrKeep(String prompt) {
@@ -630,33 +679,96 @@ class _ChatScreenState extends State<ChatScreen> {
       Map<String, dynamic> response = const {};
       if (_selectedDomain == 'auto') {
         final streamedBuffer = StringBuffer();
-        await for (final evt in widget.apiService.streamChatMessage(
+        _stopRequested = false;
+        Object? streamError;
+        final done = Completer<void>();
+        _streamDone = done;
+        _streamSub = widget.apiService
+            .streamChatMessage(
           trimmed,
           history: recentHistory,
           tier: tierVal,
           studyContext: _latestStudyContext(),
           projectId: activePid,
-        )) {
-          if (!mounted) return;
-          final evtName = evt['event']?.toString() ?? '';
-          final evtData = evt['data'];
-          if (evtName == 'delta' && evtData is Map && evtData['text'] != null) {
-            streamedBuffer.write(evtData['text'].toString());
-            final partialMsg = ChatMessage.assistant(
-              text: streamedBuffer.toString(),
-              sources: const [],
-              metadata: const {'streaming': true, 'error': false},
-            );
-            setState(() {
-              _thread = updatedThread.copyWith(
-                updatedAt: DateTime.now(),
-                messages: [...updatedMessages, partialMsg],
+        )
+            .listen(
+          (evt) {
+            if (!mounted) return;
+            final evtName = evt['event']?.toString() ?? '';
+            final evtData = evt['data'];
+            if (evtName == 'delta' &&
+                evtData is Map &&
+                evtData['text'] != null) {
+              streamedBuffer.write(evtData['text'].toString());
+              final partialMsg = ChatMessage.assistant(
+                text: streamedBuffer.toString(),
+                sources: const [],
+                metadata: const {'streaming': true, 'error': false},
               );
+              setState(() {
+                _thread = updatedThread.copyWith(
+                  updatedAt: DateTime.now(),
+                  messages: [...updatedMessages, partialMsg],
+                );
+              });
+              _scrollToBottom();
+            } else if (evtName == 'done' && evtData is Map) {
+              response = Map<String, dynamic>.from(evtData);
+            }
+          },
+          onError: (Object err, StackTrace st) {
+            streamError = err;
+            if (!done.isCompleted) done.complete();
+          },
+          onDone: () {
+            if (!done.isCompleted) done.complete();
+          },
+          cancelOnError: true,
+        );
+        await done.future;
+        _streamSub = null;
+        _streamDone = null;
+        if (!mounted) return;
+
+        final partialText = streamedBuffer.toString().trim();
+        if (response.isEmpty && partialText.isNotEmpty) {
+          // Arrêt volontaire ou flux coupé : on garde ce qui a été reçu, sans rejouer la requête.
+          final interrupted = ChatMessage.assistant(
+            text: partialText,
+            metadata: {
+              'error': false,
+              'interrupted': true,
+              'interrupted_by_user': _stopRequested,
+            },
+          );
+          final finalThread = updatedThread.copyWith(
+            updatedAt: DateTime.now(),
+            messages: [...updatedMessages, interrupted],
+          );
+          await _safeSave(finalThread);
+          widget.onConversationUpdated?.call();
+          if (!mounted) return;
+          if (_thread?.id == targetThreadId) {
+            setState(() {
+              _thread = finalThread;
+              _loading = false;
             });
             _scrollToBottom();
-          } else if (evtName == 'done' && evtData is Map) {
-            response = Map<String, dynamic>.from(evtData);
           }
+          return;
+        }
+        if (_stopRequested && response.isEmpty) {
+          // Arrêt avant le premier mot : on retire simplement l'indicateur.
+          if (_thread?.id == targetThreadId) {
+            setState(() {
+              _thread = updatedThread;
+              _loading = false;
+            });
+          }
+          return;
+        }
+        if (streamError != null && response.isEmpty) {
+          throw streamError!;
         }
         if (response.isEmpty) {
           response = await widget.apiService.sendChatMessage(
@@ -736,11 +848,10 @@ class _ChatScreenState extends State<ChatScreen> {
         _scrollToBottom();
       }
     } catch (e) {
-      final errorText = e.toString().contains('429')
-          ? 'Trop de messages envoyés en peu de temps. Veuillez patienter une minute.'
-          : (kDebugMode
-              ? 'Erreur : $e'
-              : 'Une erreur est survenue lors de la communication avec le serveur. Veuillez réessayer.');
+      _streamSub?.cancel();
+      _streamSub = null;
+      _streamDone = null;
+      final errorText = _friendlyChatError(e);
 
       final errorMessage = ChatMessage.assistant(
         text: errorText,
@@ -986,7 +1097,13 @@ class _ChatScreenState extends State<ChatScreen> {
           itemCount: messages.length + (_loading ? 1 : 0),
           itemBuilder: (context, index) {
             if (index == messages.length && _loading) {
-              return const LoadingIndicator();
+              // Dès que du texte arrive, le texte lui-même montre la progression.
+              final streaming = messages.isNotEmpty &&
+                  messages.last.role != 'user' &&
+                  messages.last.metadata['streaming'] == true;
+              return streaming
+                  ? const SizedBox.shrink()
+                  : const LoadingIndicator();
             }
             final msg = messages[index];
             if (msg.role == 'user') {
@@ -996,9 +1113,7 @@ class _ChatScreenState extends State<ChatScreen> {
                 message: msg,
                 isSavedInLibrary: isSaved,
                 showSaveButton: index == lastAssistantIndex,
-                onRetry: _lastPrompt != null
-                    ? () => _sendMessage(_lastPrompt!)
-                    : null,
+                onRetry: _lastPrompt != null ? _retryLastPrompt : null,
                 onSaveToLibrary: _toggleSaveLibrary,
               );
             }
@@ -1422,11 +1537,17 @@ class _ChatScreenState extends State<ChatScreen> {
                       ),
                     ],
                     IconButton(
-                      tooltip: 'Envoyer le message',
+                      tooltip: _loading
+                          ? 'Arrêter la réponse'
+                          : 'Envoyer le message',
                       onPressed: _loading
-                          ? null
+                          ? (_streamSub != null ? _stopGeneration : null)
                           : () => _sendMessage(_controller.text),
-                      icon: const Icon(Icons.arrow_upward_rounded, size: 20),
+                      icon: Icon(
+                          _loading
+                              ? Icons.stop_rounded
+                              : Icons.arrow_upward_rounded,
+                          size: 20),
                       style: IconButton.styleFrom(
                         backgroundColor: FDTheme.blue,
                         foregroundColor: Colors.white,
