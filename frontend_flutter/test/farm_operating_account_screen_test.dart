@@ -159,7 +159,7 @@ void main() {
 
   testWidgets(
     'farm account requires explicit OPEX entries instead of generic defaults',
-  (tester) async {
+    (tester) async {
     tester.view.physicalSize = const Size(1200, 1600);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(() {
