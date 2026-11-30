@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../core/fd_theme.dart';
+import '../core/utils/error_text.dart';
 import '../core/utils/formatters.dart';
 import '../services/api_service.dart';
 import '../widgets/chat/data_cards.dart';
@@ -235,7 +236,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
                 '${e.message}\nPassez à l’abonnement PRO depuis « Abonnement » pour débloquer cette étude, ou utilisez l’Assistant IA.',
           );
         } else {
-          setState(() => _error = e.message);
+          setState(() => _error = errText(e));
         }
       }
     } catch (_) {

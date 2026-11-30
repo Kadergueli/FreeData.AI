@@ -29,6 +29,22 @@ void main() {
     expect(errText(typeError), generic);
   });
 
+  test('errText hides server failures and technical API details', () {
+    const calm =
+        'Le service est momentanément indisponible. Réessayez dans un instant.';
+    expect(errText(const ApiHttpException(500, 'Internal Server Error')), calm);
+    expect(
+        errText(const ApiHttpException(503, 'supabase postgrest timeout')),
+        calm);
+    expect(errText(const ApiHttpException(429, 'rate limit')),
+        contains('Trop de demandes'));
+    expect(errText(const ApiHttpException(400, '{"detail":"x"}')), generic);
+    expect(errText(const ApiHttpException(400, 'GET https://x.io failed')),
+        generic);
+    expect(errText(const ApiHttpException(422, 'Surface requise')),
+        'Surface requise');
+  });
+
   test('errText strips the Exception prefix', () {
     expect(errText(Exception('Surface requise')), 'Surface requise');
   });
