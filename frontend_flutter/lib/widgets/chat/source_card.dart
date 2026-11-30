@@ -17,9 +17,8 @@ class SourceCard extends StatelessWidget {
         source['provenance']?.toString() ??
         source['description']?.toString();
 
-    final rawLink = (source['url'] ?? source['link'] ?? source['href'])
-        ?.toString()
-        .trim();
+    final rawLink =
+        (source['url'] ?? source['link'] ?? source['href'])?.toString().trim();
     final linkUri = Uri.tryParse(rawLink ?? '');
     final hasLink = linkUri != null &&
         (linkUri.scheme == 'https' || linkUri.scheme == 'http') &&

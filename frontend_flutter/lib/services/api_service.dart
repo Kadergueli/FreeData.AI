@@ -2104,8 +2104,7 @@ class ApiService {
         .post(
           uri,
           headers: _projectHeaders(includeJson: true),
-          body: jsonEncode(
-              {
+          body: jsonEncode({
             'feature': feature,
             'rating': rating,
             'comment': comment,
