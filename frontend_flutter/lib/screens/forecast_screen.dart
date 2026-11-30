@@ -6,6 +6,38 @@ import '../core/utils/formatters.dart';
 import '../services/api_service.dart';
 import '../widgets/chat/data_cards.dart';
 
+/// Libellé honnête du niveau de calibration d'un intervalle de prévision.
+String forecastIntervalLabelForStatus(String status) {
+  switch (status) {
+    case 'calibrated_80':
+      return 'Intervalle prévisionnel 80 % (calibré)';
+    case 'wide_reduced':
+      return 'Intervalle élargi (série lacunaire)';
+    case 'insufficient_history':
+      return 'Fourchette indicative (historique insuffisant)';
+    default:
+      return 'Intervalle indicatif (calibration non confirmée)';
+  }
+}
+
+/// Explique ce que le statut permet réellement d'affirmer.
+String forecastIntervalEvidenceForStatus(String status) {
+  switch (status) {
+    case 'calibrated_80':
+      return 'Calibration estimée hors échantillon (split chronologique 70/30). '
+          'La couverture réelle reste à contrôler sur le backtest.';
+    case 'wide_reduced':
+      return 'Calibration hors échantillon disponible ; intervalle élargi '
+          'pour tenir compte d’une série lacunaire.';
+    case 'insufficient_history':
+      return 'Échantillon de calibration insuffisant : cette fourchette est '
+          'indicative et ne constitue pas un intervalle calibré à 80 %.';
+    default:
+      return 'Calibration non confirmée : la couverture statistique de cette '
+          'fourchette n’est pas établie.';
+  }
+}
+
 class ForecastScreen extends StatefulWidget {
   final ApiService apiService;
   final void Function(String prompt)? onSelectPrompt;
@@ -598,13 +630,8 @@ class _ForecastScreenState extends State<ForecastScreen> {
                   final quality =
                       r['forecast_quality']?.toString() ?? 'standard';
                   final intervalStatus = r['interval_status']?.toString() ?? '';
-                  final intervalLabel = intervalStatus == 'calibrated_80'
-                      ? 'Intervalle prévisionnel 80 % (calibré)'
-                      : (intervalStatus == 'wide_reduced'
-                          ? 'Intervalle élargi (historique lacunaire)'
-                          : (intervalStatus == 'insufficient_history'
-                              ? 'Fourchette indicative (historique court)'
-                              : 'Intervalle indicatif 80 %'));
+                  final intervalLabel =
+                      forecastIntervalLabelForStatus(intervalStatus);
 
                   // Hors du builder du StatefulBuilder : sinon il est réinitialisé à chaque rebuild et ne se déplie jamais.
                   bool expanded = false;
@@ -743,8 +770,8 @@ class _ForecastScreenState extends State<ForecastScreen> {
                                         padding: const EdgeInsets.only(top: 4),
                                         child: Text(
                                           'Série normalisée en XAF/kg (source : ${r['source'] ?? '—'}, dernier relevé : ${r['last_observed_month'] ?? '—'}). '
-                                          'Statut intervalle 80 % : ${intervalStatus.isEmpty ? 'indicatif' : intervalStatus} '
-                                          '(calibration conforme hors-échantillon 70/30).',
+                                          'Statut de l’intervalle : ${intervalStatus.isEmpty ? 'absent' : intervalStatus}. '
+                                          '${forecastIntervalEvidenceForStatus(intervalStatus)}',
                                           style: const TextStyle(
                                               fontSize: 11.5,
                                               height: 1.45,
