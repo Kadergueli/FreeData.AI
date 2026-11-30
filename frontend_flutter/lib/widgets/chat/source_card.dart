@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/fd_theme.dart';
+import '../../core/utils/open_url.dart';
 
 class SourceCard extends StatelessWidget {
   final Map<String, dynamic> source;
@@ -16,7 +17,15 @@ class SourceCard extends StatelessWidget {
         source['provenance']?.toString() ??
         source['description']?.toString();
 
-    return Container(
+    final rawLink = (source['url'] ?? source['link'] ?? source['href'])
+        ?.toString()
+        .trim();
+    final linkUri = Uri.tryParse(rawLink ?? '');
+    final hasLink = linkUri != null &&
+        (linkUri.scheme == 'https' || linkUri.scheme == 'http') &&
+        linkUri.host.isNotEmpty;
+
+    final card = Container(
       margin: const EdgeInsets.only(top: 8),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
@@ -72,7 +81,31 @@ class SourceCard extends StatelessWidget {
               ],
             ),
           ),
+          if (hasLink) ...[
+            const SizedBox(width: 8),
+            const Icon(Icons.open_in_new_rounded,
+                size: 15, color: FDTheme.subtle),
+          ],
         ],
+      ),
+    );
+
+    if (!hasLink) return card;
+    return Semantics(
+      link: true,
+      label: 'Ouvrir la source $name',
+      child: InkWell(
+        key: const ValueKey('source-link'),
+        borderRadius: BorderRadius.circular(10),
+        onTap: () {
+          if (!openExternalUrl(rawLink)) {
+            ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+              const SnackBar(
+                  content: Text('Ce lien ne peut pas être ouvert ici.')),
+            );
+          }
+        },
+        child: card,
       ),
     );
   }
