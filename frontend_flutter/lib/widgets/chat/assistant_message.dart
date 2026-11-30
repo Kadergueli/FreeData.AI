@@ -15,6 +15,12 @@ class AssistantMessage extends StatelessWidget {
   final bool isSavedInLibrary;
   final bool showSaveButton;
 
+  /// Relance la dernière question (uniquement sur la dernière réponse).
+  final Future<void> Function()? onRegenerate;
+
+  /// Envoie un avis sur la réponse : 5 = utile, 1 = à améliorer.
+  final Future<void> Function(int rating)? onFeedback;
+
   const AssistantMessage({
     super.key,
     required this.message,
@@ -22,6 +28,8 @@ class AssistantMessage extends StatelessWidget {
     this.onSaveToLibrary,
     this.isSavedInLibrary = false,
     this.showSaveButton = true,
+    this.onRegenerate,
+    this.onFeedback,
   });
 
   static final RegExp _trailingDisclaimerRegex = RegExp(
@@ -190,6 +198,29 @@ class AssistantMessage extends StatelessWidget {
                       );
                     },
                   ),
+                  if (onFeedback != null)
+                    AnswerFeedbackButtons(onFeedback: onFeedback!),
+                  if (onRegenerate != null)
+                    TextButton.icon(
+                      key: const ValueKey('regenerate-answer'),
+                      icon: const Icon(Icons.refresh_rounded,
+                          size: 18, color: FDTheme.subtle),
+                      label: const Text(
+                        'Régénérer',
+                        style: TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w500,
+                          color: FDTheme.subtle,
+                        ),
+                      ),
+                      style: TextButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 10),
+                        minimumSize: const Size(0, 44),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      onPressed: () => onRegenerate!(),
+                    ),
                   if (showSaveButton)
                     TextButton.icon(
                       icon: Icon(
@@ -236,6 +267,76 @@ class AssistantMessage extends StatelessWidget {
           ],
         ],
       ),
+    );
+  }
+}
+
+/// Pouces « utile / à améliorer » : un seul avis par réponse, erreurs silencieuses
+/// et calmes (le message de remerciement n'apparaît que si l'envoi a réussi).
+class AnswerFeedbackButtons extends StatefulWidget {
+  final Future<void> Function(int rating) onFeedback;
+
+  const AnswerFeedbackButtons({super.key, required this.onFeedback});
+
+  @override
+  State<AnswerFeedbackButtons> createState() => _AnswerFeedbackButtonsState();
+}
+
+class _AnswerFeedbackButtonsState extends State<AnswerFeedbackButtons> {
+  int? _sent;
+  bool _busy = false;
+
+  Future<void> _send(int rating) async {
+    if (_busy || _sent != null) return;
+    setState(() => _busy = true);
+    try {
+      await widget.onFeedback(rating);
+      if (!mounted) return;
+      setState(() => _sent = rating);
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        const SnackBar(
+          content: Text('Merci pour votre retour.'),
+          duration: Duration(seconds: 2),
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        const SnackBar(
+          content:
+              Text('Votre avis n’a pas pu être envoyé. Réessayez plus tard.'),
+          duration: Duration(seconds: 3),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    Widget button(
+        int rating, IconData icon, IconData doneIcon, String tip, Key key) {
+      final selected = _sent == rating;
+      return IconButton(
+        key: key,
+        icon: Icon(selected ? doneIcon : icon,
+            size: 18, color: selected ? FDTheme.blue : FDTheme.subtle),
+        tooltip: tip,
+        padding: const EdgeInsets.all(10),
+        constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+        onPressed: _sent == null && !_busy ? () => _send(rating) : null,
+      );
+    }
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        button(5, Icons.thumb_up_alt_outlined, Icons.thumb_up_alt_rounded,
+            'Réponse utile', const ValueKey('feedback-up')),
+        button(1, Icons.thumb_down_alt_outlined, Icons.thumb_down_alt_rounded,
+            'Réponse à améliorer', const ValueKey('feedback-down')),
+      ],
     );
   }
 }

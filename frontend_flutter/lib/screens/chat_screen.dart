@@ -1122,6 +1122,20 @@ class _ChatScreenState extends State<ChatScreen> {
                 isSavedInLibrary: isSaved,
                 showSaveButton: index == lastAssistantIndex,
                 onRetry: _lastPrompt != null ? _retryLastPrompt : null,
+                onRegenerate: (index == lastAssistantIndex &&
+                        _lastPrompt != null &&
+                        !_loading)
+                    ? _retryLastPrompt
+                    : null,
+                onFeedback: (index == lastAssistantIndex &&
+                        msg.metadata['error'] != true &&
+                        msg.metadata['streaming'] != true)
+                    ? (rating) => widget.apiService.submitFeedback(
+                          feature: 'ai_response',
+                          rating: rating,
+                          category: 'chat_thumbs',
+                        )
+                    : null,
                 onSaveToLibrary: _toggleSaveLibrary,
               );
             }

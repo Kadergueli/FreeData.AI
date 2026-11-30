@@ -2097,14 +2097,19 @@ class ApiService {
     required String feature,
     required int rating,
     String comment = '',
+    String category = 'general',
   }) async {
     final uri = Uri.parse('$baseUrl/api/v1/feedback');
     final resp = await _client
         .post(
           uri,
           headers: _projectHeaders(includeJson: true),
-          body: jsonEncode(
-              {'feature': feature, 'rating': rating, 'comment': comment}),
+          body: jsonEncode({
+            'feature': feature,
+            'rating': rating,
+            'comment': comment,
+            'category': category,
+          }),
         )
         .timeout(const Duration(seconds: 20));
     if (resp.statusCode != 200) {
