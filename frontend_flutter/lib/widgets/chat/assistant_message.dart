@@ -271,7 +271,6 @@ class AssistantMessage extends StatelessWidget {
   }
 }
 
-
 /// Pouces « utile / à améliorer » : un seul avis par réponse, erreurs silencieuses
 /// et calmes (le message de remerciement n'apparaît que si l'envoi a réussi).
 class AnswerFeedbackButtons extends StatefulWidget {
@@ -304,7 +303,8 @@ class _AnswerFeedbackButtonsState extends State<AnswerFeedbackButtons> {
       if (!mounted) return;
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(
         const SnackBar(
-          content: Text('Votre avis n’a pas pu être envoyé. Réessayez plus tard.'),
+          content:
+              Text('Votre avis n’a pas pu être envoyé. Réessayez plus tard.'),
           duration: Duration(seconds: 3),
         ),
       );
@@ -315,8 +315,8 @@ class _AnswerFeedbackButtonsState extends State<AnswerFeedbackButtons> {
 
   @override
   Widget build(BuildContext context) {
-    Widget button(int rating, IconData icon, IconData doneIcon, String tip,
-        Key key) {
+    Widget button(
+        int rating, IconData icon, IconData doneIcon, String tip, Key key) {
       final selected = _sent == rating;
       return IconButton(
         key: key,
