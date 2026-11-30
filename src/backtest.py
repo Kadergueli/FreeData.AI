@@ -167,6 +167,14 @@ def summarize(res: pd.DataFrame) -> dict:
         if m in wanted:
             tests[m] = _cluster_bootstrap_diff(common_ok[common_ok["method"] == m], cmp_naive)
 
+    # Paired comparison on the exact same common sample: MAE(MA3) - MAE(model).
+    # Positive values mean the FreeData model is better.
+    if "model" in wanted and "ma3" in wanted:
+        tests["model_vs_ma3"] = _cluster_bootstrap_diff(
+            common_ok[common_ok["method"] == "model"],
+            common_ok[common_ok["method"] == "ma3"],
+        )
+
     verdict = _verdict(methods, tests, coverage)
     return {"n_points": int(len(cmp_naive)), "methods": methods, "by_commodity": by_comm,
             "coverage_model": coverage, "tests": tests, "verdict": verdict}
@@ -186,6 +194,15 @@ def _verdict(methods: pd.DataFrame, tests: dict, coverage: float) -> str:
             lines.append(f"❌ {name} est PIRE que le naïf de façon claire (perte moyenne {-mean_d:.1f} XAF/kg, IC95 [{lo:.1f} ; {hi:.1f}]).")
         else:
             lines.append(f"➖ {name} n'est pas distinguable du naïf (écart {mean_d:+.1f} XAF/kg, IC95 [{lo:.1f} ; {hi:.1f}]).")
+    pair = tests.get("model_vs_ma3")
+    if pair:
+        mean_d, lo, hi, _ = pair  # MAE(MA3) - MAE(model): positive => model wins
+        if lo > 0:
+            lines.append(f"✅ Le modèle FreeData bat la moyenne mobile 3 mois de façon statistiquement claire (gain moyen {mean_d:.1f} XAF/kg, IC95 [{lo:.1f} ; {hi:.1f}]).")
+        elif hi < 0:
+            lines.append(f"❌ Le modèle FreeData est statistiquement moins bon que MA3 (perte moyenne {-mean_d:.1f} XAF/kg, IC95 [{lo:.1f} ; {hi:.1f}]).")
+        else:
+            lines.append(f"➖ Le modèle FreeData n'est pas statistiquement distinguable de MA3 (écart {mean_d:+.1f} XAF/kg, IC95 [{lo:.1f} ; {hi:.1f}]).")
     if coverage == coverage and coverage < 0.95:
         lines.append(f"⚠️ Le modèle actuel ne produit une prévision pour le bon mois que dans {coverage*100:.0f} % des cas "
                      f"(trous dans les séries) : le reste n'est pas évalué ici.")
