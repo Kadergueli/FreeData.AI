@@ -569,6 +569,37 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     );
   }
 
+  Future<void> _revokeShareLinks(Map<String, dynamic> proj) async {
+    final pid = proj['project_id']?.toString() ?? '';
+    if (pid.isEmpty) return;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Désactiver les liens de partage ?'),
+        content: Text(
+            'Tous les liens déjà envoyés pour « ${proj['name'] ?? ''} » cesseront de fonctionner immédiatement. Vous pourrez en créer un nouveau à tout moment.'),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Annuler')),
+          FilledButton(
+            key: const ValueKey('revoke-confirm'),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Désactiver'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    await _guard(() async {
+      await widget.apiService.revokeProjectShareLinks(pid);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Les liens de partage sont désactivés.')),
+      );
+    });
+  }
+
   Future<void> _shareProject(Map<String, dynamic> proj) async {
     final pid = proj['project_id']?.toString() ?? '';
     if (pid.isEmpty) return;
@@ -577,7 +608,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
       builder: (ctx) => AlertDialog(
         title: const Text('Créer un lien de partage ?'),
         content: Text(
-            'Toute personne qui reçoit ce lien pourra lire le projet « ${proj['name'] ?? ''} » et ses études, sans compte. Le lien reste valable 72 heures et ne peut pas être désactivé avant son expiration (seule la suppression du projet le rend inutilisable). Vos documents privés ne sont pas inclus.'),
+            'Toute personne qui reçoit ce lien pourra lire le projet « ${proj['name'] ?? ''} » et ses études, sans compte. Le lien reste valable 72 heures, et vous pouvez le désactiver à tout moment depuis le menu du projet (« Désactiver les liens de partage »). Vos documents privés ne sont pas inclus.'),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx, false),
@@ -1870,6 +1901,9 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                                           if (act == 'share') {
                                             await _shareProject(p);
                                           }
+                                          if (act == 'revoke_share') {
+                                            await _revokeShareLinks(p);
+                                          }
                                           if (act == 'delete') {
                                             await _confirmDelete(p);
                                           }
@@ -1879,6 +1913,10 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                                               value: 'share',
                                               child: Text(
                                                   'Partager (lecture seule)')),
+                                          const PopupMenuItem(
+                                              value: 'revoke_share',
+                                              child: Text(
+                                                  'Désactiver les liens de partage')),
                                           const PopupMenuItem(
                                               value: 'rename',
                                               child: Text('Renommer')),
