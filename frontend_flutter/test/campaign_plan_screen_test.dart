@@ -56,7 +56,10 @@ void main() {
       await tester.tap(simulate);
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('Renseignez le transport par sac'), findsOneWidget);
+      expect(
+        find.textContaining('Renseignez le transport par sac'),
+        findsOneWidget,
+      );
       expect(api.calls, 0);
 
       await tester.enterText(
