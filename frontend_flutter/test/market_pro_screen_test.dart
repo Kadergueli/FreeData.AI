@@ -58,6 +58,13 @@ class _MarketRadarApi extends ApiService {
         'yield_kg_ha': 1000,
         'yield_source': 'saisie utilisateur',
         'opex_total_xaf': 200000,
+        'history_reference_month': '2026-10',
+        'history_data_scope': 'province',
+        'history_rows_used': 2,
+        'forecast_reference_month': '2026-11',
+        'forecast_data_scope': 'province',
+        'forecast_rows_used': 2,
+        'sources': ['WFP', 'FreeData ML'],
         'capex_total_xaf': capexTotalXaf,
         'total_investment_xaf': 200000 + capexTotalXaf,
         'breakeven_price_opex_xaf_kg': 100,
@@ -347,6 +354,10 @@ void main() {
     await tester.tap(simulate);
     await tester.pumpAndSettle();
 
+    expect(find.textContaining('Historique : 2026-10 · province · 2 observations'), findsOneWidget);
+    expect(find.textContaining('Prévision : 2026-11 · province · 2 lignes'), findsOneWidget);
+    expect(find.text('Sources : WFP, FreeData ML'), findsOneWidget);
+
     final explain = find.text('Expliquer avec l’IA');
     await tester.scrollUntilVisible(
       explain,
@@ -394,6 +405,16 @@ void main() {
       find.widgetWithText(TextField, 'Décote bord-champ (%)'),
       '8',
     );
+    for (final label in [
+      'Semences / ha (FCFA)',
+      'Engrais & phyto / ha (FCFA)',
+      'Main-d’œuvre / ha (FCFA)',
+      'Labour & irrigation / ha (FCFA)',
+      'Récolte & sacs / ha (FCFA)',
+      'Autres charges / ha (FCFA)',
+    ]) {
+      await tester.enterText(find.widgetWithText(TextField, label), '0');
+    }
 
     final calculate = find.text('Calculer le Compte d’Exploitation');
     await tester.scrollUntilVisible(
