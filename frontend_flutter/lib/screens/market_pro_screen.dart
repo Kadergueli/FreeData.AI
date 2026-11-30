@@ -517,7 +517,7 @@ class _MarketProScreenState extends State<MarketProScreen> {
                                       ),
                                       const SizedBox(height: 6),
                                       Text(
-                                        '${f['predicted_xaf_kg'] ?? '—'} XAF/kg',
+                                        '${f['predicted_xaf_kg'] ?? 'indisponible'} XAF/kg (prévision)',
                                         style: const TextStyle(
                                           fontSize: 18,
                                           fontWeight: FontWeight.w800,
@@ -527,8 +527,8 @@ class _MarketProScreenState extends State<MarketProScreen> {
                                       const SizedBox(height: 4),
                                       Text(
                                         mape != null
-                                            ? 'MAPE historique : $mape %'
-                                            : 'MAPE historique : N/D',
+                                            ? 'Écart moyen constaté par le passé : ± $mape % (indicatif)'
+                                            : 'Écart moyen passé : indisponible',
                                         style: const TextStyle(
                                           fontSize: 12,
                                           fontWeight: FontWeight.w600,
@@ -726,7 +726,7 @@ class _MarketProScreenState extends State<MarketProScreen> {
                                           ),
                                           const SizedBox(height: 3),
                                           Text(
-                                            '${a['origin_predicted_xaf_kg']} → ${a['dest_predicted_xaf_kg']} XAF/kg (${a['forecast_month'] ?? ''})',
+                                            'Prix prévus ${a['forecast_month'] ?? ''} : ${a['origin_predicted_xaf_kg']} → ${a['dest_predicted_xaf_kg']} XAF/kg (indicatif)',
                                             style: const TextStyle(
                                               fontSize: 12.5,
                                               color: AppColors.muted,
@@ -736,9 +736,9 @@ class _MarketProScreenState extends State<MarketProScreen> {
                                       ),
                                     ),
                                     FDBadge(
-                                      label: '+${a['spread_xaf_kg']} XAF',
-                                      color: AppColors.greenDark,
-                                      backgroundColor: AppColors.greenSoft,
+                                      label: 'Écart brut +${a['spread_xaf_kg']} XAF/kg',
+                                      color: AppColors.blue,
+                                      backgroundColor: AppColors.blueSoft,
                                     ),
                                   ],
                                 ),

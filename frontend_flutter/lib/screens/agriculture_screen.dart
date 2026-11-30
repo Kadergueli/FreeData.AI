@@ -638,12 +638,14 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
                     style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
                   subtitle: Text(
-                    'Prévu (${cp['forecast_month'] ?? 't+1'}) : ${cp['predicted_xaf_kg'] ?? '—'} XAF/kg',
+                    'Prévu (${cp['forecast_month'] ?? 'mois non précisé'}) : ${cp['predicted_xaf_kg'] ?? 'indisponible'} XAF/kg · indicatif',
                     style:
                         const TextStyle(fontSize: 12.5, color: AppColors.muted),
                   ),
                   trailing: FDBadge(
-                    label: mape != null ? 'MAPE $mape %' : 'MAPE N/D',
+                    label: mape != null
+                        ? 'Écart passé ± $mape %'
+                        : 'Écart passé indisponible',
                     color: AppColors.blue,
                     backgroundColor: AppColors.blueSoft,
                   ),
