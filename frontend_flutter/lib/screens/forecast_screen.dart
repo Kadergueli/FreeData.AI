@@ -673,21 +673,31 @@ class _ForecastScreenState extends State<ForecastScreen> {
                               ),
                             ],
                           ),
+                          const SizedBox(height: 10),
+                          Text(
+                            'Source : ${r['source'] ?? 'Non précisée'}  •  Dernière observation : ${r['last_observed_month'] ?? 'indisponible'}  •  Mois prévu : ${r['forecast_month'] ?? 'indisponible'}',
+                            style: const TextStyle(
+                                color: FDTheme.muted, fontSize: 11.5),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            ciLow != null && ciHigh != null
+                                ? '$intervalLabel : ${formatXaf(ciLow)} – ${formatXaf(ciHigh)} XAF/kg'
+                                : 'Intervalle de prévision : indisponible',
+                            key: const ValueKey('forecast-interval'),
+                            style: const TextStyle(
+                                color: FDTheme.muted, fontSize: 11.5),
+                          ),
+                          const SizedBox(height: 3),
+                          const Text(
+                            'Estimation indicative, pas une promesse de prix.',
+                            key: ValueKey('forecast-indicative'),
+                            style: TextStyle(
+                                color: FDTheme.muted,
+                                fontSize: 11.5,
+                                fontStyle: FontStyle.italic),
+                          ),
                           if (_showTechnicalDetails) ...[
-                            const SizedBox(height: 10),
-                            Text(
-                              'Source : ${r['source'] ?? 'Non précisée'}  •  Dernière observation : ${r['last_observed_month'] ?? '—'}',
-                              style: const TextStyle(
-                                  color: FDTheme.muted, fontSize: 11.5),
-                            ),
-                            if (ciLow != null && ciHigh != null) ...[
-                              const SizedBox(height: 3),
-                              Text(
-                                '$intervalLabel : ${formatXaf(ciLow)} – ${formatXaf(ciHigh)} XAF/kg',
-                                style: const TextStyle(
-                                    color: FDTheme.muted, fontSize: 11.5),
-                              ),
-                            ],
                             const SizedBox(height: 6),
                             StatefulBuilder(
                               builder: (ctx, setLocal) {
