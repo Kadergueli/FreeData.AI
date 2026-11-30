@@ -126,7 +126,7 @@ def summarize(res: pd.DataFrame) -> dict:
                 "verdict": "Pas assez de données pour un backtest."}
     ok = res[res["method"].isin(METHODS)].dropna(subset=["forecast"])
     keys = SERIES_KEYS + ["origin"]
-    wanted = [m for m in ("naive", "ma3", "seasonal_drift", "model") if m in set(ok["method"])]
+    wanted = [m for m in METHODS if m in set(ok["method"])]
     common = None
     for m in wanted:
         k = ok.loc[ok["method"] == m, keys].drop_duplicates()
@@ -136,7 +136,7 @@ def summarize(res: pd.DataFrame) -> dict:
     naive_mae = common_ok.loc[common_ok["method"] == "naive", "abs_err"].mean()
     rows = []
     for m in [x for x in METHODS if x in set(ok["method"])]:
-        sub = common_ok[common_ok["method"] == m] if m != "seasonal_naive" else ok[ok["method"] == m]
+        sub = common_ok[common_ok["method"] == m]
         rows.append({
             "method": m, "label": LABELS[m], "n": len(sub),
             "MAE_xaf_kg": sub["abs_err"].mean(),
@@ -163,7 +163,7 @@ def summarize(res: pd.DataFrame) -> dict:
 
     tests = {}
     cmp_naive = common_ok[common_ok["method"] == "naive"]
-    for m in ("model", "seasonal_drift", "ma3"):
+    for m in ("model", "seasonal_drift", "ma3", "seasonal_naive"): 
         if m in wanted:
             tests[m] = _cluster_bootstrap_diff(common_ok[common_ok["method"] == m], cmp_naive)
 
@@ -174,7 +174,7 @@ def summarize(res: pd.DataFrame) -> dict:
 
 def _verdict(methods: pd.DataFrame, tests: dict, coverage: float) -> str:
     lines = []
-    for m in ("model", "seasonal_drift", "ma3"):
+    for m in ("model", "seasonal_drift", "ma3", "seasonal_naive"): 
         t = tests.get(m)
         if not t:
             continue
@@ -215,7 +215,7 @@ def report_markdown(summary: dict, n_origins: int, title: str = "Backtest — Fa
             "Couverture IC80 : devrait être proche de 80 %.*", ""]
     bc = summary["by_commodity"]
     if not bc.empty:
-        cols = [c for c in ("ma3", "seasonal_drift", "model") if c in bc.columns]
+        cols = [c for c in ("seasonal_naive", "ma3", "seasonal_drift", "model") if c in bc.columns]
         out += ["## Par produit — écart de MAE vs naïf (négatif = meilleur)", "",
                 "| Produit | " + " | ".join(LABELS[c] for c in cols) + " | Comparaisons |",
                 "| :--- | " + " | ".join("---:" for _ in cols) + " | ---: |"]
