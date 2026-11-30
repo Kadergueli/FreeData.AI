@@ -102,7 +102,10 @@ void main() {
       'Récolte & sacs / ha (FCFA)': '0',
       'Autres charges / ha (FCFA)': '0',
     }.entries) {
-      await tester.enterText(find.widgetWithText(TextField, entry.key), entry.value);
+      await tester.enterText(
+        find.widgetWithText(TextField, entry.key),
+        entry.value,
+      );
     }
     await tester.enterText(
       find.widgetWithText(TextField, 'CAPEX initial total (FCFA)'),
