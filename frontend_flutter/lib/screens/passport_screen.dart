@@ -415,11 +415,15 @@ class _PassportScreenState extends State<PassportScreen> {
                                 ),
                               ),
                               const SizedBox(width: 10),
-                              Column(
+                              ConstrainedBox(
+                                constraints:
+                                    const BoxConstraints(maxWidth: 110),
+                                child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.end,
                                 children: [
                                   const Text(
                                     'Repère indicatif de garantie',
+                                    textAlign: TextAlign.right,
                                     style: TextStyle(
                                         fontSize: 10.5, color: FDTheme.muted),
                                   ),
@@ -433,6 +437,7 @@ class _PassportScreenState extends State<PassportScreen> {
                                     ),
                                   ),
                                 ],
+                              ),
                               ),
                             ],
                           ),
