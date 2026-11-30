@@ -1589,10 +1589,8 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                                             key: const ValueKey(
                                                 'doc-delete-confirm'),
                                             style: ElevatedButton.styleFrom(
-                                                backgroundColor:
-                                                    FDTheme.danger,
-                                                foregroundColor:
-                                                    Colors.white),
+                                                backgroundColor: FDTheme.danger,
+                                                foregroundColor: Colors.white),
                                             onPressed: () =>
                                                 Navigator.pop(ctx, true),
                                             child: const Text('Supprimer'),
@@ -1602,12 +1600,13 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                                     );
                                     if (ok != true || !mounted) return;
                                     await _guard(() async {
-                                    await widget.apiService
-                                        .deleteUserDocument(docId);
-                                    if (mounted) {
-                                      await _openWorkspace(proj, silent: true);
-                                    }
-                                  });
+                                      await widget.apiService
+                                          .deleteUserDocument(docId);
+                                      if (mounted) {
+                                        await _openWorkspace(proj,
+                                            silent: true);
+                                      }
+                                    });
                                   },
                                 ),
                               ),
