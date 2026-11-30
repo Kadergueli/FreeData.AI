@@ -399,7 +399,7 @@ void main() {
       '8',
     );
 
-    final calculate    for (final label in [
+    for (final label in [
       'Semences / ha (FCFA)',
       'Engrais & phyto / ha (FCFA)',
       'Main-d’œuvre / ha (FCFA)',
@@ -413,7 +413,7 @@ void main() {
       );
     }
 
- = find.text('Calculer le Compte d’Exploitation');
+    final calculate = find.text('Calculer le Compte d’Exploitation');
     await tester.scrollUntilVisible(
       calculate,
       240,
