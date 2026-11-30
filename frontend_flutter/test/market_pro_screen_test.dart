@@ -267,6 +267,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    expect(find.byKey(const ValueKey('indicative-banner')), findsOneWidget);
     final radarHub = find.text('Moundou');
     await tester.scrollUntilVisible(
       radarHub,
