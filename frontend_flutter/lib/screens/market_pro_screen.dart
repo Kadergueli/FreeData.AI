@@ -736,7 +736,8 @@ class _MarketProScreenState extends State<MarketProScreen> {
                                       ),
                                     ),
                                     FDBadge(
-                                      label: 'Écart brut +${a['spread_xaf_kg']} XAF/kg',
+                                      label:
+                                          'Écart brut +${a['spread_xaf_kg']} XAF/kg',
                                       color: AppColors.blue,
                                       backgroundColor: AppColors.blueSoft,
                                     ),
