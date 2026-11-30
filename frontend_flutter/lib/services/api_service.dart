@@ -2506,6 +2506,7 @@ class ApiService {
     required String decision,
     int periodDays = 30,
     String note = '',
+    bool confirmAmountMismatch = false,
   }) async {
     final uri = Uri.parse(
         '$baseUrl/api/v1/admin/billing/payment-requests/$requestId/review');
@@ -2520,6 +2521,7 @@ class ApiService {
             'decision': decision,
             'period_days': periodDays,
             'note': note.trim(),
+            if (confirmAmountMismatch) 'confirm_amount_mismatch': true,
           }),
         )
         .timeout(const Duration(seconds: 20));
