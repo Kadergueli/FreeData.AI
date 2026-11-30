@@ -745,8 +745,7 @@ class ApiService {
 
   /// Désactive immédiatement tous les liens de partage déjà émis pour le projet.
   Future<void> revokeProjectShareLinks(String projectId) async {
-    final uri =
-        Uri.parse('$baseUrl/api/v1/projects/$projectId/share-links');
+    final uri = Uri.parse('$baseUrl/api/v1/projects/$projectId/share-links');
     final resp = await _client
         .delete(uri, headers: _projectHeaders(includeJson: true))
         .timeout(const Duration(seconds: 20));
