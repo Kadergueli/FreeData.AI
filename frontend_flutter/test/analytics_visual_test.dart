@@ -180,8 +180,8 @@ void main() {
 
     // Sans produit ni province choisis, aucune prévision n'est superposée à l'historique.
     expect(find.textContaining('Prévision t+1 : 276'), findsNothing);
-    expect(find.byKey(const ValueKey('analytics-forecast-note')),
-        findsOneWidget);
+    expect(
+        find.byKey(const ValueKey('analytics-forecast-note')), findsOneWidget);
     await _selectScope(tester);
 
     expect(find.text('Historique + prévision t+1 (XAF/kg)'), findsOneWidget);
