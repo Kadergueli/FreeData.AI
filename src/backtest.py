@@ -142,7 +142,7 @@ def summarize(res: pd.DataFrame) -> dict:
             "MAE_xaf_kg": sub["abs_err"].mean(),
             "RMSE_xaf_kg": float(np.sqrt(np.mean(sub["abs_err"] ** 2))) if len(sub) > 0 else np.nan,
             "MAPE_pct": sub["pct_err"].mean(),
-            "vs_naive_pct": (sub["abs_err"].mean() / naive_mae - 1.0) * 100.0 if m != "seasonal_naive" else np.nan,
+            "vs_naive_pct": (sub["abs_err"].mean() / naive_mae - 1.0) * 100.0 if pd.notna(naive_mae) and naive_mae > 0 else np.nan,
             "direction_acc_pct": sub["direction_ok"].mean() * 100.0,
             "ic80_coverage_pct": sub["in_ci"].mean() * 100.0 if m == "model" else np.nan,
         })
@@ -189,7 +189,7 @@ def _verdict(methods: pd.DataFrame, tests: dict, coverage: float) -> str:
     if coverage == coverage and coverage < 0.95:
         lines.append(f"⚠️ Le modèle actuel ne produit une prévision pour le bon mois que dans {coverage*100:.0f} % des cas "
                      f"(trous dans les séries) : le reste n'est pas évalué ici.")
-    best = methods[methods["method"] != "seasonal_naive"].sort_values("MAE_xaf_kg").head(1)
+    best = methods[methods["method"] != "naive"].sort_values("MAE_xaf_kg").head(1)
     if not best.empty:
         lines.append(f"Meilleure méthode sur le jeu commun : {best.iloc[0]['label']}.")
     return "\n".join(lines)
