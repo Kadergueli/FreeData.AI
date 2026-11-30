@@ -130,7 +130,7 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
           'Le poids du coro doit être compris entre 0,5 et 10 kg.';
     } else if (transport == null || !transport.isFinite || transport < 0) {
       validationError =
-          'Le transport par sac doit être un montant positif ou nul.';
+          'Renseignez le transport par sac (0 si réellement nul).';
     } else if (storage == null || !storage.isFinite || storage < 0) {
       validationError =
           'Renseignez le stockage par sac et par mois (0 si réellement nul).';
