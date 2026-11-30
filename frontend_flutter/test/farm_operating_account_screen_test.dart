@@ -216,5 +216,4 @@ testWidgets(
     await tester.tap(calculate);
     await tester.pumpAndSettle();
     expect(api.calls, 1);
-    },
-  );
+  });
