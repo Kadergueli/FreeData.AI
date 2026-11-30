@@ -419,25 +419,25 @@ class _PassportScreenState extends State<PassportScreen> {
                                 constraints:
                                     const BoxConstraints(maxWidth: 110),
                                 child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.end,
-                                children: [
-                                  const Text(
-                                    'Repère indicatif de garantie',
-                                    textAlign: TextAlign.right,
-                                    style: TextStyle(
-                                        fontSize: 10.5, color: FDTheme.muted),
-                                  ),
-                                  const SizedBox(height: 3),
-                                  Text(
-                                    maxLoanLabel,
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w800,
-                                      fontSize: 15,
-                                      color: FDTheme.ink,
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  children: [
+                                    const Text(
+                                      'Repère indicatif de garantie',
+                                      textAlign: TextAlign.right,
+                                      style: TextStyle(
+                                          fontSize: 10.5, color: FDTheme.muted),
                                     ),
-                                  ),
-                                ],
-                              ),
+                                    const SizedBox(height: 3),
+                                    Text(
+                                      maxLoanLabel,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w800,
+                                        fontSize: 15,
+                                        color: FDTheme.ink,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ],
                           ),
