@@ -444,7 +444,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                   _forecastNeedsScope
                                       ? 'Choisissez un produit et une province pour afficher la prévision correspondante.'
                                       : 'Aucune prévision disponible pour cette sélection.',
-                                  key: const ValueKey('analytics-forecast-note'),
+                                  key:
+                                      const ValueKey('analytics-forecast-note'),
                                   style: const TextStyle(
                                       fontSize: 12, color: AppColors.muted),
                                 ),
