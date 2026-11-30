@@ -4502,6 +4502,7 @@ class PaymentRequestReview(BaseModel):
     decision: Literal["approved", "rejected"]
     period_days: int = Field(30, ge=1, le=365)
     note: str = Field("", max_length=400)
+    confirm_amount_mismatch: bool = False
 
 
 @app.post("/api/v1/billing/payment-requests", dependencies=[Depends(_chat_rate_limit_dependency)])
@@ -4560,6 +4561,7 @@ def admin_review_payment_request_endpoint(
             decision=payload.decision,
             period_days=payload.period_days,
             note=payload.note,
+            confirm_amount_mismatch=payload.confirm_amount_mismatch,
         )
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
