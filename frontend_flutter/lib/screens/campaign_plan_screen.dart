@@ -126,17 +126,20 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
       validationError =
           'Le poids du coro doit être compris entre 0,5 et 10 kg.';
     } else if (_transportCtrl.text.trim().isEmpty) {
-      validationError = 'Renseignez le transport par sac (saisissez 0 si aucun frais).';
+      validationError =
+          'Renseignez le transport par sac (saisissez 0 si aucun frais).';
     } else if (transport == null || !transport.isFinite || transport < 0) {
       validationError =
           'Le transport par sac doit être un montant positif ou nul.';
     } else if (_storageCtrl.text.trim().isEmpty) {
-      validationError = 'Renseignez le stockage par sac et par mois (0 si aucun frais).';
+      validationError =
+          'Renseignez le stockage par sac et par mois (0 si aucun frais).';
     } else if (storage == null || !storage.isFinite || storage < 0) {
       validationError =
           'Le stockage par sac et par mois doit être positif ou nul.';
     } else if (_lossCtrl.text.trim().isEmpty) {
-      validationError = 'Renseignez les pertes estimées (saisissez 0 si aucune perte).';
+      validationError =
+          'Renseignez les pertes estimées (saisissez 0 si aucune perte).';
     } else if (losses == null ||
         !losses.isFinite ||
         losses < 0 ||
