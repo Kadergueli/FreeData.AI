@@ -522,6 +522,44 @@ class _FarmOperatingAccountScreenState
                             fontSize: 12.5, color: AppColors.muted),
                       ),
                       const SizedBox(height: 10),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: AppColors.canvas,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: AppColors.line),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Historique : ${res['history_reference_month'] ?? 'indisponible'} · ${res['history_data_scope'] == 'province' ? 'province' : (res['history_data_scope'] == 'national_fallback' ? 'repli national' : 'non disponible')} · ${res['history_rows_used'] ?? 0} observations',
+                              style: const TextStyle(
+                                fontSize: 11.5,
+                                color: AppColors.muted,
+                              ),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              'Prévision : ${res['forecast_reference_month'] ?? 'indisponible'} · ${res['forecast_data_scope'] == 'province' ? 'province' : (res['forecast_data_scope'] == 'national_fallback' ? 'repli national' : 'non disponible')} · ${res['forecast_rows_used'] ?? 0} lignes',
+                              style: const TextStyle(
+                                fontSize: 11.5,
+                                color: AppColors.muted,
+                              ),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              'Sources : ${(res['sources'] as List? ?? const []).join(', ').isEmpty ? 'non précisées' : (res['sources'] as List).join(', ')}',
+                              style: const TextStyle(
+                                fontSize: 11.5,
+                                color: AppColors.muted,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 10),
                       Wrap(
                         spacing: 10,
                         runSpacing: 8,
