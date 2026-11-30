@@ -931,6 +931,7 @@ class ApiService {
     double coroWeightKg = 2.5,
     double transportPerBagXaf = 0,
     double storagePerBagMonthXaf = 0,
+    double bagCostPerBagXaf = 0,
     double lossPct = 0,
   }) async {
     final uri = Uri.parse('$baseUrl/api/v1/markets/campaign-plan');
@@ -947,6 +948,7 @@ class ApiService {
             'coro_weight_kg': coroWeightKg,
             'transport_per_bag_xaf': transportPerBagXaf,
             'storage_per_bag_month_xaf': storagePerBagMonthXaf,
+            'bag_cost_xaf': bagCostPerBagXaf,
             'loss_pct': lossPct,
           }),
         )
