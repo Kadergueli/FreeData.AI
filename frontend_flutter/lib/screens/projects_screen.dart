@@ -11,6 +11,7 @@ import '../services/conversation_storage.dart';
 import '../widgets/auth_dialog.dart';
 import 'campaign_plan_screen.dart';
 import 'farm_operating_account_screen.dart';
+import '../core/utils/document_limits.dart';
 import '../core/utils/error_text.dart';
 
 class ProjectsScreen extends StatefulWidget {
@@ -1049,6 +1050,13 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     if (pid.isEmpty || _uploadingDoc) return;
     final picked = existingPicked ?? await pickUserDocumentFile();
     if (picked == null || !mounted) return;
+    final sizeProblem = documentSizeProblem(picked.name, picked.bytes.length);
+    if (sizeProblem != null) {
+      ScaffoldMessenger.maybeOf(context)
+        ?..clearSnackBars()
+        ..showSnackBar(SnackBar(content: Text(sizeProblem)));
+      return;
+    }
     setState(() => _uploadingDoc = true);
     try {
       final uploaded = await widget.apiService.uploadUserDocument(

@@ -10,6 +10,7 @@ import '../core/utils/pdf_download.dart';
 import '../services/api_service.dart';
 import '../services/conversation_storage.dart';
 import '../widgets/chat/chat_widgets.dart';
+import '../core/utils/document_limits.dart';
 import '../core/utils/error_text.dart';
 
 class ChatScreen extends StatefulWidget {
@@ -226,6 +227,13 @@ class _ChatScreenState extends State<ChatScreen> {
     final picker = widget.onPickDocument ?? pickUserDocumentFile;
     final picked = await picker();
     if (picked == null || !mounted) return;
+    final sizeProblem = documentSizeProblem(picked.name, picked.bytes.length);
+    if (sizeProblem != null) {
+      ScaffoldMessenger.maybeOf(context)
+        ?..clearSnackBars()
+        ..showSnackBar(SnackBar(content: Text(sizeProblem)));
+      return;
+    }
 
     setState(() => _uploadingDoc = true);
     ScaffoldMessenger.maybeOf(context)
