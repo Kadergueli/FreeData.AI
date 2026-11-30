@@ -141,6 +141,32 @@ class _UnavailableOptionalAnalyticsApiService extends _FakeAnalyticsApiService {
       };
 }
 
+class _OtherProvinceForecastApiService extends _FakeAnalyticsApiService {
+  @override
+  Future<List<dynamic>> getForecasts(
+          {String? province, String? commodity}) async =>
+      [
+        {
+          'commodity': 'Millet',
+          'province': 'Lac',
+          'forecast_t1': 999.0,
+          'ci_low_80': 900.0,
+          'ci_high_80': 1100.0,
+        },
+      ];
+}
+
+Future<void> _selectScope(WidgetTester tester) async {
+  await tester.tap(find.text('Tous les produits'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Millet').last);
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Toutes les provinces'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text("N'Djamena").last);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   testWidgets(
       'AnalyticsScreen renders trend curve, backtest benchmark, and formula panel',
@@ -151,6 +177,12 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+
+    // Sans produit ni province choisis, aucune prévision n'est superposée à l'historique.
+    expect(find.textContaining('Prévision t+1 : 276'), findsNothing);
+    expect(find.byKey(const ValueKey('analytics-forecast-note')),
+        findsOneWidget);
+    await _selectScope(tester);
 
     expect(find.text('Historique + prévision t+1 (XAF/kg)'), findsOneWidget);
     expect(find.textContaining('Prévision t+1 : 276'), findsOneWidget);
@@ -177,6 +209,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await _selectScope(tester);
 
     expect(
       find.textContaining('Prévision temporairement indisponible'),
@@ -187,6 +220,22 @@ void main() {
       findsOneWidget,
     );
     expect(find.textContaining('Min : 0 XAF/kg'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('AnalyticsScreen never overlays a forecast from another province',
+      (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: AnalyticsScreen(apiService: _OtherProvinceForecastApiService()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await _selectScope(tester);
+
+    expect(find.textContaining('Prévision t+1 : 999'), findsNothing);
+    expect(find.text('Aucune prévision disponible pour cette sélection.'),
+        findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }
