@@ -106,8 +106,8 @@ class _AgroProScreenState extends State<AgroProScreen>
                                 ),
                                 Text(
                                   isPro && displayName.isNotEmpty
-                                      ? 'Zones, diagnostic terrain, arbitrage & crédit · $displayName'
-                                      : 'Pré-diagnostic agro-climatique (12 pôles), terrain & crédit agricole',
+                                      ? 'Climat régional, diagnostic de parcelle, marchés & financement · $displayName'
+                                      : 'Climat régional, diagnostic de parcelle et décisions économiques',
                                   style: const TextStyle(
                                     fontSize: 12,
                                     color: AppColors.muted,
@@ -141,7 +141,7 @@ class _AgroProScreenState extends State<AgroProScreen>
                       tabs: [
                         const Tab(
                           icon: Icon(Icons.water_drop_outlined, size: 18),
-                          text: 'Zones & Climat (12 pôles)',
+                          text: 'Climat régional',
                         ),
                         Tab(
                           icon: Icon(
@@ -150,7 +150,7 @@ class _AgroProScreenState extends State<AgroProScreen>
                                 : Icons.lock_outline_rounded,
                             size: 18,
                           ),
-                          text: isPro ? 'Agronome PRO' : 'Agronome (PRO)',
+                          text: isPro ? 'Diagnostic parcelle' : 'Diagnostic parcelle (PRO)',
                         ),
                         Tab(
                           icon: Icon(
@@ -160,8 +160,8 @@ class _AgroProScreenState extends State<AgroProScreen>
                             size: 18,
                           ),
                           text: isPro
-                              ? 'Marché & Crédit Agro'
-                              : 'Marché & Crédit Agro (PRO)',
+                              ? 'Marchés & financement'
+                              : 'Marchés & financement (PRO)',
                         ),
                       ],
                     ),
