@@ -16,12 +16,6 @@ class SourceCard extends StatelessWidget {
         source['provenance']?.toString() ??
         source['description']?.toString();
 
-    final isRecognized = name.toUpperCase().contains('WFP') ||
-        name.toUpperCase().contains('FEWS') ||
-        (details != null &&
-            (details.toUpperCase().contains('WFP') ||
-                details.toUpperCase().contains('FEWS')));
-
     return Container(
       margin: const EdgeInsets.only(top: 8),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -40,7 +34,7 @@ class SourceCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(6),
             ),
             child: const Icon(
-              Icons.verified_outlined,
+              Icons.source_outlined,
               size: 14,
               color: FDTheme.blue,
             ),
@@ -63,25 +57,6 @@ class SourceCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    if (isRecognized) ...[
-                      const SizedBox(width: 6),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 6, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: FDTheme.blueSoft,
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                        child: const Text(
-                          'Vérifiée',
-                          style: TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w600,
-                            color: FDTheme.blue,
-                          ),
-                        ),
-                      ),
-                    ],
                   ],
                 ),
                 if (details != null && details.isNotEmpty) ...[
