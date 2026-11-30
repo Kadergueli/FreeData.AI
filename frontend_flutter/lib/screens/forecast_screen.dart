@@ -1451,7 +1451,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
 
   void _copyForecastsCsv() {
     final buf = StringBuffer(
-      'source,province,market_name,commodity,last_observed_month,last_observed_price_xaf_kg,forecast_month,forecast_t1_xaf_kg,sac_100kg_xaf,ci_low_80,ci_high_80,forecast_quality\n',
+      'source,province,market_name,commodity,last_observed_month,last_observed_price_xaf_kg,forecast_month,forecast_t1_xaf_kg,sac_100kg_xaf,ci_low_80,ci_high_80,forecast_quality,interval_status,hist_mae_xaf_kg\n',
     );
     for (final raw in _items) {
       if (raw is! Map) continue;
@@ -1470,6 +1470,8 @@ class _ForecastScreenState extends State<ForecastScreen> {
         raw['ci_low_80'] ?? '',
         raw['ci_high_80'] ?? '',
         raw['forecast_quality'] ?? 'standard',
+        raw['interval_status'] ?? 'unknown',
+        raw['hist_mae'] ?? '',
       ].join(','));
     }
     Clipboard.setData(ClipboardData(text: buf.toString()));
