@@ -212,7 +212,7 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
 
     final capitalContext = _capitalEdited
         ? 'Capital saisi par l’utilisateur : ${_capitalCtrl.text.trim()} XAF.'
-        : 'Le champ capital contient encore sa valeur initiale préremplie : le capital réel de l’utilisateur n’est pas confirmé. Ne traite pas cette valeur par défaut comme un budget validé ; demande le capital réellement disponible avant un business plan.';
+        : 'Le capital réel de l’utilisateur n’est pas confirmé. Demande le montant réellement disponible avant tout business plan. Ne traite pas cette valeur par défaut comme un budget validé ; demande le capital réellement disponible avant un business plan.';
     final commonContext = <String>[
       'Profil : $profile.',
       'Province de départ : ${result['origin_province'] ?? _province}.',
@@ -246,7 +246,7 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
             'Explique la recommandation et les résultats de ce plan de campagne agricole.',
             commonContext,
             if (!_capitalEdited)
-              'Le simulateur a utilisé une valeur de capital préremplie non confirmée. Ne la présente pas comme le capital réellement disponible.',
+              'Le capital réel n’a pas été confirmé. Ne présente aucun montant comme un capital réellement disponible.',
             'Explique le prix d’achat, le point mort, la réserve de trésorerie, le calendrier saisonnier, la marge nette et le ROI des scénarios.',
             'Analyse la sensibilité au prix de vente, aux frais de transport, au stockage et aux pertes.',
             'Ne modifie pas les résultats calculés. Distingue les données historiques, les prix observés, les prévisions et les hypothèses.',
