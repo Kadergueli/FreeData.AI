@@ -87,6 +87,7 @@ class _MarketRadarApi extends ApiService {
     double coroWeightKg = 2.5,
     double transportPerBagXaf = 0,
     double storagePerBagMonthXaf = 0,
+    double bagCostPerBagXaf = 0,
     double lossPct = 0,
   }) async =>
       {
@@ -159,6 +160,7 @@ class _CampaignNoRecommendationApi extends _MarketRadarApi {
     double coroWeightKg = 2.5,
     double transportPerBagXaf = 0,
     double storagePerBagMonthXaf = 0,
+    double bagCostPerBagXaf = 0,
     double lossPct = 0,
   }) async {
     campaignCalls++;
@@ -212,6 +214,10 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextField).first, '1000000');
+    await tester.enterText(find.widgetWithText(TextField, 'Transport / sac (XAF)'), '0');
+    await tester.enterText(find.widgetWithText(TextField, 'Stockage / sac / mois (XAF)'), '0');
+    await tester.enterText(find.widgetWithText(TextField, 'Sac / emballage (XAF)'), '0');
+    await tester.enterText(find.widgetWithText(TextField, 'Pertes (%)'), '0');
     final simulate = find.text('Simuler mon Plan de Campagne');
     await tester.ensureVisible(simulate);
     await tester.tap(simulate);
