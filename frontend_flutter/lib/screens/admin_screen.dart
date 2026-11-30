@@ -427,6 +427,67 @@ class _AdminScreenState extends State<AdminScreen> {
     }
   }
 
+  /// Approuve une demande de paiement. Si le serveur signale un montant inférieur
+  /// au tarif (409), l'écart est présenté clairement et doit être confirmé à part.
+  Future<void> _approvePayment(Map<String, dynamic> r) async {
+    final reqId = r['request_id']?.toString() ?? '';
+    if (reqId.isEmpty) return;
+    final proceed = await _confirmAction(
+      title: 'Approuver ce paiement ?',
+      message:
+          'Montant déclaré : ${r['amount_xaf'] ?? 0} XAF (${r['provider']}, réf. ${r['transaction_ref']}).\n'
+          'Utilisateur : ${r['user_id']}.\n\n'
+          'Vérifiez le montant reçu avant de confirmer : PRO sera activé pour 30 jours.',
+      confirmLabel: 'Approuver (30 j)',
+      danger: false,
+    );
+    if (!proceed) return;
+    try {
+      await widget.apiService.reviewAdminPaymentRequest(
+        _token,
+        reqId,
+        decision: 'approved',
+        periodDays: 30,
+      );
+    } on ApiHttpException catch (e) {
+      if (e.statusCode == 409 && e.message.contains('inférieur au tarif')) {
+        final force = await _confirmAction(
+          title: 'Montant inférieur au tarif',
+          message:
+              '${e.message}\n\nN’approuvez malgré l’écart que si vous avez bien reçu la somme due '
+              '(par exemple un paiement complété hors application).',
+          confirmLabel: 'Approuver malgré l’écart',
+          danger: true,
+        );
+        if (!force || !mounted) return;
+        await _runAction(
+          () => widget.apiService.reviewAdminPaymentRequest(
+            _token,
+            reqId,
+            decision: 'approved',
+            periodDays: 30,
+            confirmAmountMismatch: true,
+          ),
+          'Paiement approuvé malgré l’écart : PRO activé (30 j).',
+        );
+        return;
+      }
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(errText(e))));
+      return;
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(errText(e))));
+      return;
+    }
+    await _loadAll();
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text('Paiement approuvé : PRO activé (30 j).')));
+  }
+
   Future<void> _showActivatePlanDialog({String? prefillUserId}) async {
     final userCtrl = TextEditingController(text: prefillUserId ?? '');
     String planId = 'premium';
@@ -1446,22 +1507,7 @@ class _AdminScreenState extends State<AdminScreen> {
                                   spacing: 6,
                                   children: [
                                     TextButton(
-                                      onPressed: () => _runAction(
-                                        () => widget.apiService
-                                            .reviewAdminPaymentRequest(
-                                          _token,
-                                          reqId,
-                                          decision: 'approved',
-                                          periodDays: 30,
-                                        ),
-                                        'Paiement approuvé : PRO activé (30 j).',
-                                        confirmTitle: 'Approuver ce paiement ?',
-                                        confirmMessage:
-                                            'Montant déclaré : ${r['amount_xaf'] ?? 0} XAF (${r['provider']}, réf. ${r['transaction_ref']}).\n'
-                                            'Utilisateur : ${r['user_id']}.\n\n'
-                                            'Vérifiez le montant reçu avant de confirmer : PRO sera activé pour 30 jours.',
-                                        confirmLabel: 'Approuver (30 j)',
-                                      ),
+                                      onPressed: () => _approvePayment(r),
                                       child: const Text('Approuver',
                                           style: TextStyle(
                                               color: AppColors.green)),

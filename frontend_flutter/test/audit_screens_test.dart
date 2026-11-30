@@ -49,6 +49,9 @@ class _AuditFakeApiService extends ApiService {
   List<String> adminPerms = const ['read_overview'];
   String? lastReviewedRequestId;
   String? lastReviewedDecision;
+  bool rejectUnderTariff = false;
+  bool lastConfirmedMismatch = false;
+  int reviewCalls = 0;
   Map<String, dynamic>? lastCreatedPayment;
   Map<String, dynamic>? lastCreatedTicket;
 
@@ -137,7 +140,14 @@ class _AuditFakeApiService extends ApiService {
     required String decision,
     int periodDays = 30,
     String note = '',
+    bool confirmAmountMismatch = false,
   }) async {
+    reviewCalls++;
+    lastConfirmedMismatch = confirmAmountMismatch;
+    if (rejectUnderTariff && !confirmAmountMismatch) {
+      throw const ApiHttpException(
+          409, 'Montant déclaré (0 FCFA) inférieur au tarif (15000 FCFA).');
+    }
     lastReviewedRequestId = requestId;
     lastReviewedDecision = decision;
     return {
@@ -475,6 +485,59 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Approuver (30 j)'));
     await tester.pumpAndSettle();
+    expect(api.lastReviewedRequestId, 'PAY-001');
+    expect(api.lastReviewedDecision, 'approved');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+      'AdminScreen demande une seconde confirmation si le montant est inférieur au tarif',
+      (tester) async {
+    final api = _AuditFakeApiService()
+      ..adminRole = 'super_admin'
+      ..adminPerms = const [
+        'read_overview',
+        'manage_system',
+        'manage_models',
+        'manage_subscriptions',
+        'manage_users'
+      ]
+      ..rejectUnderTariff = true;
+    await tester.pumpWidget(MaterialApp(home: AdminScreen(apiService: api)));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+        find.byType(TextField).first, 'admin-token-1234567890');
+    await tester.tap(find.text('Charger'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Paiements (1)'));
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView).first, const Offset(0, -420));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Approuver'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Approuver (30 j)'));
+    await tester.pumpAndSettle();
+
+    // Le serveur signale l'écart : une confirmation dédiée apparaît, rien n'est appliqué.
+    expect(find.text('Montant inférieur au tarif'), findsOneWidget);
+    expect(
+        find.textContaining('inférieur au tarif (15000 FCFA)'), findsOneWidget);
+    expect(api.lastReviewedRequestId, isNull);
+
+    await tester.tap(find.text('Annuler'));
+    await tester.pumpAndSettle();
+    expect(api.lastReviewedRequestId, isNull);
+
+    await tester.ensureVisible(find.text('Approuver'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Approuver'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Approuver (30 j)'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Approuver malgré l’écart'));
+    await tester.pumpAndSettle();
+    expect(api.lastConfirmedMismatch, isTrue);
     expect(api.lastReviewedRequestId, 'PAY-001');
     expect(api.lastReviewedDecision, 'approved');
     expect(tester.takeException(), isNull);
