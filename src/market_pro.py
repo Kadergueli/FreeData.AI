@@ -1245,8 +1245,8 @@ def compute_farm_operating_account(
     mape = rec_tr.get("mape_pct") if rec_tr.get("mape_pct") is not None else rec_tr.get("MAPE_pct")
 
     notes: list[str] = []
-    if opex_total == 0 and capex_total == 0:
-        notes.append("Aucun coût OPEX/CAPEX saisi : renseignez vos coûts réels (semences, engrais, main-d'œuvre, aménagement) pour obtenir la marge nette.")
+    if opex_total <= 0:
+        notes.append("Aucune charge OPEX n'a été renseignée : l'EBITDA et le résultat net ne représentent pas une rentabilité opérationnelle fiable. Renseignez les coûts réels avant toute décision.")
     if yield_source_type == "world_bank_national_proxy":
         notes.append(f"Rendement basé sur un proxy céréalier national World Bank ({y_ha:.1f} kg/ha), non spécifique à la culture ni à la parcelle : saisir un rendement local vérifié.")
     elif yield_source_type == "technical_fallback":
