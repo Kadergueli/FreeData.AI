@@ -484,8 +484,8 @@ class _AdminScreenState extends State<AdminScreen> {
     }
     await _loadAll();
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Paiement approuvé : PRO activé (30 j).')));
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text('Paiement approuvé : PRO activé (30 j).')));
   }
 
   Future<void> _showActivatePlanDialog({String? prefillUserId}) async {
