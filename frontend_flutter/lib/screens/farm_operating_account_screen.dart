@@ -349,7 +349,7 @@ class _FarmOperatingAccountScreenState
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: const Text(
-                        'Les coûts par hectare sont préremplis avec des repères génériques, pas avec vos coûts. Remplacez-les par vos montants réels : tant qu\'ils ne changent pas, le résultat est signalé comme non confirmé.',
+                        'Aucun coût n’est prérempli. Renseignez chaque poste avec vos dépenses réelles ; saisissez 0 uniquement si la charge est réellement nulle.',
                         style: TextStyle(fontSize: 12.5, color: AppColors.body),
                       ),
                     ),
