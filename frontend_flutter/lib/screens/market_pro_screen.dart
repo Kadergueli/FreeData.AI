@@ -454,6 +454,12 @@ class _MarketProScreenState extends State<MarketProScreen> {
                   child: ListView(
                     padding: const EdgeInsets.all(16),
                     children: [
+                      const FDSoftNotice(
+                        key: ValueKey('indicative-banner'),
+                        message:
+                            'Prévisions et écarts indicatifs : ce ne sont pas des promesses de prix. Vérifiez sur le terrain avant de décider.',
+                      ),
+                      const SizedBox(height: 12),
                       Wrap(
                         spacing: 12,
                         runSpacing: 10,

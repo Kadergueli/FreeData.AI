@@ -333,6 +333,8 @@ void main() {
     expect(find.text('Credit Passport'), findsNothing);
     expect(find.text('650 000 XAF'), findsWidgets);
     expect(find.text('Copier CSV'), findsOneWidget);
+    expect(find.text('Repère indicatif de garantie (max)'), findsOneWidget);
+    expect(find.textContaining('Plafond LTV'), findsNothing);
     expect(find.text('CV : 21.7%'), findsOneWidget);
     expect(find.text('Baisse max : -33.1%'), findsOneWidget);
     expect(find.text('32 mois'), findsOneWidget);

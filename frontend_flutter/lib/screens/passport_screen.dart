@@ -415,24 +415,29 @@ class _PassportScreenState extends State<PassportScreen> {
                                 ),
                               ),
                               const SizedBox(width: 10),
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.end,
-                                children: [
-                                  const Text(
-                                    'Plafond LTV',
-                                    style: TextStyle(
-                                        fontSize: 10.5, color: FDTheme.muted),
-                                  ),
-                                  const SizedBox(height: 3),
-                                  Text(
-                                    maxLoanLabel,
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w800,
-                                      fontSize: 15,
-                                      color: FDTheme.ink,
+                              ConstrainedBox(
+                                constraints:
+                                    const BoxConstraints(maxWidth: 110),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  children: [
+                                    const Text(
+                                      'Repère indicatif de garantie',
+                                      textAlign: TextAlign.right,
+                                      style: TextStyle(
+                                          fontSize: 10.5, color: FDTheme.muted),
                                     ),
-                                  ),
-                                ],
+                                    const SizedBox(height: 3),
+                                    Text(
+                                      maxLoanLabel,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w800,
+                                        fontSize: 15,
+                                        color: FDTheme.ink,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ],
                           ),
@@ -491,7 +496,7 @@ class _PassportScreenState extends State<PassportScreen> {
                                       padding: const EdgeInsets.only(top: 4),
                                       child: Text(
                                         'Score marché : ${score.toStringAsFixed(0)}/100 calculé sur $obsMonths mois observés '
-                                        '(volatilité CV = $cvLabel %, baisse max = $drawdownLabel %, ratio LTV indicatif = $maxLoanLabel). '
+                                        '(volatilité CV = $cvLabel %, baisse max = $drawdownLabel %, repère indicatif de garantie = $maxLoanLabel). '
                                         'Indicateur de stabilité des prix uniquement (non calibré sur défauts bancaires).',
                                         style: const TextStyle(
                                             fontSize: 12,
@@ -542,7 +547,7 @@ class _PassportScreenState extends State<PassportScreen> {
           icon: Icons.shield_outlined,
         ),
         FDMetricCard(
-          label: 'Plafond LTV max',
+          label: 'Repère indicatif de garantie (max)',
           value: '${formatXaf(bestLoan)} XAF',
           icon: Icons.payments_outlined,
         ),

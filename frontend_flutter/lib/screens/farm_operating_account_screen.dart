@@ -347,6 +347,12 @@ class _FarmOperatingAccountScreenState
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              const FDSoftNotice(
+                key: ValueKey('indicative-banner'),
+                message:
+                    'Estimation indicative, pas une promesse de résultat ni un conseil financier. Le rendement réel dépend de votre parcelle et de la saison.',
+              ),
+              const SizedBox(height: 12),
               FDCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
