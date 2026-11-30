@@ -493,8 +493,7 @@ class _FarmOperatingAccountScreenState
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Text(
-                    'Estimation indicative : ni offre, ni décision de crédit, ni promesse de financement.'
-                    
+                    'Estimation indicative : ni offre, ni décision de crédit, ni promesse de financement.',
                     style: const TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w600,
