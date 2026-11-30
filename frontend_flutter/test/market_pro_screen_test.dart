@@ -221,10 +221,22 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextField).first, '1000000');
-    await tester.enterText(find.widgetWithText(TextField, 'Transport / sac (XAF)'), '0');
-    await tester.enterText(find.widgetWithText(TextField, 'Stockage / sac / mois (XAF)'), '0');
-    await tester.enterText(find.widgetWithText(TextField, 'Sac / emballage (XAF)'), '0');
-    await tester.enterText(find.widgetWithText(TextField, 'Pertes (%)'), '0');
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Transport / sac (XAF)'),
+      '0',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Stockage / sac / mois (XAF)'),
+      '0',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Sac / emballage (XAF)'),
+      '0',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Pertes (%)'),
+      '0',
+    );
     final simulate = find.text('Simuler mon Plan de Campagne');
     await tester.ensureVisible(simulate);
     await tester.tap(simulate);
