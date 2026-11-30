@@ -86,9 +86,10 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
   bool _capitalEdited = false;
   final _monthsCtrl = TextEditingController(text: '1');
   final _coroCtrl = TextEditingController(text: '2.5');
-  final _transportCtrl = TextEditingController(text: '0');
-  final _storageCtrl = TextEditingController(text: '0');
-  final _lossCtrl = TextEditingController(text: '0');
+  final _transportCtrl = TextEditingController();
+  final _storageCtrl = TextEditingController();
+  final _bagCostCtrl = TextEditingController();
+  final _lossCtrl = TextEditingController();
 
   bool _loading = false;
   String? _error;
@@ -101,6 +102,7 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
     _coroCtrl.dispose();
     _transportCtrl.dispose();
     _storageCtrl.dispose();
+    _bagCostCtrl.dispose();
     _lossCtrl.dispose();
     super.dispose();
   }
@@ -114,6 +116,7 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
     final coro = _parseNumber(_coroCtrl);
     final transport = _parseNumber(_transportCtrl);
     final storage = _parseNumber(_storageCtrl);
+    final bagCost = _parseNumber(_bagCostCtrl);
     final losses = _parseNumber(_lossCtrl);
 
     String? validationError;
@@ -130,12 +133,15 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
           'Le transport par sac doit être un montant positif ou nul.';
     } else if (storage == null || !storage.isFinite || storage < 0) {
       validationError =
-          'Le stockage par sac et par mois doit être positif ou nul.';
+          'Renseignez le stockage par sac et par mois (0 si réellement nul).';
+    } else if (bagCost == null || !bagCost.isFinite || bagCost < 0) {
+      validationError =
+          'Renseignez le coût du sac et de l’emballage (0 si réellement nul).';
     } else if (losses == null ||
         !losses.isFinite ||
         losses < 0 ||
         losses > 40) {
-      validationError = 'Les pertes doivent être comprises entre 0 et 40 %.';
+      validationError = 'Renseignez les pertes prévues (0 si aucune perte, maximum 40 %).';
     }
 
     if (validationError != null) {
@@ -161,6 +167,7 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
         coroWeightKg: coro!,
         transportPerBagXaf: transport!,
         storagePerBagMonthXaf: storage!,
+        bagCostPerBagXaf: bagCost!,
         lossPct: losses!,
       );
       if (!mounted) return;
@@ -216,6 +223,7 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
       'Poids du coro : ${_coroCtrl.text.trim()} kg.',
       'Transport par sac : ${_transportCtrl.text.trim()} XAF.',
       'Stockage par sac et par mois : ${_storageCtrl.text.trim()} XAF.',
+      'Sac / emballage par sac : ${_bagCostCtrl.text.trim()} XAF.',
       'Pertes déclarées : ${_lossCtrl.text.trim()} %. ',
       'Recommandation : ${recommendation['label_fr'] ?? 'N/D'} ; signal : ${recommendation['timing_label'] ?? 'N/D'} ; percentile historique : ${recommendation['percentile_rank_pct'] ?? 'N/D'} %.',
       'Quantité : ${recommendation['bags_count'] ?? 'N/D'} sacs de 100 kg ; équivalent : ${recommendation['coros_equiv'] ?? 'N/D'} coros.',
@@ -434,6 +442,17 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
                           ),
                         ),
                         SizedBox(
+                          width: 170,
+                          child: TextField(
+                            controller: _bagCostCtrl,
+                            keyboardType: TextInputType.number,
+                            decoration: const InputDecoration(
+                              labelText: 'Sac / emballage (XAF)',
+                              isDense: true,
+                            ),
+                          ),
+                        ),
+                        SizedBox(
                           width: 130,
                           child: TextField(
                             controller: _lossCtrl,
@@ -446,6 +465,11 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
                           ),
                         ),
                       ],
+                    ),
+                    const SizedBox(height: 6),
+                    const Text(
+                      'Les coûts de transport, stockage, sacs et pertes doivent être renseignés. Saisissez 0 uniquement si vous confirmez qu’ils sont nuls.',
+                      style: TextStyle(fontSize: 11.5, color: AppColors.muted),
                     ),
                     const SizedBox(height: 14),
                     FDPrimaryButton(
