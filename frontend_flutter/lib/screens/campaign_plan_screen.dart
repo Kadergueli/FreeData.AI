@@ -86,9 +86,9 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
   bool _capitalEdited = false;
   final _monthsCtrl = TextEditingController(text: '1');
   final _coroCtrl = TextEditingController(text: '2.5');
-  final _transportCtrl = TextEditingController(text: '0');
-  final _storageCtrl = TextEditingController(text: '0');
-  final _lossCtrl = TextEditingController(text: '0');
+  final _transportCtrl = TextEditingController();
+  final _storageCtrl = TextEditingController();
+  final _lossCtrl = TextEditingController();
 
   bool _loading = false;
   String? _error;
@@ -125,12 +125,18 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
     } else if (coro == null || !coro.isFinite || coro < 0.5 || coro > 10) {
       validationError =
           'Le poids du coro doit être compris entre 0,5 et 10 kg.';
+    } else if (_transportCtrl.text.trim().isEmpty) {
+      validationError = 'Renseignez le transport par sac (saisissez 0 si aucun frais).';
     } else if (transport == null || !transport.isFinite || transport < 0) {
       validationError =
           'Le transport par sac doit être un montant positif ou nul.';
+    } else if (_storageCtrl.text.trim().isEmpty) {
+      validationError = 'Renseignez le stockage par sac et par mois (0 si aucun frais).';
     } else if (storage == null || !storage.isFinite || storage < 0) {
       validationError =
           'Le stockage par sac et par mois doit être positif ou nul.';
+    } else if (_lossCtrl.text.trim().isEmpty) {
+      validationError = 'Renseignez les pertes estimées (saisissez 0 si aucune perte).';
     } else if (losses == null ||
         !losses.isFinite ||
         losses < 0 ||
@@ -297,7 +303,7 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
                     ),
                     const SizedBox(height: 6),
                     const Text(
-                      'Ce plan optimise un cycle d’achat-stockage-revente. Pour tester la rentabilité d’une route précise entre deux provinces avec transport et tonnage, utilisez Agriculture → Marché & Crédit Agro → Arbitrage spatial.',
+                      'Ce plan optimise un cycle d’achat-stockage-revente. Les frais de transport, de stockage et les pertes doivent être renseignés explicitement : saisissez 0 uniquement si le coût ou la perte est réellement nul. Pour une route précise entre deux provinces, utilisez Agriculture → Marché & Crédit Agro → Arbitrage spatial.',
                       style: TextStyle(fontSize: 11.5, color: AppColors.muted),
                     ),
                     const SizedBox(height: 12),
