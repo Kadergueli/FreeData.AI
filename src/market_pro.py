@@ -775,6 +775,12 @@ def compute_campaign_investment_plan(
         used_history_fallback = False
         used_forecast_fallback = False
         used_national_fallback = False
+        # Ces variables doivent être réinitialisées pour chaque culture : sinon
+        # une culture peut hériter du mois de la précédente.
+        observed_month: Optional[str] = None
+        cur_month: Optional[int] = None
+        history_source_provinces: list[str] = []
+        forecast_source_provinces: list[str] = []
 
         # Données historiques province (ou repli sur une autre zone pour la denrée)
         h_scope = None
@@ -782,7 +788,7 @@ def compute_campaign_investment_plan(
             h_comm = hist_df[hist_df["commodity_std"] == comm]
             if not h_comm.empty:
                 has_province = "province" in h_comm.columns
-                h_prov = h_comm[h_comm["province"].astype(str).str.lower() == origin_province.strip().lower()] if has_province else h_comm.iloc[0:0]
+                h_prov = h_comm[h_comm["province"].astype(str).str.strip().str.lower() == origin_province.strip().lower()] if has_province else h_comm.iloc[0:0]
                 h_scope = h_prov if not h_prov.empty else h_comm
                 used_history_fallback = bool(not has_province or h_prov.empty)
 
@@ -791,9 +797,20 @@ def compute_campaign_investment_plan(
             f_comm = forecast_df[forecast_df["commodity_std"] == comm]
             if not f_comm.empty:
                 has_province = "province" in f_comm.columns
-                f_prov = f_comm[f_comm["province"].astype(str).str.lower() == origin_province.strip().lower()] if has_province else f_comm.iloc[0:0]
+                f_prov = f_comm[f_comm["province"].astype(str).str.strip().str.lower() == origin_province.strip().lower()] if has_province else f_comm.iloc[0:0]
                 f_scope = f_prov if not f_prov.empty else f_comm
                 used_forecast_fallback = bool(not has_province or f_prov.empty)
+
+        if h_scope is not None and not h_scope.empty and "province" in h_scope.columns:
+            history_source_provinces = sorted({
+                str(value).strip() for value in h_scope["province"].dropna().unique()
+                if str(value).strip()
+            })
+        if f_scope is not None and not f_scope.empty and "province" in f_scope.columns:
+            forecast_source_provinces = sorted({
+                str(value).strip() for value in f_scope["province"].dropna().unique()
+                if str(value).strip()
+            })
 
         buy_px: Optional[float] = None
         pred_t1: Optional[float] = None
@@ -890,8 +907,8 @@ def compute_campaign_investment_plan(
                     by_m = tmp.groupby("m_int")["value"].mean().sort_values()
                     cheapest_months = [_MONTH_NAMES_FR.get(int(m), str(m)) for m in by_m.head(2).index]
                     peak_months = [_MONTH_NAMES_FR.get(int(m), str(m)) for m in by_m.tail(2).index[::-1]]
-                    target_m = ((cur_month - 1 + months_hold) % 12) + 1
-                    if months_hold > 1 and target_m in by_m.index:
+                    target_m = ((cur_month - 1 + months_hold) % 12) + 1 if cur_month is not None else None
+                    if months_hold > 1 and target_m is not None and target_m in by_m.index:
                         # Ajuste la référence saisonnière par le ratio historique entre le mois cible et le mois actuel
                         cur_m_avg = float(by_m.get(cur_month, buy_px))
                         tgt_m_avg = float(by_m.loc[target_m])
@@ -950,7 +967,10 @@ def compute_campaign_investment_plan(
         rec_tr = (track_record or {}).get(comm) or {}
         mape = rec_tr.get("mape_pct") if rec_tr.get("mape_pct") is not None else rec_tr.get("MAPE_pct")
 
-        target_m_name = _MONTH_NAMES_FR.get(((cur_month - 1 + months_hold) % 12) + 1, "")
+        target_m_name = (
+            _MONTH_NAMES_FR.get(((cur_month - 1 + months_hold) % 12) + 1, "")
+            if cur_month is not None else None
+        )
         whatsapp_summary = (
             f"Plan Campagne FreeData.td ({profile['label']})\n"
             f"• Produit : {meta['label_fr']} | Ville : {origin_province}\n"
@@ -974,6 +994,8 @@ def compute_campaign_investment_plan(
             "history_data_scope": "province" if not used_history_fallback else "commodity_fallback",
             "forecast_data_scope": "province" if not used_forecast_fallback else "commodity_fallback",
             "history_observations": history_observations,
+            "history_source_provinces": history_source_provinces,
+            "forecast_source_provinces": forecast_source_provinces,
             "history_years": history_years,
             "history_year_count": len(history_years),
             "last_observed_month": observed_month,
