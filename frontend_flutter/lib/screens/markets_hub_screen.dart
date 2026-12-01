@@ -332,7 +332,7 @@ class _MarketWorkflowOverview extends StatelessWidget {
                     _WorkflowActionCard(icon: Icons.account_balance_outlined, title: 'Crédit agricole', description: 'Examiner les indicateurs de risque et les éléments du dossier.', actionLabel: 'Consulter le crédit', onPressed: () => onOpenTab(6)),
                   ];
                   if (compact) {
-                    return Column(children: [for (final card in cards) ...[card, const SizedBox(height: 10)]]);
+                    return Column(children: [for (final card in cards) ...[SizedBox(height: 154, child: card), const SizedBox(height: 10)]]);
                   }
                   return GridView.count(
                     crossAxisCount: 2,
