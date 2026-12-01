@@ -34,14 +34,14 @@ class _FarmAccountFakeApi extends ApiService {
 }
 
 Future<void> _selectFarmContext(WidgetTester tester) async {
-  await tester.tap(find.byType(DropdownButtonFormField<String>).first);
+  await tester.tap(find.byKey(const ValueKey('farm-province-dropdown')));
   await tester.pumpAndSettle();
   final salamat = find.text('Salamat').last;
   await tester.ensureVisible(salamat);
   await tester.tap(salamat);
   await tester.pumpAndSettle();
 
-  await tester.tap(find.byType(DropdownButtonFormField<String>).at(1));
+  await tester.tap(find.byKey(const ValueKey('farm-crop-dropdown')));
   await tester.pumpAndSettle();
   await tester.tap(find.text('Mil').last);
   await tester.pumpAndSettle();
