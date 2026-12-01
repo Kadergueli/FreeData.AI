@@ -31,22 +31,35 @@ class FarmOperatingAccountScreen extends StatefulWidget {
 
 class _FarmOperatingAccountScreenState
     extends State<FarmOperatingAccountScreen> {
+  // Provinces réellement présentes dans l'historique des prix du Tchad.
   static const _provinces = <String>[
-    "N'Djamena",
+    'Barh el Gazel',
+    'Batha',
+    'Borkou',
+    'Chari-Baguirmi',
+    'Ennedi Est',
+    'Ennedi Ouest',
+    'Guera',
+    'Hadjer-Lamis',
+    'Kanem',
+    'Lac',
     'Logone Occidental',
     'Logone Oriental',
-    'Moyen-Chari',
     'Mandoul',
     'Mayo-Kebbi Est',
     'Mayo-Kebbi Ouest',
-    'Guera',
+    'Moyen-Chari',
+    "N'Djamena",
     'Ouaddai',
-    'Batha',
-    'Kanem',
-    'Lac',
+    'Salamat',
+    'Sila',
+    'Tandjile',
+    'Tibesti',
+    'Wadi Fira',
   ];
 
   static const _crops = <({String id, String label})>[
+    (id: '', label: 'Choisir une culture'),
     (id: 'millet', label: 'Mil'),
     (id: 'sorghum', label: 'Sorgho'),
     (id: 'maize', label: 'Maïs'),
@@ -83,10 +96,10 @@ class _FarmOperatingAccountScreenState
     super.initState();
     _province = _provinces.contains(widget.initialProvince)
         ? widget.initialProvince!
-        : "N'Djamena";
-    _cropId = _crops.any((c) => c.id == widget.initialCropId)
+        : '';
+    _cropId = _crops.any((c) => c.id == widget.initialCropId && c.id.isNotEmpty)
         ? widget.initialCropId!
-        : 'millet';
+        : '';
     _areaCtrl = TextEditingController(
       text: (widget.initialAreaHectares != null &&
               widget.initialAreaHectares! > 0)
@@ -146,6 +159,21 @@ class _FarmOperatingAccountScreenState
   }
 
   Future<void> _compute() async {
+    if (_province.isEmpty) {
+      setState(() {
+        _error = 'Sélectionnez la province de votre exploitation.';
+        _result = null;
+      });
+      return;
+    }
+    if (_cropId.isEmpty) {
+      setState(() {
+        _error = 'Sélectionnez la culture de votre exploitation.';
+        _result = null;
+      });
+      return;
+    }
+
     final validationErrors = <String?>[
       _validateNumericField(_areaCtrl, 'Superficie (ha)',
           min: 0, max: 100000, exclusiveMin: true),
@@ -381,13 +409,17 @@ class _FarmOperatingAccountScreenState
                               labelText: 'Province',
                               isDense: true,
                             ),
-                            items: _provinces
-                                .map((p) => DropdownMenuItem(
-                                      value: p,
-                                      child: Text(p,
-                                          overflow: TextOverflow.ellipsis),
-                                    ))
-                                .toList(),
+                            items: [
+                              const DropdownMenuItem(
+                                value: '',
+                                child: Text('Choisir une province'),
+                              ),
+                              ..._provinces.map((p) => DropdownMenuItem(
+                                    value: p,
+                                    child: Text(p,
+                                        overflow: TextOverflow.ellipsis),
+                                  )),
+                            ],
                             onChanged: (v) {
                               if (v != null) setState(() => _province = v);
                             },
