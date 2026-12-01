@@ -1074,22 +1074,60 @@ def compute_farm_operating_account(
 
     hub = canonical_region(province)
     prov_name = HUB_PROVINCE.get(hub, province) if (hub and hub != "national") else province.strip()
-    area = max(0.01, float(area_hectares))
-    disc_ratio = max(0.0, min(0.5, float(farmgate_discount_pct) / 100.0))
+    # Validation stricte : une entrée invalide est refusée, jamais corrigée en silence.
+    numeric_inputs = (
+        area_hectares, farmgate_discount_pct, seed_cost_per_ha_xaf,
+        fertilizer_cost_per_ha_xaf, labor_cost_per_ha_xaf,
+        land_prep_irrigation_per_ha_xaf, harvest_postharvest_per_ha_xaf,
+        other_opex_per_ha_xaf, capex_total_xaf, loan_amount_xaf, interest_rate_pct,
+    )
+    if any(not math.isfinite(float(value)) for value in numeric_inputs):
+        raise ValueError("Tous les paramètres financiers doivent être des nombres finis.")
+    if not 0 < float(area_hectares) <= 500_000:
+        raise ValueError("La superficie doit être comprise entre 0 et 500 000 hectares.")
+    if not 0 <= float(farmgate_discount_pct) <= 50:
+        raise ValueError("La décote bord-champ doit être comprise entre 0 et 50 %.")
+    if any(float(value) < 0 for value in numeric_inputs[2:]):
+        raise ValueError("Les coûts et financements doivent être positifs ou nuls.")
+    if float(interest_rate_pct) > 100:
+        raise ValueError("Le taux d’intérêt doit être compris entre 0 et 100 %.")
+    if target_yield_kg_ha is not None and (
+        not math.isfinite(float(target_yield_kg_ha)) or not 0 < float(target_yield_kg_ha) <= 50_000
+    ):
+        raise ValueError("Le rendement cible doit être compris entre 0 et 50 000 kg/ha.")
 
-    # Rendement : saisi par l'opérateur ou proxy World Bank 2020-2024
+    area = float(area_hectares)
+    disc_ratio = float(farmgate_discount_pct) / 100.0
+
+    # Rendement : saisi par l'opérateur, proxy national indicatif ou valeur technique de repli.
     yield_is_proxy = not (target_yield_kg_ha is not None and target_yield_kg_ha > 0)
     if not yield_is_proxy:
         y_ha = float(target_yield_kg_ha)
         y_source = "Rendement cible saisi par l'opérateur / agronome"
+        yield_source_type = "user_input"
     else:
-        wb_vals = [
-            float(r["value"])
-            for r in (national_agro_rows or [])
-            if national_indicator_key(r["indicator"]) == "cereal_yield" and 2020 <= int(r["reference_date"][:4]) <= 2024
-        ]
-        y_ha = round(sum(wb_vals) / len(wb_vals), 1) if wb_vals else 834.6
-        y_source = f"Proxy céréalier national World Bank 2020–2024 ({y_ha:.1f} kg/ha)"
+        wb_vals = []
+        for r in (national_agro_rows or []):
+            try:
+                year = int(str(r.get("reference_date", "0"))[:4] or 0)
+                value = float(r.get("value"))
+            except (TypeError, ValueError):
+                continue
+            if (
+                national_indicator_key(r.get("indicator", "")) == "cereal_yield"
+                and 2020 <= year <= 2024
+                and math.isfinite(value)
+                and value > 0
+            ):
+                wb_vals.append(value)
+        if wb_vals:
+            y_ha = round(sum(wb_vals) / len(wb_vals), 1)
+            y_source = f"Proxy céréalier national World Bank 2020–2024 ({y_ha:.1f} kg/ha), non spécifique à la parcelle"
+            yield_source_type = "world_bank_national_proxy"
+        else:
+            y_ha = 834.6
+            y_source = "Valeur technique de repli (834,6 kg/ha), non observée et non vérifiée"
+            yield_source_type = "technical_fallback"
 
     production_kg = round(area * y_ha, 1)
 
@@ -1366,8 +1404,10 @@ def compute_farm_operating_account(
         notes.append("Aucune charge OPEX n'a été renseignée : l'EBITDA et le résultat net ne représentent pas une rentabilité opérationnelle fiable. Renseignez les coûts réels avant toute décision.")
     if loan_val > 0:
         notes.append("DSCR non calculé : la durée, la fréquence et l'échéancier de remboursement du prêt ne sont pas renseignés. Le montant et le taux seuls ne suffisent pas.")
-    if yield_is_proxy:
-        notes.append(f"Rendement basé sur le proxy céréalier national World Bank ({y_ha:.1f} kg/ha) : saisir un rendement parcellaire cible pour un dossier investisseur.")
+    if yield_source_type == "technical_fallback":
+        notes.append(f"Aucun rendement saisi ni proxy national disponible : valeur technique de repli ({y_ha:.1f} kg/ha), non observée. Saisissez un rendement parcellaire cible avant toute décision.")
+    elif yield_is_proxy:
+        notes.append(f"Rendement basé sur le proxy céréalier national World Bank ({y_ha:.1f} kg/ha), non spécifique à la parcelle : saisir un rendement parcellaire cible pour un dossier investisseur.")
     if isinstance(mape, (int, float)):
         notes.append(f"Incertitude prix ML hors-temps : ±{round(float(mape), 1)}% MAPE historique sur {meta['label_fr']}.")
 
@@ -1380,6 +1420,7 @@ def compute_farm_operating_account(
         "yield_kg_ha": round(y_ha, 1),
         "yield_source": y_source,
         "yield_is_proxy": yield_is_proxy,
+        "yield_source_type": yield_source_type,
         "production_kg": production_kg,
         "farmgate_discount_pct": round(float(farmgate_discount_pct), 1),
         "opex_per_ha_xaf": opex_per_ha,
