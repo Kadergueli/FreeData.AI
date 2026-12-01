@@ -6,6 +6,8 @@ import 'package:freedata_ai/services/api_service.dart';
 
 class _FarmAccountFakeApi extends ApiService {
   int calls = 0;
+  double? lastInterestRatePct;
+  double? lastLoanAmountXaf;
 
   @override
   Future<Map<String, dynamic>> computeFarmOperatingAccount({
@@ -25,6 +27,8 @@ class _FarmAccountFakeApi extends ApiService {
     double interestRatePct = 0,
   }) async {
     calls++;
+    lastInterestRatePct = interestRatePct;
+    lastLoanAmountXaf = loanAmountXaf;
     return <String, dynamic>{};
   }
 }
@@ -108,7 +112,7 @@ void main() {
       );
     }
     await tester.enterText(
-      find.widgetWithText(TextField, 'CAPEX initial total (FCFA)'),
+      find.widgetWithText(TextField, 'CAPEX initial (FCFA, 0 si aucun)'),
       'Infinity',
     );
     final calculate = find.text('Calculer le Compte d’Exploitation');
@@ -213,9 +217,88 @@ void main() {
           entry.value,
         );
       }
+      await tester.enterText(
+        find.widgetWithText(TextField, 'CAPEX initial (FCFA, 0 si aucun)'),
+        '0',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Prêt demandé (FCFA, 0 si aucun)'),
+        '0',
+      );
       await tester.tap(calculate);
       await tester.pumpAndSettle();
       expect(api.calls, 1);
+      expect(api.lastInterestRatePct, 0);
+      expect(api.lastLoanAmountXaf, 0);
+    },
+  );
+  testWidgets(
+    'farm account requires an interest rate when a loan is requested',
+    (tester) async {
+      tester.view.physicalSize = const Size(1200, 1600);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      final api = _FarmAccountFakeApi();
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(body: FarmOperatingAccountScreen(apiService: api)),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Superficie (ha)'),
+        '2',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Décote bord-champ (%)'),
+        '8',
+      );
+      for (final label in <String>[
+        'Semences / ha (FCFA)',
+        'Engrais & phyto / ha (FCFA)',
+        'Main-d’œuvre / ha (FCFA)',
+        'Labour & irrigation / ha (FCFA)',
+        'Récolte & sacs / ha (FCFA)',
+        'Autres charges / ha (FCFA)',
+      ]) {
+        await tester.enterText(find.widgetWithText(TextField, label), '0');
+      }
+      await tester.enterText(
+        find.widgetWithText(TextField, 'CAPEX initial (FCFA, 0 si aucun)'),
+        '0',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Prêt demandé (FCFA, 0 si aucun)'),
+        '100000',
+      );
+
+      final calculate = find.text('Calculer le Compte d’Exploitation');
+      await tester.scrollUntilVisible(
+        calculate,
+        160,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(calculate);
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('Taux intérêt'), findsOneWidget);
+      expect(api.calls, 0);
+
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Taux du prêt (%)'),
+        '12',
+      );
+      await tester.tap(calculate);
+      await tester.pumpAndSettle();
+
+      expect(api.calls, 1);
+      expect(api.lastLoanAmountXaf, 100000);
+      expect(api.lastInterestRatePct, 12);
     },
   );
 }

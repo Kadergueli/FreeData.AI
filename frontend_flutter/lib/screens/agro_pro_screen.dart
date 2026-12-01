@@ -141,7 +141,7 @@ class _AgroProScreenState extends State<AgroProScreen>
                       tabs: [
                         const Tab(
                           icon: Icon(Icons.water_drop_outlined, size: 18),
-                          text: 'Zones & Climat (12 pôles)',
+                          text: 'Zones & climat',
                         ),
                         Tab(
                           icon: Icon(
@@ -150,7 +150,8 @@ class _AgroProScreenState extends State<AgroProScreen>
                                 : Icons.lock_outline_rounded,
                             size: 18,
                           ),
-                          text: isPro ? 'Agronome PRO' : 'Agronome (PRO)',
+                          text:
+                              isPro ? 'Diagnostic terrain' : 'Diagnostic (PRO)',
                         ),
                         Tab(
                           icon: Icon(
@@ -160,8 +161,8 @@ class _AgroProScreenState extends State<AgroProScreen>
                             size: 18,
                           ),
                           text: isPro
-                              ? 'Marché & Crédit Agro'
-                              : 'Marché & Crédit Agro (PRO)',
+                              ? 'Marchés & crédit'
+                              : 'Marchés & crédit (PRO)',
                         ),
                       ],
                     ),
