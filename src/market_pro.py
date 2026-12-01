@@ -1215,9 +1215,13 @@ def compute_farm_operating_account(
     used_nonlocal_fallback = (
         history_used_nonlocal_fallback or forecast_used_nonlocal_fallback
     )
+    stress_data_scope = history_data_scope
+    stress_source_provinces = list(history_source_provinces)
 
-    if central_px is not None and stress_px is not None:
-        stress_px = min(stress_px, central_px)
+    if central_px is not None and stress_px is not None and central_px < stress_px:
+        stress_px = central_px
+        stress_data_scope = forecast_data_scope
+        stress_source_provinces = list(forecast_source_provinces)
 
     def _build_pnl(
         sid: str,
@@ -1268,8 +1272,8 @@ def compute_farm_operating_account(
             "stress_floor",
             "Plancher Stress (min. 2024–2026)",
             stress_px,
-            history_data_scope,
-            history_source_provinces,
+            stress_data_scope,
+            stress_source_provinces,
         ),
         _build_pnl(
             "central_ml",
