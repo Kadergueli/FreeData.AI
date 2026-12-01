@@ -193,6 +193,38 @@ class _CampaignNoRecommendationApi extends _MarketRadarApi {
   }
 }
 
+Future<void> _selectCampaignContext(WidgetTester tester) async {
+  await tester.tap(find.text('Petit commerçant'));
+  await tester.pumpAndSettle();
+
+  await tester.tap(find.byType(DropdownButtonFormField).first);
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Salamat').last);
+  await tester.pumpAndSettle();
+
+  await tester.tap(find.byType(DropdownButtonFormField).at(1));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Auto (meilleure opportunité)').last);
+  await tester.pumpAndSettle();
+
+  await tester.enterText(
+    find.widgetWithText(TextField, 'Poids du coro (kg)'),
+    '2.5',
+  );
+}
+
+Future<void> _selectFarmContext(WidgetTester tester) async {
+  await tester.tap(find.byType(DropdownButtonFormField).first);
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Salamat').last);
+  await tester.pumpAndSettle();
+
+  await tester.tap(find.byType(DropdownButtonFormField).at(1));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Mil').last);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -210,6 +242,8 @@ void main() {
       MaterialApp(home: CampaignPlanScreen(apiService: api)),
     );
     await tester.pumpAndSettle();
+
+    await _selectCampaignContext(tester);
 
     await tester.enterText(find.byType(TextField).first, '1000000');
     for (final label in [
@@ -251,6 +285,8 @@ void main() {
       MaterialApp(home: CampaignPlanScreen(apiService: api)),
     );
     await tester.pumpAndSettle();
+
+    await _selectCampaignContext(tester);
 
     final simulate = find.text('Simuler mon Plan de Campagne');
     await tester.ensureVisible(simulate);
@@ -390,6 +426,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    await _selectFarmContext(tester);
+
     await tester.enterText(
       find.widgetWithText(TextField, 'Superficie (ha)'),
       '2',
@@ -468,6 +506,8 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+
+    await _selectCampaignContext(tester);
 
     final capitalField = find.byType(TextField).first;
     expect(tester.widget<TextField>(capitalField).controller!.text, isEmpty);
