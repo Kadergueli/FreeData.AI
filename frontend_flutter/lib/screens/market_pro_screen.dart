@@ -651,12 +651,15 @@ class _MarketProScreenState extends State<MarketProScreen> {
                             ),
                             if (_arbResult != null) ...[
                               const SizedBox(height: 10),
-                              if ((_arbResult!['forecast_month']?.toString() ?? '').isNotEmpty)
+                              if ((_arbResult!['forecast_month']?.toString() ??
+                                      '')
+                                  .isNotEmpty)
                                 Container(
                                   width: double.infinity,
                                   padding: const EdgeInsets.all(10),
                                   decoration: BoxDecoration(
-                                    color: AppColors.blue.withValues(alpha: 0.06),
+                                    color:
+                                        AppColors.blue.withValues(alpha: 0.06),
                                     borderRadius: BorderRadius.circular(10),
                                     border: Border.all(color: AppColors.line),
                                   ),
@@ -669,21 +672,29 @@ class _MarketProScreenState extends State<MarketProScreen> {
                                     ),
                                   ),
                                 ),
-                              if (((_arbResult!['status']?.toString() ?? '') == 'insufficient_data') ||
-                                  (((_arbResult!['routes'] as List?) ?? const []).isEmpty)) ...[
+                              if (((_arbResult!['status']?.toString() ?? '') ==
+                                      'insufficient_data') ||
+                                  (((_arbResult!['routes'] as List?) ??
+                                          const [])
+                                      .isEmpty)) ...[
                                 const SizedBox(height: 8),
                                 FDCard(
                                   padding: const EdgeInsets.all(12),
                                   child: Row(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       const Icon(Icons.info_outline_rounded,
                                           color: AppColors.muted, size: 19),
                                       const SizedBox(width: 8),
                                       Expanded(
                                         child: Text(
-                                          _arbResult!['status_message']?.toString().isNotEmpty == true
-                                              ? _arbResult!['status_message'].toString()
+                                          _arbResult!['status_message']
+                                                      ?.toString()
+                                                      .isNotEmpty ==
+                                                  true
+                                              ? _arbResult!['status_message']
+                                                  .toString()
                                               : 'Données insuffisantes pour établir une comparaison interprovinciale fiable sur une période commune. Aucune opportunité n’est affichée.',
                                           style: const TextStyle(
                                             fontSize: 12.5,
@@ -722,7 +733,8 @@ class _MarketProScreenState extends State<MarketProScreen> {
                                               color: AppColors.ink),
                                         ),
                                       ))),
-                              if (((_arbResult!['routes'] as List?) ?? const []).isNotEmpty) ...[
+                              if (((_arbResult!['routes'] as List?) ?? const [])
+                                  .isNotEmpty) ...[
                                 const SizedBox(height: 8),
                                 const Text(
                                   'L’écart de prix est un indicateur brut. Il ne constitue pas un bénéfice garanti : stockage, pertes, manutention, taxes, financement et disponibilité réelle des marchandises doivent être vérifiés séparément.',
