@@ -790,9 +790,10 @@ class _FarmOperatingAccountScreenState
                                 'Périmètre du prix : ${scopeLabel(
                                   sc['data_scope']?.toString() ?? 'unavailable',
                                   (sc['source_provinces'] as List? ?? const []),
-                                  sc['id'] == 'central_ml'
-                                      ? forecastObservations
-                                      : historyObservations,
+                                  sc['source_observations'] ??
+                                      (sc['id'] == 'central_ml'
+                                          ? forecastObservations
+                                          : historyObservations),
                                 )}',
                                 style: const TextStyle(
                                   fontSize: 11,
