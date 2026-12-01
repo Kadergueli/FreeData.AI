@@ -108,7 +108,7 @@ void main() {
       );
     }
     await tester.enterText(
-      find.widgetWithText(TextField, 'CAPEX initial total (FCFA)'),
+      find.widgetWithText(TextField, 'CAPEX initial (FCFA, 0 si aucun)'),
       'Infinity',
     );
     final calculate = find.text('Calculer le Compte d’Exploitation');
