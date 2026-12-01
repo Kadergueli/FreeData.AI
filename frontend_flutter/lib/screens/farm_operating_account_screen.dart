@@ -71,9 +71,9 @@ class _FarmOperatingAccountScreenState
   final _otherCtrl = TextEditingController();
 
   // CAPEX & Financement
-  final _capexCtrl = TextEditingController(text: '0');
-  final _loanCtrl = TextEditingController(text: '0');
-  final _rateCtrl = TextEditingController(text: '12');
+  final _capexCtrl = TextEditingController();
+  final _loanCtrl = TextEditingController();
+  final _rateCtrl = TextEditingController();
 
   bool _loading = false;
   String? _error;
@@ -161,7 +161,12 @@ class _FarmOperatingAccountScreenState
       _validateNumericField(_otherCtrl, 'Autres charges / ha (FCFA)'),
       _validateNumericField(_capexCtrl, 'CAPEX initial total (FCFA)'),
       _validateNumericField(_loanCtrl, 'Montant prêt demandé (FCFA)'),
-      _validateNumericField(_rateCtrl, 'Taux intérêt (%)', max: 100),
+      _validateNumericField(
+        _rateCtrl,
+        'Taux intérêt (%)',
+        required: _num(_loanCtrl) > 0,
+        max: 100,
+      ),
     ];
     String? validationError;
     for (final error in validationErrors) {
@@ -202,7 +207,7 @@ class _FarmOperatingAccountScreenState
         otherOpexPerHaXaf: _num(_otherCtrl),
         capexTotalXaf: _num(_capexCtrl),
         loanAmountXaf: _num(_loanCtrl),
-        interestRatePct: _num(_rateCtrl, 12),
+        interestRatePct: _num(_rateCtrl),
       );
       if (!mounted) return;
       setState(() {
@@ -444,23 +449,28 @@ class _FarmOperatingAccountScreenState
                     ),
                     const SizedBox(height: 14),
                     const Text(
-                      '3. Investissement CAPEX & Financement (optionnel)',
+                      '3. Investissement et financement (si applicable)',
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
                         color: AppColors.blue,
                       ),
                     ),
+                    const SizedBox(height: 4),
+                    const Text(
+                      'Indiquez 0 si vous ne prévoyez ni investissement initial ni emprunt. Le taux devient obligatoire uniquement si un prêt est demandé.',
+                      style: TextStyle(fontSize: 11.5, color: AppColors.muted),
+                    ),
                     const SizedBox(height: 8),
                     Wrap(
                       spacing: 10,
                       runSpacing: 10,
                       children: [
-                        _numField(_capexCtrl, 'CAPEX initial total (FCFA)',
+                        _numField(_capexCtrl, 'CAPEX initial (FCFA, 0 si aucun)',
                             w: 210),
-                        _numField(_loanCtrl, 'Montant prêt demandé (FCFA)',
+                        _numField(_loanCtrl, 'Prêt demandé (FCFA, 0 si aucun)',
                             w: 210),
-                        _numField(_rateCtrl, 'Taux intérêt (%)', w: 140),
+                        _numField(_rateCtrl, 'Taux du prêt (%)', w: 140),
                       ],
                     ),
                     const SizedBox(height: 14),
