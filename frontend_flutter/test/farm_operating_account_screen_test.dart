@@ -156,7 +156,7 @@ void main() {
     expect(find.textContaining('Renseignez le champ'), findsOneWidget);
     expect(api.calls, 0);
   });
-  
+
   testWidgets(
     'farm account requires explicit OPEX entries instead of generic defaults',
     (tester) async {
