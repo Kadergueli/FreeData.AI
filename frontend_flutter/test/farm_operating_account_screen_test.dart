@@ -201,7 +201,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-    await _selectFarmContext(tester);
+      await _selectFarmContext(tester);
 
       await tester.enterText(
         find.widgetWithText(TextField, 'Superficie (ha)'),
@@ -272,7 +272,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-    await _selectFarmContext(tester);
+      await _selectFarmContext(tester);
 
       await tester.enterText(
         find.widgetWithText(TextField, 'Superficie (ha)'),
