@@ -491,3 +491,30 @@ def test_farm_account_tracks_forecast_source_when_it_caps_stress_price():
     assert stress["label"] == "Scénario prudent (prix bas historique ou ML)"
     assert storage["source_provinces"] == ["Salamat"]
 
+
+
+
+def test_campaign_plan_handles_missing_observation_month_without_stale_state():
+    forecast = pd.DataFrame([{
+        "commodity_std": "Millet",
+        "province": "Salamat",
+        "forecast_month": "2026-11",
+        "last_observed_price": 210.0,
+        "forecast_t1": 240.0,
+    }])
+
+    result = compute_campaign_investment_plan(
+        hist_df=pd.DataFrame(),
+        forecast_df=forecast,
+        capital_xaf=1_000_000.0,
+        origin_province="Salamat",
+        crop_id="millet",
+        holding_months=2,
+    )
+
+    item = result["all_opportunities"][0]
+    assert item["buy_price_xaf_kg"] == 210.0
+    assert item["last_observed_month"] is None
+    assert item["target_exit_month"] is None
+    assert item["history_source_provinces"] == []
+    assert item["forecast_source_provinces"] == ["Salamat"]
