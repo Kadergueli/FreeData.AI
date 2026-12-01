@@ -452,6 +452,11 @@ class _FarmOperatingAccountScreenState
                         _numField(_discCtrl, 'Décote bord-champ (%)', w: 165),
                       ],
                     ),
+                    const SizedBox(height: 4),
+                    const Text(
+                      'Les prix de référence dépendent de la couverture réelle de chaque province et culture ; vérifiez toujours le périmètre affiché dans les résultats.',
+                      style: TextStyle(fontSize: 11, color: AppColors.muted),
+                    ),
                     const SizedBox(height: 14),
                     const Text(
                       '2. Charges opérationnelles OPEX (FCFA / hectare)',
