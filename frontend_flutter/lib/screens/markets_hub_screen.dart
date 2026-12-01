@@ -97,7 +97,7 @@ class _MarketsHubScreenState extends State<MarketsHubScreen>
                                 ),
                               ),
                               Text(
-                                'Prévisions de prix, scoring risque crédit et analytique avancée',
+                                'Prévisions de prix, investissement, exploitation et financement agricole',
                                 style: TextStyle(
                                   fontSize: 12,
                                   color: AppColors.muted,
@@ -144,7 +144,7 @@ class _MarketsHubScreenState extends State<MarketsHubScreen>
                         ),
                         const Tab(
                           icon: Icon(Icons.calculate_outlined, size: 18),
-                          text: 'Plan Campagne',
+                          text: 'Investissement',
                         ),
                         const Tab(
                           icon: Icon(Icons.assessment_outlined, size: 18),
@@ -152,7 +152,7 @@ class _MarketsHubScreenState extends State<MarketsHubScreen>
                         ),
                         const Tab(
                           icon: Icon(Icons.shield_outlined, size: 18),
-                          text: 'Credit Passport',
+                          text: 'Crédit',
                         ),
                         Tab(
                           icon: Icon(
