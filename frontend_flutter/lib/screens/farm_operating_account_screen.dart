@@ -265,9 +265,17 @@ class _FarmOperatingAccountScreenState
       final net = scenario['net_profit_after_capex_xaf'] ?? 'N/D';
       final roi = scenario['roi_on_opex_pct'] ?? 'N/D';
       final dscr = scenario['dscr'] ?? 'N/D';
-      return '- $label : prix bord-champ $price XAF/kg ; CA $revenue XAF ; '
-          'marge EBITDA $ebitda XAF ; résultat net $net XAF ; ROI OPEX $roi % ; DSCR $dscr.';
+      final priceScope = scenario['data_scope'] ?? 'non renseigné';
+      final sourceProvinces =
+          (scenario['source_provinces'] as List? ?? const []).join(', ');
+      return '- $label : prix bord-champ $price XAF/kg ; périmètre prix $priceScope '
+          '($sourceProvinces) ; CA $revenue XAF ; marge EBITDA $ebitda XAF ; '
+          'résultat net $net XAF ; ROI OPEX $roi % ; DSCR $dscr.';
     }).join('\n');
+
+    final interestRateContext = _rateCtrl.text.trim().isEmpty
+        ? 'non applicable'
+        : '${_num(_rateCtrl)} %';
 
     final commonContext = <String>[
       'Province : ${result['province'] ?? _province}.',
@@ -278,7 +286,9 @@ class _FarmOperatingAccountScreenState
       'OPEX total : ${result['opex_total_xaf'] ?? 'N/D'} XAF.',
       'CAPEX initial saisi : ${result['capex_total_xaf'] ?? 'N/D'} XAF.',
       'Investissement total : ${result['total_investment_xaf'] ?? 'N/D'} XAF.',
-      'Prêt demandé (accord non vérifié) : ${_num(_loanCtrl)} XAF ; taux saisi : ${_num(_rateCtrl, 12)} %. ',
+      'Périmètre historique des prix : ${result['history_data_scope'] ?? 'non renseigné'} ; provinces sources : ${(result['history_source_provinces'] as List? ?? const []).join(', ')}.',
+      'Périmètre de la prévision ML : ${result['forecast_data_scope'] ?? 'non renseigné'} ; provinces sources : ${(result['forecast_source_provinces'] as List? ?? const []).join(', ')}.',
+      'Prêt demandé (accord non vérifié) : ${_num(_loanCtrl)} XAF ; taux saisi : $interestRateContext. ',
       'Seuil de rentabilité OPEX : ${result['breakeven_price_opex_xaf_kg'] ?? 'N/D'} XAF/kg.',
       'Rendement au point mort : ${result['breakeven_yield_kg_ha'] ?? 'N/D'} kg/ha.',
       'Scénarios calculés :',
@@ -342,6 +352,37 @@ class _FarmOperatingAccountScreenState
     final scenarios = (res?['scenarios'] as List?) ?? const [];
     final notes = (res?['investor_readiness_notes'] as List?) ?? const [];
     final opexTotal = (res?['opex_total_xaf'] as num?)?.toDouble() ?? 0.0;
+    final historyScope =
+        res?['history_data_scope']?.toString() ?? 'unavailable';
+    final forecastScope =
+        res?['forecast_data_scope']?.toString() ?? 'unavailable';
+    final historySources =
+        (res?['history_source_provinces'] as List? ?? const []);
+    final forecastSources =
+        (res?['forecast_source_provinces'] as List? ?? const []);
+    final historyObservations = res?['history_observations'] ?? 0;
+    final forecastObservations = res?['forecast_observations'] ?? 0;
+
+    String scopeLabel(String scope, List sources, dynamic observations) {
+      final count = ' · $observations observation(s)';
+      if (scope == 'province') return 'Province sélectionnée$count';
+      if (scope == 'commodity_fallback') {
+        final names = sources.map((value) => value.toString()).toList();
+        final visibleNames = names.take(5).join(', ');
+        final remaining = names.length - 5;
+        final suffix = remaining > 0 ? ' et $remaining autre(s)' : '';
+        return names.isEmpty
+            ? 'Repli multi-provinces$count'
+            : 'Repli multi-provinces : $visibleNames$suffix$count';
+      }
+      if (scope == 'unknown_scope') {
+        return 'Périmètre géographique non identifié$count';
+      }
+      return 'Données indisponibles';
+    }
+
+    final hasUnverifiedPriceScope =
+        historyScope != 'province' || forecastScope != 'province';
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
@@ -546,6 +587,56 @@ class _FarmOperatingAccountScreenState
                     ),
                   ),
                 ),
+                if (hasUnverifiedPriceScope) ...[
+                  const SizedBox(height: 10),
+                  Container(
+                    key: const ValueKey('farm-price-provenance-notice'),
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: AppColors.warning.withValues(alpha: 0.10),
+                      border: Border.all(
+                        color: AppColors.warning.withValues(alpha: 0.35),
+                      ),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Attention : les références de prix ne sont pas toutes locales ou disponibles.',
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.warningDark,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          'Historique : ${scopeLabel(historyScope, historySources, historyObservations)}.',
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            color: AppColors.body,
+                          ),
+                        ),
+                        Text(
+                          'Prévision ML : ${scopeLabel(forecastScope, forecastSources, forecastObservations)}.',
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            color: AppColors.body,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        const Text(
+                          'Un repli multi-provinces ne constitue pas un prix local pour la parcelle. Vérifiez les prix auprès du marché avant toute décision.',
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            color: AppColors.body,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 10),
                 FDCard(
                   child: Column(
@@ -692,6 +783,21 @@ class _FarmOperatingAccountScreenState
                                 style: const TextStyle(
                                   fontSize: 12,
                                   color: AppColors.muted,
+                                ),
+                              ),
+                              const SizedBox(height: 3),
+                              Text(
+                                'Périmètre du prix : ${scopeLabel(
+                                  sc['data_scope']?.toString() ?? 'unavailable',
+                                  (sc['source_provinces'] as List? ?? const []),
+                                  sc['source_observations'] ??
+                                      (sc['id'] == 'central_ml'
+                                          ? forecastObservations
+                                          : historyObservations),
+                                )}',
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  color: AppColors.subtle,
                                 ),
                               ),
                             ],

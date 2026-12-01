@@ -1087,34 +1087,152 @@ def compute_farm_operating_account(
     # A DSCR fiable exige une durée et un échéancier de remboursement, absents des entrées actuelles.
     debt_service = None
 
-    # Prix vérifiés (WFP/FEWS NET + ML t+1)
+    # Prix vérifiés (WFP/FEWS NET + ML t+1), avec provenance géographique explicite.
     stress_px: Optional[float] = None
     central_px: Optional[float] = None
     storage_px: Optional[float] = None
+    history_data_scope = "unavailable"
+    forecast_data_scope = "unavailable"
+    history_used_nonlocal_fallback = False
+    forecast_used_nonlocal_fallback = False
+    history_source_provinces: list[str] = []
+    forecast_source_provinces: list[str] = []
+    history_observations = 0
+    forecast_observations = 0
+
     if hist_df is not None and not getattr(hist_df, "empty", True):
         h_comm = hist_df[hist_df["commodity_std"] == comm]
-        h_prov = h_comm[h_comm["province"].astype(str).str.lower() == prov_name.lower()] if "province" in h_comm.columns else h_comm
-        h_scope = h_prov if not h_prov.empty else h_comm
-        if not h_scope.empty and "value" in h_scope.columns and not h_scope["value"].dropna().empty:
-            storage_px = round(float(h_scope["value"].dropna().median()), 1)
-            if "year_month" in h_scope.columns:
-                recent = h_scope[h_scope["year_month"].astype(str) >= "2024-01"]
-                if not recent.empty and not recent["value"].dropna().empty:
-                    stress_px = round(float(recent["value"].dropna().min()), 1)
-            if stress_px is None:
-                stress_px = round(float(h_scope["value"].dropna().min()), 1)
+        if "province" in h_comm.columns:
+            h_prov = h_comm[
+                h_comm["province"].astype(str).str.strip().str.lower()
+                == prov_name.lower()
+            ]
+            local_history_available = (
+                "value" in h_prov.columns and not h_prov["value"].dropna().empty
+            )
+            commodity_history_available = (
+                "value" in h_comm.columns and not h_comm["value"].dropna().empty
+            )
+            h_scope = (
+                h_prov
+                if local_history_available
+                else h_comm if commodity_history_available else h_prov
+            )
+            history_used_nonlocal_fallback = (
+                not local_history_available and commodity_history_available
+            )
+            history_data_scope = (
+                "province"
+                if local_history_available
+                else "commodity_fallback"
+                if commodity_history_available
+                else "unavailable"
+            )
+        else:
+            h_scope = h_comm
+            history_used_nonlocal_fallback = (
+                "value" in h_scope.columns and not h_scope["value"].dropna().empty
+            )
+            history_data_scope = (
+                "unknown_scope" if history_used_nonlocal_fallback else "unavailable"
+            )
+
+        if not h_scope.empty and "province" in h_scope.columns:
+            history_source_provinces = sorted(
+                {
+                    str(value).strip()
+                    for value in h_scope["province"].dropna().unique()
+                    if str(value).strip()
+                }
+            )
+        if not h_scope.empty and "value" in h_scope.columns:
+            history_values = h_scope["value"].dropna()
+            history_observations = int(len(history_values))
+            if not history_values.empty:
+                storage_px = round(float(history_values.median()), 1)
+                if "year_month" in h_scope.columns:
+                    recent = h_scope[h_scope["year_month"].astype(str) >= "2024-01"]
+                    recent_values = recent["value"].dropna()
+                    if not recent_values.empty:
+                        stress_px = round(float(recent_values.min()), 1)
+                if stress_px is None:
+                    stress_px = round(float(history_values.min()), 1)
 
     if forecast_df is not None and not getattr(forecast_df, "empty", True):
         f_comm = forecast_df[forecast_df["commodity_std"] == comm]
-        f_prov = f_comm[f_comm["province"].astype(str).str.lower() == prov_name.lower()] if "province" in f_comm.columns else f_comm
-        f_scope = f_prov if not f_prov.empty else f_comm
-        if not f_scope.empty and "forecast_t1" in f_scope.columns and not f_scope["forecast_t1"].dropna().empty:
-            central_px = round(float(f_scope["forecast_t1"].dropna().mean()), 1)
+        if "province" in f_comm.columns:
+            f_prov = f_comm[
+                f_comm["province"].astype(str).str.strip().str.lower()
+                == prov_name.lower()
+            ]
+            local_forecast_available = (
+                "forecast_t1" in f_prov.columns
+                and not f_prov["forecast_t1"].dropna().empty
+            )
+            commodity_forecast_available = (
+                "forecast_t1" in f_comm.columns
+                and not f_comm["forecast_t1"].dropna().empty
+            )
+            f_scope = (
+                f_prov
+                if local_forecast_available
+                else f_comm if commodity_forecast_available else f_prov
+            )
+            forecast_used_nonlocal_fallback = (
+                not local_forecast_available and commodity_forecast_available
+            )
+            forecast_data_scope = (
+                "province"
+                if local_forecast_available
+                else "commodity_fallback"
+                if commodity_forecast_available
+                else "unavailable"
+            )
+        else:
+            f_scope = f_comm
+            forecast_used_nonlocal_fallback = (
+                "forecast_t1" in f_scope.columns
+                and not f_scope["forecast_t1"].dropna().empty
+            )
+            forecast_data_scope = (
+                "unknown_scope" if forecast_used_nonlocal_fallback else "unavailable"
+            )
 
-    if central_px is not None and stress_px is not None:
-        stress_px = min(stress_px, central_px)
+        if not f_scope.empty and "province" in f_scope.columns:
+            forecast_source_provinces = sorted(
+                {
+                    str(value).strip()
+                    for value in f_scope["province"].dropna().unique()
+                    if str(value).strip()
+                }
+            )
+        if not f_scope.empty and "forecast_t1" in f_scope.columns:
+            forecast_values = f_scope["forecast_t1"].dropna()
+            forecast_observations = int(len(forecast_values))
+            if not forecast_values.empty:
+                central_px = round(float(forecast_values.mean()), 1)
 
-    def _build_pnl(sid: str, label: str, mkt_px: Optional[float]) -> dict[str, Any]:
+    used_nonlocal_fallback = (
+        history_used_nonlocal_fallback or forecast_used_nonlocal_fallback
+    )
+    stress_data_scope = history_data_scope
+    stress_source_provinces = list(history_source_provinces)
+    stress_observations = history_observations
+
+    if central_px is not None and stress_px is not None and central_px < stress_px:
+        stress_px = central_px
+        stress_data_scope = forecast_data_scope
+        stress_source_provinces = list(forecast_source_provinces)
+        stress_observations = forecast_observations
+
+    def _build_pnl(
+        sid: str,
+        label: str,
+        mkt_px: Optional[float],
+        data_scope: str,
+        source_provinces: list[str],
+        source_observations: int,
+    ) -> dict[str, Any]:
         if mkt_px is None or mkt_px <= 0:
             return {
                 "id": sid,
@@ -1127,6 +1245,9 @@ def compute_farm_operating_account(
                 "roi_on_opex_pct": None,
                 "roi_on_total_pct": None,
                 "dscr": None,
+                "data_scope": data_scope,
+                "source_provinces": source_provinces,
+                "source_observations": source_observations,
             }
         fg_px = round(mkt_px * (1.0 - disc_ratio), 1)
         ca = round(production_kg * fg_px)
@@ -1146,12 +1267,36 @@ def compute_farm_operating_account(
             "roi_on_opex_pct": roi_opex,
             "roi_on_total_pct": roi_total,
             "dscr": dscr,
+            "data_scope": data_scope,
+            "source_provinces": source_provinces,
+            "source_observations": source_observations,
         }
 
     scenarios = [
-        _build_pnl("stress_floor", "Plancher Stress (min. 2024–2026)", stress_px),
-        _build_pnl("central_ml", "Scénario Central (Prévision ML t+1)", central_px),
-        _build_pnl("storage_median", "Médiane Historique (Stockage)", storage_px),
+        _build_pnl(
+            "stress_floor",
+            "Scénario prudent (prix bas historique ou ML)",
+            stress_px,
+            stress_data_scope,
+            stress_source_provinces,
+            stress_observations,
+        ),
+        _build_pnl(
+            "central_ml",
+            "Scénario Central (Prévision ML t+1)",
+            central_px,
+            forecast_data_scope,
+            forecast_source_provinces,
+            forecast_observations,
+        ),
+        _build_pnl(
+            "storage_median",
+            "Médiane Historique (Stockage)",
+            storage_px,
+            history_data_scope,
+            history_source_provinces,
+            history_observations,
+        ),
     ]
 
     be_opex_px = round(opex_total / production_kg, 1) if production_kg > 0 else None
@@ -1163,6 +1308,35 @@ def compute_farm_operating_account(
     mape = rec_tr.get("mape_pct") if rec_tr.get("mape_pct") is not None else rec_tr.get("MAPE_pct")
 
     notes: list[str] = []
+    if history_data_scope == "commodity_fallback":
+        source_label = ", ".join(history_source_provinces) or "périmètre non précisé"
+        notes.append(
+            f"Prix historiques de {meta['label_fr']} indisponibles dans {prov_name} : "
+            f"repli sur {source_label}. Ne pas interpréter ces prix comme des prix locaux."
+        )
+    elif history_data_scope == "unknown_scope":
+        notes.append(
+            "Le périmètre géographique des prix historiques n'est pas identifié ; "
+            "ne pas les interpréter comme des prix locaux."
+        )
+    elif history_data_scope == "unavailable":
+        notes.append(
+            f"Aucun prix historique exploitable pour {meta['label_fr']} dans le périmètre analysé."
+        )
+    if forecast_data_scope == "commodity_fallback":
+        source_label = ", ".join(forecast_source_provinces) or "périmètre non précisé"
+        notes.append(
+            f"Prévision ML de {meta['label_fr']} indisponible dans {prov_name} : "
+            f"repli sur {source_label}. Ne pas interpréter cette prévision comme locale."
+        )
+    elif forecast_data_scope == "unknown_scope":
+        notes.append(
+            "Le périmètre géographique de la prévision ML n'est pas identifié."
+        )
+    elif forecast_data_scope == "unavailable":
+        notes.append(
+            f"Aucune prévision ML exploitable pour {meta['label_fr']} dans le périmètre analysé."
+        )
     if opex_total <= 0:
         notes.append("Aucune charge OPEX n'a été renseignée : l'EBITDA et le résultat net ne représentent pas une rentabilité opérationnelle fiable. Renseignez les coûts réels avant toute décision.")
     if loan_val > 0:
@@ -1200,6 +1374,13 @@ def compute_farm_operating_account(
         "breakeven_price_total_xaf_kg": be_total_px,
         "breakeven_yield_kg_ha": be_yield_ha,
         "scenarios": scenarios,
+        "history_data_scope": history_data_scope,
+        "forecast_data_scope": forecast_data_scope,
+        "used_nonlocal_fallback": used_nonlocal_fallback,
+        "history_source_provinces": history_source_provinces,
+        "forecast_source_provinces": forecast_source_provinces,
+        "history_observations": history_observations,
+        "forecast_observations": forecast_observations,
         "investor_readiness_notes": notes,
         "sources": ["WFP", "FEWS NET", "World Bank"],
         "license": "CC BY-IGO 3.0 / CC BY 4.0 / Attribution Required (FreeData.td)",

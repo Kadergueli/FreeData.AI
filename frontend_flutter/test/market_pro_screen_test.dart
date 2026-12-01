@@ -64,9 +64,19 @@ class _MarketRadarApi extends ApiService {
         'breakeven_yield_kg_ha': 500,
         'opex_breakdown': const [],
         'investor_readiness_notes': const ['Prix de vente à confirmer.'],
+        'history_data_scope': 'commodity_fallback',
+        'forecast_data_scope': 'province',
+        'used_nonlocal_fallback': true,
+        'history_source_provinces': const ['Mandoul'],
+        'forecast_source_provinces': const ['Salamat'],
+        'history_observations': 8,
+        'forecast_observations': 1,
         'scenarios': [
           {
+            'id': 'central_ml',
             'label': 'Central',
+            'data_scope': 'province',
+            'source_provinces': const ['Salamat'],
             'farmgate_price_xaf_kg': 180,
             'gross_revenue_xaf': 360000,
             'ebitda_margin_xaf': 160000,
@@ -476,6 +486,15 @@ void main() {
     await tester.tap(calculate);
     await tester.pumpAndSettle();
 
+    expect(find.byKey(const ValueKey('farm-price-provenance-notice')),
+        findsOneWidget);
+    expect(
+        find.textContaining('Repli multi-provinces : Mandoul'), findsOneWidget);
+    expect(
+      find.textContaining('Périmètre du prix : Province sélectionnée'),
+      findsOneWidget,
+    );
+
     final explain = find.text('Expliquer avec l’IA');
     await tester.scrollUntilVisible(
       explain,
@@ -487,6 +506,9 @@ void main() {
         capturedPrompt, contains('Explique le compte d’exploitation agricole'));
     expect(capturedPrompt, contains('marge EBITDA'));
     expect(capturedPrompt, contains('Seuil de rentabilité'));
+    expect(capturedPrompt, contains('Périmètre historique des prix'));
+    expect(capturedPrompt, contains('Mandoul'));
+    expect(capturedPrompt, contains('taux saisi : non applicable'));
 
     await tester.tap(find.text('Créer un business plan'));
     expect(capturedPrompt, contains('business plan agricole'));
