@@ -150,9 +150,8 @@ class _AgroProScreenState extends State<AgroProScreen>
                                 : Icons.lock_outline_rounded,
                             size: 18,
                           ),
-                          text: isPro
-                              ? 'Diagnostic terrain'
-                              : 'Diagnostic (PRO)',
+                          text:
+                              isPro ? 'Diagnostic terrain' : 'Diagnostic (PRO)',
                         ),
                         Tab(
                           icon: Icon(
