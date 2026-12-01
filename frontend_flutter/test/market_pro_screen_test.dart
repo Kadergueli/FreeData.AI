@@ -197,14 +197,14 @@ Future<void> _selectCampaignContext(WidgetTester tester) async {
   await tester.tap(find.text('Petit commerçant'));
   await tester.pumpAndSettle();
 
-  await tester.tap(find.byType(DropdownButtonFormField<String>).first);
+  await tester.tap(find.byKey(const ValueKey('campaign-province-dropdown')));
   await tester.pumpAndSettle();
   final salamat = find.text('Salamat').last;
   await tester.ensureVisible(salamat);
   await tester.tap(salamat);
   await tester.pumpAndSettle();
 
-  await tester.tap(find.byType(DropdownButtonFormField<String>).at(1));
+  await tester.tap(find.byKey(const ValueKey('campaign-crop-dropdown')));
   await tester.pumpAndSettle();
   await tester.tap(find.text('Auto (meilleure opportunité)').last);
   await tester.pumpAndSettle();
@@ -216,14 +216,14 @@ Future<void> _selectCampaignContext(WidgetTester tester) async {
 }
 
 Future<void> _selectFarmContext(WidgetTester tester) async {
-  await tester.tap(find.byType(DropdownButtonFormField<String>).first);
+  await tester.tap(find.byKey(const ValueKey('campaign-province-dropdown')));
   await tester.pumpAndSettle();
   final salamat = find.text('Salamat').last;
   await tester.ensureVisible(salamat);
   await tester.tap(salamat);
   await tester.pumpAndSettle();
 
-  await tester.tap(find.byType(DropdownButtonFormField<String>).at(1));
+  await tester.tap(find.byKey(const ValueKey('campaign-crop-dropdown')));
   await tester.pumpAndSettle();
   await tester.tap(find.text('Mil').last);
   await tester.pumpAndSettle();
