@@ -2940,7 +2940,10 @@ def create_project_share_link_endpoint(
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     exp = int(time.time()) + ttl_hours * 3600
-    payload_b = json.dumps({"o": owner_id, "p": project_id, "exp": exp}, separators=(",", ":")).encode("utf-8")
+    iat_ms = time.time_ns() // 1_000_000
+    payload_b = json.dumps(
+        {"o": owner_id, "p": project_id, "exp": exp, "iat": iat_ms}, separators=(",", ":")
+    ).encode("utf-8")
     b64 = base64.urlsafe_b64encode(payload_b).decode("ascii").rstrip("=")
     sig = hmac.new(_project_share_secret(), b64.encode("ascii"), "sha256").hexdigest()
     token = f"{b64}.{sig}"
@@ -2951,6 +2954,20 @@ def create_project_share_link_endpoint(
         "expires_at_utc": datetime.fromtimestamp(exp, tz=timezone.utc).isoformat(timespec="seconds"),
         "read_only": True,
     }
+
+
+@app.delete("/api/v1/projects/{project_id}/share-links", dependencies=[Depends(_data_rate_limit_dependency)])
+def revoke_project_share_links_endpoint(
+    project_id: str,
+    owner_id: str = Depends(_require_project_owner),
+    store: ProjectStore = Depends(get_project_store),
+):
+    """Désactive immédiatement tous les liens de partage déjà émis pour ce projet."""
+    try:
+        revoked_ms = store.revoke_share_links(owner_id, project_id)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    return {"project_id": project_id, "revoked": True, "revoked_at_ms": revoked_ms}
 
 
 @app.get("/api/v1/shared/projects/{token}", dependencies=[Depends(_data_rate_limit_dependency)])
@@ -2975,6 +2992,12 @@ def get_shared_project_endpoint(
         raise HTTPException(status_code=400, detail="Jeton de partage illisible.") from exc
     if int(data.get("exp") or 0) < int(time.time()):
         raise HTTPException(status_code=410, detail="Lien de partage expiré.")
+    revoked_before = getattr(store, "shares_revoked_before_ms", None)
+    if callable(revoked_before):
+        # Un jeton sans « iat » (ancien format) est considéré comme émis à l'instant 0 :
+        # toute désactivation le rend donc invalide.
+        if int(data.get("iat") or 0) <= int(revoked_before(str(data["p"])) or 0):
+            raise HTTPException(status_code=410, detail="Ce lien de partage a été désactivé.")
     try:
         proj = store.get_project(str(data["o"]), str(data["p"]))
     except KeyError as exc:

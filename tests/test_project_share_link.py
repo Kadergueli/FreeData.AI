@@ -90,3 +90,40 @@ def test_shared_project_html_view_is_escaped_and_locked_down(monkeypatch):
         assert json_resp.json()["read_only"] is True
     finally:
         server.app.dependency_overrides.clear()
+
+
+def test_share_links_can_be_revoked_and_new_ones_still_work(monkeypatch, tmp_path):
+    from src.projects import ProjectStore
+
+    monkeypatch.setenv("AUTH_SECRET", "x" * 32)
+    store = ProjectStore(db_path=str(tmp_path / "p.db"), artifacts_dir=str(tmp_path / "art"))
+    proj = store.create_project("u1", name="Maïs")
+    pid = proj["project_id"]
+
+    old = server.create_project_share_link_endpoint(pid, ttl_hours=1, owner_id="u1", store=store)["share_token"]
+    assert server.get_shared_project_endpoint(old, store=store)["read_only"] is True
+
+    out = server.revoke_project_share_links_endpoint(pid, owner_id="u1", store=store)
+    assert out["revoked"] is True
+    with pytest.raises(HTTPException) as e:
+        server.get_shared_project_endpoint(old, store=store)
+    assert e.value.status_code == 410 and "désactivé" in e.value.detail
+
+    time.sleep(0.01)
+    fresh = server.create_project_share_link_endpoint(pid, ttl_hours=1, owner_id="u1", store=store)["share_token"]
+    assert server.get_shared_project_endpoint(fresh, store=store)["read_only"] is True
+
+
+def test_revoke_requires_ownership(tmp_path):
+    from src.projects import ProjectStore
+
+    store = ProjectStore(db_path=str(tmp_path / "p.db"), artifacts_dir=str(tmp_path / "art"))
+    pid = store.create_project("u1", name="Maïs")["project_id"]
+    with pytest.raises(HTTPException) as e:
+        server.revoke_project_share_links_endpoint(pid, owner_id="intrus", store=store)
+    assert e.value.status_code == 404
+
+
+def test_revoke_route_registered():
+    paths = [(r.path, tuple(sorted(r.methods))) for r in server.app.routes if hasattr(r, "methods")]
+    assert ("/api/v1/projects/{project_id}/share-links", ("DELETE",)) in paths

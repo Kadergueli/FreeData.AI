@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 import sqlite3
+import time
 
 from src import db as _db
 import uuid
@@ -137,6 +138,11 @@ class ProjectStore:
                 CREATE TABLE IF NOT EXISTS study_artifacts (
                     version_id TEXT PRIMARY KEY REFERENCES study_versions (version_id) ON DELETE CASCADE,
                     pdf BLOB NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS project_share_revocations (
+                    project_id TEXT PRIMARY KEY,
+                    owner_id TEXT NOT NULL,
+                    revoked_before_ms BIGINT NOT NULL
                 );
                 """
             )
@@ -304,6 +310,36 @@ class ProjectStore:
             raise ValueError("Cible d'artefact hors du répertoire autorisé.") from exc
         if candidate.is_file():
             candidate.unlink()
+
+    def revoke_share_links(self, owner_id: str, project_id: str) -> int:
+        """Désactive tous les liens de partage déjà émis pour ce projet.
+
+        Retourne l'horodatage (ms) : tout jeton émis à cet instant ou avant est refusé.
+        Les liens créés ensuite restent valides.
+        """
+        with self._connect() as conn:
+            found = conn.execute(
+                "SELECT 1 FROM projects WHERE project_id = ? AND owner_id = ?",
+                (project_id, owner_id),
+            ).fetchone()
+            if not found:
+                raise KeyError(f"Projet introuvable : {project_id}")
+            now_ms = time.time_ns() // 1_000_000
+            conn.execute(
+                "INSERT INTO project_share_revocations (project_id, owner_id, revoked_before_ms) "
+                "VALUES (?, ?, ?) "
+                "ON CONFLICT (project_id) DO UPDATE SET revoked_before_ms = excluded.revoked_before_ms",
+                (project_id, owner_id, now_ms),
+            )
+            return now_ms
+
+    def shares_revoked_before_ms(self, project_id: str) -> int:
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT revoked_before_ms FROM project_share_revocations WHERE project_id = ?",
+                (project_id,),
+            ).fetchone()
+            return int(row["revoked_before_ms"]) if row else 0
 
     def delete_project(self, owner_id: str, project_id: str) -> None:
         with self._connect() as conn:

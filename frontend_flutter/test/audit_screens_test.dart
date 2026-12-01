@@ -382,6 +382,12 @@ class _AuditFakeApiService extends ApiService {
 
 class _ShareCountingApiService extends _AuditFakeApiService {
   int shareCalls = 0;
+  int revokeCalls = 0;
+
+  @override
+  Future<void> revokeProjectShareLinks(String projectId) async {
+    revokeCalls++;
+  }
 
   @override
   Future<Map<String, dynamic>> createProjectShareLink(
@@ -731,7 +737,8 @@ void main() {
 
     await openShareDialog();
     expect(find.text('Créer un lien de partage ?'), findsOneWidget);
-    expect(find.textContaining('ne peut pas être désactivé'), findsOneWidget);
+    expect(
+        find.textContaining('Désactiver les liens de partage'), findsOneWidget);
     await tester.tap(find.text('Annuler'));
     await tester.pumpAndSettle();
     expect(api.shareCalls, 0);
@@ -741,6 +748,37 @@ void main() {
     await tester.pumpAndSettle();
     expect(api.shareCalls, 1);
     expect(find.text('Lien de partage (lecture seule)'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+      'ProjectsScreen confirme avant de désactiver les liens de partage',
+      (tester) async {
+    final api = _ShareCountingApiService()
+      ..setAuthSession(
+          token: 'test-bearer-token', user: const {'email': 'u@test.td'});
+    await tester.pumpWidget(
+        MaterialApp(home: Scaffold(body: ProjectsScreen(apiService: api))));
+    await tester.pumpAndSettle();
+
+    Future<void> openRevokeDialog() async {
+      await tester.tap(find.byType(PopupMenuButton<String>).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Désactiver les liens de partage'));
+      await tester.pumpAndSettle();
+    }
+
+    await openRevokeDialog();
+    expect(find.text('Désactiver les liens de partage ?'), findsOneWidget);
+    await tester.tap(find.text('Annuler'));
+    await tester.pumpAndSettle();
+    expect(api.revokeCalls, 0);
+
+    await openRevokeDialog();
+    await tester.tap(find.byKey(const ValueKey('revoke-confirm')));
+    await tester.pumpAndSettle();
+    expect(api.revokeCalls, 1);
+    expect(find.text('Les liens de partage sont désactivés.'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
