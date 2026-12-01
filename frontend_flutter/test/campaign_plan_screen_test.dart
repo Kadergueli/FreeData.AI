@@ -24,6 +24,26 @@ class _CampaignFakeApi extends ApiService {
   }
 }
 
+Future<void> _selectCampaignContext(WidgetTester tester) async {
+  await tester.tap(find.text('Petit commerçant'));
+  await tester.pumpAndSettle();
+
+  await tester.tap(find.byType(DropdownButtonFormField).first);
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Salamat').last);
+  await tester.pumpAndSettle();
+
+  await tester.tap(find.byType(DropdownButtonFormField).at(1));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Auto (meilleure opportunité)').last);
+  await tester.pumpAndSettle();
+
+  await tester.enterText(
+    find.widgetWithText(TextField, 'Poids du coro (kg)'),
+    '2.5',
+  );
+}
+
 void main() {
   testWidgets(
     'campaign plan requires explicit transport, storage and loss assumptions',
@@ -42,6 +62,8 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+
+      await _selectCampaignContext(tester);
 
       await tester.enterText(
         find.widgetWithText(TextField, 'Capital réellement disponible (FCFA)'),
