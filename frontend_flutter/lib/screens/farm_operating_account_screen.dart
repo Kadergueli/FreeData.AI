@@ -63,12 +63,12 @@ class _FarmOperatingAccountScreenState
   late final TextEditingController _discCtrl;
 
   // OPEX / ha (FCFA)
-  final _seedCtrl = TextEditingController(text: '25000');
-  final _fertCtrl = TextEditingController(text: '45000');
-  final _laborCtrl = TextEditingController(text: '60000');
-  final _prepCtrl = TextEditingController(text: '35000');
-  final _harvestCtrl = TextEditingController(text: '25000');
-  final _otherCtrl = TextEditingController(text: '10000');
+  final _seedCtrl = TextEditingController();
+  final _fertCtrl = TextEditingController();
+  final _laborCtrl = TextEditingController();
+  final _prepCtrl = TextEditingController();
+  final _harvestCtrl = TextEditingController();
+  final _otherCtrl = TextEditingController();
 
   // CAPEX & Financement
   final _capexCtrl = TextEditingController(text: '0');
@@ -78,33 +78,6 @@ class _FarmOperatingAccountScreenState
   bool _loading = false;
   String? _error;
   Map<String, dynamic>? _result;
-  bool _resultUsedDefaultCosts = false;
-
-  static const _defaultCostTexts = <String>[
-    '25000',
-    '45000',
-    '60000',
-    '35000',
-    '25000',
-    '10000',
-  ];
-
-  /// Vrai si les six coûts par hectare sont encore les repères génériques préremplis.
-  bool _costsAreReferenceDefaults() {
-    final current = [
-      _seedCtrl,
-      _fertCtrl,
-      _laborCtrl,
-      _prepCtrl,
-      _harvestCtrl,
-      _otherCtrl,
-    ].map((c) => c.text.trim()).toList();
-    for (var i = 0; i < current.length; i++) {
-      if (current[i] != _defaultCostTexts[i]) return false;
-    }
-    return true;
-  }
-
   @override
   void initState() {
     super.initState();
@@ -206,7 +179,6 @@ class _FarmOperatingAccountScreenState
     }
 
     final area = _num(_areaCtrl);
-    final usedDefaultCosts = _costsAreReferenceDefaults();
     setState(() {
       _loading = true;
       _error = null;
@@ -235,7 +207,6 @@ class _FarmOperatingAccountScreenState
       if (!mounted) return;
       setState(() {
         _result = res;
-        _resultUsedDefaultCosts = usedDefaultCosts;
         _loading = false;
       });
     } catch (e) {
@@ -378,7 +349,7 @@ class _FarmOperatingAccountScreenState
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: const Text(
-                        'Les coûts par hectare sont préremplis avec des repères génériques, pas avec vos coûts. Remplacez-les par vos montants réels : tant qu\'ils ne changent pas, le résultat est signalé comme non confirmé.',
+                        'Aucun coût n’est prérempli. Renseignez chaque poste avec vos dépenses réelles par hectare ; saisissez 0 uniquement si la dépense est réellement nulle. Le calcul est bloqué tant que les postes obligatoires sont vides.',
                         style: TextStyle(fontSize: 12.5, color: AppColors.body),
                       ),
                     ),
@@ -455,7 +426,7 @@ class _FarmOperatingAccountScreenState
                     ),
                     const SizedBox(height: 4),
                     const Text(
-                      'Les montants sont des estimations à saisir par hectare. Toute charge laissée à 0 est considérée comme non déclarée et peut surestimer la marge.',
+                      'Renseignez vos montants réels par hectare. Un champ vide bloque le calcul ; saisissez 0 uniquement si ce poste ne vous coûte réellement rien.',
                       style: TextStyle(fontSize: 11.5, color: AppColors.muted),
                     ),
                     const SizedBox(height: 8),
@@ -522,8 +493,7 @@ class _FarmOperatingAccountScreenState
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Text(
-                    'Estimation indicative : ni offre, ni décision de crédit, ni promesse de financement.'
-                    '${_resultUsedDefaultCosts ? ' Les coûts par hectare n\'ont pas été modifiés : ce résultat repose sur des repères génériques, pas sur votre compte réel.' : ''}',
+                    'Estimation indicative : ni offre, ni décision de crédit, ni promesse de financement.',
                     style: const TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w600,
@@ -731,7 +701,7 @@ class _FarmOperatingAccountScreenState
                                       ? scenarios[1] as Map
                                       : const {};
                               final summary =
-                                  'ESTIMATION INDICATIVE — pas une promesse de financement.${_resultUsedDefaultCosts ? ' Coûts par hectare : repères génériques, non saisis.' : ''}\n'
+                                  'ESTIMATION INDICATIVE — pas une promesse de financement. Les coûts OPEX proviennent des montants saisis par l’utilisateur.\n'
                                   'Compte d’Exploitation FreeData.td — ${res['label_fr']} (${res['province']}, ${res['area_hectares']} ha)\n'
                                   '• Production : ${res['production_kg']} kg (${res['yield_kg_ha']} kg/ha)\n'
                                   '• OPEX Total : ${_fmtXaf(res['opex_total_xaf'])} | CAPEX : ${_fmtXaf(res['capex_total_xaf'])}\n'

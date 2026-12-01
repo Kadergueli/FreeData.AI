@@ -212,6 +212,16 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextField).first, '1000000');
+    for (final label in [
+      'Transport / sac (XAF)',
+      'Stockage / sac / mois (XAF)',
+      'Pertes (%)',
+    ]) {
+      await tester.enterText(
+        find.widgetWithText(TextField, label),
+        '0',
+      );
+    }
     final simulate = find.text('Simuler mon Plan de Campagne');
     await tester.ensureVisible(simulate);
     await tester.tap(simulate);
@@ -389,6 +399,20 @@ void main() {
       '8',
     );
 
+    for (final label in [
+      'Semences / ha (FCFA)',
+      'Engrais & phyto / ha (FCFA)',
+      'Main-d’œuvre / ha (FCFA)',
+      'Labour & irrigation / ha (FCFA)',
+      'Récolte & sacs / ha (FCFA)',
+      'Autres charges / ha (FCFA)',
+    ]) {
+      await tester.enterText(
+        find.widgetWithText(TextField, label),
+        '0',
+      );
+    }
+
     final calculate = find.text('Calculer le Compte d’Exploitation');
     await tester.scrollUntilVisible(
       calculate,
@@ -439,6 +463,16 @@ void main() {
     final capitalField = find.byType(TextField).first;
     expect(tester.widget<TextField>(capitalField).controller!.text, isEmpty);
     await tester.enterText(capitalField, '500000');
+    for (final label in [
+      'Transport / sac (XAF)',
+      'Stockage / sac / mois (XAF)',
+      'Pertes (%)',
+    ]) {
+      await tester.enterText(
+        find.widgetWithText(TextField, label),
+        '0',
+      );
+    }
 
     final simulate = find.text('Simuler mon Plan de Campagne');
     await tester.scrollUntilVisible(

@@ -86,9 +86,9 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
   bool _capitalEdited = false;
   final _monthsCtrl = TextEditingController(text: '1');
   final _coroCtrl = TextEditingController(text: '2.5');
-  final _transportCtrl = TextEditingController(text: '0');
-  final _storageCtrl = TextEditingController(text: '0');
-  final _lossCtrl = TextEditingController(text: '0');
+  final _transportCtrl = TextEditingController();
+  final _storageCtrl = TextEditingController();
+  final _lossCtrl = TextEditingController();
 
   bool _loading = false;
   String? _error;
@@ -125,12 +125,21 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
     } else if (coro == null || !coro.isFinite || coro < 0.5 || coro > 10) {
       validationError =
           'Le poids du coro doit être compris entre 0,5 et 10 kg.';
+    } else if (_transportCtrl.text.trim().isEmpty) {
+      validationError =
+          'Renseignez le transport par sac (saisissez 0 si aucun frais).';
     } else if (transport == null || !transport.isFinite || transport < 0) {
       validationError =
           'Le transport par sac doit être un montant positif ou nul.';
+    } else if (_storageCtrl.text.trim().isEmpty) {
+      validationError =
+          'Renseignez le stockage par sac et par mois (0 si aucun frais).';
     } else if (storage == null || !storage.isFinite || storage < 0) {
       validationError =
           'Le stockage par sac et par mois doit être positif ou nul.';
+    } else if (_lossCtrl.text.trim().isEmpty) {
+      validationError =
+          'Renseignez les pertes estimées (saisissez 0 si aucune perte).';
     } else if (losses == null ||
         !losses.isFinite ||
         losses < 0 ||
@@ -206,7 +215,7 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
 
     final capitalContext = _capitalEdited
         ? 'Capital saisi par l’utilisateur : ${_capitalCtrl.text.trim()} XAF.'
-        : 'Le champ capital contient encore sa valeur initiale préremplie : le capital réel de l’utilisateur n’est pas confirmé. Ne traite pas cette valeur par défaut comme un budget validé ; demande le capital réellement disponible avant un business plan.';
+        : 'Le capital réel de l’utilisateur n’est pas confirmé. Demande le montant réellement disponible avant tout business plan. Ne traite pas cette valeur par défaut comme un budget validé ; demande le capital réellement disponible avant un business plan.';
     final commonContext = <String>[
       'Profil : $profile.',
       'Province de départ : ${result['origin_province'] ?? _province}.',
@@ -240,7 +249,7 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
             'Explique la recommandation et les résultats de ce plan de campagne agricole.',
             commonContext,
             if (!_capitalEdited)
-              'Le simulateur a utilisé une valeur de capital préremplie non confirmée. Ne la présente pas comme le capital réellement disponible.',
+              'Le capital réel n’a pas été confirmé. Ne présente aucun montant comme un capital réellement disponible.',
             'Explique le prix d’achat, le point mort, la réserve de trésorerie, le calendrier saisonnier, la marge nette et le ROI des scénarios.',
             'Analyse la sensibilité au prix de vente, aux frais de transport, au stockage et aux pertes.',
             'Ne modifie pas les résultats calculés. Distingue les données historiques, les prix observés, les prévisions et les hypothèses.',
@@ -297,7 +306,7 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
                     ),
                     const SizedBox(height: 6),
                     const Text(
-                      'Ce plan optimise un cycle d’achat-stockage-revente. Pour tester la rentabilité d’une route précise entre deux provinces avec transport et tonnage, utilisez Agriculture → Marché & Crédit Agro → Arbitrage spatial.',
+                      'Ce plan optimise un cycle d’achat-stockage-revente. Les frais de transport, de stockage et les pertes doivent être renseignés explicitement : saisissez 0 uniquement si le coût ou la perte est réellement nul. Pour une route précise entre deux provinces, utilisez Agriculture → Marché & Crédit Agro → Arbitrage spatial.',
                       style: TextStyle(fontSize: 11.5, color: AppColors.muted),
                     ),
                     const SizedBox(height: 12),
