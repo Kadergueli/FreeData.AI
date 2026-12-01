@@ -403,6 +403,7 @@ class _FarmOperatingAccountScreenState
                         SizedBox(
                           width: 195,
                           child: DropdownButtonFormField<String>(
+                            key: const ValueKey('farm-province-dropdown'),
                             isExpanded: true,
                             initialValue: _province,
                             decoration: const InputDecoration(
@@ -428,6 +429,7 @@ class _FarmOperatingAccountScreenState
                         SizedBox(
                           width: 165,
                           child: DropdownButtonFormField<String>(
+                            key: const ValueKey('farm-crop-dropdown'),
                             isExpanded: true,
                             initialValue: _cropId,
                             decoration: const InputDecoration(
