@@ -193,15 +193,18 @@ class _CampaignNoRecommendationApi extends _MarketRadarApi {
   }
 }
 
-Future<void> _selectCampaignContext(WidgetTester tester) async {
+Future<void> _selectCampaignContext(
+  WidgetTester tester, {
+  String province = 'Salamat',
+}) async {
   await tester.tap(find.text('Petit commerçant'));
   await tester.pumpAndSettle();
 
   await tester.tap(find.byKey(const ValueKey('campaign-province-dropdown')));
   await tester.pumpAndSettle();
-  final salamat = find.text('Salamat').last;
-  await tester.ensureVisible(salamat);
-  await tester.tap(salamat);
+  final provinceOption = find.text(province).last;
+  await tester.ensureVisible(provinceOption);
+  await tester.tap(provinceOption);
   await tester.pumpAndSettle();
 
   await tester.tap(find.byKey(const ValueKey('campaign-crop-dropdown')));
@@ -290,7 +293,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await _selectCampaignContext(tester);
+    await _selectCampaignContext(tester, province: 'Batha');
 
     final simulate = find.text('Simuler mon Plan de Campagne');
     await tester.ensureVisible(simulate);
