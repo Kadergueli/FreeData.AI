@@ -488,6 +488,10 @@ void main() {
 
     expect(find.byKey(const ValueKey('farm-price-provenance-notice')), findsOneWidget);
     expect(find.textContaining('Repli multi-provinces : Mandoul'), findsOneWidget);
+    expect(
+      find.textContaining('Périmètre du prix : Province sélectionnée'),
+      findsOneWidget,
+    );
 
     final explain = find.text('Expliquer avec l’IA');
     await tester.scrollUntilVisible(
