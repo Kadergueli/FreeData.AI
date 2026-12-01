@@ -245,6 +245,8 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
       'Transport par sac : ${_transportCtrl.text.trim()} XAF.',
       'Stockage par sac et par mois : ${_storageCtrl.text.trim()} XAF.',
       'Pertes déclarées : ${_lossCtrl.text.trim()} %. ',
+      'Périmètre historique : ${recommendation['history_data_scope'] ?? 'non renseigné'} ; provinces sources : ${(recommendation['history_source_provinces'] as List? ?? const []).join(', ')} ; observations : ${recommendation['history_observations'] ?? 0}.',
+      'Périmètre prévisionnel : ${recommendation['forecast_data_scope'] ?? 'non renseigné'} ; provinces sources : ${(recommendation['forecast_source_provinces'] as List? ?? const []).join(', ')} ; lignes de prévision : ${recommendation['forecast_observations'] ?? recommendation['forecast_rows_used'] ?? 0}.',
       'Recommandation : ${recommendation['label_fr'] ?? 'N/D'} ; signal : ${recommendation['timing_label'] ?? 'N/D'} ; percentile historique : ${recommendation['percentile_rank_pct'] ?? 'N/D'} %.',
       'Quantité : ${recommendation['bags_count'] ?? 'N/D'} sacs de 100 kg ; équivalent : ${recommendation['coros_equiv'] ?? 'N/D'} coros.',
       'Prix d’achat : ${recommendation['buy_price_xaf_kg'] ?? 'N/D'} XAF/kg ; point mort : ${recommendation['breakeven_price_xaf_kg'] ?? 'N/D'} XAF/kg.',
@@ -756,7 +758,14 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        'Qualité des données : ${rec['data_scope'] == 'province' ? 'prix de la province sélectionnée' : 'repli sur une autre zone pour cette denrée'} · ${rec['history_observations'] ?? '—'} observations · ${rec['history_year_count'] ?? '—'} années couvertes.',
+                        'Historique : ${rec['history_data_scope'] == 'province' ? 'province sélectionnée' : 'repli géographique'} · ${rec['history_observations'] ?? 0} observations · ${rec['history_year_count'] ?? 0} années · sources : ${(rec['history_source_provinces'] as List? ?? const []).join(', ').isEmpty ? 'non précisées' : (rec['history_source_provinces'] as List).join(', ')}.',
+                        style: const TextStyle(
+                          fontSize: 11.5,
+                          color: AppColors.muted,
+                        ),
+                      ),
+                      Text(
+                        'Prévision : ${rec['forecast_data_scope'] == 'province' ? 'province sélectionnée' : (rec['forecast_data_scope'] == 'commodity_fallback' ? 'repli géographique' : 'indisponible')} · ${rec['forecast_observations'] ?? rec['forecast_rows_used'] ?? 0} ligne(s) · période : ${rec['forecast_month'] ?? 'non disponible'} · sources : ${(rec['forecast_source_provinces'] as List? ?? const []).join(', ').isEmpty ? 'non précisées' : (rec['forecast_source_provinces'] as List).join(', ')}.',
                         style: const TextStyle(
                           fontSize: 11.5,
                           color: AppColors.muted,
