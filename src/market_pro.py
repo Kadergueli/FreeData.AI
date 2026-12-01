@@ -1217,11 +1217,13 @@ def compute_farm_operating_account(
     )
     stress_data_scope = history_data_scope
     stress_source_provinces = list(history_source_provinces)
+    stress_observations = history_observations
 
     if central_px is not None and stress_px is not None and central_px < stress_px:
         stress_px = central_px
         stress_data_scope = forecast_data_scope
         stress_source_provinces = list(forecast_source_provinces)
+        stress_observations = forecast_observations
 
     def _build_pnl(
         sid: str,
@@ -1229,6 +1231,7 @@ def compute_farm_operating_account(
         mkt_px: Optional[float],
         data_scope: str,
         source_provinces: list[str],
+        source_observations: int,
     ) -> dict[str, Any]:
         if mkt_px is None or mkt_px <= 0:
             return {
@@ -1244,6 +1247,7 @@ def compute_farm_operating_account(
                 "dscr": None,
                 "data_scope": data_scope,
                 "source_provinces": source_provinces,
+                "source_observations": source_observations,
             }
         fg_px = round(mkt_px * (1.0 - disc_ratio), 1)
         ca = round(production_kg * fg_px)
@@ -1265,15 +1269,17 @@ def compute_farm_operating_account(
             "dscr": dscr,
             "data_scope": data_scope,
             "source_provinces": source_provinces,
+            "source_observations": source_observations,
         }
 
     scenarios = [
         _build_pnl(
             "stress_floor",
-            "Plancher Stress (min. 2024–2026)",
+            "Scénario prudent (prix bas historique ou ML)",
             stress_px,
             stress_data_scope,
             stress_source_provinces,
+            stress_observations,
         ),
         _build_pnl(
             "central_ml",
@@ -1281,6 +1287,7 @@ def compute_farm_operating_account(
             central_px,
             forecast_data_scope,
             forecast_source_provinces,
+            forecast_observations,
         ),
         _build_pnl(
             "storage_median",
@@ -1288,6 +1295,7 @@ def compute_farm_operating_account(
             storage_px,
             history_data_scope,
             history_source_provinces,
+            history_observations,
         ),
     ]
 
