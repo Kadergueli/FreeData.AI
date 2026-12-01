@@ -466,7 +466,8 @@ class _FarmOperatingAccountScreenState
                       spacing: 10,
                       runSpacing: 10,
                       children: [
-                        _numField(_capexCtrl, 'CAPEX initial (FCFA, 0 si aucun)',
+                        _numField(
+                            _capexCtrl, 'CAPEX initial (FCFA, 0 si aucun)',
                             w: 210),
                         _numField(_loanCtrl, 'Prêt demandé (FCFA, 0 si aucun)',
                             w: 210),
