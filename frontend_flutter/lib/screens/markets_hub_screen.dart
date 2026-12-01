@@ -283,7 +283,6 @@ class _ProLockView extends StatelessWidget {
   }
 }
 
-
 /// Point d'entrée guidé reliant les outils sans mélanger leurs modèles financiers.
 class _MarketWorkflowOverview extends StatelessWidget {
   final ValueChanged<int> onOpenTab;
