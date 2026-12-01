@@ -311,7 +311,7 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
                     ),
                     const SizedBox(height: 12),
                     const Text(
-                      '1. Votre statut d’entrepreneur',
+                      '1. Votre profil d’activité',
                       style: TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w700,
@@ -338,6 +338,20 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
                       ],
                     ),
                     const SizedBox(height: 14),
+                    const Text(
+                      '2. Marché et cycle d’achat',
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.ink,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    const Text(
+                      'Définissez votre capital disponible, le marché de départ, le produit et la durée de stockage.',
+                      style: TextStyle(fontSize: 11.5, color: AppColors.muted),
+                    ),
+                    const SizedBox(height: 8),
                     Wrap(
                       spacing: 10,
                       runSpacing: 10,
@@ -420,6 +434,27 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
                             ),
                           ),
                         ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    const Text(
+                      '3. Coûts et pertes du cycle',
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.ink,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    const Text(
+                      'Renseignez vos coûts réels par sac. Saisissez 0 uniquement si le poste est réellement nul.',
+                      style: TextStyle(fontSize: 11.5, color: AppColors.muted),
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 10,
+                      runSpacing: 10,
+                      children: [
                         SizedBox(
                           width: 170,
                           child: TextField(
