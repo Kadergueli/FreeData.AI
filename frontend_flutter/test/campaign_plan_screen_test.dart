@@ -30,7 +30,9 @@ Future<void> _selectCampaignContext(WidgetTester tester) async {
 
   await tester.tap(find.byType(DropdownButtonFormField).first);
   await tester.pumpAndSettle();
-  await tester.tap(find.text('Salamat').last);
+  final salamat = find.text('Salamat').last;
+  await tester.ensureVisible(salamat);
+  await tester.tap(salamat);
   await tester.pumpAndSettle();
 
   await tester.tap(find.byType(DropdownButtonFormField).at(1));
