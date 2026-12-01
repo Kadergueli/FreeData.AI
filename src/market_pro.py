@@ -1107,17 +1107,35 @@ def compute_farm_operating_account(
                 h_comm["province"].astype(str).str.strip().str.lower()
                 == prov_name.lower()
             ]
-            h_scope = h_prov if not h_prov.empty else h_comm
-            history_used_nonlocal_fallback = h_prov.empty and not h_comm.empty
+            local_history_available = (
+                "value" in h_prov.columns and not h_prov["value"].dropna().empty
+            )
+            commodity_history_available = (
+                "value" in h_comm.columns and not h_comm["value"].dropna().empty
+            )
+            h_scope = (
+                h_prov
+                if local_history_available
+                else h_comm if commodity_history_available else h_prov
+            )
+            history_used_nonlocal_fallback = (
+                not local_history_available and commodity_history_available
+            )
             history_data_scope = (
                 "province"
-                if not h_prov.empty
-                else "commodity_fallback" if not h_comm.empty else "unavailable"
+                if local_history_available
+                else "commodity_fallback"
+                if commodity_history_available
+                else "unavailable"
             )
         else:
             h_scope = h_comm
-            history_used_nonlocal_fallback = not h_scope.empty
-            history_data_scope = "unknown_scope" if not h_scope.empty else "unavailable"
+            history_used_nonlocal_fallback = (
+                "value" in h_scope.columns and not h_scope["value"].dropna().empty
+            )
+            history_data_scope = (
+                "unknown_scope" if history_used_nonlocal_fallback else "unavailable"
+            )
 
         if not h_scope.empty and "province" in h_scope.columns:
             history_source_provinces = sorted(
@@ -1147,17 +1165,38 @@ def compute_farm_operating_account(
                 f_comm["province"].astype(str).str.strip().str.lower()
                 == prov_name.lower()
             ]
-            f_scope = f_prov if not f_prov.empty else f_comm
-            forecast_used_nonlocal_fallback = f_prov.empty and not f_comm.empty
+            local_forecast_available = (
+                "forecast_t1" in f_prov.columns
+                and not f_prov["forecast_t1"].dropna().empty
+            )
+            commodity_forecast_available = (
+                "forecast_t1" in f_comm.columns
+                and not f_comm["forecast_t1"].dropna().empty
+            )
+            f_scope = (
+                f_prov
+                if local_forecast_available
+                else f_comm if commodity_forecast_available else f_prov
+            )
+            forecast_used_nonlocal_fallback = (
+                not local_forecast_available and commodity_forecast_available
+            )
             forecast_data_scope = (
                 "province"
-                if not f_prov.empty
-                else "commodity_fallback" if not f_comm.empty else "unavailable"
+                if local_forecast_available
+                else "commodity_fallback"
+                if commodity_forecast_available
+                else "unavailable"
             )
         else:
             f_scope = f_comm
-            forecast_used_nonlocal_fallback = not f_scope.empty
-            forecast_data_scope = "unknown_scope" if not f_scope.empty else "unavailable"
+            forecast_used_nonlocal_fallback = (
+                "forecast_t1" in f_scope.columns
+                and not f_scope["forecast_t1"].dropna().empty
+            )
+            forecast_data_scope = (
+                "unknown_scope" if forecast_used_nonlocal_fallback else "unavailable"
+            )
 
         if not f_scope.empty and "province" in f_scope.columns:
             forecast_source_provinces = sorted(
