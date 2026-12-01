@@ -266,9 +266,11 @@ class _InsufficientArbitrageApi extends _MarketRadarApi {
     required String cropId,
     double? transportCostXafKg,
     double? tonnage,
-  }) async => {
+  }) async =>
+      {
         'status': 'insufficient_data',
-        'status_message': 'Aucun mois de prévision commun à au moins deux provinces.',
+        'status_message':
+            'Aucun mois de prévision commun à au moins deux provinces.',
         'forecast_month': null,
         'routes': const [],
       };
@@ -486,7 +488,8 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('arbitrage displays the shared forecast month and gross-spread caveat',
+  testWidgets(
+      'arbitrage displays the shared forecast month and gross-spread caveat',
       (tester) async {
     tester.view.physicalSize = const Size(1280, 1000);
     tester.view.devicePixelRatio = 1;
@@ -509,8 +512,8 @@ void main() {
     await tester.tap(simulate);
     await tester.pumpAndSettle();
 
-    expect(find.text('Période commune de comparaison : 2026-11'),
-        findsOneWidget);
+    expect(
+        find.text('Période commune de comparaison : 2026-11'), findsOneWidget);
     expect(find.textContaining('L’écart de prix est un indicateur brut'),
         findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -526,7 +529,8 @@ void main() {
     });
 
     await tester.pumpWidget(
-      MaterialApp(home: MarketProScreen(apiService: _InsufficientArbitrageApi())),
+      MaterialApp(
+          home: MarketProScreen(apiService: _InsufficientArbitrageApi())),
     );
     await tester.pumpAndSettle();
 
@@ -539,9 +543,11 @@ void main() {
     await tester.tap(simulate);
     await tester.pumpAndSettle();
 
-    expect(find.text(
-      'Aucun mois de prévision commun à au moins deux provinces.',
-    ), findsOneWidget);
+    expect(
+        find.text(
+          'Aucun mois de prévision commun à au moins deux provinces.',
+        ),
+        findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
