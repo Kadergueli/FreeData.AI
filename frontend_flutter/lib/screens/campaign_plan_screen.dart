@@ -396,6 +396,7 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
                         SizedBox(
                           width: 210,
                           child: DropdownButtonFormField<String>(
+                            key: const ValueKey('campaign-province-dropdown'),
                             isExpanded: true,
                             initialValue: _province,
                             decoration: const InputDecoration(
@@ -421,6 +422,7 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
                         SizedBox(
                           width: 220,
                           child: DropdownButtonFormField<String>(
+                            key: const ValueKey('campaign-crop-dropdown'),
                             isExpanded: true,
                             initialValue: _cropId,
                             decoration: const InputDecoration(
