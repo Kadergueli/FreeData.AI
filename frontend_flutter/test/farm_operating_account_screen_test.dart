@@ -156,4 +156,66 @@ void main() {
     expect(find.textContaining('Renseignez le champ'), findsOneWidget);
     expect(api.calls, 0);
   });
+  
+  testWidgets(
+    'farm account requires explicit OPEX entries instead of generic defaults',
+    (tester) async {
+      tester.view.physicalSize = const Size(1200, 1600);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      final api = _FarmAccountFakeApi();
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: FarmOperatingAccountScreen(apiService: api),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Superficie (ha)'),
+        '2',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Décote bord-champ (%)'),
+        '8',
+      );
+      final calculate = find.text('Calculer le Compte d’Exploitation');
+      await tester.scrollUntilVisible(
+        calculate,
+        160,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(calculate);
+      await tester.pumpAndSettle();
+
+      expect(
+        find.textContaining('Renseignez le champ « Semences / ha'),
+        findsOneWidget,
+      );
+      expect(api.calls, 0);
+
+      for (final entry in <String, String>{
+        'Semences / ha (FCFA)': '0',
+        'Engrais & phyto / ha (FCFA)': '0',
+        'Main-d’œuvre / ha (FCFA)': '0',
+        'Labour & irrigation / ha (FCFA)': '0',
+        'Récolte & sacs / ha (FCFA)': '0',
+        'Autres charges / ha (FCFA)': '0',
+      }.entries) {
+        await tester.enterText(
+          find.widgetWithText(TextField, entry.key),
+          entry.value,
+        );
+      }
+      await tester.tap(calculate);
+      await tester.pumpAndSettle();
+      expect(api.calls, 1);
+    },
+  );
 }
