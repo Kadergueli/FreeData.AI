@@ -666,6 +666,26 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
                                       : AppColors.muted,
                                 ),
                               ),
+                              if ((o['history_source_provinces'] as List?)
+                                      ?.isNotEmpty ==
+                                  true)
+                                Text(
+                                  'Sources historiques : ${(o['history_source_provinces'] as List).join(', ')}',
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    color: AppColors.muted,
+                                  ),
+                                ),
+                              if ((o['forecast_source_provinces'] as List?)
+                                      ?.isNotEmpty ==
+                                  true)
+                                Text(
+                                  'Sources prévisionnelles : ${(o['forecast_source_provinces'] as List).join(', ')}',
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    color: AppColors.muted,
+                                  ),
+                                ),
                               if ((o['forecast_month']?.toString() ?? '')
                                   .isNotEmpty)
                                 Text(
