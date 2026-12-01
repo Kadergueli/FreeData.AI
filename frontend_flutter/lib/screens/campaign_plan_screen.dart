@@ -370,6 +370,11 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
                       'Choisissez votre marché, votre culture ou le mode Auto, puis renseignez votre capital, votre horizon et le poids réel du coro.',
                       style: TextStyle(fontSize: 11.5, color: AppColors.muted),
                     ),
+                    const SizedBox(height: 4),
+                    const Text(
+                      'La couverture des prix varie selon la province, la culture et le mois. Le résultat signale les replis géographiques lorsqu’il n’existe pas de données locales.',
+                      style: TextStyle(fontSize: 11, color: AppColors.muted),
+                    ),
                     const SizedBox(height: 8),
                     Wrap(
                       spacing: 10,
