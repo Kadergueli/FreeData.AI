@@ -443,3 +443,47 @@ def test_farm_account_flags_nonlocal_price_fallback():
     notes = " ".join(result["investor_readiness_notes"]).lower()
     assert "ne pas interpréter" in notes
     assert "salamat" in notes and "mandoul" in notes
+
+def test_farm_account_tracks_forecast_source_when_it_caps_stress_price():
+    hist = pd.DataFrame([
+        {
+            "province": "Salamat",
+            "commodity_std": "Millet",
+            "value": 300.0,
+            "year_month": "2025-10",
+        }
+    ])
+    forecast = pd.DataFrame([
+        {
+            "province": "Mandoul",
+            "commodity_std": "Millet",
+            "forecast_t1": 200.0,
+        }
+    ])
+
+    result = compute_farm_operating_account(
+        province="Salamat",
+        crop_id="millet",
+        area_hectares=1.0,
+        hist_df=hist,
+        forecast_df=forecast,
+        national_agro_rows=[],
+        target_yield_kg_ha=1000.0,
+        seed_cost_per_ha_xaf=10000.0,
+        fertilizer_cost_per_ha_xaf=10000.0,
+        labor_cost_per_ha_xaf=10000.0,
+        land_prep_irrigation_per_ha_xaf=10000.0,
+        harvest_postharvest_per_ha_xaf=10000.0,
+        other_opex_per_ha_xaf=10000.0,
+    )
+
+    stress, central, storage = result["scenarios"]
+    assert result["history_data_scope"] == "province"
+    assert result["forecast_data_scope"] == "commodity_fallback"
+    assert stress["market_price_xaf_kg"] == 200.0
+    assert stress["data_scope"] == "commodity_fallback"
+    assert stress["source_provinces"] == ["Mandoul"]
+    assert central["data_scope"] == "commodity_fallback"
+    assert storage["data_scope"] == "province"
+    assert storage["source_provinces"] == ["Salamat"]
+
