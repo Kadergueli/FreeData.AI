@@ -221,6 +221,9 @@ def test_campaign_plan_uses_observation_month_and_exposes_data_scope():
     assert item["data_scope"] == "province"
     assert item["used_national_fallback"] is False
     assert item["history_year_count"] == 3
+    assert item["history_source_provinces"] == ["Salamat"]
+    assert item["forecast_source_provinces"] == ["Salamat"]
+    assert item["forecast_observations"] == 1
 
 
 def test_campaign_plan_flags_nonlocal_history_and_forecast_fallbacks():
@@ -241,7 +244,33 @@ def test_campaign_plan_flags_nonlocal_history_and_forecast_fallbacks():
     assert item["used_national_fallback"] is True
     assert item["history_data_scope"] == "commodity_fallback"
     assert item["forecast_data_scope"] == "commodity_fallback"
+    assert item["history_source_provinces"] == ["Mandoul"]
+    assert item["forecast_source_provinces"] == ["Mandoul"]
 
+
+def test_campaign_plan_handles_observed_price_without_observation_month():
+    forecast = pd.DataFrame([{
+        "commodity_std": "Millet",
+        "province": "Salamat",
+        "last_observed_price": 225.0,
+        "forecast_t1": 250.0,
+    }])
+    result = compute_campaign_investment_plan(
+        hist_df=pd.DataFrame(),
+        forecast_df=forecast,
+        capital_xaf=500000.0,
+        origin_province="Salamat",
+        crop_id="millet",
+        holding_months=2,
+    )
+
+    item = result["all_opportunities"][0]
+    assert item["buy_price_xaf_kg"] == 225.0
+    assert item["last_observed_month"] is None
+    assert item["forecast_month"] is None
+    assert item["forecast_source_provinces"] == ["Salamat"]
+    assert item["forecast_observations"] == 1
+    assert item["target_exit_month"] == ""
 
 
 def test_spatial_arbitrage_requires_declared_costs_for_net_profit_and_roi():
