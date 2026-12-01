@@ -73,7 +73,10 @@ class _MarketRadarApi extends ApiService {
         'forecast_observations': 1,
         'scenarios': [
           {
+            'id': 'central_ml',
             'label': 'Central',
+            'data_scope': 'province',
+            'source_provinces': const ['Salamat'],
             'farmgate_price_xaf_kg': 180,
             'gross_revenue_xaf': 360000,
             'ebitda_margin_xaf': 160000,
