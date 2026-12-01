@@ -392,3 +392,54 @@ def test_farm_account_flags_missing_opex_and_does_not_invent_dscr():
     assert result["debt_service_xaf"] is None
     assert result["debt_service_status"] == "unavailable_missing_repayment_schedule"
     assert all(scenario["dscr"] is None for scenario in result["scenarios"])
+    assert result["history_data_scope"] == "province"
+    assert result["forecast_data_scope"] == "province"
+    assert result["used_nonlocal_fallback"] is False
+    assert result["history_source_provinces"] == ["Lac"]
+    assert result["forecast_source_provinces"] == ["Lac"]
+
+
+def test_farm_account_flags_nonlocal_price_fallback():
+    hist = pd.DataFrame([
+        {
+            "province": "Mandoul",
+            "commodity_std": "Millet",
+            "value": 250.0,
+            "year_month": "2025-10",
+        }
+    ])
+    forecast = pd.DataFrame([
+        {
+            "province": "Mandoul",
+            "commodity_std": "Millet",
+            "forecast_t1": 270.0,
+        }
+    ])
+
+    result = compute_farm_operating_account(
+        province="Salamat",
+        crop_id="millet",
+        area_hectares=1.0,
+        hist_df=hist,
+        forecast_df=forecast,
+        national_agro_rows=[],
+        target_yield_kg_ha=1000.0,
+        seed_cost_per_ha_xaf=10000.0,
+        fertilizer_cost_per_ha_xaf=10000.0,
+        labor_cost_per_ha_xaf=10000.0,
+        land_prep_irrigation_per_ha_xaf=10000.0,
+        harvest_postharvest_per_ha_xaf=10000.0,
+        other_opex_per_ha_xaf=10000.0,
+    )
+
+    assert result["province"] == "Salamat"
+    assert result["history_data_scope"] == "commodity_fallback"
+    assert result["forecast_data_scope"] == "commodity_fallback"
+    assert result["used_nonlocal_fallback"] is True
+    assert result["history_source_provinces"] == ["Mandoul"]
+    assert result["forecast_source_provinces"] == ["Mandoul"]
+    assert result["scenarios"][0]["data_scope"] == "commodity_fallback"
+    assert result["scenarios"][1]["source_provinces"] == ["Mandoul"]
+    notes = " ".join(result["investor_readiness_notes"]).lower()
+    assert "ne pas interpréter" in notes
+    assert "salamat" in notes and "mandoul" in notes
