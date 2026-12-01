@@ -265,8 +265,12 @@ class _FarmOperatingAccountScreenState
       final net = scenario['net_profit_after_capex_xaf'] ?? 'N/D';
       final roi = scenario['roi_on_opex_pct'] ?? 'N/D';
       final dscr = scenario['dscr'] ?? 'N/D';
-      return '- $label : prix bord-champ $price XAF/kg ; CA $revenue XAF ; '
-          'marge EBITDA $ebitda XAF ; résultat net $net XAF ; ROI OPEX $roi % ; DSCR $dscr.';
+      final priceScope = scenario['data_scope'] ?? 'non renseigné';
+      final sourceProvinces =
+          (scenario['source_provinces'] as List? ?? const []).join(', ');
+      return '- $label : prix bord-champ $price XAF/kg ; périmètre prix $priceScope '
+          '($sourceProvinces) ; CA $revenue XAF ; marge EBITDA $ebitda XAF ; '
+          'résultat net $net XAF ; ROI OPEX $roi % ; DSCR $dscr.';
     }).join('\n');
 
     final interestRateContext = _rateCtrl.text.trim().isEmpty
