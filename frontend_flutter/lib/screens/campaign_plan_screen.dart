@@ -53,23 +53,36 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
     ),
   ];
 
+  // Provinces réellement présentes dans l'historique des prix du Tchad.
   static const _provinces = <String>[
-    "N'Djamena",
+    'Barh el Gazel',
+    'Batha',
+    'Borkou',
+    'Chari-Baguirmi',
+    'Ennedi Est',
+    'Ennedi Ouest',
+    'Guera',
+    'Hadjer-Lamis',
+    'Kanem',
+    'Lac',
     'Logone Occidental',
     'Logone Oriental',
-    'Moyen-Chari',
     'Mandoul',
     'Mayo-Kebbi Est',
     'Mayo-Kebbi Ouest',
-    'Guera',
+    'Moyen-Chari',
+    "N'Djamena",
     'Ouaddai',
-    'Batha',
-    'Kanem',
-    'Lac',
+    'Salamat',
+    'Sila',
+    'Tandjile',
+    'Tibesti',
+    'Wadi Fira',
   ];
 
   static const _crops = <({String id, String label})>[
-    (id: '', label: 'Auto (meilleure opportunité)'),
+    (id: '', label: 'Choisir une culture ou Auto'),
+    (id: 'auto', label: 'Auto (meilleure opportunité)'),
     (id: 'millet', label: 'Mil'),
     (id: 'sorghum', label: 'Sorgho'),
     (id: 'maize', label: 'Maïs'),
@@ -79,13 +92,13 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
     (id: 'rice_local', label: 'Riz local'),
   ];
 
-  String _status = 'petit_commercant';
-  String _province = "N'Djamena";
+  String _status = '';
+  String _province = '';
   String _cropId = '';
   final _capitalCtrl = TextEditingController();
   bool _capitalEdited = false;
-  final _monthsCtrl = TextEditingController(text: '1');
-  final _coroCtrl = TextEditingController(text: '2.5');
+  final _monthsCtrl = TextEditingController();
+  final _coroCtrl = TextEditingController();
   final _transportCtrl = TextEditingController();
   final _storageCtrl = TextEditingController();
   final _lossCtrl = TextEditingController();
@@ -117,7 +130,13 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
     final losses = _parseNumber(_lossCtrl);
 
     String? validationError;
-    if (cap == null || !cap.isFinite || cap <= 0) {
+    if (_status.isEmpty) {
+      validationError = 'Sélectionnez votre profil d’activité.';
+    } else if (_province.isEmpty) {
+      validationError = 'Sélectionnez le marché / la province de départ.';
+    } else if (_cropId.isEmpty) {
+      validationError = 'Choisissez une culture ou le mode Auto.';
+    } else if (cap == null || !cap.isFinite || cap <= 0) {
       validationError = 'Saisissez un capital valide supérieur à 0 FCFA.';
     } else if (months == null || months < 1 || months > 12) {
       validationError =
@@ -165,7 +184,7 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
         capitalXaf: cap!,
         originProvince: _province,
         entrepreneurStatus: _status,
-        cropId: _cropId.isEmpty ? null : _cropId,
+        cropId: _cropId == 'auto' ? null : _cropId,
         holdingMonths: months,
         coroWeightKg: coro!,
         transportPerBagXaf: transport!,
@@ -348,7 +367,7 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
                     ),
                     const SizedBox(height: 4),
                     const Text(
-                      'Définissez votre capital disponible, le marché de départ, le produit et la durée de stockage.',
+                      'Choisissez votre marché, votre culture ou le mode Auto, puis renseignez votre capital, votre horizon et le poids réel du coro.',
                       style: TextStyle(fontSize: 11.5, color: AppColors.muted),
                     ),
                     const SizedBox(height: 8),
@@ -378,13 +397,17 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
                               labelText: 'Marché / Province',
                               isDense: true,
                             ),
-                            items: _provinces
-                                .map((pr) => DropdownMenuItem(
-                                      value: pr,
-                                      child: Text(pr,
-                                          overflow: TextOverflow.ellipsis),
-                                    ))
-                                .toList(),
+                            items: [
+                              const DropdownMenuItem(
+                                value: '',
+                                child: Text('Choisir une province'),
+                              ),
+                              ..._provinces.map((pr) => DropdownMenuItem(
+                                    value: pr,
+                                    child: Text(pr,
+                                        overflow: TextOverflow.ellipsis),
+                                  )),
+                            ],
                             onChanged: (v) {
                               if (v != null) setState(() => _province = v);
                             },
