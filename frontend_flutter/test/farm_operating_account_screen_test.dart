@@ -359,5 +359,4 @@ void main() {
       expect(api.calls, 0);
     },
   );
-
 }
