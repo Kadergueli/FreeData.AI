@@ -47,7 +47,6 @@ Future<void> _selectCampaignContext(WidgetTester tester) async {
 }
 
 void main() {
-
   testWidgets(
     'campaign plan does not preselect an activity, province or crop',
     (tester) async {
