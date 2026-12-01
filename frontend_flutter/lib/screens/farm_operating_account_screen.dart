@@ -269,6 +269,10 @@ class _FarmOperatingAccountScreenState
           'marge EBITDA $ebitda XAF ; résultat net $net XAF ; ROI OPEX $roi % ; DSCR $dscr.';
     }).join('\n');
 
+    final interestRateContext = _rateCtrl.text.trim().isEmpty
+        ? 'non applicable'
+        : '${_num(_rateCtrl)} %';
+
     final commonContext = <String>[
       'Province : ${result['province'] ?? _province}.',
       'Culture : ${result['label_fr'] ?? _cropId}.',
@@ -280,7 +284,7 @@ class _FarmOperatingAccountScreenState
       'Investissement total : ${result['total_investment_xaf'] ?? 'N/D'} XAF.',
       'Périmètre historique des prix : ${result['history_data_scope'] ?? 'non renseigné'} ; provinces sources : ${(result['history_source_provinces'] as List? ?? const []).join(', ')}.',
       'Périmètre de la prévision ML : ${result['forecast_data_scope'] ?? 'non renseigné'} ; provinces sources : ${(result['forecast_source_provinces'] as List? ?? const []).join(', ')}.',
-      'Prêt demandé (accord non vérifié) : ${_num(_loanCtrl)} XAF ; taux saisi : ${_rateCtrl.text.trim().isEmpty ? 'non applicable' : '${_num(_rateCtrl)} %'}. ',
+      'Prêt demandé (accord non vérifié) : ${_num(_loanCtrl)} XAF ; taux saisi : $interestRateContext. ',
       'Seuil de rentabilité OPEX : ${result['breakeven_price_opex_xaf_kg'] ?? 'N/D'} XAF/kg.',
       'Rendement au point mort : ${result['breakeven_yield_kg_ha'] ?? 'N/D'} kg/ha.',
       'Scénarios calculés :',
