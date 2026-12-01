@@ -314,10 +314,7 @@ class _MarketWorkflowOverview extends StatelessWidget {
                     ),
                     const SizedBox(height: 6),
                     const Text(
-                      'Partez des marchés et des prix, simulez votre besoin de '
-                      'financement, puis vérifiez la rentabilité de votre '
-                      'activité. Chaque résultat dépend des données disponibles '
-                      'et des hypothèses que vous renseignez.',
+                      'Partez des marchés et des prix, simulez votre besoin de financement, puis vérifiez la rentabilité de votre activité. Chaque résultat dépend des données disponibles et des hypothèses que vous renseignez.',
                       style: TextStyle(
                         fontSize: 13,
                         height: 1.45,
@@ -329,33 +326,25 @@ class _MarketWorkflowOverview extends StatelessWidget {
                       number: '1',
                       title: 'Observer le marché',
                       description:
-                          'Consultez les prix, les tendances, les prévisions et '
-                          'la couverture géographique avant de choisir une '
-                          'culture ou un marché.',
+                          'Consultez les prix, les tendances, les prévisions et la couverture géographique avant de choisir une culture ou un marché.',
                     ),
                     const _WorkflowStep(
                       number: '2',
                       title: 'Simuler un investissement commercial',
                       description:
-                          'Évaluez un cycle d’achat, de stockage et de revente : '
-                          'capital mobilisable, transport, stockage, pertes et '
-                          'prix de sortie.',
+                          'Évaluez un cycle d’achat, de stockage et de revente : capital mobilisable, transport, stockage, pertes et prix de sortie.',
                     ),
                     const _WorkflowStep(
                       number: '3',
                       title: 'Calculer l’exploitation agricole',
                       description:
-                          'Évaluez une parcelle et une campagne de production : '
-                          'superficie, rendement, intrants, main-d’œuvre, '
-                          'récolte et investissement initial.',
+                          'Évaluez une parcelle et une campagne de production : superficie, rendement, intrants, main-d’œuvre, récolte et investissement initial.',
                     ),
                     const _WorkflowStep(
                       number: '4',
                       title: 'Préparer le dossier de financement',
                       description:
-                          'Examinez les besoins et les risques. Un prêt demandé '
-                          'n’est pas un prêt accordé ; les conditions de '
-                          'remboursement doivent être confirmées.',
+                          'Examinez les besoins et les risques. Un prêt demandé n’est pas un prêt accordé ; les conditions de remboursement doivent être confirmées.',
                     ),
                   ],
                 ),
@@ -369,8 +358,7 @@ class _MarketWorkflowOverview extends StatelessWidget {
                       icon: Icons.query_stats_outlined,
                       title: 'Marchés & prévisions',
                       description:
-                          'Comparer les prix observés, les tendances et les '
-                          'prévisions disponibles.',
+                          'Comparer les prix observés, les tendances et les prévisions disponibles.',
                       actionLabel: 'Explorer les marchés',
                       onPressed: () => onOpenTab(1),
                     ),
@@ -378,8 +366,7 @@ class _MarketWorkflowOverview extends StatelessWidget {
                       icon: Icons.inventory_2_outlined,
                       title: 'Investissement commercial',
                       description:
-                          'Calculer la rentabilité d’un cycle d’achat, stockage '
-                          'et revente.',
+                          'Calculer la rentabilité d’un cycle d’achat, stockage et revente.',
                       actionLabel: 'Ouvrir le simulateur',
                       onPressed: () => onOpenTab(4),
                     ),
@@ -387,8 +374,7 @@ class _MarketWorkflowOverview extends StatelessWidget {
                       icon: Icons.agriculture_outlined,
                       title: 'Compte d’exploitation',
                       description:
-                          'Évaluer les charges et les résultats d’une '
-                          'production agricole.',
+                          'Évaluer les charges et les résultats d’une production agricole.',
                       actionLabel: 'Calculer l’exploitation',
                       onPressed: () => onOpenTab(5),
                     ),
@@ -396,8 +382,7 @@ class _MarketWorkflowOverview extends StatelessWidget {
                       icon: Icons.account_balance_outlined,
                       title: 'Crédit agricole',
                       description:
-                          'Examiner les indicateurs de risque et les éléments '
-                          'du dossier.',
+                          'Examiner les indicateurs de risque et les éléments du dossier.',
                       actionLabel: 'Consulter le crédit',
                       onPressed: () => onOpenTab(6),
                     ),
@@ -425,10 +410,7 @@ class _MarketWorkflowOverview extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               const Text(
-                'Important : investissement commercial et compte '
-                'd’exploitation agricole sont complémentaires, mais leurs '
-                'coûts, revenus et indicateurs ne doivent pas être additionnés '
-                'sans un plan de trésorerie consolidé.',
+                'Important : investissement commercial et compte d’exploitation agricole sont complémentaires, mais leurs coûts, revenus et indicateurs ne doivent pas être additionnés sans un plan de trésorerie consolidé.',
                 style: TextStyle(
                   fontSize: 12,
                   height: 1.4,
