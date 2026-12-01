@@ -143,6 +143,10 @@ def test_agronome_pro_requires_pro_and_qa_blocks_empty_lab_pdf(tmp_path):
     assert "Localisation, superficie et provenance des données" in pdf_sat_text
     assert "50 000 m²" in pdf_sat_text
     assert "Pôles IDW contributeurs" in pdf_sat_text
+    flat_text = " ".join(pdf_sat_text.split())  # les cellules de tableau peuvent passer à la ligne
+    assert "Provenance climatique" in flat_text
+    assert "Mesures de laboratoire" in flat_text
+    assert "Estimation pédologique régionale" in flat_text
 
     # 3. Avec mesures labo -> score complet + PDF co-brandé généré + isolation stricte entre comptes
     res_lab = server.create_agro_field_assessment_endpoint(
