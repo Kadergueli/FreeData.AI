@@ -45,6 +45,53 @@ Future<void> _selectCampaignContext(WidgetTester tester) async {
 }
 
 void main() {
+
+  testWidgets(
+    'campaign plan does not preselect an activity, province or crop',
+    (tester) async {
+      tester.view.physicalSize = const Size(1200, 1600);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      final api = _CampaignFakeApi();
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(body: CampaignPlanScreen(apiService: api)),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Choisir une province'), findsOneWidget);
+      expect(find.text('Choisir une culture ou Auto'), findsOneWidget);
+      expect(
+        tester
+            .widget<ChoiceChip>(
+              find.widgetWithText(ChoiceChip, 'Petit commerçant'),
+            )
+            .selected,
+        isFalse,
+      );
+
+      final simulate = find.text('Simuler mon Plan de Campagne');
+      await tester.scrollUntilVisible(
+        simulate,
+        180,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(simulate);
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Sélectionnez votre profil d’activité.'),
+        findsOneWidget,
+      );
+      expect(api.calls, 0);
+    },
+  );
+
   testWidgets(
     'campaign plan requires explicit transport, storage and loss assumptions',
     (tester) async {
