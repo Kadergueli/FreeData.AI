@@ -213,9 +213,76 @@ void main() {
           entry.value,
         );
       }
+      await tester.enterText(
+        find.widgetWithText(TextField, 'CAPEX initial (FCFA, 0 si aucun)'),
+        '0',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Prêt demandé (FCFA, 0 si aucun)'),
+        '0',
+      );
       await tester.tap(calculate);
       await tester.pumpAndSettle();
       expect(api.calls, 1);
     },
   );
+  testWidgets(
+    'farm account requires an interest rate when a loan is requested',
+    (tester) async {
+      tester.view.physicalSize = const Size(1200, 1600);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      final api = _FarmAccountFakeApi();
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(body: FarmOperatingAccountScreen(apiService: api)),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Superficie (ha)'),
+        '2',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Décote bord-champ (%)'),
+        '8',
+      );
+      for (final label in <String>[
+        'Semences / ha (FCFA)',
+        'Engrais & phyto / ha (FCFA)',
+        'Main-d’œuvre / ha (FCFA)',
+        'Labour & irrigation / ha (FCFA)',
+        'Récolte & sacs / ha (FCFA)',
+        'Autres charges / ha (FCFA)',
+      ]) {
+        await tester.enterText(find.widgetWithText(TextField, label), '0');
+      }
+      await tester.enterText(
+        find.widgetWithText(TextField, 'CAPEX initial (FCFA, 0 si aucun)'),
+        '0',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Prêt demandé (FCFA, 0 si aucun)'),
+        '100000',
+      );
+
+      final calculate = find.text('Calculer le Compte d’Exploitation');
+      await tester.scrollUntilVisible(
+        calculate,
+        160,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(calculate);
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('Taux intérêt'), findsOneWidget);
+      expect(api.calls, 0);
+    },
+  );
+
 }
