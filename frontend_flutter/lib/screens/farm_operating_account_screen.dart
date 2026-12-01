@@ -352,8 +352,10 @@ class _FarmOperatingAccountScreenState
     final scenarios = (res?['scenarios'] as List?) ?? const [];
     final notes = (res?['investor_readiness_notes'] as List?) ?? const [];
     final opexTotal = (res?['opex_total_xaf'] as num?)?.toDouble() ?? 0.0;
-    final historyScope = res?['history_data_scope']?.toString() ?? 'unavailable';
-    final forecastScope = res?['forecast_data_scope']?.toString() ?? 'unavailable';
+    final historyScope =
+        res?['history_data_scope']?.toString() ?? 'unavailable';
+    final forecastScope =
+        res?['forecast_data_scope']?.toString() ?? 'unavailable';
     final historySources =
         (res?['history_source_provinces'] as List? ?? const []);
     final forecastSources =
@@ -591,9 +593,9 @@ class _FarmOperatingAccountScreenState
                     key: const ValueKey('farm-price-provenance-notice'),
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: AppColors.warning.withOpacity(0.10),
+                      color: AppColors.warning.withValues(alpha: 0.10),
                       border: Border.all(
-                        color: AppColors.warning.withOpacity(0.35),
+                        color: AppColors.warning.withValues(alpha: 0.35),
                       ),
                       borderRadius: BorderRadius.circular(10),
                     ),
