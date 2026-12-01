@@ -413,6 +413,15 @@ void main() {
       );
     }
 
+    await tester.enterText(
+      find.widgetWithText(TextField, 'CAPEX initial (FCFA, 0 si aucun)'),
+      '0',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Prêt demandé (FCFA, 0 si aucun)'),
+      '0',
+    );
+
     final calculate = find.text('Calculer le Compte d’Exploitation');
     await tester.scrollUntilVisible(
       calculate,
