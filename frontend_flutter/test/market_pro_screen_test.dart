@@ -219,14 +219,14 @@ Future<void> _selectCampaignContext(
 }
 
 Future<void> _selectFarmContext(WidgetTester tester) async {
-  await tester.tap(find.byKey(const ValueKey('campaign-province-dropdown')));
+  await tester.tap(find.byKey(const ValueKey('farm-province-dropdown')));
   await tester.pumpAndSettle();
   final salamat = find.text('Salamat').last;
   await tester.ensureVisible(salamat);
   await tester.tap(salamat);
   await tester.pumpAndSettle();
 
-  await tester.tap(find.byKey(const ValueKey('campaign-crop-dropdown')));
+  await tester.tap(find.byKey(const ValueKey('farm-crop-dropdown')));
   await tester.pumpAndSettle();
   await tester.tap(find.text('Mil').last);
   await tester.pumpAndSettle();
