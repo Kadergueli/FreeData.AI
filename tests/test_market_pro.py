@@ -483,7 +483,11 @@ def test_farm_account_tracks_forecast_source_when_it_caps_stress_price():
     assert stress["market_price_xaf_kg"] == 200.0
     assert stress["data_scope"] == "commodity_fallback"
     assert stress["source_provinces"] == ["Mandoul"]
+    assert stress["source_observations"] == 1
     assert central["data_scope"] == "commodity_fallback"
+    assert central["source_observations"] == 1
     assert storage["data_scope"] == "province"
+    assert storage["source_observations"] == 1
+    assert stress["label"] == "Scénario prudent (prix bas historique ou ML)"
     assert storage["source_provinces"] == ["Salamat"]
 
