@@ -111,6 +111,10 @@ def test_agronome_pro_requires_pro_and_qa_blocks_empty_lab_pdf(tmp_path):
     assert site_context["area_basis"] == "user_declared"
     assert site_context["coordinates"]["provided"] is True
     assert site_context["climate_method"]
+    # Honnêteté de la méthode : « NASA POWER Point » n'est annoncé que si des humidités ponctuelles existent.
+    if "NASA POWER Point (humidités)" not in site_context["climate_method"]:
+        assert "indisponible ou incomplet" in site_context["climate_method"]
+    assert {"precipitation_mean", "temperature_mean_c"} <= set(site_context["satellite_values"])
     assert "géométrie de parcelle" in site_context["area_usage"]
     assert len(cs["bulletin"]["lab_parameters"]) >= 6
     soil_parameter_names = {p["parameter"] for p in cs["bulletin"]["lab_parameters"]}
