@@ -33,6 +33,18 @@ class _FarmAccountFakeApi extends ApiService {
   }
 }
 
+Future<void> _selectFarmContext(WidgetTester tester) async {
+  await tester.tap(find.byType(DropdownButtonFormField).first);
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Salamat').last);
+  await tester.pumpAndSettle();
+
+  await tester.tap(find.byType(DropdownButtonFormField).at(1));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Mil').last);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   testWidgets('farm account rejects NaN area before calling the API',
       (tester) async {
@@ -52,6 +64,8 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+
+    await _selectFarmContext(tester);
 
     await tester.enterText(
       find.widgetWithText(TextField, 'Superficie (ha)'),
@@ -89,6 +103,8 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+
+    await _selectFarmContext(tester);
 
     await tester.enterText(
       find.widgetWithText(TextField, 'Superficie (ha)'),
@@ -148,6 +164,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    await _selectFarmContext(tester);
+
     final calculate = find.text('Calculer le Compte d’Exploitation');
     await tester.scrollUntilVisible(
       calculate,
@@ -180,6 +198,8 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+
+    await _selectFarmContext(tester);
 
       await tester.enterText(
         find.widgetWithText(TextField, 'Superficie (ha)'),
@@ -250,6 +270,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+    await _selectFarmContext(tester);
+
       await tester.enterText(
         find.widgetWithText(TextField, 'Superficie (ha)'),
         '2',
@@ -301,4 +323,39 @@ void main() {
       expect(api.lastInterestRatePct, 12);
     },
   );
+  testWidgets(
+    'farm account does not preselect a province or crop',
+    (tester) async {
+      tester.view.physicalSize = const Size(1200, 1600);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      final api = _FarmAccountFakeApi();
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(body: FarmOperatingAccountScreen(apiService: api)),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Choisir une province'), findsOneWidget);
+      expect(find.text('Choisir une culture'), findsOneWidget);
+
+      final calculate = find.text('Calculer le Compte d’Exploitation');
+      await tester.scrollUntilVisible(
+        calculate,
+        160,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(calculate);
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('Sélectionnez la province'), findsOneWidget);
+      expect(api.calls, 0);
+    },
+  );
+
 }
