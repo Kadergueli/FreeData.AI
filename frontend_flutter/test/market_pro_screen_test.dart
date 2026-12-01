@@ -486,8 +486,10 @@ void main() {
     await tester.tap(calculate);
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const ValueKey('farm-price-provenance-notice')), findsOneWidget);
-    expect(find.textContaining('Repli multi-provinces : Mandoul'), findsOneWidget);
+    expect(find.byKey(const ValueKey('farm-price-provenance-notice')),
+        findsOneWidget);
+    expect(
+        find.textContaining('Repli multi-provinces : Mandoul'), findsOneWidget);
     expect(
       find.textContaining('Périmètre du prix : Province sélectionnée'),
       findsOneWidget,
