@@ -301,5 +301,4 @@ void main() {
       expect(api.lastInterestRatePct, 12);
     },
   );
-
 }
