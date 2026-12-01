@@ -6,6 +6,8 @@ import 'package:freedata_ai/services/api_service.dart';
 
 class _FarmAccountFakeApi extends ApiService {
   int calls = 0;
+  double? lastInterestRatePct;
+  double? lastLoanAmountXaf;
 
   @override
   Future<Map<String, dynamic>> computeFarmOperatingAccount({
@@ -25,6 +27,8 @@ class _FarmAccountFakeApi extends ApiService {
     double interestRatePct = 0,
   }) async {
     calls++;
+    lastInterestRatePct = interestRatePct;
+    lastLoanAmountXaf = loanAmountXaf;
     return <String, dynamic>{};
   }
 }
@@ -224,6 +228,8 @@ void main() {
       await tester.tap(calculate);
       await tester.pumpAndSettle();
       expect(api.calls, 1);
+      expect(api.lastInterestRatePct, 0);
+      expect(api.lastLoanAmountXaf, 0);
     },
   );
   testWidgets(
@@ -282,6 +288,17 @@ void main() {
 
       expect(find.textContaining('Taux intérêt'), findsOneWidget);
       expect(api.calls, 0);
+
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Taux du prêt (%)'),
+        '12',
+      );
+      await tester.tap(calculate);
+      await tester.pumpAndSettle();
+
+      expect(api.calls, 1);
+      expect(api.lastLoanAmountXaf, 100000);
+      expect(api.lastInterestRatePct, 12);
     },
   );
 
