@@ -361,10 +361,13 @@ class _FarmOperatingAccountScreenState
       final count = ' · $observations observation(s)';
       if (scope == 'province') return 'Province sélectionnée$count';
       if (scope == 'commodity_fallback') {
-        final names = sources.map((value) => value.toString()).join(', ');
+        final names = sources.map((value) => value.toString()).toList();
+        final visibleNames = names.take(5).join(', ');
+        final remaining = names.length - 5;
+        final suffix = remaining > 0 ? ' et $remaining autre(s)' : '';
         return names.isEmpty
             ? 'Repli multi-provinces$count'
-            : 'Repli multi-provinces : $names$count';
+            : 'Repli multi-provinces : $visibleNames$suffix$count';
       }
       if (scope == 'unknown_scope') {
         return 'Périmètre géographique non identifié$count';
@@ -774,6 +777,20 @@ class _FarmOperatingAccountScreenState
                                 style: const TextStyle(
                                   fontSize: 12,
                                   color: AppColors.muted,
+                                ),
+                              ),
+                              const SizedBox(height: 3),
+                              Text(
+                                'Périmètre du prix : ${scopeLabel(
+                                  sc['data_scope']?.toString() ?? 'unavailable',
+                                  (sc['source_provinces'] as List? ?? const []),
+                                  sc['id'] == 'central_ml'
+                                      ? forecastObservations
+                                      : historyObservations,
+                                )}',
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  color: AppColors.subtle,
                                 ),
                               ),
                             ],
