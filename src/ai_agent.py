@@ -4082,7 +4082,9 @@ class FreeDataAIAgent(FormattersMixin):
                 evidence, retrieval_status = private_chunks, "ok"
             else:
                 evidence, retrieval_status = self.provider.retrieve_rag_chunks_with_status(
-                    contextual_rag_query, match_count=6
+                    contextual_rag_query,
+                    match_count=6,
+                    allow_local_fallback=True,
                 )
             evidence_answer = self._rag_evidence_response(
                 q, evidence, entities, client_state, history=history, tier=tier,
@@ -4098,12 +4100,6 @@ class FreeDataAIAgent(FormattersMixin):
             or entities.get("intent") not in (None, "forecast")
         )
         if not (has_domain_request or has_context or _FORECAST_HINT_RE.search(q_norm)):
-            if not private_chunks:
-                public_chunks = self.provider.retrieve_rag_chunks(contextual_rag_query, match_count=6)
-                evidence_answer = self._rag_evidence_response(q, public_chunks, entities, client_state, history=history, tier=tier)
-                if evidence_answer:
-                    evidence_answer["client_state"] = client_state
-                    return evidence_answer
             if private_chunks:
                 doc_text = " ".join(str(c.get("content") or "") for c in private_chunks)
                 doc_provs, doc_comm = _resolve_provinces_and_commodity(doc_text, provider=self.provider)
@@ -4322,8 +4318,22 @@ class FreeDataAIAgent(FormattersMixin):
                 "coûts agricoles seuil rentabilité financement rural risques agronomiques"
             )
         rag_query = " ".join(dict.fromkeys(t for t in rag_terms if t))
-        public_chunks = self.provider.retrieve_rag_chunks(rag_query, match_count=6)
+        allow_local_rag = (
+            is_farm_account_shortcut
+            or entities.get("is_business_plan_request", False)
+            or self._is_rag_knowledge_query(q_norm)
+            or (
+                bool(history)
+                and self._is_contextual_explanation_followup(q_norm, history)
+            )
+        )
+        public_chunks = self.provider.retrieve_rag_chunks(
+            rag_query,
+            match_count=6,
+            allow_local_fallback=allow_local_rag,
+        )
         public_retrieval_method = getattr(public_chunks, "retrieval_method", "vector")
+        public_retrieval_status = getattr(public_chunks, "status", "not_requested")
         private_chunk_count = len(private_chunks or [])
         chunks = list(private_chunks or []) + list(public_chunks)
 
@@ -4393,6 +4403,7 @@ class FreeDataAIAgent(FormattersMixin):
             "document_coverage": partial_docs,
             "document_indexing_warning": partial_notice,
             "public_retrieval_method": public_retrieval_method,
+            "public_retrieval_status": public_retrieval_status,
             "follow_ups": self._build_dynamic_follow_ups(client_state, entities, intent=intent),
         }
 
