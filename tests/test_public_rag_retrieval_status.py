@@ -96,3 +96,18 @@ def test_rag_evidence_response_explains_retrieval_outage_instead_of_claiming_no_
     assert response["retrieval_status"] == "retrieval_unavailable"
     assert "ne peux pas confirmer" in response["reply"].lower()
     assert response["sources"] == []
+
+
+def test_status_adapter_preserves_legacy_retriever_overrides(monkeypatch):
+    provider = ai_agent.MarketDataProvider(pd.DataFrame(), pd.DataFrame())
+    expected = [{"content": "Passage documentaire", "similarity": 0.9}]
+    monkeypatch.setattr(
+        provider,
+        "retrieve_rag_chunks",
+        lambda query, match_count=6: expected,
+    )
+
+    chunks, status = provider.retrieve_rag_chunks_with_status("méthodologie prix")
+
+    assert chunks == expected
+    assert status == "ok"
