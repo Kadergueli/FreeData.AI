@@ -5,6 +5,8 @@ import math
 import re
 import time
 import unicodedata
+from functools import lru_cache
+from pathlib import Path
 from datetime import datetime, timedelta, timezone
 from typing import Literal, Optional
 
@@ -19,8 +21,30 @@ from src.season_study import StudyBook
 from src.seasonality import MONTHS_FR as _SEASON_MONTHS_FR
 from src.study_context import StudyContext, apply_structured_update, extract_structured_instructions
 from src.analytics import AnalyticsService
+from src.rag_engine import HybridRAGEngine, ingest_public_manifest
 
 logger = logging.getLogger("freedata.agent")
+
+@lru_cache(maxsize=1)
+def _get_local_public_rag_engine() -> HybridRAGEngine:
+    """Loads only enabled, redistribution-approved first-party docs from the repository manifest."""
+    root = Path(__file__).resolve().parents[1]
+    engine = HybridRAGEngine()
+    summary = ingest_public_manifest(
+        engine,
+        docs_dir=root / "docs",
+        manifest_path=root / "docs" / "manifest.json",
+    )
+    logger.info(
+        "Local public RAG ready: %s documents, %s chunks, %s skipped.",
+        summary.get("documents_ingested", 0),
+        summary.get("chunks_ingested", 0),
+        len(summary.get("skipped", [])),
+    )
+    if summary.get("errors"):
+        logger.warning("Local public RAG manifest issues: %s", summary["errors"])
+    return engine
+
 from src.chat.lexicon import (  # noqa: F401
     fr_commodity,
     CITY_TO_PROVINCE,
@@ -2008,6 +2032,39 @@ class MarketDataProvider:
         cache["value"] = value
         return value
 
+    def _retrieve_local_public_rag_chunks(
+        self,
+        query: str,
+        match_count: int = 6,
+    ) -> list[dict]:
+        """Zero-external-API fallback over the approved first-party manifest corpus."""
+        engine = _get_local_public_rag_engine()
+        if not engine.chunks:
+            return []
+        hits = engine.search(query, top_k=min(max(int(match_count), 1), 20))
+        chunk_by_id = {chunk.chunk_id: chunk for chunk in engine.chunks}
+        chunks: list[dict] = []
+        for hit in hits:
+            source_chunk = chunk_by_id.get(hit.get("chunk_id"))
+            if source_chunk is None or not source_chunk.content.strip():
+                continue
+            metadata = source_chunk.metadata or {}
+            try:
+                score = float(hit.get("score") or 0.0)
+            except (TypeError, ValueError):
+                continue
+            if not math.isfinite(score) or score <= 0:
+                continue
+            chunks.append({
+                "titre": metadata.get("titre") or hit.get("title"),
+                "editeur": metadata.get("editeur") or hit.get("source"),
+                "page": metadata.get("page", 1),
+                "url_source": metadata.get("url_source"),
+                "content": source_chunk.content,
+                "similarity": score,
+            })
+        return chunks
+
     def _retrieve_public_rag_lexical_chunks(
         self,
         query: str,
@@ -2049,24 +2106,44 @@ class MarketDataProvider:
             })
         return chunks
 
+    def _try_local_public_rag_fallback(
+        self,
+        query: str,
+        match_count: int,
+        fallback_status: str,
+    ) -> tuple[list[dict], str]:
+        try:
+            chunks = self._retrieve_local_public_rag_chunks(query, match_count=match_count)
+            if chunks:
+                return chunks, "ok_local_hybrid"
+        except Exception as exc:
+            logger.warning("Local public RAG fallback failed (%s).", type(exc).__name__)
+        return [], fallback_status
+
     def _retrieve_rag_chunks_with_status(
         self,
         query: str,
         match_count: int = 6,
         min_similarity: float = 0.68,
     ) -> tuple[list[dict], str]:
-        """Try vector retrieval first, then lexical search on the same approved public corpus."""
+        """Try Supabase vector, Supabase lexical, then zero-cost local hybrid retrieval."""
         if not query or not query.strip():
             return [], "not_requested"
         if not settings.supabase_url or not settings.supabase_key:
-            logger.warning("Public RAG retrieval unavailable: Supabase configuration is incomplete.")
-            return [], "retrieval_unavailable"
+            logger.warning("Supabase RAG unavailable; trying local public RAG.")
+            return self._try_local_public_rag_fallback(
+                query, match_count, "retrieval_unavailable"
+            )
         try:
             if not self._rag_has_documents():
-                return [], "no_indexed_documents"
+                return self._try_local_public_rag_fallback(
+                    query, match_count, "no_indexed_documents"
+                )
         except Exception as exc:
-            logger.warning("Public RAG index check failed (%s).", type(exc).__name__)
-            return [], "retrieval_unavailable"
+            logger.warning("Public RAG index check failed (%s); trying local RAG.", type(exc).__name__)
+            return self._try_local_public_rag_fallback(
+                query, match_count, "retrieval_unavailable"
+            )
 
         vector_completed = False
         if settings.embed_api_key:
@@ -2129,20 +2206,32 @@ class MarketDataProvider:
                 if vector_chunks:
                     return vector_chunks, "ok"
             except Exception as exc:
-                logger.warning("Public vector RAG unavailable (%s); trying lexical fallback.", type(exc).__name__)
+                logger.warning("Public vector RAG unavailable (%s); trying lexical/local fallback.", type(exc).__name__)
         else:
-            logger.info("Jina embedding key is not configured; using public lexical RAG fallback.")
+            logger.info("Jina embedding key is not configured; using lexical/local public RAG fallback.")
 
         try:
             lexical_chunks = self._retrieve_public_rag_lexical_chunks(query, match_count=match_count)
             if lexical_chunks:
                 return lexical_chunks, "ok_lexical"
+            local_chunks, local_status = self._try_local_public_rag_fallback(
+                query, match_count, "no_relevant_evidence"
+            )
+            if local_chunks:
+                return local_chunks, local_status
             if vector_completed or not settings.embed_api_key:
                 return [], "no_relevant_evidence"
             return [], "retrieval_unavailable"
         except Exception as exc:
-            logger.warning("Public lexical RAG fallback unavailable (%s).", type(exc).__name__)
-            return ([], "no_relevant_evidence") if vector_completed else ([], "retrieval_unavailable")
+            logger.warning("Public lexical RAG fallback unavailable (%s); trying local RAG.", type(exc).__name__)
+            local_chunks, local_status = self._try_local_public_rag_fallback(
+                query,
+                match_count,
+                "no_relevant_evidence" if vector_completed else "retrieval_unavailable",
+            )
+            if local_chunks:
+                return local_chunks, local_status
+            return [], local_status
 
     def retrieve_rag_chunks(
         self,
@@ -2157,7 +2246,11 @@ class MarketDataProvider:
         return _RAGChunkList(
             chunks,
             status=status,
-            retrieval_method="lexical" if status == "ok_lexical" else "vector",
+            retrieval_method=(
+                "lexical" if status == "ok_lexical"
+                else "local_hybrid" if status == "ok_local_hybrid"
+                else "vector"
+            ),
         )
 
     def retrieve_rag_chunks_with_status(
@@ -2177,7 +2270,7 @@ class MarketDataProvider:
         status = getattr(chunks, "status", None)
         if status not in {
             "not_requested", "retrieval_unavailable", "no_indexed_documents",
-            "no_relevant_evidence", "ok", "ok_lexical",
+            "no_relevant_evidence", "ok", "ok_lexical", "ok_local_hybrid",
         }:
             status = "ok" if chunks else "no_relevant_evidence"
         return list(chunks), status
