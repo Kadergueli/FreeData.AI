@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 
 from scripts import build_vector_store as bvs
+from src.rag_engine import HybridRAGEngine, ingest_public_manifest
 
 
 def test_repo_rag_manifest_uses_first_party_corpus_and_defers_missing_pam_source():
@@ -114,3 +115,23 @@ def test_manifest_allows_deferred_missing_pdf_and_indexes_markdown(tmp_path):
     assert result["present_files"] == ["knowledge/method.md"]
     assert result["missing_files"] == []
     assert result["errors"] == []
+
+
+def test_local_hybrid_engine_ingests_only_enabled_redistributable_manifest_docs():
+    engine = HybridRAGEngine()
+    summary = ingest_public_manifest(
+        engine,
+        docs_dir=bvs.DOCS_DIR,
+        manifest_path=bvs.MANIFEST_PATH,
+    )
+
+    assert summary["documents_ingested"] == 3
+    assert summary["chunks_ingested"] > 0
+    assert summary["errors"] == []
+    assert any("Business plan agricole" in chunk.title for chunk in engine.chunks)
+    assert all(chunk.metadata.get("redistribution_ok") is True for chunk in engine.chunks)
+    assert any(
+        item["filename"] == "pam_tchad_2026_06.pdf"
+        and item["reason"] == "disabled"
+        for item in summary["skipped"]
+    )
