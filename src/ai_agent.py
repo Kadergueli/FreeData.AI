@@ -4192,6 +4192,11 @@ class FreeDataAIAgent(FormattersMixin):
                 "méthodologie prévision prix agricole validation chronologique MAE MAPE "
                 "intervalle de prévision 80 pour cent fraîcheur données"
             )
+        elif intent in ("farm_production_plan_scope", "farm_account_explanation"):
+            rag_terms.append(
+                "compte exploitation agricole production rendement OPEX CAPEX intrants "
+                "coûts agricoles seuil rentabilité financement rural risques agronomiques"
+            )
         rag_query = " ".join(dict.fromkeys(t for t in rag_terms if t))
         chunks = list(private_chunks or []) + self.provider.retrieve_rag_chunks(rag_query, match_count=6)
 
@@ -4211,7 +4216,7 @@ class FreeDataAIAgent(FormattersMixin):
 
         # Les questions de méthode, de provenance et de qualité doivent recevoir le contenu RAG,
         # pas uniquement un modèle de réponse orienté prix qui ne cite que les titres des documents.
-        if chunks and (
+        if chunks and not is_farm_account_shortcut and (
             (self._is_rag_knowledge_query(q_norm) and not self._is_financial_action_query(q_norm))
             or (
                 self._is_contextual_explanation_followup(q_norm, history)
