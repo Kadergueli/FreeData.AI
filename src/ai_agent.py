@@ -483,9 +483,15 @@ def extract_client_state(
 class _RAGChunkList(list):
     """List-compatible retrieval result carrying diagnostics without breaking legacy callers."""
 
-    def __init__(self, chunks=(), status: str = "no_relevant_evidence"):
+    def __init__(
+        self,
+        chunks=(),
+        status: str = "no_relevant_evidence",
+        retrieval_method: str = "vector",
+    ):
         super().__init__(chunks)
         self.status = status
+        self.retrieval_method = retrieval_method
 
 
 class MarketDataProvider:
@@ -2035,7 +2041,6 @@ class MarketDataProvider:
                 "url_source": row.get("url_source"),
                 "content": str(row.get("content") or "").strip(),
                 "similarity": score,
-                "retrieval_method": "lexical",
             })
         return chunks
 
@@ -2115,7 +2120,6 @@ class MarketDataProvider:
                             "url_source": row.get("url_source"),
                             "content": str(row.get("content") or "").strip(),
                             "similarity": score,
-                            "retrieval_method": "vector",
                         })
                 if vector_chunks:
                     return vector_chunks, "ok"
@@ -2145,7 +2149,11 @@ class MarketDataProvider:
         chunks, status = self._retrieve_rag_chunks_with_status(
             query, match_count=match_count, min_similarity=min_similarity
         )
-        return _RAGChunkList(chunks, status=status)
+        return _RAGChunkList(
+            chunks,
+            status=status,
+            retrieval_method="lexical" if status == "ok_lexical" else "vector",
+        )
 
     def retrieve_rag_chunks_with_status(
         self,
@@ -3554,6 +3562,7 @@ class FreeDataAIAgent(FormattersMixin):
         retrieval_status: Optional[str] = None,
     ) -> Optional[dict]:
         """Returns traceable source excerpts or an explicit retrieval-state response."""
+        chunks_retrieval_method = getattr(chunks, "retrieval_method", "vector")
         valid = [
             c for c in (chunks or [])
             if isinstance(c, dict) and str(c.get("content") or "").strip()
@@ -3607,13 +3616,17 @@ class FreeDataAIAgent(FormattersMixin):
                 "source": publisher,
                 "details": detail,
                 "similarity": chunk.get("similarity"),
-                "retrieval_method": chunk.get("retrieval_method", "vector"),
+                "retrieval_method": chunk.get("retrieval_method", chunks_retrieval_method),
             })
             excerpt = str(chunk.get("content") or "").strip()
             if len(excerpt) > 1100:
                 excerpt = excerpt[:1097].rsplit(" ", 1)[0] + "…"
             excerpts.append(f"**{title}** ({detail})\n> {excerpt}")
-        used_lexical_fallback = any(c.get("retrieval_method") == "lexical" for c in selected)
+        used_lexical_fallback = (
+            retrieval_status == "ok_lexical"
+            or chunks_retrieval_method == "lexical"
+            or any(c.get("retrieval_method") == "lexical" for c in selected)
+        )
         reply = (
             ("⚠️ **Indexation partielle — réponse non exhaustive.** " + partial_notice + "\n\n")
             if partial_notice else ""
