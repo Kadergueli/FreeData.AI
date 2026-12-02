@@ -23,23 +23,70 @@ SECURITY INVOKER
 SET search_path = public, extensions
 AS $$
     WITH query AS (
-        SELECT websearch_to_tsquery('simple', COALESCE(query_text, '')) AS tsq
+        SELECT
+            websearch_to_tsquery('simple', COALESCE(query_text, '')) AS strict_query,
+            to_tsquery(
+                'simple',
+                COALESCE((
+                    SELECT string_agg(token, ' | ')
+                    FROM (
+                        SELECT DISTINCT token
+                        FROM regexp_split_to_table(
+                            lower(COALESCE(query_text, '')),
+                            '[^[:alnum:]]+'
+                        ) AS token
+                        WHERE length(token) >= 3
+                          AND token NOT IN (
+                              'the', 'and', 'for', 'with', 'from', 'that', 'this',
+                              'les', 'des', 'une', 'pour', 'avec', 'sur', 'dans',
+                              'que', 'qui', 'est', 'sont', 'du', 'der', 'par',
+                              'pas', 'aux', 'ses', 'son', 'sa', 'leur', 'leurs'
+                          )
+                    ) AS terms
+                ), '')
+            ) AS relaxed_query
+    ),
+    strict_matches AS MATERIALIZED (
+        SELECT
+            d.titre,
+            d.editeur,
+            c.page,
+            d.url_source,
+            c.content,
+            ts_rank_cd(to_tsvector('simple', c.content), query.strict_query)::double precision AS similarity
+        FROM public.rag_chunks c
+        JOIN public.rag_documents d ON d.id = c.document_id
+        CROSS JOIN query
+        WHERE d.redistribution_ok = true
+          AND numnode(query.strict_query) > 0
+          AND to_tsvector('simple', c.content) @@ query.strict_query
+        ORDER BY similarity DESC, d.titre ASC, c.page ASC, c.chunk_index ASC
+        LIMIT LEAST(GREATEST(COALESCE(match_count, 6), 1), 20)
+    ),
+    relaxed_matches AS MATERIALIZED (
+        SELECT
+            d.titre,
+            d.editeur,
+            c.page,
+            d.url_source,
+            c.content,
+            (
+                ts_rank_cd(to_tsvector('simple', c.content), query.relaxed_query) * 0.5
+            )::double precision AS similarity
+        FROM public.rag_chunks c
+        JOIN public.rag_documents d ON d.id = c.document_id
+        CROSS JOIN query
+        WHERE d.redistribution_ok = true
+          AND numnode(query.relaxed_query) > 0
+          AND to_tsvector('simple', c.content) @@ query.relaxed_query
+          AND NOT EXISTS (SELECT 1 FROM strict_matches)
+        ORDER BY similarity DESC, d.titre ASC, c.page ASC, c.chunk_index ASC
+        LIMIT LEAST(GREATEST(COALESCE(match_count, 6), 1), 20)
     )
-    SELECT
-        d.titre,
-        d.editeur,
-        c.page,
-        d.url_source,
-        c.content,
-        ts_rank_cd(to_tsvector('simple', c.content), query.tsq)::double precision AS similarity
-    FROM public.rag_chunks c
-    JOIN public.rag_documents d ON d.id = c.document_id
-    CROSS JOIN query
-    WHERE d.redistribution_ok = true
-      AND numnode(query.tsq) > 0
-      AND to_tsvector('simple', c.content) @@ query.tsq
-    ORDER BY ts_rank_cd(to_tsvector('simple', c.content), query.tsq) DESC,
-             d.titre ASC, c.page ASC, c.chunk_index ASC
+    SELECT * FROM strict_matches
+    UNION ALL
+    SELECT * FROM relaxed_matches
+    ORDER BY similarity DESC
     LIMIT LEAST(GREATEST(COALESCE(match_count, 6), 1), 20);
 $$;
 
