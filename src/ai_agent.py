@@ -3649,6 +3649,8 @@ class FreeDataAIAgent(FormattersMixin):
         retrieval_status: Optional[str] = None,
     ) -> Optional[dict]:
         """Returns traceable source excerpts or an explicit retrieval-state response."""
+        if retrieval_status is None:
+            retrieval_status = getattr(chunks, "status", None)
         chunks_retrieval_method = getattr(chunks, "retrieval_method", "vector")
         valid = [
             c for c in (chunks or [])
