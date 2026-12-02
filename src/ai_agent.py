@@ -3750,8 +3750,6 @@ class FreeDataAIAgent(FormattersMixin):
         retrieval_status: Optional[str] = None,
     ) -> Optional[dict]:
         """Returns traceable source excerpts or an explicit retrieval-state response."""
-        if retrieval_status is None:
-            retrieval_status = getattr(chunks, "status", None)
         chunks_retrieval_method = getattr(chunks, "retrieval_method", "vector")
         valid = [
             c for c in (chunks or [])
@@ -4364,7 +4362,15 @@ class FreeDataAIAgent(FormattersMixin):
                 and intent != "business_simulator"
             )
         ):
-            evidence_answer = self._rag_evidence_response(q, chunks, entities, client_state, history=history, tier=tier)
+            evidence_answer = self._rag_evidence_response(
+                q,
+                chunks,
+                entities,
+                client_state,
+                history=history,
+                tier=tier,
+                retrieval_status=public_retrieval_status,
+            )
             if evidence_answer:
                 return evidence_answer
 
