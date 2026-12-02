@@ -2654,6 +2654,8 @@ class FreeDataAIAgent(FormattersMixin):
             f"OPEX total affiché : {budget.get('opex_total_xaf', 'non renseigné')} XAF.",
             f"CAPEX saisi : {budget.get('capex_total_xaf', 'non renseigné')} XAF.",
             f"Investissement total affiché : {budget.get('total_investment_xaf', 'non renseigné')} XAF.",
+            f"Seuil de rentabilité OPEX affiché : {budget.get('breakeven_price_opex_xaf_kg', 'non renseigné')} XAF/kg.",
+            f"Rendement au point mort affiché : {budget.get('breakeven_yield_kg_ha', 'non renseigné')} kg/ha.",
             f"Prêt demandé (accord non vérifié) : {budget.get('loan_amount_requested_xaf', 'non renseigné')} XAF.",
             f"Statut du prêt : {budget.get('loan_status', 'non renseigné')} ; taux saisi : {budget.get('interest_rate_pct', 'non renseigné')} %.",
             f"Périmètre historique des prix : {budget.get('history_data_scope', 'non renseigné')} ; provinces sources : {', '.join(map(str, budget.get('history_source_provinces') or [])) or 'non renseignées'}.",
@@ -2666,11 +2668,13 @@ class FreeDataAIAgent(FormattersMixin):
                 if not isinstance(scenario, dict):
                     continue
                 lines.append(
-                    "- {label} : prix bord-champ {price} XAF/kg ; chiffre d'affaires {revenue} XAF ; "
-                    "marge EBITDA {ebitda} XAF ; résultat net après CAPEX {net} XAF ; "
-                    "ROI OPEX {roi} % ; DSCR {dscr}.".format(
+                    "- {label} : prix bord-champ {price} XAF/kg ; périmètre {scope} "
+                    "({provinces}) ; chiffre d'affaires {revenue} XAF ; marge EBITDA {ebitda} XAF ; "
+                    "résultat net après CAPEX {net} XAF ; ROI OPEX {roi} % ; DSCR {dscr}.".format(
                         label=scenario.get("label", "Scénario"),
                         price=scenario.get("farmgate_price_xaf_kg", "N/D"),
+                        scope=scenario.get("data_scope", "non renseigné"),
+                        provinces=", ".join(map(str, scenario.get("source_provinces") or [])) or "non renseignées",
                         revenue=scenario.get("gross_revenue_xaf", "N/D"),
                         ebitda=scenario.get("ebitda_margin_xaf", "N/D"),
                         net=scenario.get("net_profit_after_capex_xaf", "N/D"),
