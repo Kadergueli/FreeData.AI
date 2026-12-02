@@ -33,7 +33,7 @@ AS $$
                         array_remove(
                             regexp_split_to_array(
                                 trim(regexp_replace(lower(query_text), '[^[:alnum:][:space:]]', ' ', 'g')),
-                                '\\s+'
+                                '[[:space:]]+'
                             ),
                             ''
                         ),
