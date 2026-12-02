@@ -2125,25 +2125,28 @@ class MarketDataProvider:
         query: str,
         match_count: int = 6,
         min_similarity: float = 0.68,
+        allow_local_fallback: bool = False,
     ) -> tuple[list[dict], str]:
-        """Try Supabase vector, Supabase lexical, then zero-cost local hybrid retrieval."""
+        """Try Supabase vector/lexical retrieval; use local first-party RAG only when explicitly allowed."""
         if not query or not query.strip():
             return [], "not_requested"
-        if not settings.supabase_url or not settings.supabase_key:
-            logger.warning("Supabase RAG unavailable; trying local public RAG.")
+
+        def local_fallback(fallback_status: str) -> tuple[list[dict], str]:
+            if not allow_local_fallback:
+                return [], fallback_status
             return self._try_local_public_rag_fallback(
-                query, match_count, "retrieval_unavailable"
+                query, match_count, fallback_status
             )
+
+        if not settings.supabase_url or not settings.supabase_key:
+            logger.warning("Supabase RAG unavailable.")
+            return local_fallback("retrieval_unavailable")
         try:
             if not self._rag_has_documents():
-                return self._try_local_public_rag_fallback(
-                    query, match_count, "no_indexed_documents"
-                )
+                return local_fallback("no_indexed_documents")
         except Exception as exc:
-            logger.warning("Public RAG index check failed (%s); trying local RAG.", type(exc).__name__)
-            return self._try_local_public_rag_fallback(
-                query, match_count, "retrieval_unavailable"
-            )
+            logger.warning("Public RAG index check failed (%s).", type(exc).__name__)
+            return local_fallback("retrieval_unavailable")
 
         vector_completed = False
         if settings.embed_api_key:
@@ -2214,9 +2217,7 @@ class MarketDataProvider:
             lexical_chunks = self._retrieve_public_rag_lexical_chunks(query, match_count=match_count)
             if lexical_chunks:
                 return lexical_chunks, "ok_lexical"
-            local_chunks, local_status = self._try_local_public_rag_fallback(
-                query, match_count, "no_relevant_evidence"
-            )
+            local_chunks, local_status = local_fallback("no_relevant_evidence")
             if local_chunks:
                 return local_chunks, local_status
             if vector_completed or not settings.embed_api_key:
@@ -2224,10 +2225,8 @@ class MarketDataProvider:
             return [], "retrieval_unavailable"
         except Exception as exc:
             logger.warning("Public lexical RAG fallback unavailable (%s); trying local RAG.", type(exc).__name__)
-            local_chunks, local_status = self._try_local_public_rag_fallback(
-                query,
-                match_count,
-                "no_relevant_evidence" if vector_completed else "retrieval_unavailable",
+            local_chunks, local_status = local_fallback(
+                "no_relevant_evidence" if vector_completed else "retrieval_unavailable"
             )
             if local_chunks:
                 return local_chunks, local_status
@@ -2238,10 +2237,14 @@ class MarketDataProvider:
         query: str,
         match_count: int = 6,
         min_similarity: float = 0.68,
+        allow_local_fallback: bool = False,
     ) -> list[dict]:
-        """Backward-compatible list API; the returned list also carries a diagnostic status."""
+        """Backward-compatible list API; local manifest fallback is opt-in per query intent."""
         chunks, status = self._retrieve_rag_chunks_with_status(
-            query, match_count=match_count, min_similarity=min_similarity
+            query,
+            match_count=match_count,
+            min_similarity=min_similarity,
+            allow_local_fallback=allow_local_fallback,
         )
         return _RAGChunkList(
             chunks,
@@ -2258,11 +2261,16 @@ class MarketDataProvider:
         query: str,
         match_count: int = 6,
         min_similarity: float = 0.68,
+        allow_local_fallback: bool = False,
     ) -> tuple[list[dict], str]:
-        """Status-aware adapter that preserves tests and callers overriding the legacy list method."""
-        if min_similarity == 0.68:
+        """Status-aware adapter that preserves legacy overrides and explicit local fallback intent."""
+        if min_similarity == 0.68 and not allow_local_fallback:
             # Preserve legacy overrides that accept only (query, match_count).
             chunks = self.retrieve_rag_chunks(query, match_count=match_count)
+        elif allow_local_fallback:
+            chunks = self.retrieve_rag_chunks(
+                query, match_count=match_count, allow_local_fallback=True
+            )
         else:
             chunks = self.retrieve_rag_chunks(
                 query, match_count=match_count, min_similarity=min_similarity
