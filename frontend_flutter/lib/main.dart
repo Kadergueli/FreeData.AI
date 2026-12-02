@@ -1122,6 +1122,7 @@ class _MainShellState extends State<MainShell> {
         AgroProScreen(
           apiService: _apiService,
           onAskAssistant: _openPromptInChat,
+          onAskAssistantWithContext: _openPromptInChatWithContext,
           onRequestPro: _openSubscriptionScreen,
         )
       else
