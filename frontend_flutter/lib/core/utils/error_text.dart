@@ -1,8 +1,9 @@
 import 'dart:async';
+import '../../l10n/app_locale.dart';
 
 import '../../services/api_service.dart';
 
-const String _genericError = 'Une erreur est survenue. Réessayez.';
+String get _genericError => tr('Une erreur est survenue. Réessayez.');
 
 bool _looksLikeNetworkError(String text) {
   return text.contains('ClientException') ||
@@ -33,10 +34,10 @@ bool _looksLikeServerDump(String text) {
 String _apiMessage(ApiHttpException error) {
   final text = error.message.trim();
   if (error.statusCode >= 500) {
-    return 'Le service est momentanément indisponible. Réessayez dans un instant.';
+    return tr('Le service est momentanément indisponible. Réessayez dans un instant.');
   }
   if (error.statusCode == 429) {
-    return 'Trop de demandes en peu de temps. Patientez un instant puis réessayez.';
+    return tr('Trop de demandes en peu de temps. Patientez un instant puis réessayez.');
   }
   if (text.isEmpty || _looksTechnical(text) || _looksLikeServerDump(text)) {
     return _genericError;
@@ -48,14 +49,14 @@ String _apiMessage(ApiHttpException error) {
 String errText(Object error) {
   if (error is ApiHttpException) return _apiMessage(error);
   if (error is TimeoutException) {
-    return 'Le serveur met trop de temps à répondre. Réessayez.';
+    return tr('Le serveur met trop de temps à répondre. Réessayez.');
   }
   if (error is FormatException) {
-    return 'Réponse inattendue du serveur. Réessayez.';
+    return tr('Réponse inattendue du serveur. Réessayez.');
   }
   final text = error.toString().replaceFirst('Exception: ', '').trim();
   if (_looksLikeNetworkError(text)) {
-    return 'Connexion impossible. Vérifiez votre réseau.';
+    return tr('Connexion impossible. Vérifiez votre réseau.');
   }
   if (text.isEmpty || _looksTechnical(text)) return _genericError;
   return text;

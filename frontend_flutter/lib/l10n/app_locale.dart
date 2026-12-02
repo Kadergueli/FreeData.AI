@@ -63,3 +63,7 @@ String tr(String fr, [Map<String, Object?> args = const {}]) {
   args.forEach((k, v) => text = text.replaceAll('{$k}', '${v ?? ''}'));
   return text;
 }
+
+/// Vrai si le titre est le titre par défaut, quelle que soit la langue dans laquelle il a été créé.
+bool isDefaultConversationTitle(String title) =>
+    title == 'Nouvelle conversation' || title == 'New conversation';

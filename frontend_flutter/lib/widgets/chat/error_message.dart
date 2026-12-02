@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/fd_theme.dart';
+import '../../l10n/app_locale.dart';
 
 /// Message d'échec discret : ton neutre, aucune couleur d'alarme, aucun détail technique.
 class ErrorMessage extends StatefulWidget {
@@ -55,7 +56,7 @@ class _ErrorMessageState extends State<ErrorMessage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'La réponse n’a pas pu aboutir',
+                  tr('La réponse n’a pas pu aboutir'),
                   style: const TextStyle(
                     fontWeight: FontWeight.w600,
                     color: FDTheme.ink,
@@ -84,7 +85,7 @@ class _ErrorMessageState extends State<ErrorMessage> {
                         : const Icon(Icons.refresh_rounded,
                             size: 16, color: FDTheme.blue),
                     label: Text(
-                      _retrying ? 'Nouvelle tentative…' : 'Réessayer',
+                      _retrying ? tr('Nouvelle tentative…') : tr('Réessayer'),
                       style: const TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,

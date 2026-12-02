@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
 import '../../core/fd_theme.dart';
+import '../../l10n/app_locale.dart';
 
 class LoadingIndicator extends StatelessWidget {
-  final String label;
+  final String? label;
 
-  const LoadingIndicator({
-    super.key,
-    this.label = 'FreeData.AI analyse les données...',
-  });
+  const LoadingIndicator({super.key, this.label});
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +36,7 @@ class LoadingIndicator extends StatelessWidget {
                 ),
                 const SizedBox(width: 10),
                 Text(
-                  label,
+                  label ?? tr('FreeData.AI analyse les données...'),
                   style: const TextStyle(
                     fontSize: 13,
                     color: FDTheme.subtle,

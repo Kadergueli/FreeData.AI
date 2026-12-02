@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
+import '../../l10n/app_locale.dart';
 
 /// Backward-compatible color alias for screens referencing `FDTheme.*`.
 class FDTheme {
@@ -253,12 +254,9 @@ class FDMetricCard extends StatelessWidget {
 }
 
 class FDLoadingState extends StatelessWidget {
-  final String message;
+  final String? message;
 
-  const FDLoadingState({
-    super.key,
-    this.message = 'Chargement…',
-  });
+  const FDLoadingState({super.key, this.message});
 
   @override
   Widget build(BuildContext context) {
@@ -276,7 +274,7 @@ class FDLoadingState extends StatelessWidget {
             const SizedBox(width: 10),
             Flexible(
               child: Text(
-                message,
+                message ?? tr('Chargement…'),
                 overflow: TextOverflow.ellipsis,
                 maxLines: 1,
                 style: const TextStyle(color: AppColors.muted),
@@ -354,8 +352,8 @@ class FDErrorState extends StatelessWidget {
             children: [
               const Icon(Icons.info_outline_rounded, color: AppColors.subtle),
               const SizedBox(width: 10),
-              const Text(
-                'Une erreur est survenue',
+              Text(
+                tr('Une erreur est survenue'),
                 style: TextStyle(
                     fontWeight: FontWeight.w700, color: AppColors.ink),
               ),
@@ -369,7 +367,7 @@ class FDErrorState extends StatelessWidget {
             TextButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh_rounded),
-              label: const Text('Réessayer'),
+              label: Text(tr('Réessayer')),
             ),
           ],
         ],
@@ -425,7 +423,7 @@ class FDSoftNotice extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 10),
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
-              child: const Text('Réessayer'),
+              child: Text(tr('Réessayer')),
             ),
         ],
       ),
@@ -497,7 +495,7 @@ class FDLogoBadge extends StatelessWidget {
         width: size,
         height: size,
         fit: BoxFit.cover,
-        semanticLabel: 'Logo FreeData.AI',
+        semanticLabel: tr('Logo FreeData.AI'),
         errorBuilder: (_, __, ___) => Container(
           width: size,
           height: size,
