@@ -13,7 +13,9 @@ Map<String, dynamic> _rec(num prudentNet, num centralNet, {num? mape}) => {
       ],
     };
 
-Map<String, dynamic> _farm({num opex = 500000, num low = -50000, num central = 200000}) => {
+Map<String, dynamic> _farm(
+        {num opex = 500000, num low = -50000, num central = 200000}) =>
+    {
       'opex_total_xaf': opex,
       'breakeven_price_opex_xaf_kg': 150,
       'yield_kg_ha': 1000,
@@ -33,7 +35,8 @@ void main() {
   test('campagne : trois niveaux de verdict', () {
     expect(campaignDecision(_rec(10000, 80000))!.level, DecisionLevel.solid);
     expect(campaignDecision(_rec(-40000, 80000))!.level, DecisionLevel.fragile);
-    expect(campaignDecision(_rec(-90000, -5000))!.level, DecisionLevel.negative);
+    expect(
+        campaignDecision(_rec(-90000, -5000))!.level, DecisionLevel.negative);
     expect(campaignDecision(null), isNull);
   });
 
@@ -56,16 +59,19 @@ void main() {
     expect(d.risks.any((r) => r.contains('Engrais')), isTrue);
   });
 
-  testWidgets('carte de décision affiche verdict et vérifications', (tester) async {
+  testWidgets('carte de décision affiche verdict et vérifications',
+      (tester) async {
     await tester.pumpWidget(MaterialApp(
       home: Scaffold(
         body: SingleChildScrollView(
-          child: DecisionSummaryCard(summary: campaignDecision(_rec(-40000, 80000))!),
+          child: DecisionSummaryCard(
+              summary: campaignDecision(_rec(-40000, 80000))!),
         ),
       ),
     ));
     expect(find.byKey(const ValueKey('decision-summary')), findsOneWidget);
-    expect(find.textContaining('seulement si le prix se maintient'), findsOneWidget);
+    expect(find.textContaining('seulement si le prix se maintient'),
+        findsOneWidget);
     expect(find.textContaining('À vérifier'), findsOneWidget);
   });
 }
