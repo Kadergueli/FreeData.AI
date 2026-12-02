@@ -344,10 +344,15 @@ def extract_client_state(
     full_user_norm = _normalize_text(" ".join(user_turns))
 
     user_profile = ctx.project_profile or "general"
-    for profile, pattern in _PROFILE_RULES:
-        if pattern.search(full_user_norm):
-            user_profile = profile
-            break
+    is_explicit_farm_shortcut = (
+        ctx.project_profile == "agricultural_production"
+        and ctx.budget_and_assumptions.get("shortcut_mode") in {"business_plan", "explanation"}
+    )
+    if not is_explicit_farm_shortcut:
+        for profile, pattern in _PROFILE_RULES:
+            if pattern.search(full_user_norm):
+                user_profile = profile
+                break
 
     known_commodity: Optional[str] = ctx.product_activity.get("commodity")
     provs_ordered: list[str] = list(ctx.geography.get("provinces_mentioned") or [])
