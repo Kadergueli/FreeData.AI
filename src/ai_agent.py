@@ -2642,7 +2642,7 @@ class FreeDataAIAgent(FormattersMixin):
         geography = study_context.get("geography") or {}
         budget = study_context.get("budget_and_assumptions") or {}
         province = geography.get("origin_province") or "non renseignée"
-        commodity = activity.get("commodity") or "non renseignée"
+        commodity = activity.get("commodity_label_fr") or activity.get("commodity") or "non renseignée"
         lines = [
             "**Périmètre : exploitation agricole / production à la ferme.**",
             "**Attention :** ne pas utiliser le modèle de négoce achat-stockage-revente pour cette demande.",
