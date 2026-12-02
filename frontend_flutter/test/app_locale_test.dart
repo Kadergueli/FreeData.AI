@@ -37,7 +37,8 @@ void main() {
 
   testWidgets('les écrans communs s’affichent en anglais', (tester) async {
     AppLocale.setForTest('en');
-    await tester.pumpWidget(MaterialApp(home: Scaffold(body: const LoadingIndicator())));
+    await tester.pumpWidget(
+        MaterialApp(home: Scaffold(body: const LoadingIndicator())));
     expect(find.text('FreeData.AI is analyzing the data...'), findsOneWidget);
   });
 }

@@ -34,10 +34,12 @@ bool _looksLikeServerDump(String text) {
 String _apiMessage(ApiHttpException error) {
   final text = error.message.trim();
   if (error.statusCode >= 500) {
-    return tr('Le service est momentanément indisponible. Réessayez dans un instant.');
+    return tr(
+        'Le service est momentanément indisponible. Réessayez dans un instant.');
   }
   if (error.statusCode == 429) {
-    return tr('Trop de demandes en peu de temps. Patientez un instant puis réessayez.');
+    return tr(
+        'Trop de demandes en peu de temps. Patientez un instant puis réessayez.');
   }
   if (text.isEmpty || _looksTechnical(text) || _looksLikeServerDump(text)) {
     return _genericError;

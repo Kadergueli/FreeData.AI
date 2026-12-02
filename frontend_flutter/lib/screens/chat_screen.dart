@@ -74,48 +74,49 @@ class _ChatScreenState extends State<ChatScreen> {
   String _selectedDomain = 'auto';
 
   static List<Map<String, String>> get _domainChoices => [
-    // « auto » (et non null) : un PopupMenuItem de valeur null n'appelle jamais onSelected.
-    {'id': 'auto', 'label': tr('Auto (Tchad)')},
-    {'id': 'markets_and_prices', 'label': tr('Marchés & Prix')},
-    {'id': 'agriculture', 'label': tr('Agriculture')},
-    {'id': 'economy', 'label': tr('Économie')},
-    {'id': 'health', 'label': tr('Santé')},
-    {'id': 'population', 'label': tr('Population')},
-    {'id': 'environment', 'label': tr('Environnement')},
-    {'id': 'infrastructure', 'label': tr('Infrastructures')},
-    {'id': 'transport', 'label': tr('Transport')},
-  ];
+        // « auto » (et non null) : un PopupMenuItem de valeur null n'appelle jamais onSelected.
+        {'id': 'auto', 'label': tr('Auto (Tchad)')},
+        {'id': 'markets_and_prices', 'label': tr('Marchés & Prix')},
+        {'id': 'agriculture', 'label': tr('Agriculture')},
+        {'id': 'economy', 'label': tr('Économie')},
+        {'id': 'health', 'label': tr('Santé')},
+        {'id': 'population', 'label': tr('Population')},
+        {'id': 'environment', 'label': tr('Environnement')},
+        {'id': 'infrastructure', 'label': tr('Infrastructures')},
+        {'id': 'transport', 'label': tr('Transport')},
+      ];
 
   static List<_QuickAction> get _quickActions => [
-    _QuickAction(
-      icon: Icons.show_chart_rounded,
-      label: tr('Prévision Mil · N\'Djamena'),
-      prompt: tr('Quelle est la prévision du prix du mil à N\'Djamena ?'),
-    ),
-    _QuickAction(
-      icon: Icons.shield_outlined,
-      label: tr('Crédit 3M FCFA · Salamat'),
-      prompt:
-          tr('Évalue le risque de financer 3 millions de FCFA de mil au Salamat.'),
-    ),
-    _QuickAction(
-      icon: Icons.warning_amber_rounded,
-      label: tr('Alertes de hausse (>15%)'),
-      prompt: tr('Quelles sont les alertes de hausse de prix actuelles ?'),
-    ),
-    _QuickAction(
-      icon: Icons.swap_horiz_rounded,
-      label: tr('Tendance Sorgho rouge'),
-      prompt: tr('Quelle est la prévision du prix du sorgho rouge au Tchad ?'),
-    ),
-  ];
+        _QuickAction(
+          icon: Icons.show_chart_rounded,
+          label: tr('Prévision Mil · N\'Djamena'),
+          prompt: tr('Quelle est la prévision du prix du mil à N\'Djamena ?'),
+        ),
+        _QuickAction(
+          icon: Icons.shield_outlined,
+          label: tr('Crédit 3M FCFA · Salamat'),
+          prompt: tr(
+              'Évalue le risque de financer 3 millions de FCFA de mil au Salamat.'),
+        ),
+        _QuickAction(
+          icon: Icons.warning_amber_rounded,
+          label: tr('Alertes de hausse (>15%)'),
+          prompt: tr('Quelles sont les alertes de hausse de prix actuelles ?'),
+        ),
+        _QuickAction(
+          icon: Icons.swap_horiz_rounded,
+          label: tr('Tendance Sorgho rouge'),
+          prompt:
+              tr('Quelle est la prévision du prix du sorgho rouge au Tchad ?'),
+        ),
+      ];
 
   static _QuickAction get _proQuickAction => _QuickAction(
-    icon: Icons.calendar_month_rounded,
-    label: tr('Saisonnalité & Stockage · Mil'),
-    prompt:
-        tr('Quel est le meilleur mois pour acheter, stocker et revendre du mil au Salamat ?'),
-  );
+        icon: Icons.calendar_month_rounded,
+        label: tr('Saisonnalité & Stockage · Mil'),
+        prompt: tr(
+            'Quel est le meilleur mois pour acheter, stocker et revendre du mil au Salamat ?'),
+      );
 
   /// Sauvegarde locale tolérante : si le stockage du navigateur est plein ou indisponible, la conversation reste
   /// affichée en mémoire et l'envoi n'est jamais bloqué (sinon le spinner tournerait indéfiniment).
@@ -127,8 +128,8 @@ class _ChatScreenState extends State<ChatScreen> {
       ScaffoldMessenger.maybeOf(context)
         ?..clearSnackBars()
         ..showSnackBar(SnackBar(
-          content: Text(
-              tr('Stockage local plein ou indisponible : cette conversation n’a pas pu être sauvegardée.')),
+          content: Text(tr(
+              'Stockage local plein ou indisponible : cette conversation n’a pas pu être sauvegardée.')),
         ));
     }
   }
@@ -190,21 +191,23 @@ class _ChatScreenState extends State<ChatScreen> {
     } catch (_) {
       if (!mounted) return;
       setState(() {
-        _documentsError =
-            tr('Impossible de charger vos documents. Vérifiez votre connexion puis réessayez.');
+        _documentsError = tr(
+            'Impossible de charger vos documents. Vérifiez votre connexion puis réessayez.');
       });
     }
   }
 
   String _friendlyUploadError(Object e) {
     if (e is TimeoutException) {
-      return tr('Envoi trop long (réseau lent). Réessayez avec une meilleure connexion ou un fichier plus léger.');
+      return tr(
+          'Envoi trop long (réseau lent). Réessayez avec une meilleure connexion ou un fichier plus léger.');
     }
     final msg = errText(e);
     if (msg.contains('SocketException') ||
         msg.contains('ClientException') ||
         msg.contains('Failed to fetch')) {
-      return tr('Connexion perdue pendant l\'envoi. Vérifiez votre réseau puis réessayez.');
+      return tr(
+          'Connexion perdue pendant l\'envoi. Vérifiez votre réseau puis réessayez.');
     }
     return msg;
   }
@@ -222,8 +225,8 @@ class _ChatScreenState extends State<ChatScreen> {
       ScaffoldMessenger.maybeOf(context)
         ?..clearSnackBars()
         ..showSnackBar(SnackBar(
-          content: Text(
-              tr('Connecté. Touchez de nouveau le trombone pour choisir votre fichier.')),
+          content: Text(tr(
+              'Connecté. Touchez de nouveau le trombone pour choisir votre fichier.')),
         ));
       return;
     }
@@ -244,8 +247,8 @@ class _ChatScreenState extends State<ChatScreen> {
       ?..clearSnackBars()
       ..showSnackBar(
         SnackBar(
-          content:
-              Text(tr('Indexation sémantique en cours pour « {v1} »…', {'v1': picked.name})),
+          content: Text(tr('Indexation sémantique en cours pour « {v1} »…',
+              {'v1': picked.name})),
         ),
       );
     try {
@@ -288,10 +291,13 @@ class _ChatScreenState extends State<ChatScreen> {
     final isDuplicate = uploaded['duplicate'] == true;
 
     final msg = isDuplicate
-        ? tr('Document « {v1} » déjà indexé dans cet espace.', {'v1': picked.name})
+        ? tr('Document « {v1} » déjà indexé dans cet espace.',
+            {'v1': picked.name})
         : (isTruncated && warning != null && warning.isNotEmpty)
             ? warning
-            : tr('Document privé « {v1} » indexé ({v2} segments). Posez votre question !', {'v1': picked.name, 'v2': chunksCount});
+            : tr(
+                'Document privé « {v1} » indexé ({v2} segments). Posez votre question !',
+                {'v1': picked.name, 'v2': chunksCount});
 
     ScaffoldMessenger.maybeOf(context)
       ?..clearSnackBars()
@@ -317,8 +323,9 @@ class _ChatScreenState extends State<ChatScreen> {
       );
     if (chunkOffset == 0 && _controller.text.trim().isEmpty) {
       setState(() {
-        _controller.text =
-            tr('Analyse mon document « {v1} » et résume les points clés.', {'v1': picked.name});
+        _controller.text = tr(
+            'Analyse mon document « {v1} » et résume les points clés.',
+            {'v1': picked.name});
       });
     }
   }
@@ -335,7 +342,8 @@ class _ChatScreenState extends State<ChatScreen> {
         ?..clearSnackBars()
         ..showSnackBar(
           SnackBar(
-            content: Text(tr('Document privé « {v1} » supprimé.', {'v1': filename})),
+            content:
+                Text(tr('Document privé « {v1} » supprimé.', {'v1': filename})),
             duration: const Duration(seconds: 2),
           ),
         );
@@ -588,13 +596,16 @@ class _ChatScreenState extends State<ChatScreen> {
   /// Message calme et lisible : jamais de détail technique, d'URL ni de code.
   String _friendlyChatError(Object e) {
     if (e is ApiHttpException && e.statusCode == 429) {
-      return tr('Vous avez envoyé beaucoup de messages en peu de temps. Patientez environ une minute, puis réessayez.');
+      return tr(
+          'Vous avez envoyé beaucoup de messages en peu de temps. Patientez environ une minute, puis réessayez.');
     }
     if (e is ApiHttpException && (e.statusCode == 401 || e.statusCode == 403)) {
-      return tr('Votre session a expiré ou l’accès est refusé. Reconnectez-vous, puis réessayez.');
+      return tr(
+          'Votre session a expiré ou l’accès est refusé. Reconnectez-vous, puis réessayez.');
     }
     if (e is ApiHttpException && e.statusCode >= 500) {
-      return tr('Le service est momentanément indisponible. Réessayez dans un instant.');
+      return tr(
+          'Le service est momentanément indisponible. Réessayez dans un instant.');
     }
     final text = errText(e);
     // Un texte qui contient un code HTTP ou un détail technique n'est jamais montré tel quel.
@@ -938,7 +949,8 @@ class _ChatScreenState extends State<ChatScreen> {
       }
       final bud = ctx['budget_and_assumptions'];
       if (bud is Map && bud['capital_xaf'] is num) {
-        chips.add(tr('{v1} FCFA', {'v1': formatXaf((bud['capital_xaf'] as num).toDouble())}));
+        chips.add(tr('{v1} FCFA',
+            {'v1': formatXaf((bud['capital_xaf'] as num).toDouble())}));
       }
     }
     return Container(
@@ -957,7 +969,8 @@ class _ChatScreenState extends State<ChatScreen> {
             child: Text(
               chips.isEmpty
                   ? tr('Projet actif : {v1}', {'v1': name})
-                  : tr('Projet : {v1} · {v2}', {'v1': name, 'v2': chips.join(' · ')}),
+                  : tr('Projet : {v1} · {v2}',
+                      {'v1': name, 'v2': chips.join(' · ')}),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
@@ -1193,8 +1206,9 @@ class _ChatScreenState extends State<ChatScreen> {
         ScaffoldMessenger.maybeOf(context)
           ?..clearSnackBars()
           ..showSnackBar(SnackBar(
-              content: Text(
-                  tr('Étude PDF enregistrée dans le projet (v{v1}) et téléchargée.', {'v1': vNum}))));
+              content: Text(tr(
+                  'Étude PDF enregistrée dans le projet (v{v1}) et téléchargée.',
+                  {'v1': vNum}))));
       } else {
         final bytes = await widget.apiService.downloadMarketStudyPdf(
           commodity: comm,
@@ -1405,7 +1419,8 @@ class _ChatScreenState extends State<ChatScreen> {
                   children: [
                     // Bouton Joindre un document privé (PDF / CSV / TXT / MD / JSON)
                     Tooltip(
-                      message: tr('Joindre un document privé (PDF, CSV, TXT, MD)'),
+                      message:
+                          tr('Joindre un document privé (PDF, CSV, TXT, MD)'),
                       child: InkWell(
                         borderRadius: BorderRadius.circular(99),
                         onTap: _uploadingDoc ? null : _handleAttachDocument,
