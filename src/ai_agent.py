@@ -2630,6 +2630,73 @@ class FreeDataAIAgent(FormattersMixin):
             out["commodities"] = [data["commodity"]]
         return out
 
+    @staticmethod
+    def _format_farm_account_shortcut_context(study_context: dict, mode: str) -> str:
+        """Formats only the values already produced by the farm operating-account simulator."""
+        activity = study_context.get("product_activity") or {}
+        geography = study_context.get("geography") or {}
+        budget = study_context.get("budget_and_assumptions") or {}
+        province = geography.get("origin_province") or "non renseignée"
+        commodity = activity.get("commodity") or "non renseignée"
+        lines = [
+            "**Périmètre : exploitation agricole / production à la ferme.**",
+            "**Attention :** ne pas utiliser le modèle de négoce achat-stockage-revente pour cette demande.",
+            f"Province : {province}.",
+            f"Culture : {commodity}.",
+            f"Superficie : {activity.get('area_hectares', 'non renseignée')} ha.",
+            f"Rendement affiché : {activity.get('yield_kg_ha', 'non renseigné')} kg/ha ; source : {activity.get('yield_source', 'non renseignée')}.",
+            f"Production estimée affichée : {activity.get('production_kg', 'non renseignée')} kg.",
+            f"OPEX total affiché : {budget.get('opex_total_xaf', 'non renseigné')} XAF.",
+            f"CAPEX saisi : {budget.get('capex_total_xaf', 'non renseigné')} XAF.",
+            f"Investissement total affiché : {budget.get('total_investment_xaf', 'non renseigné')} XAF.",
+            f"Prêt demandé (accord non vérifié) : {budget.get('loan_amount_requested_xaf', 'non renseigné')} XAF.",
+            f"Statut du prêt : {budget.get('loan_status', 'non renseigné')} ; taux saisi : {budget.get('interest_rate_pct', 'non renseigné')} %.",
+            f"Périmètre historique des prix : {budget.get('history_data_scope', 'non renseigné')} ; provinces sources : {', '.join(map(str, budget.get('history_source_provinces') or [])) or 'non renseignées'}.",
+            f"Périmètre prévisionnel ML : {budget.get('forecast_data_scope', 'non renseigné')} ; provinces sources : {', '.join(map(str, budget.get('forecast_source_provinces') or [])) or 'non renseignées'}.",
+        ]
+        scenarios = budget.get("farm_account_scenarios") or []
+        if scenarios:
+            lines.append("Scénarios calculés par le simulateur (valeurs à conserver sans recalcul) :")
+            for scenario in scenarios:
+                if not isinstance(scenario, dict):
+                    continue
+                lines.append(
+                    "- {label} : prix bord-champ {price} XAF/kg ; chiffre d'affaires {revenue} XAF ; "
+                    "marge EBITDA {ebitda} XAF ; résultat net après CAPEX {net} XAF ; "
+                    "ROI OPEX {roi} % ; DSCR {dscr}.".format(
+                        label=scenario.get("label", "Scénario"),
+                        price=scenario.get("farmgate_price_xaf_kg", "N/D"),
+                        revenue=scenario.get("gross_revenue_xaf", "N/D"),
+                        ebitda=scenario.get("ebitda_margin_xaf", "N/D"),
+                        net=scenario.get("net_profit_after_capex_xaf", "N/D"),
+                        roi=scenario.get("roi_on_opex_pct", "N/D"),
+                        dscr=scenario.get("dscr", "N/D"),
+                    )
+                )
+        breakdown = budget.get("opex_breakdown") or []
+        if breakdown:
+            lines.append("Détail OPEX fourni par le simulateur : " + "; ".join(str(item) for item in breakdown))
+        notes = budget.get("investor_readiness_notes") or []
+        if notes:
+            lines.append("Notes de préparation au financement : " + "; ".join(map(str, notes)))
+        missing = study_context.get("missing_information") or []
+        if missing:
+            lines.append("Informations encore manquantes : " + ", ".join(map(str, missing)) + ".")
+        lines.extend([
+            "Les valeurs ci-dessus sont les données d'entrée et résultats du simulateur ; elles ne sont pas des preuves indépendantes.",
+            "Les fonds propres disponibles ne sont pas renseignés. Un CAPEX saisi et un prêt demandé ne constituent pas des fonds propres ni un prêt accordé.",
+            "Le DSCR n'est pas calculable sans durée, fréquence et échéancier de remboursement confirmés.",
+        ])
+        if mode == "business_plan":
+            lines.extend([
+                "**Limite de livraison :** le moteur financier actuellement documenté couvre principalement le négoce, pas un budget cultural complet.",
+                "Cette réponse est un cadrage de préfaisabilité et une liste de pièces à réunir, pas un business plan agricole complet ni une décision de crédit.",
+                "Ne pas inventer l'itinéraire technique, les intrants, les devis, les rendements validés, les contrats d'achat, les coûts de main-d'œuvre ou les échéances du prêt.",
+            ])
+        else:
+            lines.append("Explique les indicateurs et leurs limites sans modifier ni recalculer les chiffres affichés.")
+        return "\\n".join(lines)
+
     def _run_deterministic_tools(
         self, user_query: str, entities: Optional[dict] = None
     ) -> tuple[str, str, dict]:
@@ -2638,8 +2705,19 @@ class FreeDataAIAgent(FormattersMixin):
         prov = entities["province"]
         comm = entities["commodity"]
         focus_city = entities.get("focus_city")
-
-        if intent == "credit_passport":
+        structured_context = entities.get("structured_study_context") or {}
+        shortcut_mode = (
+            (structured_context.get("budget_and_assumptions") or {}).get("shortcut_mode")
+        )
+        if (
+            entities.get("study_project_profile") == "agricultural_production"
+            and shortcut_mode in {"business_plan", "explanation"}
+        ):
+            raw_data = {"shortcut_mode": shortcut_mode, "study_context": structured_context}
+            facts = self._format_farm_account_shortcut_context(structured_context, shortcut_mode)
+            intent = "farm_production_plan_scope" if shortcut_mode == "business_plan" else "farm_account_explanation"
+            entities["intent"] = intent
+        elif intent == "credit_passport":
             raw_data = self.provider.get_credit_passport(prov, comm or "Millet", entities["loan_amount"])
             facts = self._format_credit_passport(
                 raw_data, prov, comm or "Millet", entities["loan_amount"],
@@ -3825,6 +3903,9 @@ class FreeDataAIAgent(FormattersMixin):
 
         client_state = extract_client_state(history, q, provider=self.provider, previous_context=study_context)
         entities = self._apply_client_state_to_entities(entities, client_state)
+        structured_study_context = client_state.get("study_context") or {}
+        entities["study_project_profile"] = structured_study_context.get("project_profile")
+        entities["structured_study_context"] = structured_study_context
         hist_user_norm = _normalize_text(" ".join(
             str(m.get("content") or "") for m in (history or []) if isinstance(m, dict) and m.get("role", "user") == "user"
         ))
@@ -4108,7 +4189,7 @@ class FreeDataAIAgent(FormattersMixin):
         if partial_notice:
             free_reply = "⚠️ **Attention : les documents privés ne sont indexés que partiellement.** " + partial_notice + "\n\n" + free_reply
 
-        if tier == "premium" and settings.llm_api_key:
+        if tier == "premium" and settings.llm_api_key and intent != "farm_production_plan_scope":
             causal = self._build_causal_context(entities)
             enriched_facts = f"{structured_facts}\n\n{causal}".strip() if causal else structured_facts
             bp_blueprint = (meta.get("provider_data") or {}).get("business_plan_blueprint")
