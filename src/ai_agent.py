@@ -4116,10 +4116,10 @@ class FreeDataAIAgent(FormattersMixin):
             )
             if evidence_answer:
                 if tier == "premium" and settings.llm_api_key and evidence:
-                    rag_facts = "\\n\\n".join(
+                    rag_facts = "\n\n".join(
                         (
                             f"[SOURCE: {chunk.get('editeur') or 'Source'} | "
-                            f"{chunk.get('titre') or 'Document'} | page {chunk.get('page') or '?'}]\\n"
+                            f"{chunk.get('titre') or 'Document'} | page {chunk.get('page') or '?'}]\n"
                             f"{chunk.get('content') or ''}"
                         )
                         for chunk in evidence
