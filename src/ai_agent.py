@@ -3460,14 +3460,42 @@ class FreeDataAIAgent(FormattersMixin):
         client_state: Optional[dict] = None,
         history: Optional[list[dict]] = None,
         tier: Literal["free", "premium"] = "free",
+        retrieval_status: Optional[str] = None,
     ) -> Optional[dict]:
-        """Returns traceable source excerpts instead of a generic answer when RAG has evidence."""
+        """Returns traceable source excerpts or an explicit retrieval-state response."""
         valid = [
             c for c in (chunks or [])
             if isinstance(c, dict) and str(c.get("content") or "").strip()
         ]
         if not valid:
-            return None
+            status_messages = {
+                "retrieval_unavailable": (
+                    "La recherche documentaire est momentanément indisponible. "
+                    "Je ne peux pas confirmer si le corpus contient une réponse. Réessayez dans un instant."
+                ),
+                "no_indexed_documents": (
+                    "Aucun document public n'est actuellement indexé dans le corpus documentaire. "
+                    "Je ne peux donc pas fournir de réponse sourcée."
+                ),
+                "no_relevant_evidence": (
+                    "Je n'ai retrouvé aucun passage suffisamment pertinent dans les documents indexés "
+                    "pour répondre de manière fiable à cette question."
+                ),
+            }
+            message = status_messages.get(retrieval_status or "")
+            if not message:
+                return None
+            return {
+                "reply": message,
+                "intent": (
+                    "rag_unavailable" if retrieval_status == "retrieval_unavailable"
+                    else "document_not_found"
+                ),
+                "entities": entities or {},
+                "sources": [],
+                "chart": None,
+                "retrieval_status": retrieval_status,
+            }
         valid.sort(key=lambda c: float(c.get("similarity") or 0.0), reverse=True)
         selected = valid[:4]
         partial_docs, partial_notice = self._partial_private_document_notice(valid)
@@ -3698,9 +3726,15 @@ class FreeDataAIAgent(FormattersMixin):
         # même si le lexique "marge" a déclenché le simulateur métier. Une demande d'estimation
         # ou de business plan explicite reste prioritaire et passe par les calculs déterministes.
         if self._is_rag_knowledge_query(q_norm) and not self._is_financial_action_query(q_norm):
-            evidence = private_chunks or self.provider.retrieve_rag_chunks(contextual_rag_query, match_count=6)
+            if private_chunks:
+                evidence, retrieval_status = private_chunks, "ok"
+            else:
+                evidence, retrieval_status = self.provider.retrieve_rag_chunks_with_status(
+                    contextual_rag_query, match_count=6
+                )
             evidence_answer = self._rag_evidence_response(
-                q, evidence, entities, client_state, history=history, tier=tier
+                q, evidence, entities, client_state, history=history, tier=tier,
+                retrieval_status=retrieval_status,
             )
             if evidence_answer:
                 evidence_answer["client_state"] = client_state
