@@ -4014,6 +4014,9 @@ class FreeDataAIAgent(FormattersMixin):
                     "intent": "clarification", "entities": entities, "sources": [], "chart": None}
 
         contextual_rag_query = self._contextual_rag_query(q, history)
+        is_private_document_request = (
+            classify_user_turn(q, has_history=bool(history)) == "file_analysis"
+        )
         # Detect an unknown product against the current turn before inheriting older products.
         unknown_candidate = (
             self._detect_unknown_product(q_norm, entities)
@@ -4028,9 +4031,6 @@ class FreeDataAIAgent(FormattersMixin):
         )
         entities = self._apply_client_state_to_entities(entities, client_state)
         structured_study_context = client_state.get("study_context") or {}
-        is_private_document_request = (
-            classify_user_turn(q, has_history=bool(history)) == "file_analysis"
-        )
         entities["study_project_profile"] = structured_study_context.get("project_profile")
         entities["structured_study_context"] = structured_study_context
         hist_user_norm = _normalize_text(" ".join(
