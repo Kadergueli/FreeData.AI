@@ -3926,7 +3926,11 @@ class FreeDataAIAgent(FormattersMixin):
             return {"reply": ask, "intent": "clarification", "entities": entities, "sources": [], "chart": None}
 
         # Un produit absent des séries de prix peut néanmoins être documenté dans le corpus RAG.
-        unknown = self._detect_unknown_product(q_norm, entities) if not private_chunks else None
+        unknown = (
+            self._detect_unknown_product(q_norm, entities)
+            if not private_chunks and not is_farm_account_shortcut
+            else None
+        )
         if unknown:
             evidence = self.provider.retrieve_rag_chunks(contextual_rag_query, match_count=6)
             evidence_answer = self._rag_evidence_response(q, evidence, {**entities, "unknown_product": unknown}, history=history, tier=tier)
@@ -3937,7 +3941,11 @@ class FreeDataAIAgent(FormattersMixin):
         # Une demande d'explication pure doit être traitée comme une question documentaire,
         # même si le lexique "marge" a déclenché le simulateur métier. Une demande d'estimation
         # ou de business plan explicite reste prioritaire et passe par les calculs déterministes.
-        if self._is_rag_knowledge_query(q_norm) and not self._is_financial_action_query(q_norm):
+        if (
+            not is_farm_account_shortcut
+            and self._is_rag_knowledge_query(q_norm)
+            and not self._is_financial_action_query(q_norm)
+        ):
             if private_chunks:
                 evidence, retrieval_status = private_chunks, "ok"
             else:
