@@ -2695,7 +2695,7 @@ class FreeDataAIAgent(FormattersMixin):
             ])
         else:
             lines.append("Explique les indicateurs et leurs limites sans modifier ni recalculer les chiffres affichés.")
-        return "\\n".join(lines)
+        return "\n".join(lines)
 
     def _run_deterministic_tools(
         self, user_query: str, entities: Optional[dict] = None
