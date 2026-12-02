@@ -271,6 +271,65 @@ class AuthStore:
             updated = conn.execute("SELECT * FROM user_accounts WHERE user_id = ?", (clean,)).fetchone()
         return self._public_user(updated)
 
+    # --- Réinitialisation du mot de passe (jeton signé, usage unique, sans table) -----------
+    PASSWORD_RESET_TTL_SECONDS = 30 * 60
+
+    @staticmethod
+    def _reset_signature(secret: str, payload: str) -> str:
+        return hmac.new(
+            f"password-reset:{secret}".encode("utf-8"), payload.encode("utf-8"), hashlib.sha256
+        ).hexdigest()
+
+    @staticmethod
+    def _password_fingerprint(row: Any) -> str:
+        # Empreinte du mot de passe courant : le jeton devient invalide dès que le mot de passe change.
+        return hashlib.sha256(f"{row['password_salt']}:{row['password_hash']}".encode("utf-8")).hexdigest()[:24]
+
+    def create_password_reset_token(self, email: str, *, secret: str) -> Optional[tuple[str, str]]:
+        """Retourne (jeton, e-mail normalisé) si un compte actif existe, sinon None (sans erreur)."""
+        try:
+            clean = _normalize_email(email)
+        except ValueError:
+            return None
+        with self._connect() as conn:
+            row = conn.execute("SELECT * FROM user_accounts WHERE email = ?", (clean,)).fetchone()
+        if not row or str(row["status"]) != "active":
+            return None
+        expires = int(time.time()) + self.PASSWORD_RESET_TTL_SECONDS
+        payload = f"{row['user_id']}.{expires}.{self._password_fingerprint(row)}"
+        return f"{payload}.{self._reset_signature(secret, payload)}", clean
+
+    def reset_password(self, token: str, new_password: str, *, secret: str) -> dict[str, Any]:
+        if not isinstance(new_password, str) or len(new_password) < 8 or len(new_password) > 128:
+            raise ValueError("Le nouveau mot de passe doit contenir entre 8 et 128 caractères.")
+        invalid = PermissionError("Ce lien de réinitialisation est invalide ou a expiré. Demandez-en un nouveau.")
+        parts = (token or "").strip().split(".")
+        if len(parts) != 4:
+            raise invalid
+        user_id, expires_raw, fingerprint, signature = parts
+        payload = f"{user_id}.{expires_raw}.{fingerprint}"
+        if not hmac.compare_digest(signature, self._reset_signature(secret, payload)):
+            raise invalid
+        try:
+            expires = int(expires_raw)
+        except ValueError as exc:
+            raise invalid from exc
+        if expires < int(time.time()):
+            raise invalid
+        with self._connect() as conn:
+            row = conn.execute("SELECT * FROM user_accounts WHERE user_id = ?", (user_id,)).fetchone()
+            if not row or str(row["status"]) != "active":
+                raise invalid
+            if not hmac.compare_digest(fingerprint, self._password_fingerprint(row)):
+                raise invalid  # déjà utilisé ou mot de passe modifié entre-temps
+            new_salt = secrets.token_hex(16)
+            conn.execute(
+                "UPDATE user_accounts SET password_hash = ?, password_salt = ?, tokens_valid_after = ? WHERE user_id = ?",
+                (_hash_password(new_password, new_salt), new_salt, int(time.time()), user_id),
+            )
+            updated = conn.execute("SELECT * FROM user_accounts WHERE user_id = ?", (user_id,)).fetchone()
+        return self._public_user(updated)
+
     def prepare_account_deletion(self, user_id: str, *, password: str) -> bool:
         """Verify the password and invalidate every existing session before data purging."""
         clean = (user_id or "").strip().removeprefix("user:")

@@ -19,6 +19,7 @@ import 'screens/settings_screen.dart';
 import 'screens/subscription_screen.dart';
 import 'screens/support_screen.dart';
 import 'widgets/auth_dialog.dart';
+import 'widgets/password_reset_dialogs.dart';
 
 void main() => runApp(const FreeDataAIApp());
 
@@ -105,6 +106,29 @@ class _MainShellState extends State<MainShell> {
     };
     _loadPremiumKey();
     _reloadConversations();
+    _openResetPasswordFromLink();
+  }
+
+  /// Lien reçu par e-mail : `?reset_token=…` ouvre directement le choix d'un nouveau mot de passe.
+  void _openResetPasswordFromLink() {
+    final uri = widget.initialUri ?? Uri.base;
+    final token = uri.queryParameters['reset_token']?.trim() ?? '';
+    if (token.isEmpty) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final done = await showDialog<bool>(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) =>
+            ResetPasswordDialog(apiService: _apiService, token: token),
+      );
+      if (done == true && mounted) {
+        _showSnackBar(const SnackBar(
+            content:
+                Text('Mot de passe mis à jour. Vous pouvez vous connecter.')));
+        await _openAuthDialog();
+      }
+    });
   }
 
   Future<void> _syncCloudConversations() async {
