@@ -56,15 +56,19 @@ DecisionSummary? campaignDecision(Map<String, dynamic>? rec) {
       prudentNet == null) {
     return null;
   }
-  final margin = centralPx > 0 ? (centralPx - breakeven) / centralPx * 100 : 0.0;
+  final margin =
+      centralPx > 0 ? (centralPx - breakeven) / centralPx * 100 : 0.0;
   final facts = <MapEntry<String, String>>[
-    MapEntry('Prix de vente minimal pour ne pas perdre', '${breakeven.round()} F/kg'),
+    MapEntry('Prix de vente minimal pour ne pas perdre',
+        '${breakeven.round()} F/kg'),
     MapEntry('Marge de sécurité (scénario central)',
         '${margin.toStringAsFixed(0)} % de baisse de prix possible'),
-    if (invested != null)
-      MapEntry('Capital engagé', fmtDecisionXaf(invested)),
-    MapEntry('Si le marché reste au plancher historique',
-        prudentNet >= 0 ? 'gain ${fmtDecisionXaf(prudentNet)}' : 'perte ${fmtDecisionXaf(prudentNet.abs())}'),
+    if (invested != null) MapEntry('Capital engagé', fmtDecisionXaf(invested)),
+    MapEntry(
+        'Si le marché reste au plancher historique',
+        prudentNet >= 0
+            ? 'gain ${fmtDecisionXaf(prudentNet)}'
+            : 'perte ${fmtDecisionXaf(prudentNet.abs())}'),
   ];
   final risks = <String>[];
   if (mape != null && centralNet > 0 && margin < mape) {
@@ -130,8 +134,8 @@ DecisionSummary? farmDecision(Map<String, dynamic>? res) {
   }
   final scs = (res['scenarios'] as List? ?? const []).whereType<Map>().toList();
   if (scs.isEmpty) return null;
-  final sorted = [...scs]..sort((a, b) =>
-      (_n(a['farmgate_price_xaf_kg']) ?? 0).compareTo(_n(b['farmgate_price_xaf_kg']) ?? 0));
+  final sorted = [...scs]..sort((a, b) => (_n(a['farmgate_price_xaf_kg']) ?? 0)
+      .compareTo(_n(b['farmgate_price_xaf_kg']) ?? 0));
   final low = sorted.first;
   final central = scs.length > 1 ? scs[1] : sorted.first;
   final lowNet = _n(low['net_profit_after_capex_xaf']);
@@ -145,30 +149,43 @@ DecisionSummary? farmDecision(Map<String, dynamic>? res) {
   final facts = <MapEntry<String, String>>[];
   if (be != null && centralPx != null && centralPx > 0) {
     final m = (centralPx - be) / centralPx * 100;
-    facts.add(MapEntry('Prix minimal pour couvrir les charges', '${be.round()} F/kg'));
-    facts.add(MapEntry('Baisse de prix supportable', '${m.toStringAsFixed(0)} %'));
+    facts.add(MapEntry(
+        'Prix minimal pour couvrir les charges', '${be.round()} F/kg'));
+    facts.add(
+        MapEntry('Baisse de prix supportable', '${m.toStringAsFixed(0)} %'));
   }
   if (yieldKg != null && beYield != null && yieldKg > 0) {
     final y = (yieldKg - beYield) / yieldKg * 100;
-    facts.add(MapEntry('Baisse de rendement supportable', '${y.toStringAsFixed(0)} %'));
+    facts.add(MapEntry(
+        'Baisse de rendement supportable', '${y.toStringAsFixed(0)} %'));
   }
   final dscr = _n(central['dscr']);
-  if (dscr != null) facts.add(MapEntry('Capacité de remboursement (DSCR)', dscr.toStringAsFixed(2)));
+  if (dscr != null)
+    facts.add(
+        MapEntry('Capacité de remboursement (DSCR)', dscr.toStringAsFixed(2)));
 
   final risks = <String>[];
   if (dscr != null && dscr < 1.2) {
-    risks.add('Le revenu couvre mal les échéances de prêt (DSCR sous 1,2) : les banques le jugent risqué.');
+    risks.add(
+        'Le revenu couvre mal les échéances de prêt (DSCR sous 1,2) : les banques le jugent risqué.');
   }
-  if (yieldKg != null && beYield != null && yieldKg > 0 && (yieldKg - beYield) / yieldKg < 0.15) {
-    risks.add('Une mauvaise saison (pluies, ravageurs) fait basculer le résultat : le rendement est proche du seuil de perte.');
+  if (yieldKg != null &&
+      beYield != null &&
+      yieldKg > 0 &&
+      (yieldKg - beYield) / yieldKg < 0.15) {
+    risks.add(
+        'Une mauvaise saison (pluies, ravageurs) fait basculer le résultat : le rendement est proche du seuil de perte.');
   }
-  final breakdown = (res['opex_breakdown'] as List? ?? const []).whereType<Map>().toList();
+  final breakdown =
+      (res['opex_breakdown'] as List? ?? const []).whereType<Map>().toList();
   if (breakdown.isNotEmpty) {
-    breakdown.sort((a, b) => (_n(b['total_xaf']) ?? 0).compareTo(_n(a['total_xaf']) ?? 0));
+    breakdown.sort(
+        (a, b) => (_n(b['total_xaf']) ?? 0).compareTo(_n(a['total_xaf']) ?? 0));
     final top = breakdown.first;
     final share = (_n(top['total_xaf']) ?? 0) / opex * 100;
     if (share >= 40) {
-      risks.add('${top['category']} représente ${share.toStringAsFixed(0)} % des charges : c’est le poste à négocier ou à surveiller en premier.');
+      risks.add(
+          '${top['category']} représente ${share.toStringAsFixed(0)} % des charges : c’est le poste à négocier ou à surveiller en premier.');
     }
   }
   const checks = [
@@ -182,22 +199,30 @@ DecisionSummary? farmDecision(Map<String, dynamic>? res) {
       title: 'Perte probable avec ces hypothèses',
       headline:
           'Le scénario central donne ${fmtDecisionXaf(centralNet)}. Revoyez les coûts, la surface ou la culture avant d’investir.',
-      facts: facts, risks: risks, checks: checks,
+      facts: facts,
+      risks: risks,
+      checks: checks,
     );
   }
   if (lowNet >= 0) {
     return DecisionSummary(
       level: DecisionLevel.solid,
       title: 'Résiste aux trois scénarios de prix',
-      headline: 'Résultat central ${fmtDecisionXaf(centralNet)} ; toujours positif au prix bas (${fmtDecisionXaf(lowNet)}).',
-      facts: facts, risks: risks, checks: checks,
+      headline:
+          'Résultat central ${fmtDecisionXaf(centralNet)} ; toujours positif au prix bas (${fmtDecisionXaf(lowNet)}).',
+      facts: facts,
+      risks: risks,
+      checks: checks,
     );
   }
   return DecisionSummary(
     level: DecisionLevel.fragile,
     title: 'Rentable, mais fragile si le prix baisse',
-    headline: 'Résultat central ${fmtDecisionXaf(centralNet)} ; perte de ${fmtDecisionXaf(lowNet.abs())} au scénario bas. Sécurisez la vente (contrat, stockage) avant de dépenser.',
-    facts: facts, risks: risks, checks: checks,
+    headline:
+        'Résultat central ${fmtDecisionXaf(centralNet)} ; perte de ${fmtDecisionXaf(lowNet.abs())} au scénario bas. Sécurisez la vente (contrat, stockage) avant de dépenser.',
+    facts: facts,
+    risks: risks,
+    checks: checks,
   );
 }
 
@@ -207,23 +232,52 @@ class DecisionSummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (Color bg, Color border, Color fg, IconData icon) = switch (summary.level) {
-      DecisionLevel.solid => (AppColors.greenSoft, AppColors.greenBorder, AppColors.greenDark, Icons.verified_outlined),
-      DecisionLevel.fragile => (AppColors.warning.withValues(alpha: 0.10), AppColors.warning.withValues(alpha: 0.4), AppColors.warningDark, Icons.balance_outlined),
-      DecisionLevel.negative => (AppColors.dangerSoft, AppColors.dangerBorder, AppColors.dangerDark, Icons.trending_down),
-      DecisionLevel.incomplete => (AppColors.blueSoft, AppColors.line, AppColors.blueDark, Icons.edit_note_outlined),
+    final (Color bg, Color border, Color fg, IconData icon) =
+        switch (summary.level) {
+      DecisionLevel.solid => (
+          AppColors.greenSoft,
+          AppColors.greenBorder,
+          AppColors.greenDark,
+          Icons.verified_outlined
+        ),
+      DecisionLevel.fragile => (
+          AppColors.warning.withValues(alpha: 0.10),
+          AppColors.warning.withValues(alpha: 0.4),
+          AppColors.warningDark,
+          Icons.balance_outlined
+        ),
+      DecisionLevel.negative => (
+          AppColors.dangerSoft,
+          AppColors.dangerBorder,
+          AppColors.dangerDark,
+          Icons.trending_down
+        ),
+      DecisionLevel.incomplete => (
+          AppColors.blueSoft,
+          AppColors.line,
+          AppColors.blueDark,
+          Icons.edit_note_outlined
+        ),
     };
-    Widget section(String t, List<String> items, {String bullet = '•'}) => items.isEmpty
+    Widget section(String t, List<String> items, {String bullet = '•'}) => items
+            .isEmpty
         ? const SizedBox.shrink()
         : Padding(
             padding: const EdgeInsets.only(top: 10),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(t, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.ink)),
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(t,
+                  style: const TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.ink)),
               const SizedBox(height: 3),
               for (final i in items)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 2),
-                  child: Text('$bullet $i', style: const TextStyle(fontSize: 12, color: AppColors.body)),
+                  child: Text('$bullet $i',
+                      style:
+                          const TextStyle(fontSize: 12, color: AppColors.body)),
                 ),
             ]),
           );
@@ -231,31 +285,51 @@ class DecisionSummaryCard extends StatelessWidget {
       key: const ValueKey('decision-summary'),
       width: double.infinity,
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: bg, border: Border.all(color: border), borderRadius: BorderRadius.circular(12)),
+      decoration: BoxDecoration(
+          color: bg,
+          border: Border.all(color: border),
+          borderRadius: BorderRadius.circular(12)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Icon(icon, color: fg, size: 20),
           const SizedBox(width: 8),
-          Expanded(child: Text(summary.title, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: fg))),
+          Expanded(
+              child: Text(summary.title,
+                  style: TextStyle(
+                      fontSize: 15, fontWeight: FontWeight.w800, color: fg))),
         ]),
         const SizedBox(height: 6),
-        Text(summary.headline, style: const TextStyle(fontSize: 13, color: AppColors.inkSoft)),
+        Text(summary.headline,
+            style: const TextStyle(fontSize: 13, color: AppColors.inkSoft)),
         if (summary.facts.isNotEmpty) ...[
           const SizedBox(height: 10),
           for (final f in summary.facts)
             Padding(
               padding: const EdgeInsets.only(bottom: 3),
-              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Expanded(child: Text(f.key, style: const TextStyle(fontSize: 12, color: AppColors.muted))),
+              child:
+                  Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Expanded(
+                    child: Text(f.key,
+                        style: const TextStyle(
+                            fontSize: 12, color: AppColors.muted))),
                 const SizedBox(width: 8),
-                Flexible(child: Text(f.value, textAlign: TextAlign.right, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.ink))),
+                Flexible(
+                    child: Text(f.value,
+                        textAlign: TextAlign.right,
+                        style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.ink))),
               ]),
             ),
         ],
-        section('Ce qui peut faire basculer la décision', summary.risks, bullet: '⚠'),
-        section('À vérifier avant de vous engager', summary.checks, bullet: '☐'),
+        section('Ce qui peut faire basculer la décision', summary.risks,
+            bullet: '⚠'),
+        section('À vérifier avant de vous engager', summary.checks,
+            bullet: '☐'),
         const SizedBox(height: 8),
-        const Text('Aide à la réflexion basée sur vos hypothèses et les prix observés — pas une garantie de gain.',
+        const Text(
+            'Aide à la réflexion basée sur vos hypothèses et les prix observés — pas une garantie de gain.',
             style: TextStyle(fontSize: 11, color: AppColors.subtle)),
       ]),
     );
