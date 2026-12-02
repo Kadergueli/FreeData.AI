@@ -151,7 +151,15 @@ class HybridRAGEngine:
         suffix = path.suffix.lower()
         src = source or path.name
         if suffix in (".md", ".txt"):
-            return self.add_text_document(path.stem, path.read_text(encoding="utf-8"), title=path.stem, source=src, doc_type="markdown", metadata=metadata)
+            title = str((metadata or {}).get("titre") or path.stem)
+            return self.add_text_document(
+                path.stem,
+                path.read_text(encoding="utf-8"),
+                title=title,
+                source=src,
+                doc_type="markdown",
+                metadata=metadata,
+            )
         if suffix == ".json":
             raw = json.loads(path.read_text(encoding="utf-8"))
             txt = json.dumps(raw, ensure_ascii=False)
@@ -265,3 +273,90 @@ class HybridRAGEngine:
             "mrr": round(rr_sum / n, 3),
         }
 
+
+
+def ingest_public_manifest(
+    engine: HybridRAGEngine,
+    docs_dir: Path,
+    manifest_path: Path,
+) -> dict[str, Any]:
+    """Ingest only enabled, explicitly redistributable first-party/public Markdown or text files."""
+    docs_root = docs_dir.resolve()
+    if not manifest_path.is_file():
+        return {"documents_ingested": 0, "chunks_ingested": 0, "skipped": [], "errors": []}
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        return {
+            "documents_ingested": 0,
+            "chunks_ingested": 0,
+            "skipped": [],
+            "errors": [f"manifest_unreadable:{type(exc).__name__}"],
+        }
+    if not isinstance(manifest, list):
+        return {
+            "documents_ingested": 0,
+            "chunks_ingested": 0,
+            "skipped": [],
+            "errors": ["manifest_must_be_a_list"],
+        }
+
+    documents_ingested = 0
+    chunks_ingested = 0
+    skipped: list[dict[str, str]] = []
+    errors: list[str] = []
+    for entry in manifest:
+        if not isinstance(entry, dict):
+            errors.append("invalid_manifest_entry")
+            continue
+        filename = str(entry.get("filename") or "").strip()
+        if not filename:
+            errors.append("missing_filename")
+            continue
+        if entry.get("enabled", True) is False:
+            skipped.append({"filename": filename, "reason": "disabled"})
+            continue
+        if entry.get("redistribution_ok") is not True:
+            skipped.append({"filename": filename, "reason": "redistribution_not_approved"})
+            continue
+        path = (docs_root / filename).resolve()
+        if path == docs_root or docs_root not in path.parents:
+            errors.append(f"unsafe_path:{filename}")
+            continue
+        if path.suffix.lower() not in {".md", ".txt"}:
+            skipped.append({"filename": filename, "reason": "unsupported_local_format"})
+            continue
+        if not path.is_file():
+            skipped.append({"filename": filename, "reason": "file_missing"})
+            continue
+
+        metadata = {
+            "titre": str(entry.get("titre") or path.stem),
+            "editeur": str(entry.get("editeur") or "FreeData.td"),
+            "date_publication": entry.get("date_publication"),
+            "url_source": entry.get("url_source"),
+            "langue": entry.get("langue", "fr"),
+            "licence": entry.get("licence"),
+            "redistribution_ok": True,
+            "page": 1,
+        }
+        try:
+            chunks = engine.ingest_file(
+                path,
+                source=metadata["editeur"],
+                metadata=metadata,
+            )
+        except Exception as exc:
+            errors.append(f"ingest_failed:{filename}:{type(exc).__name__}")
+            continue
+        if chunks > 0:
+            documents_ingested += 1
+            chunks_ingested += chunks
+        else:
+            skipped.append({"filename": filename, "reason": "empty_document"})
+    return {
+        "documents_ingested": documents_ingested,
+        "chunks_ingested": chunks_ingested,
+        "skipped": skipped,
+        "errors": errors,
+    }
