@@ -129,7 +129,9 @@ def test_public_rag_uses_lexical_fallback_when_vector_search_has_no_match(monkey
     ])
     monkeypatch.setattr(ai_agent.requests, "post", lambda *args, **kwargs: next(responses))
 
-    chunks, status = provider.retrieve_rag_chunks_with_status("comment calculer le point mort")
+    chunks, status = provider.retrieve_rag_chunks_with_status(
+        "comment calculer le point mort", allow_local_fallback=True
+    )
 
     assert chunks == expected
     assert status == "ok_lexical"
