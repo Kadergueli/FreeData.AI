@@ -259,7 +259,9 @@ class _FarmOperatingAccountScreenState
     final result = _result;
     if (result == null ||
         (widget.onSelectPrompt == null &&
-            widget.onSelectPromptWithContext == null)) return;
+            widget.onSelectPromptWithContext == null)) {
+      return;
+    }
 
     final scenarios = (result['scenarios'] as List? ?? const [])
         .whereType<Map>()
