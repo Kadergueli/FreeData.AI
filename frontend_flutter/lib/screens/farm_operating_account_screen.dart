@@ -328,7 +328,8 @@ class _FarmOperatingAccountScreenState
       'context_version': 1,
       'project_profile': 'agricultural_production',
       'product_activity': {
-        'commodity': result['label_fr'] ?? _cropId,
+        'commodity': _cropId,
+        'commodity_label_fr': result['label_fr'] ?? _cropId,
         'activity_type': 'farm_production',
         'area_hectares': result['area_hectares'] ?? _num(_areaCtrl),
         'yield_kg_ha': result['yield_kg_ha'],
