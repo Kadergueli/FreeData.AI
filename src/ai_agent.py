@@ -4119,7 +4119,8 @@ class FreeDataAIAgent(FormattersMixin):
             if kp.get(k) is not None
         )
         if (
-            entities.get("intent") == "business_simulator"
+            not is_farm_account_shortcut
+            and entities.get("intent") == "business_simulator"
             and (
                 (entities.get("is_default_capital", True)
                  and not entities.get("volume_kg")
