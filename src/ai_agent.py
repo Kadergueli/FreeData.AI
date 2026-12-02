@@ -3884,6 +3884,10 @@ class FreeDataAIAgent(FormattersMixin):
                     "intent": "clarification", "entities": entities, "sources": [], "chart": None}
 
         contextual_rag_query = self._contextual_rag_query(q, history)
+        # Detect an unknown product against the current turn before inheriting older products.
+        unknown_candidate = (
+            self._detect_unknown_product(q_norm, entities) if not private_chunks else None
+        )
         if history:
             entities = self._extract_entities(q, history=history)
 
@@ -3931,11 +3935,7 @@ class FreeDataAIAgent(FormattersMixin):
             return {"reply": ask, "intent": "clarification", "entities": entities, "sources": [], "chart": None}
 
         # Un produit absent des séries de prix peut néanmoins être documenté dans le corpus RAG.
-        unknown = (
-            self._detect_unknown_product(q_norm, entities)
-            if not private_chunks and not is_farm_account_shortcut
-            else None
-        )
+        unknown = unknown_candidate if not is_farm_account_shortcut else None
         if unknown:
             evidence = self.provider.retrieve_rag_chunks(contextual_rag_query, match_count=6)
             evidence_answer = self._rag_evidence_response(q, evidence, {**entities, "unknown_product": unknown}, history=history, tier=tier)
