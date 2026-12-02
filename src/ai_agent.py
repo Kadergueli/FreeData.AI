@@ -1997,82 +1997,143 @@ class MarketDataProvider:
         cache["value"] = value
         return value
 
+    def _retrieve_public_rag_lexical_chunks(
+        self,
+        query: str,
+        match_count: int = 6,
+    ) -> list[dict]:
+        """Lexical fallback over the same RLS-protected approved public corpus."""
+        rpc_url = f"{settings.supabase_url.rstrip('/')}/rest/v1/rpc/search_chunks_lexical"
+        response = requests.post(
+            rpc_url,
+            headers={
+                "apikey": settings.supabase_key,
+                "Authorization": f"Bearer {settings.supabase_key}",
+                "Content-Type": "application/json",
+            },
+            json={"query_text": query, "match_count": min(max(int(match_count), 1), 20)},
+            timeout=8,
+        )
+        response.raise_for_status()
+        rows = response.json()
+        if not isinstance(rows, list):
+            raise ValueError("invalid_search_chunks_lexical_payload")
+        chunks: list[dict] = []
+        for row in rows:
+            if not isinstance(row, dict) or not str(row.get("content") or "").strip():
+                continue
+            try:
+                score = float(row.get("similarity") or 0.0)
+            except (TypeError, ValueError):
+                continue
+            if not math.isfinite(score) or score <= 0:
+                continue
+            chunks.append({
+                "titre": row.get("titre"),
+                "editeur": row.get("editeur"),
+                "page": row.get("page"),
+                "url_source": row.get("url_source"),
+                "content": str(row.get("content") or "").strip(),
+                "similarity": score,
+                "retrieval_method": "lexical",
+            })
+        return chunks
+
     def _retrieve_rag_chunks_with_status(
         self,
         query: str,
         match_count: int = 6,
         min_similarity: float = 0.68,
     ) -> tuple[list[dict], str]:
-        """Search public evidence and distinguish empty corpus, no match, and infrastructure failure."""
+        """Try vector retrieval first, then lexical search on the same approved public corpus."""
         if not query or not query.strip():
             return [], "not_requested"
-        if not settings.embed_api_key or not settings.supabase_url or not settings.supabase_key:
-            logger.warning("Public RAG retrieval unavailable: provider configuration is incomplete.")
+        if not settings.supabase_url or not settings.supabase_key:
+            logger.warning("Public RAG retrieval unavailable: Supabase configuration is incomplete.")
             return [], "retrieval_unavailable"
         try:
             if not self._rag_has_documents():
                 return [], "no_indexed_documents"
-
-            emb_resp = requests.post(
-                settings.embed_base_url,
-                headers={
-                    "Authorization": f"Bearer {settings.embed_api_key}",
-                    "Content-Type": "application/json",
-                },
-                json={"model": settings.embed_model, "input": [query]},
-                timeout=8,
-            )
-            emb_resp.raise_for_status()
-            emb_data = emb_resp.json().get("data") or []
-            if len(emb_data) != 1 or not isinstance(emb_data[0], dict):
-                raise ValueError("invalid_embedding_response_cardinality")
-            query_vec = emb_data[0].get("embedding")
-            if (
-                not isinstance(query_vec, list)
-                or len(query_vec) != 1024
-                or any(not isinstance(value, (int, float)) or not math.isfinite(value) for value in query_vec)
-            ):
-                raise ValueError("invalid_embedding_vector")
-
-            rpc_url = f"{settings.supabase_url.rstrip('/')}/rest/v1/rpc/match_chunks"
-            rpc_resp = requests.post(
-                rpc_url,
-                headers={
-                    "apikey": settings.supabase_key,
-                    "Authorization": f"Bearer {settings.supabase_key}",
-                    "Content-Type": "application/json",
-                },
-                json={"query_embedding": query_vec, "match_count": min(max(int(match_count), 1), 20)},
-                timeout=8,
-            )
-            rpc_resp.raise_for_status()
-            rows = rpc_resp.json()
-            if not isinstance(rows, list):
-                raise ValueError("invalid_match_chunks_payload")
-
-            chunks: list[dict] = []
-            for c in rows:
-                if not isinstance(c, dict) or not str(c.get("content") or "").strip():
-                    continue
-                try:
-                    sim = float(c.get("similarity") or 0.0)
-                except (TypeError, ValueError):
-                    continue
-                if math.isfinite(sim) and sim >= min_similarity:
-                    chunks.append(
-                        {
-                            "titre": c.get("titre"),
-                            "editeur": c.get("editeur"),
-                            "page": c.get("page"),
-                            "url_source": c.get("url_source"),
-                            "content": str(c.get("content") or "").strip(),
-                            "similarity": sim,
-                        }
-                    )
-            return chunks, ("ok" if chunks else "no_relevant_evidence")
         except Exception as exc:
-            logger.warning("Public RAG retrieval unavailable (%s).", type(exc).__name__)
+            logger.warning("Public RAG index check failed (%s).", type(exc).__name__)
             return [], "retrieval_unavailable"
+
+        vector_completed = False
+        if settings.embed_api_key:
+            try:
+                emb_resp = requests.post(
+                    settings.embed_base_url,
+                    headers={
+                        "Authorization": f"Bearer {settings.embed_api_key}",
+                        "Content-Type": "application/json",
+                    },
+                    json={"model": settings.embed_model, "input": [query]},
+                    timeout=8,
+                )
+                emb_resp.raise_for_status()
+                emb_data = emb_resp.json().get("data") or []
+                if len(emb_data) != 1 or not isinstance(emb_data[0], dict):
+                    raise ValueError("invalid_embedding_response_cardinality")
+                query_vec = emb_data[0].get("embedding")
+                if (
+                    not isinstance(query_vec, list)
+                    or len(query_vec) != 1024
+                    or any(not isinstance(value, (int, float)) or not math.isfinite(value) for value in query_vec)
+                ):
+                    raise ValueError("invalid_embedding_vector")
+
+                rpc_url = f"{settings.supabase_url.rstrip('/')}/rest/v1/rpc/match_chunks"
+                rpc_resp = requests.post(
+                    rpc_url,
+                    headers={
+                        "apikey": settings.supabase_key,
+                        "Authorization": f"Bearer {settings.supabase_key}",
+                        "Content-Type": "application/json",
+                    },
+                    json={"query_embedding": query_vec, "match_count": min(max(int(match_count), 1), 20)},
+                    timeout=8,
+                )
+                rpc_resp.raise_for_status()
+                rows = rpc_resp.json()
+                if not isinstance(rows, list):
+                    raise ValueError("invalid_match_chunks_payload")
+                vector_completed = True
+
+                vector_chunks: list[dict] = []
+                for row in rows:
+                    if not isinstance(row, dict) or not str(row.get("content") or "").strip():
+                        continue
+                    try:
+                        score = float(row.get("similarity") or 0.0)
+                    except (TypeError, ValueError):
+                        continue
+                    if math.isfinite(score) and score >= min_similarity:
+                        vector_chunks.append({
+                            "titre": row.get("titre"),
+                            "editeur": row.get("editeur"),
+                            "page": row.get("page"),
+                            "url_source": row.get("url_source"),
+                            "content": str(row.get("content") or "").strip(),
+                            "similarity": score,
+                            "retrieval_method": "vector",
+                        })
+                if vector_chunks:
+                    return vector_chunks, "ok"
+            except Exception as exc:
+                logger.warning("Public vector RAG unavailable (%s); trying lexical fallback.", type(exc).__name__)
+        else:
+            logger.info("Jina embedding key is not configured; using public lexical RAG fallback.")
+
+        try:
+            lexical_chunks = self._retrieve_public_rag_lexical_chunks(query, match_count=match_count)
+            if lexical_chunks:
+                return lexical_chunks, "ok_lexical"
+            if vector_completed or not settings.embed_api_key:
+                return [], "no_relevant_evidence"
+            return [], "retrieval_unavailable"
+        except Exception as exc:
+            logger.warning("Public lexical RAG fallback unavailable (%s).", type(exc).__name__)
+            return ([], "no_relevant_evidence") if vector_completed else ([], "retrieval_unavailable")
 
     def retrieve_rag_chunks(
         self,
@@ -2103,7 +2164,7 @@ class MarketDataProvider:
         status = getattr(chunks, "status", None)
         if status not in {
             "not_requested", "retrieval_unavailable", "no_indexed_documents",
-            "no_relevant_evidence", "ok",
+            "no_relevant_evidence", "ok", "ok_lexical",
         }:
             status = "ok" if chunks else "no_relevant_evidence"
         return list(chunks), status
@@ -3588,6 +3649,10 @@ class FreeDataAIAgent(FormattersMixin):
             "client_state": client_state,
             "document_coverage": partial_docs,
             "document_indexing_warning": partial_notice,
+            "retrieval_status": retrieval_status,
+            "retrieval_method": (
+                "lexical_fallback" if retrieval_status == "ok_lexical" else "vector"
+            ),
         }
 
     @staticmethod
