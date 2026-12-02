@@ -239,106 +239,69 @@ const Map<String, String> enStrings = {
       'Unable to connect. Check your network.',
   'Prévisions de prix, investissement, exploitation et financement agricole':
       'Price forecasts, investment, farm operations and agricultural financing',
-  'Vue d’ensemble':
-      'Overview',
-  'Prévisions':
-      'Forecasts',
-  'Intelligence':
-      'Intelligence',
-  'Surveillance':
-      'Monitoring',
-  'Investissement':
-      'Investment',
-  'Exploitation':
-      'Farm operations',
-  'Crédit':
-      'Credit',
+  'Vue d’ensemble': 'Overview',
+  'Prévisions': 'Forecasts',
+  'Intelligence': 'Intelligence',
+  'Surveillance': 'Monitoring',
+  'Investissement': 'Investment',
+  'Exploitation': 'Farm operations',
+  'Crédit': 'Credit',
   'Analytics PRO — Analytique & Benchmarks ML':
       'Analytics PRO — Analytics & ML Benchmarks',
   'Débloquez les courbes de tendance multi-provinces, l’analyse de volatilité, les benchmarks 70/30 et le profilage de marché complet.':
       'Unlock multi-province trend curves, volatility analysis, 70/30 benchmarks and full market profiling.',
-  'FONCTIONNALITÉ PRO':
-      'PRO FEATURE',
-  'Activer l’accès PRO':
-      'Enable PRO access',
-  'Votre parcours de décision agricole':
-      'Your agricultural decision path',
+  'FONCTIONNALITÉ PRO': 'PRO FEATURE',
+  'Activer l’accès PRO': 'Enable PRO access',
+  'Votre parcours de décision agricole': 'Your agricultural decision path',
   'Partez des marchés et des prix, simulez votre besoin de financement, puis vérifiez la rentabilité de votre activité. Chaque résultat dépend des données disponibles et des hypothèses que vous renseignez.':
       'Start from markets and prices, simulate your financing need, then check the profitability of your activity. Each result depends on the available data and the assumptions you enter.',
-  'Observer le marché':
-      'Observe the market',
+  'Observer le marché': 'Observe the market',
   'Consultez les prix, les tendances, les prévisions et la couverture géographique avant de choisir une culture ou un marché.':
       'Review prices, trends, forecasts and geographic coverage before choosing a crop or a market.',
-  'Simuler un investissement commercial':
-      'Simulate a trading investment',
+  'Simuler un investissement commercial': 'Simulate a trading investment',
   'Évaluez un cycle d’achat, de stockage et de revente : capital mobilisable, transport, stockage, pertes et prix de sortie.':
       'Assess a buy, store and resell cycle: available capital, transport, storage, losses and exit price.',
-  'Calculer l’exploitation agricole':
-      'Calculate farm operations',
+  'Calculer l’exploitation agricole': 'Calculate farm operations',
   'Évaluez une parcelle et une campagne de production : superficie, rendement, intrants, main-d’œuvre, récolte et investissement initial.':
       'Assess a plot and a production season: area, yield, inputs, labor, harvest and initial investment.',
-  'Préparer le dossier de financement':
-      'Prepare the financing file',
+  'Préparer le dossier de financement': 'Prepare the financing file',
   'Examinez les besoins et les risques. Un prêt demandé n’est pas un prêt accordé ; les conditions de remboursement doivent être confirmées.':
       'Review needs and risks. A requested loan is not a granted loan; repayment terms must be confirmed.',
-  'Marchés & prévisions':
-      'Markets & forecasts',
+  'Marchés & prévisions': 'Markets & forecasts',
   'Comparer les prix observés, les tendances et les prévisions disponibles.':
       'Compare observed prices, trends and available forecasts.',
-  'Explorer les marchés':
-      'Explore markets',
-  'Investissement commercial':
-      'Trading investment',
+  'Explorer les marchés': 'Explore markets',
+  'Investissement commercial': 'Trading investment',
   'Calculer la rentabilité d’un cycle d’achat, stockage et revente.':
       'Calculate the profitability of a buy, store and resell cycle.',
-  'Ouvrir le simulateur':
-      'Open the simulator',
-  'Compte d’exploitation':
-      'Farm operating account',
+  'Ouvrir le simulateur': 'Open the simulator',
+  'Compte d’exploitation': 'Farm operating account',
   'Évaluer les charges et les résultats d’une production agricole.':
       'Assess the costs and results of an agricultural production.',
-  'Calculer l’exploitation':
-      'Calculate operations',
-  'Crédit agricole':
-      'Agricultural credit',
+  'Calculer l’exploitation': 'Calculate operations',
+  'Crédit agricole': 'Agricultural credit',
   'Examiner les indicateurs de risque et les éléments du dossier.':
       'Review the risk indicators and the file\'s elements.',
-  'Consulter le crédit':
-      'View credit',
+  'Consulter le crédit': 'View credit',
   'Important : investissement commercial et compte d’exploitation agricole sont complémentaires, mais leurs coûts, revenus et indicateurs ne doivent pas être additionnés sans un plan de trésorerie consolidé.':
       'Important: trading investment and the farm operating account are complementary, but their costs, revenues and indicators must not be added together without a consolidated cash plan.',
-  'Petit commerçant':
-      'Small trader',
-  'Stockeur saisonnier':
-      'Seasonal stockholder',
-  'Grossiste / Coop':
-      'Wholesaler / Co-op',
-  'Investisseur':
-      'Investor',
-  'Choisir une culture ou Auto':
-      'Choose a crop or Auto',
-  'Auto (meilleure opportunité)':
-      'Auto (best opportunity)',
-  'Mil':
-      'Millet',
-  'Sorgho':
-      'Sorghum',
-  'Maïs':
-      'Maize',
-  'Arachide':
-      'Groundnut',
-  'Niébé':
-      'Cowpea',
-  'Sésame':
-      'Sesame',
-  'Riz local':
-      'Local rice',
-  'Sélectionnez votre profil d’activité.':
-      'Select your activity profile.',
+  'Petit commerçant': 'Small trader',
+  'Stockeur saisonnier': 'Seasonal stockholder',
+  'Grossiste / Coop': 'Wholesaler / Co-op',
+  'Investisseur': 'Investor',
+  'Choisir une culture ou Auto': 'Choose a crop or Auto',
+  'Auto (meilleure opportunité)': 'Auto (best opportunity)',
+  'Mil': 'Millet',
+  'Sorgho': 'Sorghum',
+  'Maïs': 'Maize',
+  'Arachide': 'Groundnut',
+  'Niébé': 'Cowpea',
+  'Sésame': 'Sesame',
+  'Riz local': 'Local rice',
+  'Sélectionnez votre profil d’activité.': 'Select your activity profile.',
   'Sélectionnez le marché / la province de départ.':
       'Select the starting market / province.',
-  'Choisissez une culture ou le mode Auto.':
-      'Choose a crop or Auto mode.',
+  'Choisissez une culture ou le mode Auto.': 'Choose a crop or Auto mode.',
   'Saisissez un capital valide supérieur à 0 FCFA.':
       'Enter a valid capital greater than 0 XAF.',
   'L’horizon doit être un nombre entier entre 1 et 12 mois.':
@@ -363,22 +326,15 @@ const Map<String, String> enStrings = {
       'Capital entered by the user: {v1} XAF.',
   'Le capital réel de l’utilisateur n’est pas confirmé. Demande le montant réellement disponible avant tout business plan. Ne traite pas cette valeur par défaut comme un budget validé ; demande le capital réellement disponible avant un business plan.':
       'The user\'s actual capital is not confirmed. Ask for the amount really available before any business plan. Do not treat this default value as a validated budget; ask for the capital actually available before a business plan.',
-  'Profil : {v1}.':
-      'Profile: {v1}.',
-  'Province de départ : {v1}.':
-      'Starting province: {v1}.',
-  'Culture choisie : {v1}.':
-      'Selected crop: {v1}.',
-  'Horizon : {v1} mois.':
-      'Horizon: {v1} months.',
-  'Poids du coro : {v1} kg.':
-      'Coro weight: {v1} kg.',
-  'Transport par sac : {v1} XAF.':
-      'Transport per bag: {v1} XAF.',
+  'Profil : {v1}.': 'Profile: {v1}.',
+  'Province de départ : {v1}.': 'Starting province: {v1}.',
+  'Culture choisie : {v1}.': 'Selected crop: {v1}.',
+  'Horizon : {v1} mois.': 'Horizon: {v1} months.',
+  'Poids du coro : {v1} kg.': 'Coro weight: {v1} kg.',
+  'Transport par sac : {v1} XAF.': 'Transport per bag: {v1} XAF.',
   'Stockage par sac et par mois : {v1} XAF.':
       'Storage per bag per month: {v1} XAF.',
-  'Pertes déclarées : {v1} %. ':
-      'Declared losses: {v1} %. ',
+  'Pertes déclarées : {v1} %. ': 'Declared losses: {v1} %. ',
   'Périmètre historique : {v1} ; provinces sources : {v2} ; observations : {v3}.':
       'Historical scope: {v1}; source provinces: {v2}; observations: {v3}.',
   'Périmètre prévisionnel : {v1} ; provinces sources : {v2} ; lignes de prévision : {v3}.':
@@ -389,14 +345,11 @@ const Map<String, String> enStrings = {
       'Quantity: {v1} bags of 100 kg; equivalent: {v2} coros.',
   'Prix d’achat : {v1} XAF/kg ; point mort : {v2} XAF/kg.':
       'Purchase price: {v1} XAF/kg; break-even: {v2} XAF/kg.',
-  'Réserve de trésorerie : {v1} XAF.':
-      'Cash reserve: {v1} XAF.',
+  'Réserve de trésorerie : {v1} XAF.': 'Cash reserve: {v1} XAF.',
   'Calendrier : achat optimal {v1} ; pic historique {v2} ; sortie visée {v3}.':
       'Calendar: best purchase {v1}; historical peak {v2}; target exit {v3}.',
-  'Scénarios calculés :':
-      'Calculated scenarios:',
-  'Aucun scénario détaillé disponible.':
-      'No detailed scenario available.',
+  'Scénarios calculés :': 'Calculated scenarios:',
+  'Aucun scénario détaillé disponible.': 'No detailed scenario available.',
   'Prépare un business plan commercial agricole structuré à partir de ce plan de campagne FreeData.AI.':
       'Prepare a structured agricultural trading business plan based on this FreeData.AI campaign plan.',
   'Avant les projections financières, demande et confirme le capital réellement disponible. Ne réutilise pas la valeur préremplie comme un montant confirmé.':
@@ -435,94 +388,61 @@ const Map<String, String> enStrings = {
       'Build a buy, store and resell strategy over a trading cycle from your real capital, observed prices and cost assumptions.',
   'Ce plan optimise un cycle d’achat-stockage-revente. Les frais de transport, de stockage et les pertes doivent être renseignés explicitement : saisissez 0 uniquement si le coût ou la perte est réellement nul. Pour une route précise entre deux provinces, utilisez Agriculture → Marché & Crédit Agro → Arbitrage spatial.':
       'This plan optimizes a buy-store-resell cycle. Transport and storage costs and losses must be entered explicitly: enter 0 only if the cost or loss is truly zero. For a specific route between two provinces, use Agriculture → Agro Market & Credit → Spatial arbitrage.',
-  '1. Votre profil d’activité':
-      '1. Your activity profile',
-  '2. Marché et cycle d’achat':
-      '2. Market and buying cycle',
+  '1. Votre profil d’activité': '1. Your activity profile',
+  '2. Marché et cycle d’achat': '2. Market and buying cycle',
   'Choisissez votre marché, votre culture ou le mode Auto, puis renseignez votre capital, votre horizon et le poids réel du coro.':
       'Choose your market, your crop or Auto mode, then enter your capital, your horizon and the actual weight of the coro.',
   'La couverture des prix varie selon la province, la culture et le mois. Le résultat signale les replis géographiques lorsqu’il n’existe pas de données locales.':
       'Price coverage varies by province, crop and month. The result flags geographic fallbacks when no local data exists.',
-  'Capital réellement disponible (FCFA)':
-      'Capital actually available (XAF)',
-  'Marché / Province':
-      'Market / Province',
-  'Choisir une province':
-      'Choose a province',
-  'Produit / Céréale':
-      'Product / Cereal',
-  'Horizon (1 à 12 mois)':
-      'Horizon (1 to 12 months)',
-  'Poids du coro (kg)':
-      'Coro weight (kg)',
-  '3. Coûts et pertes du cycle':
-      '3. Cycle costs and losses',
+  'Capital réellement disponible (FCFA)': 'Capital actually available (XAF)',
+  'Marché / Province': 'Market / Province',
+  'Choisir une province': 'Choose a province',
+  'Produit / Céréale': 'Product / Cereal',
+  'Horizon (1 à 12 mois)': 'Horizon (1 to 12 months)',
+  'Poids du coro (kg)': 'Coro weight (kg)',
+  '3. Coûts et pertes du cycle': '3. Cycle costs and losses',
   'Renseignez vos coûts réels par sac. Saisissez 0 uniquement si le poste est réellement nul.':
       'Enter your real costs per bag. Enter 0 only if the item is truly zero.',
-  'Transport / sac (XAF)':
-      'Transport / bag (XAF)',
-  'Stockage / sac / mois (XAF)':
-      'Storage / bag / month (XAF)',
-  'Pertes (%)':
-      'Losses (%)',
-  'Calcul du plan en cours…':
-      'Calculating the plan…',
-  'Simuler mon Plan de Campagne':
-      'Simulate my Campaign Plan',
+  'Transport / sac (XAF)': 'Transport / bag (XAF)',
+  'Stockage / sac / mois (XAF)': 'Storage / bag / month (XAF)',
+  'Pertes (%)': 'Losses (%)',
+  'Calcul du plan en cours…': 'Calculating the plan…',
+  'Simuler mon Plan de Campagne': 'Simulate my Campaign Plan',
   'Aucune opportunité suffisamment viable':
       'No sufficiently viable opportunity',
   'Aucune recommandation ne satisfait les critères de rentabilité et de capital disponible.':
       'No recommendation meets the profitability and available capital criteria.',
   'Vérifiez le capital, les frais de transport et de stockage, les pertes déclarées et la disponibilité des prix locaux avant de relancer la simulation.':
       'Check the capital, transport and storage costs, declared losses and local price availability before rerunning the simulation.',
-  'Diagnostic des cultures évaluées':
-      'Assessed crops diagnostic',
+  'Diagnostic des cultures évaluées': 'Assessed crops diagnostic',
   'Aucune culture ne dispose actuellement de données suffisantes pour établir une estimation. Vérifiez la couverture des prix avant de modifier votre capital.':
       'No crop currently has enough data to produce an estimate. Check price coverage before changing your capital.',
-  'Culture':
-      'Crop',
-  'Capital insuffisant':
-      'Insufficient capital',
-  'Marge centrale négative':
-      'Negative central margin',
-  'Non évaluable':
-      'Not assessable',
+  'Culture': 'Crop',
+  'Capital insuffisant': 'Insufficient capital',
+  'Marge centrale négative': 'Negative central margin',
+  'Non évaluable': 'Not assessable',
   'Prix d’achat estimé : {v1} XAF/kg · sacs finançables : {v2} · point mort : {v3} XAF/kg':
       'Estimated purchase price: {v1} XAF/kg · affordable bags: {v2} · break-even: {v3} XAF/kg',
   '{v1} : {v2} XAF/kg · résultat {v3} ({v4} %)':
       '{v1}: {v2} XAF/kg · result {v3} ({v4} %)',
   'Données de repli : les prix utilisés ne sont pas propres à la province sélectionnée.':
       'Fallback data: the prices used are not specific to the selected province.',
-  'Périmètre : {v1}.':
-      'Scope: {v1}.',
+  'Périmètre : {v1}.': 'Scope: {v1}.',
   'Période de prévision : {v1} · dernière observation : {v2}':
       'Forecast period: {v1} · last observation: {v2}',
-  'Recommandation principale : {v1} ({v2})':
-      'Main recommendation: {v1} ({v2})',
-  'FENÊTRE D’ACHAT':
-      'BUYING WINDOW',
-  'PRIX ÉLEVÉ':
-      'HIGH PRICE',
-  'ZONE NEUTRE':
-      'NEUTRAL ZONE',
-  '{v1} (percentile historique : {v2}%)':
-      '{v1} (historical percentile: {v2}%)',
-  'Sacs 100 kg':
-      '100 kg bags',
-  '{v1} sacs':
-      '{v1} bags',
-  'Équivalent Coros':
-      'Coro equivalent',
-  '{v1} coros ({v2} kg)':
-      '{v1} coros ({v2} kg)',
-  'Prix achat':
-      'Purchase price',
-  '{v1} F/kg ({v2}/sac)':
-      '{v1} F/kg ({v2}/bag)',
-  'Point mort':
-      'Break-even',
-  'Réserve cash':
-      'Cash reserve',
+  'Recommandation principale : {v1} ({v2})': 'Main recommendation: {v1} ({v2})',
+  'FENÊTRE D’ACHAT': 'BUYING WINDOW',
+  'PRIX ÉLEVÉ': 'HIGH PRICE',
+  'ZONE NEUTRE': 'NEUTRAL ZONE',
+  '{v1} (percentile historique : {v2}%)': '{v1} (historical percentile: {v2}%)',
+  'Sacs 100 kg': '100 kg bags',
+  '{v1} sacs': '{v1} bags',
+  'Équivalent Coros': 'Coro equivalent',
+  '{v1} coros ({v2} kg)': '{v1} coros ({v2} kg)',
+  'Prix achat': 'Purchase price',
+  '{v1} F/kg ({v2}/sac)': '{v1} F/kg ({v2}/bag)',
+  'Point mort': 'Break-even',
+  'Réserve cash': 'Cash reserve',
   'Calendrier saisonnier : achat le plus bas en {v1} · pic historique en {v2} · sortie visée ({v3} mois) : {v4}':
       'Seasonal calendar: lowest purchase in {v1} · historical peak in {v2} · target exit ({v3} months): {v4}',
   'Historique : {v1} · {v2} observations · {v3} années · sources : {v4}.':
@@ -531,30 +451,20 @@ const Map<String, String> enStrings = {
       'Forecast: {v1} · {v2} row(s) · period: {v3} · sources: {v4}.',
   'Attention : les prix ne proviennent pas de la province sélectionnée. Cette estimation ne doit pas être considérée comme un prix local.':
       'Warning: the prices do not come from the selected province. This estimate must not be considered a local price.',
-  'Scénarios de sortie temporelle':
-      'Time-based exit scenarios',
-  '{v1} ({v2} F/kg)':
-      '{v1} ({v2} F/kg)',
-  'Net : {v1} ({v2}%)':
-      'Net: {v1} ({v2}%)',
-  'Expliquer avec l’IA':
-      'Explain with AI',
-  'Créer un business plan':
-      'Create a business plan',
-  'Copier le résumé WhatsApp':
-      'Copy WhatsApp summary',
+  'Scénarios de sortie temporelle': 'Time-based exit scenarios',
+  '{v1} ({v2} F/kg)': '{v1} ({v2} F/kg)',
+  'Net : {v1} ({v2}%)': 'Net: {v1} ({v2}%)',
+  'Expliquer avec l’IA': 'Explain with AI',
+  'Créer un business plan': 'Create a business plan',
+  'Copier le résumé WhatsApp': 'Copy WhatsApp summary',
   'Plan de campagne copié pour WhatsApp !':
       'Campaign plan copied for WhatsApp!',
-  'Accompagnement stratégique ({v1})':
-      'Strategic guidance ({v1})',
-  'Comparatif des produits disponibles':
-      'Comparison of available products',
+  'Accompagnement stratégique ({v1})': 'Strategic guidance ({v1})',
+  'Comparatif des produits disponibles': 'Comparison of available products',
   '• {v1} : {v2} F/kg ({v3} sacs) · {v4} · Score {v5}/100':
       '• {v1}: {v2} F/kg ({v3} bags) · {v4} · Score {v5}/100',
-  'Choisir une culture':
-      'Choose a crop',
-  'Renseignez le champ « {v1} ».':
-      'Fill in the “{v1}” field.',
+  'Choisir une culture': 'Choose a crop',
+  'Renseignez le champ « {v1} ».': 'Fill in the “{v1}” field.',
   'La valeur du champ « {v1} » doit être un nombre fini.':
       'The value of the “{v1}” field must be a finite number.',
   'La valeur du champ « {v1} » est trop faible.':
@@ -563,68 +473,41 @@ const Map<String, String> enStrings = {
       'The value of the “{v1}” field exceeds the allowed limit.',
   'Sélectionnez la province de votre exploitation.':
       'Select your farm\'s province.',
-  'Sélectionnez la culture de votre exploitation.':
-      'Select your farm\'s crop.',
-  'Superficie (ha)':
-      'Area (ha)',
-  'Rendement cible (kg/ha)':
-      'Target yield (kg/ha)',
-  'Décote bord-champ (%)':
-      'Farm-gate discount (%)',
-  'Semences / ha (FCFA)':
-      'Seeds / ha (XAF)',
-  'Engrais & phyto / ha (FCFA)':
-      'Fertilizer & pesticides / ha (XAF)',
-  'Main-d’œuvre / ha (FCFA)':
-      'Labor / ha (XAF)',
-  'Labour & irrigation / ha (FCFA)':
-      'Plowing & irrigation / ha (XAF)',
-  'Récolte & sacs / ha (FCFA)':
-      'Harvest & bags / ha (XAF)',
-  'Autres charges / ha (FCFA)':
-      'Other costs / ha (XAF)',
-  'CAPEX initial total (FCFA)':
-      'Total initial CAPEX (XAF)',
-  'Montant prêt demandé (FCFA)':
-      'Requested loan amount (XAF)',
-  'Taux intérêt (%)':
-      'Interest rate (%)',
-  'Scénario':
-      'Scenario',
-  'non renseigné':
-      'not provided',
+  'Sélectionnez la culture de votre exploitation.': 'Select your farm\'s crop.',
+  'Superficie (ha)': 'Area (ha)',
+  'Rendement cible (kg/ha)': 'Target yield (kg/ha)',
+  'Décote bord-champ (%)': 'Farm-gate discount (%)',
+  'Semences / ha (FCFA)': 'Seeds / ha (XAF)',
+  'Engrais & phyto / ha (FCFA)': 'Fertilizer & pesticides / ha (XAF)',
+  'Main-d’œuvre / ha (FCFA)': 'Labor / ha (XAF)',
+  'Labour & irrigation / ha (FCFA)': 'Plowing & irrigation / ha (XAF)',
+  'Récolte & sacs / ha (FCFA)': 'Harvest & bags / ha (XAF)',
+  'Autres charges / ha (FCFA)': 'Other costs / ha (XAF)',
+  'CAPEX initial total (FCFA)': 'Total initial CAPEX (XAF)',
+  'Montant prêt demandé (FCFA)': 'Requested loan amount (XAF)',
+  'Taux intérêt (%)': 'Interest rate (%)',
+  'Scénario': 'Scenario',
+  'non renseigné': 'not provided',
   '- {v1} : prix bord-champ {v2} XAF/kg ; périmètre prix {v3} ({v4}) ; CA {v5} XAF ; marge EBITDA {v6} XAF ; résultat net {v7} XAF ; ROI OPEX {v8} % ; DSCR {v9}.':
       '- {v1}: farm-gate price {v2} XAF/kg; price scope {v3} ({v4}); revenue {v5} XAF; EBITDA margin {v6} XAF; net result {v7} XAF; OPEX ROI {v8} %; DSCR {v9}.',
-  'non applicable':
-      'not applicable',
-  'Province : {v1}.':
-      'Province: {v1}.',
-  'Culture : {v1}.':
-      'Crop: {v1}.',
-  'Superficie : {v1} ha.':
-      'Area: {v1} ha.',
-  'Rendement : {v1} kg/ha ; source : {v2}.':
-      'Yield: {v1} kg/ha; source: {v2}.',
-  'Production estimée : {v1} kg.':
-      'Estimated production: {v1} kg.',
-  'OPEX total : {v1} XAF.':
-      'Total OPEX: {v1} XAF.',
-  'CAPEX initial saisi : {v1} XAF.':
-      'Initial CAPEX entered: {v1} XAF.',
-  'Investissement total : {v1} XAF.':
-      'Total investment: {v1} XAF.',
+  'non applicable': 'not applicable',
+  'Province : {v1}.': 'Province: {v1}.',
+  'Culture : {v1}.': 'Crop: {v1}.',
+  'Superficie : {v1} ha.': 'Area: {v1} ha.',
+  'Rendement : {v1} kg/ha ; source : {v2}.': 'Yield: {v1} kg/ha; source: {v2}.',
+  'Production estimée : {v1} kg.': 'Estimated production: {v1} kg.',
+  'OPEX total : {v1} XAF.': 'Total OPEX: {v1} XAF.',
+  'CAPEX initial saisi : {v1} XAF.': 'Initial CAPEX entered: {v1} XAF.',
+  'Investissement total : {v1} XAF.': 'Total investment: {v1} XAF.',
   'Périmètre historique des prix : {v1} ; provinces sources : {v2}.':
       'Historical price scope: {v1}; source provinces: {v2}.',
   'Périmètre de la prévision ML : {v1} ; provinces sources : {v2}.':
       'ML forecast scope: {v1}; source provinces: {v2}.',
   'Prêt demandé (accord non vérifié) : {v1} XAF ; taux saisi : {v2}. ':
       'Requested loan (approval not verified): {v1} XAF; rate entered: {v2}. ',
-  'Seuil de rentabilité OPEX : {v1} XAF/kg.':
-      'OPEX break-even: {v1} XAF/kg.',
-  'Rendement au point mort : {v1} kg/ha.':
-      'Break-even yield: {v1} kg/ha.',
-  'Notes de transparence : {v1}':
-      'Transparency notes: {v1}',
+  'Seuil de rentabilité OPEX : {v1} XAF/kg.': 'OPEX break-even: {v1} XAF/kg.',
+  'Rendement au point mort : {v1} kg/ha.': 'Break-even yield: {v1} kg/ha.',
+  'Notes de transparence : {v1}': 'Transparency notes: {v1}',
   'Prépare un business plan agricole et un dossier de financement pour cette exploitation.':
       'Prepare an agricultural business plan and a financing file for this farm.',
   'Le CAPEX saisi et le montant de prêt demandé ne prouvent ni le capital propre réellement disponible ni l’accord du prêteur. Avant toute projection financière ou conclusion de financement, demande de confirmer le capital initial et les fonds propres réellement mobilisables, le statut du prêt (accordé ou simplement demandé), sa durée, sa fréquence et son échéancier de remboursement, ainsi que les devis CAPEX. Ne présente jamais un prêt demandé comme un financement acquis.':
@@ -663,20 +546,15 @@ const Map<String, String> enStrings = {
       'Respect the historical and forecast scopes shown for the province.',
   'Ne pas substituer une référence régionale à une donnée locale sans le signaler.':
       'Do not substitute a regional reference for local data without flagging it.',
-  ' · {v1} observation(s)':
-      ' · {v1} observation(s)',
-  'Province sélectionnée{v1}':
-      'Selected province{v1}',
-  ' et {v1} autre(s)':
-      ' and {v1} other(s)',
-  'Repli multi-provinces{v1}':
-      'Multi-province fallback{v1}',
+  ' · {v1} observation(s)': ' · {v1} observation(s)',
+  'Province sélectionnée{v1}': 'Selected province{v1}',
+  ' et {v1} autre(s)': ' and {v1} other(s)',
+  'Repli multi-provinces{v1}': 'Multi-province fallback{v1}',
   'Repli multi-provinces : {v1}{v2}{v3}':
       'Multi-province fallback: {v1}{v2}{v3}',
   'Périmètre géographique non identifié{v1}':
       'Geographic scope not identified{v1}',
-  'Données indisponibles':
-      'Data unavailable',
+  'Données indisponibles': 'Data unavailable',
   'Estimation indicative, pas une promesse de résultat ni un conseil financier. Le rendement réel dépend de votre parcelle et de la saison.':
       'Indicative estimate, not a promise of results nor financial advice. The actual yield depends on your plot and the season.',
   'Compte d’Exploitation Agricole (OPEX / CAPEX & Rentabilité Nette)':
@@ -685,12 +563,9 @@ const Map<String, String> enStrings = {
       'Estimate your plot\'s profitability before committing your spending. Enter your real costs; market references and indicative yields are flagged separately.',
   'Aucun coût n’est prérempli. Renseignez chaque poste avec vos dépenses réelles par hectare ; saisissez 0 uniquement si la dépense est réellement nulle. Le calcul est bloqué tant que les postes obligatoires sont vides.':
       'No cost is prefilled. Fill in each item with your real spending per hectare; enter 0 only if the expense is truly zero. The calculation is blocked while required items are empty.',
-  '1. Paramètres de la parcelle & rendement':
-      '1. Plot parameters & yield',
-  'Province':
-      'Province',
-  'Rendement cible (kg/ha, opt.)':
-      'Target yield (kg/ha, opt.)',
+  '1. Paramètres de la parcelle & rendement': '1. Plot parameters & yield',
+  'Province': 'Province',
+  'Rendement cible (kg/ha, opt.)': 'Target yield (kg/ha, opt.)',
   '2. Charges opérationnelles OPEX (FCFA / hectare)':
       '2. Operating costs OPEX (XAF / hectare)',
   'Renseignez vos montants réels par hectare. Un champ vide bloque le calcul ; saisissez 0 uniquement si ce poste ne vous coûte réellement rien.':
@@ -699,72 +574,49 @@ const Map<String, String> enStrings = {
       '3. Investment and financing (if applicable)',
   'Indiquez 0 si vous ne prévoyez ni investissement initial ni emprunt. Le taux devient obligatoire uniquement si un prêt est demandé.':
       'Enter 0 if you plan neither an initial investment nor a loan. The rate is required only if a loan is requested.',
-  'CAPEX initial (FCFA, 0 si aucun)':
-      'Initial CAPEX (XAF, 0 if none)',
-  'Prêt demandé (FCFA, 0 si aucun)':
-      'Requested loan (XAF, 0 if none)',
-  'Taux du prêt (%)':
-      'Loan rate (%)',
-  'Calcul en cours…':
-      'Calculating…',
-  'Calculer le Compte d’Exploitation':
-      'Calculate the Operating Account',
+  'CAPEX initial (FCFA, 0 si aucun)': 'Initial CAPEX (XAF, 0 if none)',
+  'Prêt demandé (FCFA, 0 si aucun)': 'Requested loan (XAF, 0 if none)',
+  'Taux du prêt (%)': 'Loan rate (%)',
+  'Calcul en cours…': 'Calculating…',
+  'Calculer le Compte d’Exploitation': 'Calculate the Operating Account',
   'Estimation indicative : ni offre, ni décision de crédit, ni promesse de financement.':
       'Indicative estimate: neither an offer, nor a credit decision, nor a financing promise.',
   'Attention : les références de prix ne sont pas toutes locales ou disponibles.':
       'Warning: not all price references are local or available.',
-  'Historique : {v1}.':
-      'History: {v1}.',
-  'Prévision ML : {v1}.':
-      'ML forecast: {v1}.',
+  'Historique : {v1}.': 'History: {v1}.',
+  'Prévision ML : {v1}.': 'ML forecast: {v1}.',
   'Un repli multi-provinces ne constitue pas un prix local pour la parcelle. Vérifiez les prix auprès du marché avant toute décision.':
       'A multi-province fallback is not a local price for the plot. Check prices with the market before any decision.',
   'Compte de Résultat Prévisionnel — {v1} · {v2} ({v3} ha)':
       'Forecast Income Statement — {v1} · {v2} ({v3} ha)',
   'Production : {v1} kg ({v2} kg/ha · {v3})':
       'Production: {v1} kg ({v2} kg/ha · {v3})',
-  'OPEX Total':
-      'Total OPEX',
-  'CAPEX Initial':
-      'Initial CAPEX',
-  'Invest. Total':
-      'Total invest.',
-  'Point Mort OPEX':
-      'OPEX break-even',
-  'Rendement Point Mort':
-      'Break-even yield',
-  'Structure des coûts OPEX':
-      'OPEX cost structure',
+  'OPEX Total': 'Total OPEX',
+  'CAPEX Initial': 'Initial CAPEX',
+  'Invest. Total': 'Total invest.',
+  'Point Mort OPEX': 'OPEX break-even',
+  'Rendement Point Mort': 'Break-even yield',
+  'Structure des coûts OPEX': 'OPEX cost structure',
   'Résultat Net sous 3 Scénarios de Marché':
       'Net Result under 3 Market Scenarios',
-  '{v1} · Bord-champ : {v2} F/kg':
-      '{v1} · Farm-gate: {v2} F/kg',
+  '{v1} · Bord-champ : {v2} F/kg': '{v1} · Farm-gate: {v2} F/kg',
   'CA Brut : {v1} · Marge OPEX (EBITDA) : {v2} · ROI OPEX : {v3}%{v4}':
       'Gross revenue: {v1} · OPEX margin (EBITDA): {v2} · OPEX ROI: {v3}%{v4}',
-  'Périmètre du prix : {v1}':
-      'Price scope: {v1}',
-  'Transparence Comité d’Investissement':
-      'Investment Committee Transparency',
-  'Copier la synthèse investisseur':
-      'Copy investor summary',
+  'Périmètre du prix : {v1}': 'Price scope: {v1}',
+  'Transparence Comité d’Investissement': 'Investment Committee Transparency',
+  'Copier la synthèse investisseur': 'Copy investor summary',
   'ESTIMATION INDICATIVE — pas une promesse de financement. Les coûts OPEX proviennent des montants saisis par l’utilisateur.\nCompte d’Exploitation FreeData.td — {v1} ({v2}, {v3} ha)\n• Production : {v4} kg ({v5} kg/ha)\n• OPEX Total : {v6} | CAPEX : {v7}\n• Point Mort OPEX : {v8} F/kg\n• Scénario Central ML : CA {v9} | {v10} {v11} (ROI {v12}%)':
       'INDICATIVE ESTIMATE — not a financing promise. OPEX costs come from the amounts entered by the user.\nFreeData.td Operating Account — {v1} ({v2}, {v3} ha)\n• Production: {v4} kg ({v5} kg/ha)\n• Total OPEX: {v6} | CAPEX: {v7}\n• OPEX break-even: {v8} F/kg\n• ML Central Scenario: revenue {v9} | {v10} {v11} (ROI {v12}%)',
-  'Synthèse investisseur copiée !':
-      'Investor summary copied!',
+  'Synthèse investisseur copiée !': 'Investor summary copied!',
   'Prix de vente minimal pour ne pas perdre':
       'Minimum selling price to avoid a loss',
-  'Marge de sécurité (scénario central)':
-      'Safety margin (central scenario)',
-  '{v1} % de baisse de prix possible':
-      '{v1} % price drop possible',
-  'Capital engagé':
-      'Capital committed',
+  'Marge de sécurité (scénario central)': 'Safety margin (central scenario)',
+  '{v1} % de baisse de prix possible': '{v1} % price drop possible',
+  'Capital engagé': 'Capital committed',
   'Si le marché reste au plancher historique':
       'If the market stays at the historical floor',
-  'gain {v1}':
-      'gain {v1}',
-  'perte {v1}':
-      'loss {v1}',
+  'gain {v1}': 'gain {v1}',
+  'perte {v1}': 'loss {v1}',
   'Votre marge de sécurité ({v1} %) est inférieure à l’erreur habituelle de la prévision ({v2} %) : un écart ordinaire peut effacer le gain.':
       'Your safety margin ({v1} %) is smaller than the usual forecast error ({v2} %): an ordinary deviation can wipe out the gain.',
   'Les prix ne viennent pas de votre province : le prix réel d’achat ou de vente peut différer.':
@@ -777,30 +629,23 @@ const Map<String, String> enStrings = {
       'Confirm the real cost of transport, storage and losses.',
   'Assurez-vous d’avoir un acheteur à la date de sortie prévue.':
       'Make sure you have a buyer at the planned exit date.',
-  'Pas rentable avec ces hypothèses':
-      'Not profitable under these assumptions',
+  'Pas rentable avec ces hypothèses': 'Not profitable under these assumptions',
   'Même dans le scénario central, vous perdez {v1}. Changez de produit, de période ou de capital avant d’engager de l’argent.':
       'Even in the central scenario, you lose {v1}. Change product, period or capital before committing money.',
-  'Résiste à un marché défavorable':
-      'Withstands an unfavorable market',
+  'Résiste à un marché défavorable': 'Withstands an unfavorable market',
   'Gain central {v1}, et vos coûts restent couverts même au prix plancher observé.':
       'Central gain {v1}, and your costs remain covered even at the observed floor price.',
   'Rentable seulement si le prix se maintient':
       'Profitable only if the price holds',
   'Gain central {v1}, mais perte de {v2} si le prix retombe à {v3} F/kg. N’engagez que ce que vous pouvez perdre.':
       'Central gain {v1}, but a loss of {v2} if the price falls back to {v3} F/kg. Only commit what you can afford to lose.',
-  'Coûts à compléter':
-      'Costs to complete',
+  'Coûts à compléter': 'Costs to complete',
   'Aucune charge n’est saisie : le résultat affiché est trop optimiste pour décider. Renseignez semences, engrais, main-d’œuvre et transport.':
       'No cost is entered: the displayed result is too optimistic to decide on. Fill in seeds, fertilizer, labor and transport.',
-  'Prix minimal pour couvrir les charges':
-      'Minimum price to cover costs',
-  'Baisse de prix supportable':
-      'Tolerable price drop',
-  'Baisse de rendement supportable':
-      'Tolerable yield drop',
-  'Capacité de remboursement (DSCR)':
-      'Repayment capacity (DSCR)',
+  'Prix minimal pour couvrir les charges': 'Minimum price to cover costs',
+  'Baisse de prix supportable': 'Tolerable price drop',
+  'Baisse de rendement supportable': 'Tolerable yield drop',
+  'Capacité de remboursement (DSCR)': 'Repayment capacity (DSCR)',
   'Le revenu couvre mal les échéances de prêt (DSCR sous 1,2) : les banques le jugent risqué.':
       'Income barely covers loan repayments (DSCR below 1.2): banks consider this risky.',
   'Une mauvaise saison (pluies, ravageurs) fait basculer le résultat : le rendement est proche du seuil de perte.':
@@ -813,42 +658,28 @@ const Map<String, String> enStrings = {
       'Check the farm-gate price with local buyers before harvest.',
   'Prévoyez de quoi tenir jusqu’à la vente (trésorerie), pas seulement le résultat final.':
       'Plan enough cash to last until the sale, not just the final result.',
-  'Perte probable avec ces hypothèses':
-      'Likely loss under these assumptions',
+  'Perte probable avec ces hypothèses': 'Likely loss under these assumptions',
   'Le scénario central donne {v1}. Revoyez les coûts, la surface ou la culture avant d’investir.':
       'The central scenario gives {v1}. Review costs, area or crop before investing.',
-  'Résiste aux trois scénarios de prix':
-      'Withstands all three price scenarios',
+  'Résiste aux trois scénarios de prix': 'Withstands all three price scenarios',
   'Résultat central {v1} ; toujours positif au prix bas ({v2}).':
       'Central result {v1}; still positive at the low price ({v2}).',
   'Rentable, mais fragile si le prix baisse':
       'Profitable, but fragile if the price drops',
   'Résultat central {v1} ; perte de {v2} au scénario bas. Sécurisez la vente (contrat, stockage) avant de dépenser.':
       'Central result {v1}; loss of {v2} in the low scenario. Secure the sale (contract, storage) before spending.',
-  'Ce qui peut faire basculer la décision':
-      'What could tip the decision',
-  'À vérifier avant de vous engager':
-      'To check before committing',
+  'Ce qui peut faire basculer la décision': 'What could tip the decision',
+  'À vérifier avant de vous engager': 'To check before committing',
   'Aide à la réflexion basée sur vos hypothèses et les prix observés — pas une garantie de gain.':
       'A decision aid based on your assumptions and observed prices — not a guarantee of gain.',
-  'données de la province sélectionnée':
-      'data from the selected province',
-  'périmètre géographique à confirmer':
-      'geographic scope to be confirmed',
-  'province sélectionnée':
-      'selected province',
-  'repli géographique':
-      'geographic fallback',
-  'non précisées':
-      'not specified',
-  'non disponible':
-      'not available',
-  'non précisée':
-      'not specified',
-  'Net':
-      'Net',
-  'Net indicatif (OPEX incomplet)':
-      'Indicative net (incomplete OPEX)',
-  ' · DSCR : {v1}':
-      ' · DSCR: {v1}',
+  'données de la province sélectionnée': 'data from the selected province',
+  'périmètre géographique à confirmer': 'geographic scope to be confirmed',
+  'province sélectionnée': 'selected province',
+  'repli géographique': 'geographic fallback',
+  'non précisées': 'not specified',
+  'non disponible': 'not available',
+  'non précisée': 'not specified',
+  'Net': 'Net',
+  'Net indicatif (OPEX incomplet)': 'Indicative net (incomplete OPEX)',
+  ' · DSCR : {v1}': ' · DSCR: {v1}',
 };

@@ -62,9 +62,12 @@ DecisionSummary? campaignDecision(Map<String, dynamic>? rec) {
   final facts = <MapEntry<String, String>>[
     MapEntry(tr('Prix de vente minimal pour ne pas perdre'),
         '${breakeven.round()} F/kg'),
-    MapEntry(tr('Marge de sécurité (scénario central)'),
-        tr('{v1} % de baisse de prix possible', {'v1': margin.toStringAsFixed(0)})),
-    if (invested != null) MapEntry(tr('Capital engagé'), fmtDecisionXaf(invested)),
+    MapEntry(
+        tr('Marge de sécurité (scénario central)'),
+        tr('{v1} % de baisse de prix possible',
+            {'v1': margin.toStringAsFixed(0)})),
+    if (invested != null)
+      MapEntry(tr('Capital engagé'), fmtDecisionXaf(invested)),
     MapEntry(
         tr('Si le marché reste au plancher historique'),
         prudentNet >= 0
@@ -73,12 +76,13 @@ DecisionSummary? campaignDecision(Map<String, dynamic>? rec) {
   ];
   final risks = <String>[];
   if (mape != null && centralNet > 0 && margin < mape) {
-    risks.add(
-        tr('Votre marge de sécurité ({v1} %) est inférieure à l’erreur habituelle de la prévision ({v2} %) : un écart ordinaire peut effacer le gain.', {'v1': margin.toStringAsFixed(0), 'v2': mape.toStringAsFixed(0)}));
+    risks.add(tr(
+        'Votre marge de sécurité ({v1} %) est inférieure à l’erreur habituelle de la prévision ({v2} %) : un écart ordinaire peut effacer le gain.',
+        {'v1': margin.toStringAsFixed(0), 'v2': mape.toStringAsFixed(0)}));
   }
   if (rec['used_national_fallback'] == true) {
-    risks.add(
-        tr('Les prix ne viennent pas de votre province : le prix réel d’achat ou de vente peut différer.'));
+    risks.add(tr(
+        'Les prix ne viennent pas de votre province : le prix réel d’achat ou de vente peut différer.'));
   }
   if (rec['timing_signal'] == 'pic_eleve') {
     risks.add(tr('Vous achetez à un niveau de prix historiquement élevé.'));
@@ -92,8 +96,9 @@ DecisionSummary? campaignDecision(Map<String, dynamic>? rec) {
     return DecisionSummary(
       level: DecisionLevel.negative,
       title: tr('Pas rentable avec ces hypothèses'),
-      headline:
-          tr('Même dans le scénario central, vous perdez {v1}. Changez de produit, de période ou de capital avant d’engager de l’argent.', {'v1': fmtDecisionXaf(centralNet.abs())}),
+      headline: tr(
+          'Même dans le scénario central, vous perdez {v1}. Changez de produit, de période ou de capital avant d’engager de l’argent.',
+          {'v1': fmtDecisionXaf(centralNet.abs())}),
       facts: facts,
       risks: risks,
       checks: checks,
@@ -103,8 +108,9 @@ DecisionSummary? campaignDecision(Map<String, dynamic>? rec) {
     return DecisionSummary(
       level: DecisionLevel.solid,
       title: tr('Résiste à un marché défavorable'),
-      headline:
-          tr('Gain central {v1}, et vos coûts restent couverts même au prix plancher observé.', {'v1': fmtDecisionXaf(centralNet)}),
+      headline: tr(
+          'Gain central {v1}, et vos coûts restent couverts même au prix plancher observé.',
+          {'v1': fmtDecisionXaf(centralNet)}),
       facts: facts,
       risks: risks,
       checks: checks,
@@ -113,8 +119,13 @@ DecisionSummary? campaignDecision(Map<String, dynamic>? rec) {
   return DecisionSummary(
     level: DecisionLevel.fragile,
     title: tr('Rentable seulement si le prix se maintient'),
-    headline:
-        tr('Gain central {v1}, mais perte de {v2} si le prix retombe à {v3} F/kg. N’engagez que ce que vous pouvez perdre.', {'v1': fmtDecisionXaf(centralNet), 'v2': fmtDecisionXaf(prudentNet.abs()), 'v3': prudentPx?.round() ?? '—'}),
+    headline: tr(
+        'Gain central {v1}, mais perte de {v2} si le prix retombe à {v3} F/kg. N’engagez que ce que vous pouvez perdre.',
+        {
+          'v1': fmtDecisionXaf(centralNet),
+          'v2': fmtDecisionXaf(prudentNet.abs()),
+          'v3': prudentPx?.round() ?? '—'
+        }),
     facts: facts,
     risks: risks,
     checks: checks,
@@ -129,8 +140,8 @@ DecisionSummary? farmDecision(Map<String, dynamic>? res) {
     return DecisionSummary(
       level: DecisionLevel.incomplete,
       title: tr('Coûts à compléter'),
-      headline:
-          tr('Aucune charge n’est saisie : le résultat affiché est trop optimiste pour décider. Renseignez semences, engrais, main-d’œuvre et transport.'),
+      headline: tr(
+          'Aucune charge n’est saisie : le résultat affiché est trop optimiste pour décider. Renseignez semences, engrais, main-d’œuvre et transport.'),
     );
   }
   final scs = (res['scenarios'] as List? ?? const []).whereType<Map>().toList();
@@ -152,8 +163,8 @@ DecisionSummary? farmDecision(Map<String, dynamic>? res) {
     final m = (centralPx - be) / centralPx * 100;
     facts.add(MapEntry(
         tr('Prix minimal pour couvrir les charges'), '${be.round()} F/kg'));
-    facts.add(
-        MapEntry(tr('Baisse de prix supportable'), '${m.toStringAsFixed(0)} %'));
+    facts.add(MapEntry(
+        tr('Baisse de prix supportable'), '${m.toStringAsFixed(0)} %'));
   }
   if (yieldKg != null && beYield != null && yieldKg > 0) {
     final y = (yieldKg - beYield) / yieldKg * 100;
@@ -162,20 +173,20 @@ DecisionSummary? farmDecision(Map<String, dynamic>? res) {
   }
   final dscr = _n(central['dscr']);
   if (dscr != null)
-    facts.add(
-        MapEntry(tr('Capacité de remboursement (DSCR)'), dscr.toStringAsFixed(2)));
+    facts.add(MapEntry(
+        tr('Capacité de remboursement (DSCR)'), dscr.toStringAsFixed(2)));
 
   final risks = <String>[];
   if (dscr != null && dscr < 1.2) {
-    risks.add(
-        tr('Le revenu couvre mal les échéances de prêt (DSCR sous 1,2) : les banques le jugent risqué.'));
+    risks.add(tr(
+        'Le revenu couvre mal les échéances de prêt (DSCR sous 1,2) : les banques le jugent risqué.'));
   }
   if (yieldKg != null &&
       beYield != null &&
       yieldKg > 0 &&
       (yieldKg - beYield) / yieldKg < 0.15) {
-    risks.add(
-        tr('Une mauvaise saison (pluies, ravageurs) fait basculer le résultat : le rendement est proche du seuil de perte.'));
+    risks.add(tr(
+        'Une mauvaise saison (pluies, ravageurs) fait basculer le résultat : le rendement est proche du seuil de perte.'));
   }
   final breakdown =
       (res['opex_breakdown'] as List? ?? const []).whereType<Map>().toList();
@@ -185,8 +196,9 @@ DecisionSummary? farmDecision(Map<String, dynamic>? res) {
     final top = breakdown.first;
     final share = (_n(top['total_xaf']) ?? 0) / opex * 100;
     if (share >= 40) {
-      risks.add(
-          tr('{v1} représente {v2} % des charges : c’est le poste à négocier ou à surveiller en premier.', {'v1': top['category'], 'v2': share.toStringAsFixed(0)}));
+      risks.add(tr(
+          '{v1} représente {v2} % des charges : c’est le poste à négocier ou à surveiller en premier.',
+          {'v1': top['category'], 'v2': share.toStringAsFixed(0)}));
     }
   }
   final checks = [
@@ -198,8 +210,9 @@ DecisionSummary? farmDecision(Map<String, dynamic>? res) {
     return DecisionSummary(
       level: DecisionLevel.negative,
       title: tr('Perte probable avec ces hypothèses'),
-      headline:
-          tr('Le scénario central donne {v1}. Revoyez les coûts, la surface ou la culture avant d’investir.', {'v1': fmtDecisionXaf(centralNet)}),
+      headline: tr(
+          'Le scénario central donne {v1}. Revoyez les coûts, la surface ou la culture avant d’investir.',
+          {'v1': fmtDecisionXaf(centralNet)}),
       facts: facts,
       risks: risks,
       checks: checks,
@@ -209,8 +222,9 @@ DecisionSummary? farmDecision(Map<String, dynamic>? res) {
     return DecisionSummary(
       level: DecisionLevel.solid,
       title: tr('Résiste aux trois scénarios de prix'),
-      headline:
-          tr('Résultat central {v1} ; toujours positif au prix bas ({v2}).', {'v1': fmtDecisionXaf(centralNet), 'v2': fmtDecisionXaf(lowNet)}),
+      headline: tr(
+          'Résultat central {v1} ; toujours positif au prix bas ({v2}).',
+          {'v1': fmtDecisionXaf(centralNet), 'v2': fmtDecisionXaf(lowNet)}),
       facts: facts,
       risks: risks,
       checks: checks,
@@ -219,8 +233,9 @@ DecisionSummary? farmDecision(Map<String, dynamic>? res) {
   return DecisionSummary(
     level: DecisionLevel.fragile,
     title: tr('Rentable, mais fragile si le prix baisse'),
-    headline:
-        tr('Résultat central {v1} ; perte de {v2} au scénario bas. Sécurisez la vente (contrat, stockage) avant de dépenser.', {'v1': fmtDecisionXaf(centralNet), 'v2': fmtDecisionXaf(lowNet.abs())}),
+    headline: tr(
+        'Résultat central {v1} ; perte de {v2} au scénario bas. Sécurisez la vente (contrat, stockage) avant de dépenser.',
+        {'v1': fmtDecisionXaf(centralNet), 'v2': fmtDecisionXaf(lowNet.abs())}),
     facts: facts,
     risks: risks,
     checks: checks,
