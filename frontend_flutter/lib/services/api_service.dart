@@ -2228,6 +2228,38 @@ class ApiService {
         resp.statusCode, _extractErrorDetail(resp, 'Connexion impossible'));
   }
 
+  /// Demande l'envoi d'un lien de réinitialisation. Réponse identique que le compte existe ou non.
+  Future<void> requestPasswordReset(String email) async {
+    final uri = Uri.parse('$baseUrl/api/v1/auth/forgot-password');
+    final resp = await _client
+        .post(
+          uri,
+          headers: const {'Content-Type': 'application/json'},
+          body: jsonEncode({'email': email.trim()}),
+        )
+        .timeout(const Duration(seconds: 25));
+    if (resp.statusCode == 200) return;
+    throw ApiHttpException(resp.statusCode,
+        _extractErrorDetail(resp, 'Envoi du lien impossible'));
+  }
+
+  Future<void> resetPassword({
+    required String token,
+    required String newPassword,
+  }) async {
+    final uri = Uri.parse('$baseUrl/api/v1/auth/reset-password');
+    final resp = await _client
+        .post(
+          uri,
+          headers: const {'Content-Type': 'application/json'},
+          body: jsonEncode({'token': token.trim(), 'new_password': newPassword}),
+        )
+        .timeout(const Duration(seconds: 25));
+    if (resp.statusCode == 200) return;
+    throw ApiHttpException(resp.statusCode,
+        _extractErrorDetail(resp, 'Réinitialisation impossible'));
+  }
+
   Future<Map<String, dynamic>> getAuthMe() async {
     final uri = Uri.parse('$baseUrl/api/v1/auth/me');
     final resp = await _client

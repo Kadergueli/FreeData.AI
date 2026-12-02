@@ -5,6 +5,7 @@ import '../core/theme/app_theme.dart';
 import '../services/api_service.dart';
 import '../services/auth_token_storage.dart';
 import '../core/utils/error_text.dart';
+import 'password_reset_dialogs.dart';
 
 class AuthDialog extends StatefulWidget {
   final ApiService apiService;
@@ -459,6 +460,23 @@ class _AuthDialogState extends State<AuthDialog> {
                 ),
               ),
             ),
+            if (!_registerMode)
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  key: const ValueKey('forgot-password-link'),
+                  onPressed: _submitting
+                      ? null
+                      : () => showDialog<void>(
+                            context: context,
+                            builder: (_) => ForgotPasswordDialog(
+                              apiService: widget.apiService,
+                              initialEmail: _emailCtrl.text.trim(),
+                            ),
+                          ),
+                  child: const Text('Mot de passe oublié ?'),
+                ),
+              ),
             if (_registerMode && _passCtrl.text.isNotEmpty) ...[
               const SizedBox(height: 8),
               Row(

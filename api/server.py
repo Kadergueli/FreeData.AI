@@ -73,6 +73,7 @@ from src import market_intel
 from src.market_alerts import MarketAlertStore, evaluate_rules as evaluate_market_alert_rules
 from src.entitlements import EntitlementManager
 from src.auth import AuthStore, DEFAULT_TOKEN_TTL_SECONDS, MAX_SESSION_LIFETIME_SECONDS, get_auth_secret
+from src.mailer import mail_configured, send_password_reset_email
 from src.conversations import ConversationStore
 from src.user_documents import UserDocumentStore
 from src.monetization import (
@@ -4345,6 +4346,57 @@ def auth_change_password_endpoint(
     # Les anciens jetons sont invalidés : on renvoie une session neuve pour l'appareil courant.
     secret = get_auth_secret()
     return {"updated": True, "user": user, "session": auth_store.issue_session(user, secret=secret)}
+
+
+class AuthForgotPasswordRequest(BaseModel):
+    email: str = Field(..., min_length=5, max_length=160)
+
+
+class AuthResetPasswordRequest(BaseModel):
+    token: str = Field(..., min_length=20, max_length=600)
+    new_password: str = Field(..., min_length=8, max_length=128)
+
+
+@app.post("/api/v1/auth/forgot-password", dependencies=[Depends(_chat_rate_limit_dependency)])
+def auth_forgot_password_endpoint(
+    payload: AuthForgotPasswordRequest,
+    auth_store: AuthStore = Depends(get_auth_store),
+):
+    """Envoie un lien de réinitialisation. Réponse identique que le compte existe ou non."""
+    if not mail_configured():
+        raise HTTPException(
+            status_code=503,
+            detail="La réinitialisation par e-mail n'est pas disponible pour le moment. Contactez le support.",
+        )
+    try:
+        secret = get_auth_secret()
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    created = auth_store.create_password_reset_token(payload.email, secret=secret)
+    if created:
+        token, clean_email = created
+        send_password_reset_email(
+            clean_email, token, ttl_minutes=AuthStore.PASSWORD_RESET_TTL_SECONDS // 60
+        )
+    return {"sent": True}
+
+
+@app.post("/api/v1/auth/reset-password", dependencies=[Depends(_chat_rate_limit_dependency)])
+def auth_reset_password_endpoint(
+    payload: AuthResetPasswordRequest,
+    auth_store: AuthStore = Depends(get_auth_store),
+):
+    try:
+        secret = get_auth_secret()
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    try:
+        auth_store.reset_password(payload.token, payload.new_password, secret=secret)
+    except PermissionError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return {"reset": True}
 
 
 @app.post("/api/v1/auth/delete-account", dependencies=[Depends(_chat_rate_limit_dependency)])

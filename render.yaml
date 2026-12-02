@@ -34,6 +34,12 @@ services:
         sync: false
       - key: AUTH_SECRET
         sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: APP_PUBLIC_URL
+        sync: false
       - key: PAYMENT_WEBHOOK_SECRET
         sync: false
       - key: STRIPE_WEBHOOK_SECRET
