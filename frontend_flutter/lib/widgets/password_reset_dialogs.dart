@@ -75,8 +75,8 @@ class _ForgotPasswordDialogState extends State<ForgotPasswordDialog> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                      tr('Saisissez l’adresse e-mail de votre compte : nous vous enverrons un lien pour choisir un nouveau mot de passe.')),
+                  Text(tr(
+                      'Saisissez l’adresse e-mail de votre compte : nous vous enverrons un lien pour choisir un nouveau mot de passe.')),
                   const SizedBox(height: 14),
                   TextField(
                     key: const ValueKey('forgot-email'),
@@ -160,7 +160,8 @@ class _ResetPasswordDialogState extends State<ResetPasswordDialog> {
       return;
     }
     if (pass != _confirmCtrl.text) {
-      setState(() => _error = tr('Les deux mots de passe ne sont pas identiques.'));
+      setState(
+          () => _error = tr('Les deux mots de passe ne sont pas identiques.'));
       return;
     }
     setState(() {

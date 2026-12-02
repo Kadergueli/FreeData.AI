@@ -2739,7 +2739,6 @@ class ApiService {
   }
 }
 
-
 /// Ajoute la langue de l'interface à chaque requête, pour que le serveur
 /// réponde (messages d'erreur, recommandations) dans la même langue.
 class _LanguageClient extends http.BaseClient {
