@@ -1,5 +1,7 @@
 import pytest
 
+from fastapi import HTTPException
+
 from api import server
 
 
@@ -65,3 +67,37 @@ def test_private_retrieval_requires_an_owner_for_private_scope(monkeypatch):
 
     assert chunks == []
     assert status == "owner_unavailable"
+
+
+def _prepare_private_document_request(monkeypatch, doc_store, owner_id="owner-1"):
+    monkeypatch.setattr(server, "_resolve_owner_id_optional", lambda **kwargs: owner_id)
+    monkeypatch.setattr(server, "_assert_project_owned", lambda *args: None)
+    monkeypatch.setattr(server, "_consume_user_quota", lambda *args: None)
+    return server._prepare_chat_context(
+        server.ChatRequest(message="Résume mon PDF"),
+        x_premium_key=None,
+        x_user_id=None,
+        authorization=None,
+        sub_store=None,
+        doc_store=doc_store,
+        project_store=None,
+    )
+
+
+def test_explicit_private_document_request_returns_503_when_store_fails(monkeypatch):
+    monkeypatch.setattr(server, "UserDocumentStore", _FailingDocumentStore)
+
+    with pytest.raises(HTTPException) as exc:
+        _prepare_private_document_request(monkeypatch, _FailingDocumentStore())
+
+    assert exc.value.status_code == 503
+    assert "recherche dans vos documents" in exc.value.detail.lower()
+
+
+def test_explicit_private_document_request_requires_authentication(monkeypatch):
+    monkeypatch.setattr(server, "UserDocumentStore", _WorkingDocumentStore)
+
+    with pytest.raises(HTTPException) as exc:
+        _prepare_private_document_request(monkeypatch, _WorkingDocumentStore(), owner_id=None)
+
+    assert exc.value.status_code == 401
