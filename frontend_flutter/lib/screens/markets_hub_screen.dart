@@ -214,8 +214,8 @@ class _MarketsHubScreenState extends State<MarketsHubScreen>
                 else
                   _ProLockView(
                     title: tr('Analytics PRO — Analytique & Benchmarks ML'),
-                    description:
-                        tr('Débloquez les courbes de tendance multi-provinces, l’analyse de volatilité, les benchmarks 70/30 et le profilage de marché complet.'),
+                    description: tr(
+                        'Débloquez les courbes de tendance multi-provinces, l’analyse de volatilité, les benchmarks 70/30 et le profilage de marché complet.'),
                     onUnlock: widget.onRequestPro,
                   ),
               ],
@@ -331,26 +331,26 @@ class _MarketWorkflowOverview extends StatelessWidget {
                     _WorkflowStep(
                       number: '1',
                       title: tr('Observer le marché'),
-                      description:
-                          tr('Consultez les prix, les tendances, les prévisions et la couverture géographique avant de choisir une culture ou un marché.'),
+                      description: tr(
+                          'Consultez les prix, les tendances, les prévisions et la couverture géographique avant de choisir une culture ou un marché.'),
                     ),
                     _WorkflowStep(
                       number: '2',
                       title: tr('Simuler un investissement commercial'),
-                      description:
-                          tr('Évaluez un cycle d’achat, de stockage et de revente : capital mobilisable, transport, stockage, pertes et prix de sortie.'),
+                      description: tr(
+                          'Évaluez un cycle d’achat, de stockage et de revente : capital mobilisable, transport, stockage, pertes et prix de sortie.'),
                     ),
                     _WorkflowStep(
                       number: '3',
                       title: tr('Calculer l’exploitation agricole'),
-                      description:
-                          tr('Évaluez une parcelle et une campagne de production : superficie, rendement, intrants, main-d’œuvre, récolte et investissement initial.'),
+                      description: tr(
+                          'Évaluez une parcelle et une campagne de production : superficie, rendement, intrants, main-d’œuvre, récolte et investissement initial.'),
                     ),
                     _WorkflowStep(
                       number: '4',
                       title: tr('Préparer le dossier de financement'),
-                      description:
-                          tr('Examinez les besoins et les risques. Un prêt demandé n’est pas un prêt accordé ; les conditions de remboursement doivent être confirmées.'),
+                      description: tr(
+                          'Examinez les besoins et les risques. Un prêt demandé n’est pas un prêt accordé ; les conditions de remboursement doivent être confirmées.'),
                     ),
                   ],
                 ),
@@ -363,32 +363,32 @@ class _MarketWorkflowOverview extends StatelessWidget {
                     _WorkflowActionCard(
                       icon: Icons.query_stats_outlined,
                       title: tr('Marchés & prévisions'),
-                      description:
-                          tr('Comparer les prix observés, les tendances et les prévisions disponibles.'),
+                      description: tr(
+                          'Comparer les prix observés, les tendances et les prévisions disponibles.'),
                       actionLabel: tr('Explorer les marchés'),
                       onPressed: () => onOpenTab(1),
                     ),
                     _WorkflowActionCard(
                       icon: Icons.inventory_2_outlined,
                       title: tr('Investissement commercial'),
-                      description:
-                          tr('Calculer la rentabilité d’un cycle d’achat, stockage et revente.'),
+                      description: tr(
+                          'Calculer la rentabilité d’un cycle d’achat, stockage et revente.'),
                       actionLabel: tr('Ouvrir le simulateur'),
                       onPressed: () => onOpenTab(4),
                     ),
                     _WorkflowActionCard(
                       icon: Icons.agriculture_outlined,
                       title: tr('Compte d’exploitation'),
-                      description:
-                          tr('Évaluer les charges et les résultats d’une production agricole.'),
+                      description: tr(
+                          'Évaluer les charges et les résultats d’une production agricole.'),
                       actionLabel: tr('Calculer l’exploitation'),
                       onPressed: () => onOpenTab(5),
                     ),
                     _WorkflowActionCard(
                       icon: Icons.account_balance_outlined,
                       title: tr('Crédit agricole'),
-                      description:
-                          tr('Examiner les indicateurs de risque et les éléments du dossier.'),
+                      description: tr(
+                          'Examiner les indicateurs de risque et les éléments du dossier.'),
                       actionLabel: tr('Consulter le crédit'),
                       onPressed: () => onOpenTab(6),
                     ),
