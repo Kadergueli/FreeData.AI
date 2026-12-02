@@ -374,8 +374,7 @@ class _FarmOperatingAccountScreenState
         'repayment_frequency',
         'repayment_schedule',
         'capex_quotes',
-        if ((result['opex_total_xaf'] as num? ?? 0) <= 0)
-          'verified_opex_costs',
+        if ((result['opex_total_xaf'] as num? ?? 0) <= 0) 'verified_opex_costs',
       ],
       'sources_and_evidence_preferences': [
         'Respecter les périmètres historiques et prévisionnels affichés pour la province.',
