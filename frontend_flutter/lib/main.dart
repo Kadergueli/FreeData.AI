@@ -325,6 +325,7 @@ class _MainShellState extends State<MainShell> {
       _activeConversationId = newThread.id;
       _activeProject = null;
       _pendingPrompt = null;
+      _pendingStudyContext = null;
     });
     await _reloadConversations();
   }
@@ -339,6 +340,7 @@ class _MainShellState extends State<MainShell> {
       _activeConversationId = newThread.id;
       _activeProject = null;
       _pendingPrompt = prompt;
+      _pendingStudyContext = null;
     });
     await _reloadConversations();
   }
@@ -380,6 +382,7 @@ class _MainShellState extends State<MainShell> {
         _activeProject = proj;
         _activeConversationId = conversationId;
         _pendingPrompt = initialPrompt;
+        _pendingStudyContext = null;
       });
       return;
     }
