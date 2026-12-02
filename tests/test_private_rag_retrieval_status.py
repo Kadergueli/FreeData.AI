@@ -138,3 +138,26 @@ def test_shared_private_retrieval_guard_does_not_block_normal_chat():
     server._enforce_private_document_retrieval(
         "Explique la marge EBITDA", "retrieval_unavailable"
     )
+
+
+@pytest.mark.parametrize(
+    "profile", ["agricultural_trading", "agricultural_production"]
+)
+def test_structured_business_study_context_is_recognized(profile):
+    assert server._is_structured_business_study_context(
+        {
+            "context_version": 1,
+            "project_profile": profile,
+            "product_activity": {"activity_type": "simulator"},
+        }
+    )
+
+
+def test_unrelated_or_incomplete_context_is_not_routed_as_business_study():
+    assert not server._is_structured_business_study_context(None)
+    assert not server._is_structured_business_study_context(
+        {"project_profile": "general", "product_activity": {}}
+    )
+    assert not server._is_structured_business_study_context(
+        {"project_profile": "agricultural_trading"}
+    )
