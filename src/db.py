@@ -14,6 +14,7 @@ avec RLS activée et sans aucun droit pour `anon` / `authenticated`.
 """
 from __future__ import annotations
 
+import logging
 import os
 import re
 import threading
@@ -24,6 +25,7 @@ DEFAULT_SCHEMA = "freedata_app"
 _SCHEMA_RE = re.compile(r"^[a-z_][a-z0-9_]{0,62}$")
 
 _POOLS: dict[tuple[str, str], Any] = {}
+logger = logging.getLogger("freedata.db")
 _POOLS_LOCK = threading.Lock()
 _BOOTSTRAPPED: set[tuple[str, str]] = set()
 _SEARCH_PATH_READY: set[tuple[int, str]] = set()
@@ -161,12 +163,30 @@ def _acquire_pool_connection(pool: Any) -> Any:
     timeout = _pool_acquire_timeout()
     poll_interval = 0.05
     deadline = time.monotonic() + timeout
+    started = time.monotonic()
     while True:
         try:
-            return pool.getconn()
+            conn = pool.getconn()
+            waited = time.monotonic() - started
+            if waited >= 0.5:
+                logger.warning(
+                    "postgres_pool_acquired_after_wait wait_seconds=%.3f pool_in_use=%s pool_idle=%s pool_max=%s",
+                    waited,
+                    len(getattr(pool, "_used", {})),
+                    len(getattr(pool, "_pool", [])),
+                    getattr(pool, "maxconn", "unknown"),
+                )
+            return conn
         except PoolError as exc:
             remaining = deadline - time.monotonic()
             if remaining <= 0:
+                logger.error(
+                    "postgres_pool_acquire_timeout wait_seconds=%.3f pool_in_use=%s pool_idle=%s pool_max=%s",
+                    time.monotonic() - started,
+                    len(getattr(pool, "_used", {})),
+                    len(getattr(pool, "_pool", [])),
+                    getattr(pool, "maxconn", "unknown"),
+                )
                 raise TimeoutError(
                     f"Pool PostgreSQL saturé : aucune connexion libre après {timeout:.1f}s."
                 ) from exc
@@ -178,6 +198,7 @@ class PgConnection:
         validate_schema(schema)
         self._pool = _get_pool(url, schema)
         self._conn = _acquire_pool_connection(self._pool)
+        self._acquired_at = time.monotonic()
         self._released = False
         try:
             self._conn.autocommit = False
@@ -238,6 +259,14 @@ class PgConnection:
         if self._released:
             return
         self._released = True
+        held_seconds = time.monotonic() - self._acquired_at
+        if held_seconds >= 15.0:
+            logger.warning(
+                "postgres_connection_held_too_long held_seconds=%.3f pool_in_use_before_release=%s pool_idle_before_release=%s",
+                held_seconds,
+                len(getattr(self._pool, "_used", {})),
+                len(getattr(self._pool, "_pool", [])),
+            )
         try:
             if getattr(self._conn, "closed", 0) == 0 and getattr(self._conn, "status", 0) != 1:
                 self._conn.rollback()
