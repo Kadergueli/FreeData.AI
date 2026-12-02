@@ -183,3 +183,14 @@ def test_rag_evidence_response_discloses_lexical_fallback_method():
     assert response["retrieval_status"] == "ok_lexical"
     assert response["retrieval_method"] == "lexical_fallback"
     assert "correspondance lexicale de secours" in response["reply"].lower()
+
+
+def test_legacy_rag_callers_inherit_retrieval_failure_status_from_list():
+    agent = ai_agent.FreeDataAIAgent(pd.DataFrame(), pd.DataFrame(), pd.DataFrame())
+    chunks = ai_agent._RAGChunkList([], status="retrieval_unavailable")
+
+    response = agent._rag_evidence_response("Quelle est la méthodologie ?", chunks)
+
+    assert response["intent"] == "rag_unavailable"
+    assert response["retrieval_status"] == "retrieval_unavailable"
+    assert "ne peux pas confirmer" in response["reply"].lower()
