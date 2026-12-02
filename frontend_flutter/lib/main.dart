@@ -124,7 +124,8 @@ class _MainShellState extends State<MainShell> {
       );
       if (done == true && mounted) {
         _showSnackBar(const SnackBar(
-            content: Text('Mot de passe mis à jour. Vous pouvez vous connecter.')));
+            content:
+                Text('Mot de passe mis à jour. Vous pouvez vous connecter.')));
         await _openAuthDialog();
       }
     });
