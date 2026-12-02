@@ -14,12 +14,15 @@ import 'market_pro_screen.dart';
 class AgroProScreen extends StatefulWidget {
   final ApiService apiService;
   final void Function(String prompt)? onAskAssistant;
+  final void Function(String prompt, Map<String, dynamic> studyContext)?
+      onAskAssistantWithContext;
   final VoidCallback? onRequestPro;
 
   const AgroProScreen({
     super.key,
     required this.apiService,
     this.onAskAssistant,
+    this.onAskAssistantWithContext,
     this.onRequestPro,
   });
 
@@ -190,6 +193,7 @@ class _AgroProScreenState extends State<AgroProScreen>
                     apiService: widget.apiService,
                     embedded: true,
                     onAskAssistant: widget.onAskAssistant,
+                    onAskAssistantWithContext: widget.onAskAssistantWithContext,
                   )
                 else
                   _AgroProLockCard(onUnlock: widget.onRequestPro),

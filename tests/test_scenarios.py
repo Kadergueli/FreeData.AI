@@ -122,7 +122,7 @@ S=[
  ("et à Moundou ?",[U("prix du mil à Lac"),A("Mil à Lac...")],{"forecast"},r"",r""),
  ("et pour le sorgho ?",[U("prix du mil à Lac"),A("...")],{"forecast"},r"",r""),
  ("et le mois prochain ?",[U("prix du mil à Lac"),A("...")],{"forecast"},r"",r""),
- ("pourquoi ?",[U("prix du mil à Lac"),A("...")],{"forecast","clarification","greeting"},r"",r""),
+ ("pourquoi ?",[U("prix du mil à Lac"),A("...")],{"forecast","clarification","greeting","rag_answer"},r"",r""),
  ("avec 2 millions",[U("évalue le risque de financer du mil au Salamat"),A("...")],{"credit_passport"},r"",r""),
  ("et pour N'Djamena ?",[U("quelles sont les alertes de hausse ?"),A("...")],{"alerts","forecast"},r"",r""),
  # --- robustesse / fautes

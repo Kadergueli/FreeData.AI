@@ -13,12 +13,15 @@ class MarketProScreen extends StatefulWidget {
   final ApiService apiService;
   final bool embedded;
   final void Function(String prompt)? onAskAssistant;
+  final void Function(String prompt, Map<String, dynamic> studyContext)?
+      onAskAssistantWithContext;
 
   const MarketProScreen({
     super.key,
     required this.apiService,
     this.embedded = false,
     this.onAskAssistant,
+    this.onAskAssistantWithContext,
   });
 
   @override
@@ -169,7 +172,11 @@ class _MarketProScreenState extends State<MarketProScreen> {
 
   void _askAssistantAboutArbitrage({required bool createBusinessPlan}) {
     final result = _arbResult;
-    if (result == null || widget.onAskAssistant == null) return;
+    if (result == null ||
+        (widget.onAskAssistant == null &&
+            widget.onAskAssistantWithContext == null)) {
+      return;
+    }
 
     final routes = ((result['routes'] as List?) ?? const [])
         .whereType<Map>()
@@ -229,7 +236,55 @@ class _MarketProScreenState extends State<MarketProScreen> {
             'Ne modifie pas les résultats affichés et signale toute limite ou donnée manquante.',
           ].join('\n');
 
-    widget.onAskAssistant!(prompt);
+    double? parseInput(String raw) =>
+        double.tryParse(raw.trim().replaceAll(',', '.'));
+    final tonnage = parseInput(tonnageInput);
+    final transportPerKg = parseInput(transportInput);
+    final context = <String, dynamic>{
+      'context_version': 1,
+      'project_profile': 'agricultural_trading',
+      'product_activity': {
+        'commodity': _arbCrop,
+        'activity_type': 'interprovincial_arbitrage',
+        'quantity_kg': tonnage == null ? null : tonnage * 1000,
+      },
+      'geography': {
+        'origin_province': origin,
+        'dest_province': destination,
+        'provinces_mentioned': [origin, destination],
+      },
+      'budget_and_assumptions': {
+        'capital_xaf': null,
+        'transport_cost_per_kg': transportPerKg,
+        'monthly_fixed_costs_xaf': null,
+        'historical_mape_pct': result['historical_mape_pct'],
+      },
+      'objectives': [
+        createBusinessPlan
+            ? 'Préparer un business plan de négoce agricole sur le corridor sélectionné'
+            : 'Expliquer les résultats de l’arbitrage interprovincial',
+      ],
+      'user_instructions': [
+        'Ne pas modifier les résultats affichés par le simulateur.',
+        'Distinguer écart brut et marge nette après transport.',
+        'Ne pas inventer de capital, coût, prix ou débouché manquant.',
+        'Distinguer les prix observés, les prévisions, les hypothèses et le MAPE historique.',
+      ],
+      'missing_information': [
+        'capital_xaf',
+        if (transportPerKg == null) 'transport_cost_per_kg',
+      ],
+      'sources_and_evidence_preferences': [
+        'Recouper les prix avec les données observées et les prévisions disponibles, en précisant leur date et leur périmètre.',
+      ],
+      'report_format': 'chat',
+      'report_language': 'fr',
+    };
+    if (widget.onAskAssistantWithContext != null) {
+      widget.onAskAssistantWithContext!(prompt, context);
+    } else {
+      widget.onAskAssistant!(prompt);
+    }
   }
 
   Future<void> _runArbitrageSim() async {

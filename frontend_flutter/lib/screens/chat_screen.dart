@@ -18,6 +18,7 @@ class ChatScreen extends StatefulWidget {
   final String? conversationId;
   final VoidCallback? onConversationUpdated;
   final String? initialPrompt;
+  final Map<String, dynamic>? initialStudyContext;
   final VoidCallback? onPromptHandled;
   final Future<bool> Function()? onRequireAuth;
   final Future<PickedDocumentFile?> Function()? onPickDocument;
@@ -30,6 +31,7 @@ class ChatScreen extends StatefulWidget {
     this.conversationId,
     this.onConversationUpdated,
     this.initialPrompt,
+    this.initialStudyContext,
     this.onPromptHandled,
     this.onRequireAuth,
     this.onPickDocument,
@@ -67,6 +69,7 @@ class _ChatScreenState extends State<ChatScreen> {
   List<Map<String, dynamic>> _userDocuments = const [];
   String? _documentsError;
   String? _lastPrompt;
+  Map<String, dynamic>? _initialStudyContext;
   String _selectedDomain = 'auto';
 
   static const List<Map<String, String>> _domainChoices = [
@@ -346,6 +349,7 @@ class _ChatScreenState extends State<ChatScreen> {
   @override
   void initState() {
     super.initState();
+    _initialStudyContext = widget.initialStudyContext;
     // Pré-réveil silencieux Render (partagé via le cache getMetadata)
     widget.apiService.getMetadata().catchError((_) => <String, dynamic>{});
     _loadConversation(widget.conversationId);
@@ -365,6 +369,11 @@ class _ChatScreenState extends State<ChatScreen> {
   @override
   void didUpdateWidget(covariant ChatScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (widget.conversationId != oldWidget.conversationId ||
+        (widget.initialPrompt != null &&
+            widget.initialPrompt != oldWidget.initialPrompt)) {
+      _initialStudyContext = widget.initialStudyContext;
+    }
     _loadDefaultDomain();
     _loadUserDocuments();
     if (oldWidget.conversationId != widget.conversationId) {
@@ -696,7 +705,7 @@ class _ChatScreenState extends State<ChatScreen> {
           trimmed,
           history: recentHistory,
           tier: tierVal,
-          studyContext: _latestStudyContext(),
+          studyContext: _latestStudyContext() ?? _initialStudyContext,
           projectId: activePid,
         )
             .listen(
@@ -783,7 +792,7 @@ class _ChatScreenState extends State<ChatScreen> {
             trimmed,
             history: recentHistory,
             tier: tierVal,
-            studyContext: _latestStudyContext(),
+            studyContext: _latestStudyContext() ?? _initialStudyContext,
             projectId: activePid,
           );
         }
@@ -793,7 +802,7 @@ class _ChatScreenState extends State<ChatScreen> {
           domain: _selectedDomain,
           history: recentHistory,
           tier: tierVal,
-          studyContext: _latestStudyContext(),
+          studyContext: _latestStudyContext() ?? _initialStudyContext,
           projectId: activePid,
         );
       }

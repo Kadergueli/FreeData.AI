@@ -383,7 +383,7 @@ def test_agent_business_intent_end_to_end(monkeypatch):
     monkeypatch.setattr(
         agent.provider,
         "retrieve_rag_chunks",
-        lambda q, match_count=3: [
+        lambda q, match_count=3, **kwargs: [
             {
                 "titre": "Guide FEWS NET Commercialisation Céréales Tchad",
                 "editeur": "FEWS NET",

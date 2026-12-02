@@ -10,11 +10,14 @@ import '../core/utils/error_text.dart';
 class CampaignPlanScreen extends StatefulWidget {
   final ApiService apiService;
   final void Function(String prompt)? onSelectPrompt;
+  final void Function(String prompt, Map<String, dynamic> studyContext)?
+      onSelectPromptWithContext;
 
   const CampaignPlanScreen({
     super.key,
     required this.apiService,
     this.onSelectPrompt,
+    this.onSelectPromptWithContext,
   });
 
   @override
@@ -211,7 +214,8 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
     final recommendation = result?['recommended_plan'] as Map<String, dynamic>?;
     if (result == null ||
         recommendation == null ||
-        widget.onSelectPrompt == null) {
+        (widget.onSelectPrompt == null &&
+            widget.onSelectPromptWithContext == null)) {
       return;
     }
 
@@ -277,7 +281,63 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
             'Ne modifie pas les résultats calculés. Distingue les données historiques, les prix observés, les prévisions et les hypothèses.',
           ].join('\n');
 
-    widget.onSelectPrompt!(prompt);
+    double? parseInput(String raw) =>
+        double.tryParse(raw.trim().replaceAll(',', '.'));
+    final coroWeightKg = parseInput(_coroCtrl.text);
+    final transportPerBag = parseInput(_transportCtrl.text);
+    final context = <String, dynamic>{
+      'context_version': 1,
+      'project_profile': 'agricultural_trading',
+      'product_activity': {
+        'commodity': _cropId == 'auto' ? null : _cropId,
+        'activity_type': 'buy_store_resell',
+        'recommended_quantity_kg': (recommendation['bags_count'] is num)
+            ? (recommendation['bags_count'] as num) * 100
+            : null,
+      },
+      'geography': {
+        'origin_province': result['origin_province'] ?? _province,
+        'provinces_mentioned': [result['origin_province'] ?? _province],
+      },
+      'budget_and_assumptions': {
+        'capital_xaf': _capitalEdited ? parseInput(_capitalCtrl.text) : null,
+        'transport_cost_per_kg': (transportPerBag != null &&
+                coroWeightKg != null &&
+                coroWeightKg > 0)
+            ? transportPerBag / coroWeightKg
+            : null,
+        'transport_per_bag_xaf': transportPerBag,
+        'storage_per_bag_month_xaf': parseInput(_storageCtrl.text),
+        'coro_weight_kg': coroWeightKg,
+        'holding_months': parseInput(_monthsCtrl.text),
+        'loss_rate_pct': parseInput(_lossCtrl.text),
+        'monthly_fixed_costs_xaf': null,
+      },
+      'objectives': [
+        createBusinessPlan
+            ? 'Préparer un business plan commercial agricole'
+            : 'Expliquer les résultats du plan de campagne',
+      ],
+      'user_instructions': [
+        'Conserver strictement les résultats calculés du simulateur ; ne pas les recalculer ni les modifier.',
+        'Distinguer observations historiques, prévisions, hypothèses saisies et recommandations.',
+        'Ne jamais présenter le capital prérempli comme confirmé.',
+      ],
+      'missing_information': [
+        if (!_capitalEdited || parseInput(_capitalCtrl.text) == null)
+          'capital_xaf',
+      ],
+      'sources_and_evidence_preferences': [
+        'Utiliser les sources et périmètres historiques et prévisionnels affichés dans le simulateur.',
+      ],
+      'report_format': 'chat',
+      'report_language': 'fr',
+    };
+    if (widget.onSelectPromptWithContext != null) {
+      widget.onSelectPromptWithContext!(prompt, context);
+    } else {
+      widget.onSelectPrompt!(prompt);
+    }
   }
 
   String _fmtXaf(dynamic val) {

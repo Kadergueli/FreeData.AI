@@ -39,7 +39,7 @@ from src.governance import LicensingRegistry, PrivacyController, build_default_l
 from src.analytics import AnalyticsService
 from src.ml_benchmark import BenchmarkJobManager, DatasetSpec, MAX_CSV_BYTES, promotion_blockers
 from src.ml_engine import ModelRegistry, build_lag_features, evaluate_ridge_chronological
-from src.rag_engine import HybridRAGEngine
+from src.rag_engine import HybridRAGEngine, ingest_public_manifest
 from src.orchestrator_ml_rag import IntelligenceOrchestrator
 from src.data_products import DataProductCatalog
 from src.api_keys import ApiKeyManager
@@ -1139,6 +1139,45 @@ def _consume_user_quota(
         raise HTTPException(status_code=429, detail=limit_message) from exc
 
 
+_EXPLICIT_PRIVATE_DOCUMENT_QUERY_RE = re.compile(
+    r"\b(?:mon|ma|mes|ce|cette)\s+(?:document|pdf|fichier|contrat|rapport)\b"
+    r"|\b(?:dans|sur|depuis)\s+(?:mon|ma|mes|ce|cette)\s+(?:document|pdf|fichier|contrat|rapport)\b"
+    r"|\b(?:document|pdf|fichier)\s+(?:que\s+j['’]ai\s+)?(?:import[eé]|joint|t[eé]l[eé]vers[eé])\b"
+    r"|\b(?:my|this|the)\s+(?:document|pdf|file|contract|report)\b"
+    r"|\b(?:uploaded|attached)\s+(?:document|pdf|file)\b",
+    re.IGNORECASE,
+)
+
+
+def _is_explicit_private_document_query(query: str) -> bool:
+    """True only when the user explicitly asks about a document in their private workspace."""
+    return bool(_EXPLICIT_PRIVATE_DOCUMENT_QUERY_RE.search(str(query or "").strip()))
+
+
+def _retrieve_private_chunks(
+    doc_store: Any,
+    owner_id: Optional[str],
+    query: str,
+    project_id: Optional[str],
+) -> tuple[list[dict], str]:
+    """Return private retrieval results with an explicit status; never disguise provider errors as empty evidence."""
+    if not owner_id:
+        return [], "owner_unavailable"
+    if not isinstance(doc_store, UserDocumentStore):
+        return [], "retrieval_unavailable"
+    try:
+        chunks = doc_store.retrieve_for_owner(
+            owner_id,
+            query,
+            project_id=project_id,
+            top_k=5,
+        )
+    except Exception as exc:
+        logger.warning("Private document retrieval unavailable (%s).", type(exc).__name__)
+        return [], "retrieval_unavailable"
+    return chunks, ("ok" if chunks else "no_relevant_evidence")
+
+
 def _prepare_chat_context(
     payload: ChatRequest,
     *,
@@ -1155,17 +1194,26 @@ def _prepare_chat_context(
     if tier == "premium" and not _has_pro_access(owner_id, x_premium_key, sub_store):
         tier = "free"
     _consume_user_quota(owner_id, x_premium_key, "daily_chat", sub_store, "Quota journalier de messages atteint.")
-    private_chunks: list[dict] = []
-    if owner_id and isinstance(doc_store, UserDocumentStore):
-        try:
-            private_chunks = doc_store.retrieve_for_owner(
-                owner_id,
-                payload.message,
-                project_id=verified_project_id,
-                top_k=5,
+    private_chunks, retrieval_status = _retrieve_private_chunks(
+        doc_store, owner_id, payload.message, verified_project_id
+    )
+    if _is_explicit_private_document_query(payload.message):
+        if retrieval_status == "owner_unavailable":
+            raise HTTPException(
+                status_code=401,
+                detail="Connectez-vous pour consulter vos documents personnels.",
             )
-        except Exception:
-            private_chunks = []
+        if retrieval_status == "retrieval_unavailable":
+            raise HTTPException(
+                status_code=503,
+                detail="La recherche dans vos documents est temporairement indisponible. Réessayez dans un instant.",
+                headers={"Retry-After": "15"},
+            )
+        if retrieval_status == "no_relevant_evidence":
+            raise HTTPException(
+                status_code=404,
+                detail="Aucun passage pertinent n'a été retrouvé dans vos documents personnels pour cette demande.",
+            )
     return tier, private_chunks
 
 
@@ -3311,6 +3359,11 @@ def get_hybrid_rag() -> HybridRAGEngine:
             p = root / doc_name
             if p.is_file():
                 rag.ingest_file(p, source=doc_name)
+        ingest_public_manifest(
+            rag,
+            docs_dir=root / "docs",
+            manifest_path=root / "docs" / "manifest.json",
+        )
         _HYBRID_RAG = rag
     return _HYBRID_RAG
 
