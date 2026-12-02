@@ -34,7 +34,8 @@ Future<void> _open(WidgetTester tester, Widget dialog) async {
     home: Builder(
       builder: (context) => Scaffold(
         body: TextButton(
-          onPressed: () => showDialog<void>(context: context, builder: (_) => dialog),
+          onPressed: () =>
+              showDialog<void>(context: context, builder: (_) => dialog),
           child: const Text('open'),
         ),
       ),
@@ -45,7 +46,8 @@ Future<void> _open(WidgetTester tester, Widget dialog) async {
 }
 
 void main() {
-  testWidgets('forgot password: confirmation neutre après envoi', (tester) async {
+  testWidgets('forgot password: confirmation neutre après envoi',
+      (tester) async {
     final api = _ResetApi();
     await _open(tester, ForgotPasswordDialog(apiService: api));
     await tester.enterText(
@@ -57,7 +59,8 @@ void main() {
     expect(find.textContaining('Si un compte existe'), findsOneWidget);
   });
 
-  testWidgets('forgot password: e-mail invalide refusé sans appel', (tester) async {
+  testWidgets('forgot password: e-mail invalide refusé sans appel',
+      (tester) async {
     final api = _ResetApi();
     await _open(tester, ForgotPasswordDialog(apiService: api));
     await tester.enterText(find.byKey(const ValueKey('forgot-email')), 'nope');
@@ -67,9 +70,11 @@ void main() {
     expect(find.byKey(const ValueKey('forgot-error')), findsOneWidget);
   });
 
-  testWidgets('forgot password: service indisponible → message calme', (tester) async {
+  testWidgets('forgot password: service indisponible → message calme',
+      (tester) async {
     final api = _ResetApi(
-        forgotError: const ApiHttpException(503, 'Envoi d’e-mail indisponible'));
+        forgotError:
+            const ApiHttpException(503, 'Envoi d’e-mail indisponible'));
     await _open(tester, ForgotPasswordDialog(apiService: api));
     await tester.enterText(
         find.byKey(const ValueKey('forgot-email')), 'a@example.td');
@@ -80,11 +85,14 @@ void main() {
     expect(find.textContaining('Exception'), findsNothing);
   });
 
-  testWidgets('reset: mots de passe différents ou trop courts refusés', (tester) async {
+  testWidgets('reset: mots de passe différents ou trop courts refusés',
+      (tester) async {
     final api = _ResetApi();
     await _open(tester, ResetPasswordDialog(apiService: api, token: 'tok'));
-    await tester.enterText(find.byKey(const ValueKey('reset-password')), 'short');
-    await tester.enterText(find.byKey(const ValueKey('reset-confirm')), 'short');
+    await tester.enterText(
+        find.byKey(const ValueKey('reset-password')), 'short');
+    await tester.enterText(
+        find.byKey(const ValueKey('reset-confirm')), 'short');
     await tester.tap(find.byKey(const ValueKey('reset-submit')));
     await tester.pumpAndSettle();
     expect(find.textContaining('au moins 8'), findsWidgets);
@@ -112,7 +120,8 @@ void main() {
     expect(find.text('Nouveau mot de passe'), findsNothing);
   });
 
-  testWidgets('reset: lien expiré → message affiché, dialogue reste ouvert', (tester) async {
+  testWidgets('reset: lien expiré → message affiché, dialogue reste ouvert',
+      (tester) async {
     final api = _ResetApi(
         resetError: const ApiHttpException(400, 'Lien invalide ou expiré'));
     await _open(tester, ResetPasswordDialog(apiService: api, token: 'bad'));

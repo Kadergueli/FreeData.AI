@@ -2239,8 +2239,8 @@ class ApiService {
         )
         .timeout(const Duration(seconds: 25));
     if (resp.statusCode == 200) return;
-    throw ApiHttpException(resp.statusCode,
-        _extractErrorDetail(resp, 'Envoi du lien impossible'));
+    throw ApiHttpException(
+        resp.statusCode, _extractErrorDetail(resp, 'Envoi du lien impossible'));
   }
 
   Future<void> resetPassword({
@@ -2252,7 +2252,8 @@ class ApiService {
         .post(
           uri,
           headers: const {'Content-Type': 'application/json'},
-          body: jsonEncode({'token': token.trim(), 'new_password': newPassword}),
+          body:
+              jsonEncode({'token': token.trim(), 'new_password': newPassword}),
         )
         .timeout(const Duration(seconds: 25));
     if (resp.statusCode == 200) return;
