@@ -3879,9 +3879,45 @@ class FreeDataAIAgent(FormattersMixin):
                     "intent": "clarification", "entities": entities, "sources": [], "chart": None}
 
         contextual_rag_query = self._contextual_rag_query(q, history)
+        if history:
+            entities = self._extract_entities(q, history=history)
+
+        client_state = extract_client_state(
+            history, q, provider=self.provider, previous_context=study_context
+        )
+        entities = self._apply_client_state_to_entities(entities, client_state)
+        structured_study_context = client_state.get("study_context") or {}
+        entities["study_project_profile"] = structured_study_context.get("project_profile")
+        entities["structured_study_context"] = structured_study_context
+        hist_user_norm = _normalize_text(" ".join(
+            str(m.get("content") or "") for m in (history or [])
+            if isinstance(m, dict) and m.get("role", "user") == "user"
+        ))
+        entities["is_business_plan_request"] = bool(
+            _BUSINESS_PLAN_RE.search(q_norm) or _BUSINESS_PLAN_RE.search(hist_user_norm)
+        )
+        shortcut_mode = (
+            (structured_study_context.get("budget_and_assumptions") or {}).get("shortcut_mode")
+        )
+        is_farm_account_shortcut = (
+            structured_study_context.get("project_profile") == "agricultural_production"
+            and shortcut_mode in {"business_plan", "explanation"}
+        )
+
         family = families.by_intent(entities.get("intent"))
-        # Ne pas interrompre un suivi conversationnel avant d'avoir hérité des paramètres précédents.
-        ask = family.clarify(self, entities, bool(history)) if (family and family.clarify and not private_chunks and not history) else None
+        # Les raccourcis du compte d'exploitation transmettent déjà un contexte structuré :
+        # ne pas les interrompre par la clarification générique du Credit Passport.
+        ask = (
+            family.clarify(self, entities, bool(history))
+            if (
+                family
+                and family.clarify
+                and not private_chunks
+                and not history
+                and not is_farm_account_shortcut
+            )
+            else None
+        )
         if ask:
             evidence = private_chunks or self.provider.retrieve_rag_chunks(contextual_rag_query, match_count=6)
             evidence_answer = self._rag_evidence_response(q, evidence, entities, history=history, tier=tier)
@@ -3897,21 +3933,6 @@ class FreeDataAIAgent(FormattersMixin):
             if evidence_answer:
                 return evidence_answer
             return self._unknown_product_response(unknown, entities)
-
-        if history:
-            entities = self._extract_entities(q, history=history)
-
-        client_state = extract_client_state(history, q, provider=self.provider, previous_context=study_context)
-        entities = self._apply_client_state_to_entities(entities, client_state)
-        structured_study_context = client_state.get("study_context") or {}
-        entities["study_project_profile"] = structured_study_context.get("project_profile")
-        entities["structured_study_context"] = structured_study_context
-        hist_user_norm = _normalize_text(" ".join(
-            str(m.get("content") or "") for m in (history or []) if isinstance(m, dict) and m.get("role", "user") == "user"
-        ))
-        entities["is_business_plan_request"] = bool(
-            _BUSINESS_PLAN_RE.search(q_norm) or _BUSINESS_PLAN_RE.search(hist_user_norm)
-        )
 
         # Une demande d'explication pure doit être traitée comme une question documentaire,
         # même si le lexique "marge" a déclenché le simulateur métier. Une demande d'estimation
