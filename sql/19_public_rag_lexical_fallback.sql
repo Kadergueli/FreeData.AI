@@ -1,6 +1,7 @@
 -- FreeData.AI — lexical fallback for the approved public RAG corpus.
 -- Run after sql/16_public_rag.sql. Uses the same RLS-protected public tables;
 -- private user documents remain in the isolated owner-scoped store.
+-- The relaxed_query CTE below is an OR-token fallback used only when strict search has no hits.
 
 CREATE INDEX IF NOT EXISTS idx_rag_chunks_content_fts
     ON public.rag_chunks USING gin (to_tsvector('simple', content));
