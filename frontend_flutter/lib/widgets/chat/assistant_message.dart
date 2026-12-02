@@ -153,7 +153,8 @@ class AssistantMessage extends StatelessWidget {
                       child: Text(
                         stoppedByUser
                             ? tr('Réponse arrêtée')
-                            : tr('Réponse interrompue : le texte ci-dessus est incomplet.'),
+                            : tr(
+                                'Réponse interrompue : le texte ci-dessus est incomplet.'),
                         style: const TextStyle(
                           fontSize: 12.5,
                           color: FDTheme.subtle,
@@ -254,8 +255,8 @@ class AssistantMessage extends StatelessWidget {
                         } else {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
-                              content: Text(
-                                  tr('Analyse enregistrée dans la Bibliothèque locale')),
+                              content: Text(tr(
+                                  'Analyse enregistrée dans la Bibliothèque locale')),
                               duration: Duration(seconds: 2),
                             ),
                           );
@@ -304,8 +305,8 @@ class _AnswerFeedbackButtonsState extends State<AnswerFeedbackButtons> {
       if (!mounted) return;
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(
         SnackBar(
-          content:
-              Text(tr('Votre avis n’a pas pu être envoyé. Réessayez plus tard.')),
+          content: Text(
+              tr('Votre avis n’a pas pu être envoyé. Réessayez plus tard.')),
           duration: Duration(seconds: 3),
         ),
       );

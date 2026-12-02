@@ -112,8 +112,8 @@ class _MainShellState extends State<MainShell> {
       if (!mounted) return;
       setState(() {});
       _showSnackBar(SnackBar(
-          content: Text(
-              tr('Clé PRO refusée par le serveur : accès PRO désactivé. Saisissez une clé valide.'))));
+          content: Text(tr(
+              'Clé PRO refusée par le serveur : accès PRO désactivé. Saisissez une clé valide.'))));
     };
     _apiService.onAuthSessionExpired = () async {
       try {
@@ -122,8 +122,8 @@ class _MainShellState extends State<MainShell> {
       if (!mounted) return;
       setState(() {});
       _showSnackBar(SnackBar(
-          content: Text(
-              tr('Votre session a expiré ou été révoquée. Veuillez vous reconnecter.'))));
+          content: Text(tr(
+              'Votre session a expiré ou été révoquée. Veuillez vous reconnecter.'))));
     };
     _loadPremiumKey();
     _reloadConversations();
@@ -553,8 +553,9 @@ class _MainShellState extends State<MainShell> {
       final email = _apiService.authUser?['email']?.toString() ?? '';
       _showSnackBar(
         SnackBar(
-          content:
-              Text(email.isNotEmpty ? tr('Connecté : {v1}', {'v1': email}) : tr('Session activée.')),
+          content: Text(email.isNotEmpty
+              ? tr('Connecté : {v1}', {'v1': email})
+              : tr('Session activée.')),
           duration: const Duration(seconds: 3),
         ),
       );
@@ -567,8 +568,8 @@ class _MainShellState extends State<MainShell> {
     if (_apiService.isAuthenticated || _apiService.hasExplicitPremiumKey)
       return true;
     return _openAuthDialog(
-      reasonBanner:
-          tr('Connectez-vous ou créez un compte gratuit pour envoyer votre message et retrouver vos conversations sur tous vos appareils.'),
+      reasonBanner: tr(
+          'Connectez-vous ou créez un compte gratuit pour envoyer votre message et retrouver vos conversations sur tous vos appareils.'),
     );
   }
 
@@ -699,7 +700,8 @@ class _MainShellState extends State<MainShell> {
           content: Text(
             result.cacheCleared
                 ? tr('Déconnexion effectuée.')
-                : tr('Déconnexion effectuée. Le cache local n’a pas pu être entièrement effacé.'),
+                : tr(
+                    'Déconnexion effectuée. Le cache local n’a pas pu être entièrement effacé.'),
           ),
           duration: const Duration(seconds: 3),
         ),
@@ -816,7 +818,10 @@ class _MainShellState extends State<MainShell> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    tr('Alertes Watchlist ({v1} déclenchée{v2})', {'v1': triggeredItems.length, 'v2': triggeredItems.length > 1 ? 's' : ''}),
+                    tr('Alertes Watchlist ({v1} déclenchée{v2})', {
+                      'v1': triggeredItems.length,
+                      'v2': triggeredItems.length > 1 ? 's' : ''
+                    }),
                     style: const TextStyle(fontSize: 16),
                   ),
                 ),
@@ -887,7 +892,17 @@ class _MainShellState extends State<MainShell> {
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
-                                  tr('Prix prévu : {v1} FCFA/kg · Seuil : {v2} FCFA/kg ({v3})', {'v1': w['predicted_xaf_kg'] ?? w['current_xaf_kg'] ?? '—', 'v2': w['threshold_xaf_kg'] ?? '—', 'v3': w['direction'] == 'above' ? '≥' : '≤'}),
+                                  tr(
+                                      'Prix prévu : {v1} FCFA/kg · Seuil : {v2} FCFA/kg ({v3})',
+                                      {
+                                        'v1': w['predicted_xaf_kg'] ??
+                                            w['current_xaf_kg'] ??
+                                            '—',
+                                        'v2': w['threshold_xaf_kg'] ?? '—',
+                                        'v3': w['direction'] == 'above'
+                                            ? '≥'
+                                            : '≤'
+                                      }),
                                   style: const TextStyle(
                                     fontSize: 12,
                                     color: FDTheme.muted,
@@ -918,7 +933,20 @@ class _MainShellState extends State<MainShell> {
                               border: Border.all(color: FDTheme.line),
                             ),
                             child: Text(
-                              tr('{v1} · {v2} — Seuil {v3} {v4} FCFA/kg (prévu : {v5})', {'v1': w['label_fr'] ?? w['commodity_std'] ?? w['crop_id'] ?? 'Produit', 'v2': w['province'] ?? 'Toutes provinces', 'v3': w['direction'] == 'above' ? '≥' : '≤', 'v4': w['threshold_xaf_kg'] ?? '—', 'v5': w['predicted_xaf_kg'] ?? w['current_xaf_kg'] ?? '—'}),
+                              tr(
+                                  '{v1} · {v2} — Seuil {v3} {v4} FCFA/kg (prévu : {v5})',
+                                  {
+                                    'v1': w['label_fr'] ??
+                                        w['commodity_std'] ??
+                                        w['crop_id'] ??
+                                        'Produit',
+                                    'v2': w['province'] ?? 'Toutes provinces',
+                                    'v3': w['direction'] == 'above' ? '≥' : '≤',
+                                    'v4': w['threshold_xaf_kg'] ?? '—',
+                                    'v5': w['predicted_xaf_kg'] ??
+                                        w['current_xaf_kg'] ??
+                                        '—'
+                                  }),
                               style: const TextStyle(
                                   fontSize: 12.5, color: FDTheme.ink),
                             ),
@@ -1848,7 +1876,8 @@ class _SidebarContentState extends State<_SidebarContent> {
                   ),
                 ),
               ),
-              _navItem(0, Icons.chat_bubble_outline_rounded, tr('Assistant IA')),
+              _navItem(
+                  0, Icons.chat_bubble_outline_rounded, tr('Assistant IA')),
               _navItem(1, Icons.explore_outlined, tr('Explorer')),
               _navItem(2, Icons.bookmark_outline_rounded, tr('Bibliothèque')),
               if (widget.hasPremiumKey)
@@ -1869,7 +1898,9 @@ class _SidebarContentState extends State<_SidebarContent> {
               _navItem(
                 5,
                 Icons.eco_outlined,
-                widget.hasPremiumKey ? tr('Agriculture · Agro PRO') : tr('Agriculture'),
+                widget.hasPremiumKey
+                    ? tr('Agriculture · Agro PRO')
+                    : tr('Agriculture'),
               ),
               const Divider(
                   height: 18, thickness: 1, color: FDTheme.canvasSoft),
@@ -2037,8 +2068,9 @@ class _SidebarContentState extends State<_SidebarContent> {
           _MainShellState._buildMenuOption(
             value: 'subscription',
             icon: Icons.workspace_premium_outlined,
-            label:
-                widget.hasPremiumKey ? tr('Abonnement & Quotas') : tr('Passer à PRO'),
+            label: widget.hasPremiumKey
+                ? tr('Abonnement & Quotas')
+                : tr('Passer à PRO'),
             highlight: !widget.hasPremiumKey,
           ),
           _MainShellState._buildMenuOption(
@@ -2323,8 +2355,7 @@ class _RenameConversationDialogState extends State<_RenameConversationDialog> {
       content: TextField(
         controller: _controller,
         autofocus: true,
-        decoration:
-            InputDecoration(labelText: tr('Titre de la conversation')),
+        decoration: InputDecoration(labelText: tr('Titre de la conversation')),
       ),
       actions: [
         TextButton(
