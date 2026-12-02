@@ -1178,6 +1178,16 @@ def _retrieve_private_chunks(
     return chunks, ("ok" if chunks else "no_relevant_evidence")
 
 
+def _is_structured_business_study_context(study_context: Optional[dict]) -> bool:
+    """Identify study contexts emitted by the agricultural trading and farm simulators."""
+    if not isinstance(study_context, dict):
+        return False
+    return study_context.get("project_profile") in {
+        "agricultural_trading",
+        "agricultural_production",
+    } and isinstance(study_context.get("product_activity"), dict)
+
+
 def _enforce_private_document_retrieval(query: str, retrieval_status: str) -> None:
     """Prevent explicit private-document requests from disguising retrieval failures as empty evidence."""
     if not _is_explicit_private_document_query(query):
@@ -3669,6 +3679,18 @@ def platform_chat_endpoint(
         )
     DomainRegistry.record_usage(domain_mod.domain_id)
     agent: FreeDataAIAgent = state["agent"]
+
+    # Structured simulator context is authoritative for these workflows, even when
+    # the user has a non-Auto domain selected in the chat preferences.
+    if _is_structured_business_study_context(payload.study_context):
+        res = agent.answer(
+            payload.message,
+            history=payload.history,
+            tier=eff_tier,
+            study_context=payload.study_context,
+            private_chunks=private_chunks,
+        )
+        return {**res, "domain": domain_mod.domain_id, "domain_label": domain_mod.label_fr, "quota": quota_info}
 
     if domain_mod.execution_pipeline == "chad_agent":
         if domain_mod.domain_id == "agriculture":
