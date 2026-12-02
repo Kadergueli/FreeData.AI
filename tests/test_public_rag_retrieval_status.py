@@ -194,3 +194,84 @@ def test_legacy_rag_callers_inherit_retrieval_failure_status_from_list():
     assert response["intent"] == "rag_unavailable"
     assert response["retrieval_status"] == "retrieval_unavailable"
     assert "ne peux pas confirmer" in response["reply"].lower()
+
+
+def test_local_hybrid_manifest_fallback_is_used_when_public_supabase_index_is_empty(monkeypatch):
+    from src.rag_engine import HybridRAGEngine
+
+    provider = _configured_provider(monkeypatch)
+    engine = HybridRAGEngine()
+    engine.add_text_document(
+        "first-party-method",
+        "Le point mort dépend des coûts fixes, des coûts variables et du volume commercialisable.",
+        title="Méthodologie FreeData.td",
+        source="FreeData.td",
+        metadata={
+            "titre": "Méthodologie FreeData.td",
+            "editeur": "FreeData.td",
+            "url_source": None,
+            "redistribution_ok": True,
+            "page": 1,
+        },
+    )
+    monkeypatch.setattr(ai_agent, "_get_local_public_rag_engine", lambda: engine)
+    monkeypatch.setattr(provider, "_rag_has_documents", lambda: False)
+
+    chunks, status = provider.retrieve_rag_chunks_with_status("comment calculer le point mort")
+
+    assert status == "ok_local_hybrid"
+    assert len(chunks) == 1
+    assert chunks[0]["titre"] == "Méthodologie FreeData.td"
+    assert "coûts fixes" in chunks[0]["content"]
+
+
+def test_local_hybrid_fallback_works_without_supabase_or_jina(monkeypatch):
+    from dataclasses import replace
+    from src.rag_engine import HybridRAGEngine
+
+    provider = ai_agent.MarketDataProvider(pd.DataFrame(), pd.DataFrame())
+    monkeypatch.setattr(
+        ai_agent,
+        "settings",
+        replace(
+            ai_agent.settings,
+            supabase_url="",
+            supabase_key="",
+            embed_api_key="",
+        ),
+    )
+    engine = HybridRAGEngine()
+    engine.add_text_document(
+        "first-party-commerce",
+        "Le coût rendu par kg additionne le prix d'achat et les coûts unitaires explicitement retenus.",
+        title="Guide des marges",
+        source="FreeData.td",
+        metadata={"titre": "Guide des marges", "editeur": "FreeData.td", "page": 1},
+    )
+    monkeypatch.setattr(ai_agent, "_get_local_public_rag_engine", lambda: engine)
+
+    chunks, status = provider.retrieve_rag_chunks_with_status("coût rendu par kg")
+
+    assert status == "ok_local_hybrid"
+    assert chunks and chunks[0]["titre"] == "Guide des marges"
+
+
+def test_local_hybrid_retrieval_is_disclosed_in_documentary_answer():
+    agent = ai_agent.FreeDataAIAgent(pd.DataFrame(), pd.DataFrame(), pd.DataFrame())
+    chunks = ai_agent._RAGChunkList(
+        [{
+            "titre": "Guide des marges",
+            "editeur": "FreeData.td",
+            "page": 1,
+            "content": "Le coût rendu par kg additionne le prix d'achat et les coûts unitaires.",
+            "similarity": 0.7,
+        }],
+        status="ok_local_hybrid",
+        retrieval_method="local_hybrid",
+    )
+
+    response = agent._rag_evidence_response("Comment calculer le coût rendu ?", chunks)
+
+    assert response["retrieval_status"] == "ok_local_hybrid"
+    assert response["retrieval_method"] == "local_hybrid"
+    assert "moteur local hybride BM25" in response["reply"]
