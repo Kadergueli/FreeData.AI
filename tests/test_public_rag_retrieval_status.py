@@ -83,6 +83,59 @@ def test_public_rag_returns_no_relevant_evidence_when_search_succeeds_without_ma
     assert status == "no_relevant_evidence"
 
 
+def test_public_rag_uses_lexical_fallback_when_embedding_provider_times_out(monkeypatch):
+    provider = _configured_provider(monkeypatch)
+    monkeypatch.setattr(provider, "_rag_has_documents", lambda: True)
+    expected = [{
+        "titre": "Méthodologie des prix",
+        "editeur": "FreeData.td",
+        "page": 2,
+        "url_source": None,
+        "content": "Les prix observés sont contrôlés avant agrégation.",
+        "similarity": 0.42,
+    }]
+    calls = {"count": 0}
+
+    def request(url, **kwargs):
+        calls["count"] += 1
+        if "embed.example" in url:
+            raise TimeoutError("embedding provider timeout")
+        assert url.endswith("/rpc/search_chunks_lexical")
+        return _Response(expected)
+
+    monkeypatch.setattr(ai_agent.requests, "post", request)
+    chunks, status = provider.retrieve_rag_chunks_with_status("méthodologie des prix")
+
+    assert chunks == expected
+    assert status == "ok_lexical"
+    assert calls["count"] == 2
+
+
+def test_public_rag_uses_lexical_fallback_when_vector_search_has_no_match(monkeypatch):
+    provider = _configured_provider(monkeypatch)
+    monkeypatch.setattr(provider, "_rag_has_documents", lambda: True)
+    expected = [{
+        "titre": "Business plan agricole",
+        "editeur": "FreeData.td",
+        "page": 4,
+        "url_source": None,
+        "content": "Le point mort dépend des coûts et du volume commercialisable.",
+        "similarity": 0.31,
+    }]
+    responses = iter([
+        _Response({"data": [{"embedding": [0.0] * 1024}]}),
+        _Response([]),
+        _Response(expected),
+    ])
+    monkeypatch.setattr(ai_agent.requests, "post", lambda *args, **kwargs: next(responses))
+
+    chunks, status = provider.retrieve_rag_chunks_with_status("comment calculer le point mort")
+
+    assert chunks == expected
+    assert status == "ok_lexical"
+    assert chunks[0]["similarity"] == 0.31
+
+
 def test_rag_evidence_response_explains_retrieval_outage_instead_of_claiming_no_match():
     agent = ai_agent.FreeDataAIAgent(pd.DataFrame(), pd.DataFrame(), pd.DataFrame())
 
