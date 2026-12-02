@@ -4198,7 +4198,10 @@ class FreeDataAIAgent(FormattersMixin):
                 "coûts agricoles seuil rentabilité financement rural risques agronomiques"
             )
         rag_query = " ".join(dict.fromkeys(t for t in rag_terms if t))
-        chunks = list(private_chunks or []) + self.provider.retrieve_rag_chunks(rag_query, match_count=6)
+        public_chunks = self.provider.retrieve_rag_chunks(rag_query, match_count=6)
+        public_retrieval_method = getattr(public_chunks, "retrieval_method", "vector")
+        private_chunk_count = len(private_chunks or [])
+        chunks = list(private_chunks or []) + list(public_chunks)
 
         sources = [
             {
@@ -4210,8 +4213,12 @@ class FreeDataAIAgent(FormattersMixin):
                 "source": c.get("editeur"),
                 "details": f"{c.get('editeur', '')} · p.{c.get('page', '')}".strip(" ·"),
                 "similarity": c.get("similarity"),
+                "retrieval_method": (
+                    "private_document_store" if index < private_chunk_count
+                    else public_retrieval_method
+                ),
             }
-            for c in chunks
+            for index, c in enumerate(chunks)
         ]
 
         # Les questions de méthode, de provenance et de qualité doivent recevoir le contenu RAG,
@@ -4261,6 +4268,7 @@ class FreeDataAIAgent(FormattersMixin):
             "client_state": client_state,
             "document_coverage": partial_docs,
             "document_indexing_warning": partial_notice,
+            "public_retrieval_method": public_retrieval_method,
             "follow_ups": self._build_dynamic_follow_ups(client_state, entities, intent=intent),
         }
 
