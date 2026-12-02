@@ -111,9 +111,9 @@ class _MainShellState extends State<MainShell> {
       } catch (_) {}
       if (!mounted) return;
       setState(() {});
-      _showSnackBar(const SnackBar(
-          content: Text(
-              'Clé PRO refusée par le serveur : accès PRO désactivé. Saisissez une clé valide.')));
+      _showSnackBar(SnackBar(
+          content: Text(tr(
+              'Clé PRO refusée par le serveur : accès PRO désactivé. Saisissez une clé valide.'))));
     };
     _apiService.onAuthSessionExpired = () async {
       try {
@@ -121,9 +121,9 @@ class _MainShellState extends State<MainShell> {
       } catch (_) {}
       if (!mounted) return;
       setState(() {});
-      _showSnackBar(const SnackBar(
-          content: Text(
-              'Votre session a expiré ou été révoquée. Veuillez vous reconnecter.')));
+      _showSnackBar(SnackBar(
+          content: Text(tr(
+              'Votre session a expiré ou été révoquée. Veuillez vous reconnecter.'))));
     };
     _loadPremiumKey();
     _reloadConversations();
@@ -231,9 +231,9 @@ class _MainShellState extends State<MainShell> {
           _apiService.setRuntimePremiumKey(null);
           if (mounted) setState(() {});
           _showSnackBarAfterFrame(
-            const SnackBar(
+            SnackBar(
               backgroundColor: FDTheme.danger,
-              content: Text('Clé d’accès refusée : clé invalide.'),
+              content: Text(tr('Clé d’accès refusée : clé invalide.')),
               duration: Duration(seconds: 3),
             ),
           );
@@ -252,10 +252,10 @@ class _MainShellState extends State<MainShell> {
         _apiService.setRuntimePremiumKey(null);
         if (mounted) setState(() {});
         _showSnackBarAfterFrame(
-          const SnackBar(
+          SnackBar(
             backgroundColor: FDTheme.danger,
             content: Text(
-              'Serveur momentanément injoignable pour vérifier la clé. Réessayez dans quelques instants.',
+              tr('Serveur momentanément injoignable pour vérifier la clé. Réessayez dans quelques instants.'),
             ),
             duration: Duration(seconds: 3),
           ),
@@ -390,7 +390,7 @@ class _MainShellState extends State<MainShell> {
     bool forceNewConversation = false,
   }) async {
     final pid = proj['project_id']?.toString().trim() ?? '';
-    final pname = proj['name']?.toString().trim() ?? 'Projet PRO';
+    final pname = proj['name']?.toString().trim() ?? tr('Projet PRO');
 
     // 1. Si l'utilisateur rouvre une discussion existante du projet : ZÉRO réinitialisation !
     if (!forceNewConversation &&
@@ -427,7 +427,7 @@ class _MainShellState extends State<MainShell> {
     // 3. Sinon, ouvrir une nouvelle discussion proprement rattachée à ce projet (avec son StudyContext).
     final newThread =
         await LocalConversationStorage.instance.createConversation(
-      title: 'Nouvelle conversation',
+      title: tr('Nouvelle conversation'),
       projectId: pid.isEmpty ? null : pid,
       projectName: pname,
     );
@@ -464,7 +464,7 @@ class _MainShellState extends State<MainShell> {
         persist: false,
         content: Row(
           children: [
-            const Expanded(child: Text('Conversation mise à la corbeille')),
+            Expanded(child: Text(tr('Conversation mise à la corbeille'))),
             TextButton(
               onPressed: () async {
                 ScaffoldMessenger.maybeOf(context)?.hideCurrentSnackBar();
@@ -477,12 +477,12 @@ class _MainShellState extends State<MainShell> {
                 minimumSize: const Size(0, 32),
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
-              child: const Text('Restaurer'),
+              child: Text(tr('Restaurer')),
             ),
             IconButton(
               icon: const Icon(Icons.close_rounded,
                   size: 18, color: Colors.white70),
-              tooltip: 'Fermer',
+              tooltip: tr('Fermer'),
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
               onPressed: () =>
@@ -499,8 +499,8 @@ class _MainShellState extends State<MainShell> {
     await _reloadConversations();
     if (!mounted) return;
     _showSnackBar(
-      const SnackBar(
-        content: Text('Statut Bibliothèque mis à jour'),
+      SnackBar(
+        content: Text(tr('Statut Bibliothèque mis à jour')),
         duration: Duration(seconds: 2),
       ),
     );
@@ -509,17 +509,17 @@ class _MainShellState extends State<MainShell> {
   String _getTitle(int index) {
     switch (index) {
       case 1:
-        return 'Explorer';
+        return tr('Explorer');
       case 2:
-        return 'Bibliothèque';
+        return tr('Bibliothèque');
       case 3:
-        return 'Projets PRO';
+        return tr('Projets PRO');
       case 4:
-        return 'Marchés & Crédit';
+        return tr('Marchés & Crédit');
       case 5:
         return _apiService.hasPremiumKey
-            ? 'Agriculture · Agro PRO'
-            : 'Agriculture';
+            ? tr('Agriculture · Agro PRO')
+            : tr('Agriculture');
       default:
         return 'FreeData.AI';
     }
@@ -553,8 +553,9 @@ class _MainShellState extends State<MainShell> {
       final email = _apiService.authUser?['email']?.toString() ?? '';
       _showSnackBar(
         SnackBar(
-          content:
-              Text(email.isNotEmpty ? 'Connecté : $email' : 'Session activée.'),
+          content: Text(email.isNotEmpty
+              ? tr('Connecté : {v1}', {'v1': email})
+              : tr('Session activée.')),
           duration: const Duration(seconds: 3),
         ),
       );
@@ -567,8 +568,8 @@ class _MainShellState extends State<MainShell> {
     if (_apiService.isAuthenticated || _apiService.hasExplicitPremiumKey)
       return true;
     return _openAuthDialog(
-      reasonBanner:
-          'Connectez-vous ou créez un compte gratuit pour envoyer votre message et retrouver vos conversations sur tous vos appareils.',
+      reasonBanner: tr(
+          'Connectez-vous ou créez un compte gratuit pour envoyer votre message et retrouver vos conversations sur tous vos appareils.'),
     );
   }
 
@@ -698,8 +699,9 @@ class _MainShellState extends State<MainShell> {
         SnackBar(
           content: Text(
             result.cacheCleared
-                ? 'Déconnexion effectuée.'
-                : 'Déconnexion effectuée. Le cache local n’a pas pu être entièrement effacé.',
+                ? tr('Déconnexion effectuée.')
+                : tr(
+                    'Déconnexion effectuée. Le cache local n’a pas pu être entièrement effacé.'),
           ),
           duration: const Duration(seconds: 3),
         ),
@@ -707,9 +709,9 @@ class _MainShellState extends State<MainShell> {
     } catch (_) {
       if (!mounted) return;
       _showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            'Déconnexion impossible. Votre session est conservée ; réessayez.',
+            tr('Déconnexion impossible. Votre session est conservée ; réessayez.'),
           ),
         ),
       );
@@ -816,7 +818,10 @@ class _MainShellState extends State<MainShell> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Alertes Watchlist (${triggeredItems.length} déclenchée${triggeredItems.length > 1 ? 's' : ''})',
+                    tr('Alertes Watchlist ({v1} déclenchée{v2})', {
+                      'v1': triggeredItems.length,
+                      'v2': triggeredItems.length > 1 ? 's' : ''
+                    }),
                     style: const TextStyle(fontSize: 16),
                   ),
                 ),
@@ -836,27 +841,27 @@ class _MainShellState extends State<MainShell> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     if (!_apiService.hasPremiumKey)
-                      const Text(
-                        'Activez un accès PRO pour créer des watchlists et recevoir les alertes de seuils de prix en temps réel.',
+                      Text(
+                        tr('Activez un accès PRO pour créer des watchlists et recevoir les alertes de seuils de prix en temps réel.'),
                         style: TextStyle(fontSize: 13, color: FDTheme.muted),
                       )
                     else if (_watchlistAlerts.isEmpty && refreshing)
-                      const Padding(
+                      Padding(
                         padding: EdgeInsets.symmetric(vertical: 12),
                         child: Text(
-                          'Chargement de vos alertes Watchlist…',
+                          tr('Chargement de vos alertes Watchlist…'),
                           style: TextStyle(fontSize: 13, color: FDTheme.muted),
                         ),
                       )
                     else if (_watchlistAlerts.isEmpty)
-                      const Text(
-                        'Aucune watchlist configurée pour le moment. Ajoutez des seuils dans l\'onglet Marchés pour recevoir des alertes.',
+                      Text(
+                        tr('Aucune watchlist configurée pour le moment. Ajoutez des seuils dans l\'onglet Marchés pour recevoir des alertes.'),
                         style: TextStyle(fontSize: 13, color: FDTheme.muted),
                       )
                     else ...[
                       if (triggeredItems.isNotEmpty) ...[
-                        const Text(
-                          'Seuils franchis',
+                        Text(
+                          tr('Seuils franchis'),
                           style: TextStyle(
                             fontSize: 12.5,
                             fontWeight: FontWeight.w700,
@@ -887,7 +892,17 @@ class _MainShellState extends State<MainShell> {
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
-                                  'Prix prévu : ${w['predicted_xaf_kg'] ?? w['current_xaf_kg'] ?? '—'} FCFA/kg · Seuil : ${w['threshold_xaf_kg'] ?? '—'} FCFA/kg (${w['direction'] == 'above' ? '≥' : '≤'})',
+                                  tr(
+                                      'Prix prévu : {v1} FCFA/kg · Seuil : {v2} FCFA/kg ({v3})',
+                                      {
+                                        'v1': w['predicted_xaf_kg'] ??
+                                            w['current_xaf_kg'] ??
+                                            '—',
+                                        'v2': w['threshold_xaf_kg'] ?? '—',
+                                        'v3': w['direction'] == 'above'
+                                            ? '≥'
+                                            : '≤'
+                                      }),
                                   style: const TextStyle(
                                     fontSize: 12,
                                     color: FDTheme.muted,
@@ -899,8 +914,8 @@ class _MainShellState extends State<MainShell> {
                       ],
                       if (activeItems.isNotEmpty) ...[
                         const SizedBox(height: 6),
-                        const Text(
-                          'Surveillances actives',
+                        Text(
+                          tr('Surveillances actives'),
                           style: TextStyle(
                             fontSize: 12.5,
                             fontWeight: FontWeight.w700,
@@ -918,7 +933,20 @@ class _MainShellState extends State<MainShell> {
                               border: Border.all(color: FDTheme.line),
                             ),
                             child: Text(
-                              '${w['label_fr'] ?? w['commodity_std'] ?? w['crop_id'] ?? 'Produit'} · ${w['province'] ?? 'Toutes provinces'} — Seuil ${w['direction'] == 'above' ? '≥' : '≤'} ${w['threshold_xaf_kg'] ?? '—'} FCFA/kg (prévu : ${w['predicted_xaf_kg'] ?? w['current_xaf_kg'] ?? '—'})',
+                              tr(
+                                  '{v1} · {v2} — Seuil {v3} {v4} FCFA/kg (prévu : {v5})',
+                                  {
+                                    'v1': w['label_fr'] ??
+                                        w['commodity_std'] ??
+                                        w['crop_id'] ??
+                                        'Produit',
+                                    'v2': w['province'] ?? 'Toutes provinces',
+                                    'v3': w['direction'] == 'above' ? '≥' : '≤',
+                                    'v4': w['threshold_xaf_kg'] ?? '—',
+                                    'v5': w['predicted_xaf_kg'] ??
+                                        w['current_xaf_kg'] ??
+                                        '—'
+                                  }),
                               style: const TextStyle(
                                   fontSize: 12.5, color: FDTheme.ink),
                             ),
@@ -932,7 +960,7 @@ class _MainShellState extends State<MainShell> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(ctx).pop(),
-                child: const Text('Fermer'),
+                child: Text(tr('Fermer')),
               ),
               FilledButton.icon(
                 onPressed: () {
@@ -940,7 +968,7 @@ class _MainShellState extends State<MainShell> {
                   _selectTab(4);
                 },
                 icon: const Icon(Icons.show_chart_rounded, size: 16),
-                label: const Text('Ouvrir Marchés'),
+                label: Text(tr('Ouvrir Marchés')),
               ),
             ],
           );
@@ -953,8 +981,8 @@ class _MainShellState extends State<MainShell> {
     final count = _triggeredWatchlistCount;
     return Tooltip(
       message: count > 0
-          ? '$count alerte(s) Watchlist déclenchée(s)'
-          : 'Notifications Watchlist',
+          ? tr('{v1} alerte(s) Watchlist déclenchée(s)', {'v1': count})
+          : tr('Notifications Watchlist'),
       child: IconButton(
         onPressed: _openWatchlistNotificationsDialog,
         icon: Stack(
@@ -999,7 +1027,7 @@ class _MainShellState extends State<MainShell> {
   }) {
     return PopupMenuButton<String>(
       icon: const Icon(Icons.more_vert_rounded, color: FDTheme.ink),
-      tooltip: 'Plus d\'options',
+      tooltip: tr('Plus d\'options'),
       color: FDTheme.surface,
       surfaceTintColor: Colors.transparent,
       elevation: 10,
@@ -1035,39 +1063,39 @@ class _MainShellState extends State<MainShell> {
                 ? Icons.person_outline_rounded
                 : Icons.login_rounded,
             label: _apiService.isAuthenticated
-                ? 'Mon compte'
-                : 'Connexion / Compte',
+                ? tr('Mon compte')
+                : tr('Connexion / Compte'),
           ),
         if (includeSubscription || !_apiService.hasPremiumKey)
           _buildMenuOption(
             value: 'subscription',
             icon: Icons.workspace_premium_outlined,
             label: _apiService.hasPremiumKey
-                ? 'Abonnement & Quotas'
-                : 'Passer à PRO',
+                ? tr('Abonnement & Quotas')
+                : tr('Passer à PRO'),
             highlight: !_apiService.hasPremiumKey,
           ),
         _buildMenuOption(
           value: 'settings',
           icon: Icons.tune_rounded,
-          label: 'Préférences',
+          label: tr('Préférences'),
         ),
         _buildMenuOption(
           value: 'support',
           icon: Icons.support_agent_outlined,
-          label: 'Assistance & Avis',
+          label: tr('Assistance & Avis'),
         ),
         _buildMenuOption(
           value: 'docs',
           icon: Icons.menu_book_outlined,
-          label: 'Documentation',
+          label: tr('Documentation'),
         ),
         if (includeAccount && _apiService.isAuthenticated) ...[
           const PopupMenuDivider(height: 8),
           _buildMenuOption(
             value: 'logout',
             icon: Icons.logout_rounded,
-            label: 'Se déconnecter',
+            label: tr('Se déconnecter'),
             color: FDTheme.danger,
           ),
         ],
@@ -1223,8 +1251,8 @@ class _MainShellState extends State<MainShell> {
                           button: _apiService.isAuthenticated ||
                               _apiService.hasPremiumKey,
                           label: _apiService.hasPremiumKey
-                              ? 'Abonnement PRO actif'
-                              : 'Tchad · Marchés et Prix',
+                              ? tr('Abonnement PRO actif')
+                              : tr('Tchad · Marchés et Prix'),
                           child: InkWell(
                             onTap: (_apiService.isAuthenticated ||
                                     _apiService.hasPremiumKey)
@@ -1255,8 +1283,8 @@ class _MainShellState extends State<MainShell> {
                                   const SizedBox(width: 6),
                                   Text(
                                     _apiService.hasPremiumKey
-                                        ? 'FreeData PRO · Tchad'
-                                        : 'Tchad · Marchés et Prix',
+                                        ? tr('FreeData PRO · Tchad')
+                                        : tr('Tchad · Marchés et Prix'),
                                     style: TextStyle(
                                       fontSize: 11.5,
                                       color: _apiService.hasPremiumKey
@@ -1312,7 +1340,7 @@ class _MainShellState extends State<MainShell> {
                                               .toString()
                                           : (_apiService.authUser?['email']
                                                   ?.toString() ??
-                                              'Mon compte'),
+                                              tr('Mon compte')),
                                       overflow: TextOverflow.ellipsis,
                                       style: const TextStyle(
                                         fontSize: 12.5,
@@ -1338,7 +1366,7 @@ class _MainShellState extends State<MainShell> {
                               shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(99)),
                             ),
-                            child: const Text('Se connecter',
+                            child: Text(tr('Se connecter'),
                                 style: TextStyle(
                                     fontSize: 12, fontWeight: FontWeight.w600)),
                           ),
@@ -1355,7 +1383,7 @@ class _MainShellState extends State<MainShell> {
                               shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(99)),
                             ),
-                            child: const Text('S’inscrire',
+                            child: Text(tr('S’inscrire'),
                                 style: TextStyle(
                                     fontSize: 12, fontWeight: FontWeight.w600)),
                           ),
@@ -1404,7 +1432,7 @@ class _MainShellState extends State<MainShell> {
         title: Row(
           children: [
             Semantics(
-              label: 'Logo FreeData.AI',
+              label: tr('Logo FreeData.AI'),
               child: const FDLogoBadge(size: 28, radius: 8),
             ),
             const SizedBox(width: 10),
@@ -1423,7 +1451,7 @@ class _MainShellState extends State<MainShell> {
               const SizedBox(width: 8),
               Semantics(
                 button: true,
-                label: 'Abonnement PRO actif',
+                label: tr('Abonnement PRO actif'),
                 child: InkWell(
                   onTap: _openSubscriptionScreen,
                   borderRadius: BorderRadius.circular(99),
@@ -1456,7 +1484,7 @@ class _MainShellState extends State<MainShell> {
           Padding(
             padding: const EdgeInsets.only(right: 12),
             child: Tooltip(
-              message: 'Nouvelle conversation',
+              message: tr('Nouvelle conversation'),
               child: InkWell(
                 onTap: _createNewConversation,
                 borderRadius: BorderRadius.circular(10),
@@ -1673,9 +1701,9 @@ class _SidebarContentState extends State<_SidebarContent> {
       }
     }
 
-    addSection('Aujourd’hui', today);
-    addSection('7 derniers jours', last7);
-    addSection('Plus ancien', older);
+    addSection(tr('Aujourd’hui'), today);
+    addSection(tr('7 derniers jours'), last7);
+    addSection(tr('Plus ancien'), older);
     return widgets;
   }
 
@@ -1728,7 +1756,7 @@ class _SidebarContentState extends State<_SidebarContent> {
             icon: const Icon(Icons.more_vert_rounded,
                 size: 16, color: FDTheme.subtle),
             padding: EdgeInsets.zero,
-            tooltip: 'Options',
+            tooltip: tr('Options'),
             onSelected: (val) {
               if (val == 'rename') {
                 widget.onRenameConversation(conv.id, conv.title);
@@ -1739,7 +1767,7 @@ class _SidebarContentState extends State<_SidebarContent> {
               }
             },
             itemBuilder: (ctx) => [
-              const PopupMenuItem(
+              PopupMenuItem(
                 value: 'rename',
                 child: Row(
                   children: [
@@ -1747,7 +1775,7 @@ class _SidebarContentState extends State<_SidebarContent> {
                     SizedBox(width: 8),
                     Flexible(
                       child: Text(
-                        'Renommer',
+                        tr('Renommer'),
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
@@ -1767,15 +1795,15 @@ class _SidebarContentState extends State<_SidebarContent> {
                     Flexible(
                       child: Text(
                         conv.isSavedInLibrary
-                            ? 'Retirer de Library'
-                            : 'Sauvegarder dans Library',
+                            ? tr('Retirer de Library')
+                            : tr('Sauvegarder dans Library'),
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
                   ],
                 ),
               ),
-              const PopupMenuItem(
+              PopupMenuItem(
                 value: 'delete',
                 child: Row(
                   children: [
@@ -1784,7 +1812,7 @@ class _SidebarContentState extends State<_SidebarContent> {
                     SizedBox(width: 8),
                     Flexible(
                       child: Text(
-                        'Supprimer',
+                        tr('Supprimer'),
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(color: Color(0xFFDC2626)),
                       ),
@@ -1820,7 +1848,7 @@ class _SidebarContentState extends State<_SidebarContent> {
             child: FilledButton.icon(
               onPressed: widget.onNewConversation,
               icon: const Icon(Icons.add_rounded, size: 20),
-              label: const Text('Nouvelle conversation',
+              label: Text(tr('Nouvelle conversation'),
                   style: TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
               style: FilledButton.styleFrom(
                 backgroundColor: FDTheme.blue,
@@ -1836,10 +1864,10 @@ class _SidebarContentState extends State<_SidebarContent> {
           child: ListView(
             padding: EdgeInsets.zero,
             children: [
-              const Padding(
+              Padding(
                 padding: EdgeInsets.fromLTRB(20, 10, 20, 6),
                 child: Text(
-                  'IA & SAVOIR',
+                  tr('IA & SAVOIR'),
                   style: TextStyle(
                     fontSize: 11.5,
                     color: FDTheme.subtle,
@@ -1848,15 +1876,16 @@ class _SidebarContentState extends State<_SidebarContent> {
                   ),
                 ),
               ),
-              _navItem(0, Icons.chat_bubble_outline_rounded, 'Assistant IA'),
-              _navItem(1, Icons.explore_outlined, 'Explorer'),
-              _navItem(2, Icons.bookmark_outline_rounded, 'Bibliothèque'),
+              _navItem(
+                  0, Icons.chat_bubble_outline_rounded, tr('Assistant IA')),
+              _navItem(1, Icons.explore_outlined, tr('Explorer')),
+              _navItem(2, Icons.bookmark_outline_rounded, tr('Bibliothèque')),
               if (widget.hasPremiumKey)
-                _navItem(3, Icons.folder_special_outlined, 'Projets PRO'),
-              const Padding(
+                _navItem(3, Icons.folder_special_outlined, tr('Projets PRO')),
+              Padding(
                 padding: EdgeInsets.fromLTRB(20, 14, 20, 6),
                 child: Text(
-                  'INTELLIGENCE SECTORIELLE',
+                  tr('INTELLIGENCE SECTORIELLE'),
                   style: TextStyle(
                     fontSize: 11.5,
                     color: FDTheme.subtle,
@@ -1865,11 +1894,13 @@ class _SidebarContentState extends State<_SidebarContent> {
                   ),
                 ),
               ),
-              _navItem(4, Icons.show_chart_rounded, 'Marchés & Crédit'),
+              _navItem(4, Icons.show_chart_rounded, tr('Marchés & Crédit')),
               _navItem(
                 5,
                 Icons.eco_outlined,
-                widget.hasPremiumKey ? 'Agriculture · Agro PRO' : 'Agriculture',
+                widget.hasPremiumKey
+                    ? tr('Agriculture · Agro PRO')
+                    : tr('Agriculture'),
               ),
               const Divider(
                   height: 18, thickness: 1, color: FDTheme.canvasSoft),
@@ -1877,9 +1908,9 @@ class _SidebarContentState extends State<_SidebarContent> {
                 padding: const EdgeInsets.fromLTRB(20, 4, 10, 4),
                 child: Row(
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: Text(
-                        'HISTORIQUE RÉCENT',
+                        tr('HISTORIQUE RÉCENT'),
                         style: TextStyle(
                           fontSize: 12,
                           color: FDTheme.subtle,
@@ -1895,8 +1926,8 @@ class _SidebarContentState extends State<_SidebarContent> {
                         color: FDTheme.subtle,
                       ),
                       tooltip: _searching
-                          ? 'Fermer la recherche'
-                          : 'Rechercher dans l’historique',
+                          ? tr('Fermer la recherche')
+                          : tr('Rechercher dans l’historique'),
                       padding: EdgeInsets.zero,
                       constraints:
                           const BoxConstraints(minWidth: 28, minHeight: 28),
@@ -1920,8 +1951,8 @@ class _SidebarContentState extends State<_SidebarContent> {
                     controller: _searchCtrl,
                     autofocus: true,
                     onChanged: (v) => setState(() => _searchQuery = v),
-                    decoration: const InputDecoration(
-                      hintText: 'Filtrer les discussions…',
+                    decoration: InputDecoration(
+                      hintText: tr('Filtrer les discussions…'),
                       isDense: true,
                       prefixIcon: Icon(Icons.search_rounded, size: 17),
                       contentPadding:
@@ -1935,8 +1966,8 @@ class _SidebarContentState extends State<_SidebarContent> {
                       const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                   child: Text(
                     q.isNotEmpty
-                        ? 'Aucune conversation ne correspond.'
-                        : 'Aucune conversation enregistrée.',
+                        ? tr('Aucune conversation ne correspond.')
+                        : tr('Aucune conversation enregistrée.'),
                     style: const TextStyle(fontSize: 14, color: FDTheme.muted),
                   ),
                 )
@@ -1960,17 +1991,17 @@ class _SidebarContentState extends State<_SidebarContent> {
     final name = user?['display_name']?.toString().trim() ?? '';
     final email = user?['email']?.toString().trim() ?? '';
     final displayTitle =
-        name.isNotEmpty ? name : (email.isNotEmpty ? email : 'Mon compte');
+        name.isNotEmpty ? name : (email.isNotEmpty ? email : tr('Mon compte'));
     final displaySubtitle = widget.hasPremiumKey
-        ? 'FreeData PRO · Cloud sync'
+        ? tr('FreeData PRO · Cloud sync')
         : (name.isNotEmpty && email.isNotEmpty
             ? email
-            : 'Plan Gratuit · Cloud sync');
+            : tr('Plan Gratuit · Cloud sync'));
 
     return Padding(
       padding: const EdgeInsets.all(10),
       child: PopupMenuButton<String>(
-        tooltip: 'Menu du compte',
+        tooltip: tr('Menu du compte'),
         offset: const Offset(0, -268),
         color: FDTheme.surface,
         surfaceTintColor: Colors.transparent,
@@ -2032,35 +2063,36 @@ class _SidebarContentState extends State<_SidebarContent> {
           _MainShellState._buildMenuOption(
             value: 'account',
             icon: Icons.person_outline_rounded,
-            label: 'Mon compte & Profil',
+            label: tr('Mon compte & Profil'),
           ),
           _MainShellState._buildMenuOption(
             value: 'subscription',
             icon: Icons.workspace_premium_outlined,
-            label:
-                widget.hasPremiumKey ? 'Abonnement & Quotas' : 'Passer à PRO',
+            label: widget.hasPremiumKey
+                ? tr('Abonnement & Quotas')
+                : tr('Passer à PRO'),
             highlight: !widget.hasPremiumKey,
           ),
           _MainShellState._buildMenuOption(
             value: 'settings',
             icon: Icons.tune_rounded,
-            label: 'Préférences',
+            label: tr('Préférences'),
           ),
           _MainShellState._buildMenuOption(
             value: 'support',
             icon: Icons.support_agent_outlined,
-            label: 'Assistance & Avis',
+            label: tr('Assistance & Avis'),
           ),
           _MainShellState._buildMenuOption(
             value: 'docs',
             icon: Icons.menu_book_outlined,
-            label: 'Documentation',
+            label: tr('Documentation'),
           ),
           const PopupMenuDivider(height: 8),
           _MainShellState._buildMenuOption(
             value: 'logout',
             icon: Icons.logout_rounded,
-            label: 'Se déconnecter',
+            label: tr('Se déconnecter'),
             color: FDTheme.danger,
           ),
         ],
@@ -2128,7 +2160,7 @@ class _SidebarContentState extends State<_SidebarContent> {
                   ),
                 ),
                 child: Text(
-                  widget.hasPremiumKey ? 'PRO' : 'Gratuit',
+                  widget.hasPremiumKey ? 'PRO' : tr('Gratuit'),
                   style: TextStyle(
                     fontSize: 10.5,
                     fontWeight: FontWeight.w700,
@@ -2166,7 +2198,7 @@ class _SidebarContentState extends State<_SidebarContent> {
                       shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(8)),
                     ),
-                    child: const Text('Connexion',
+                    child: Text(tr('Connexion'),
                         style: TextStyle(
                             fontSize: 12, fontWeight: FontWeight.w600)),
                   ),
@@ -2183,7 +2215,7 @@ class _SidebarContentState extends State<_SidebarContent> {
                       shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(8)),
                     ),
-                    child: const Text('Créer compte',
+                    child: Text(tr('Créer compte'),
                         style: TextStyle(
                             fontSize: 12, fontWeight: FontWeight.w600)),
                   ),
@@ -2204,7 +2236,7 @@ class _SidebarContentState extends State<_SidebarContent> {
                 child: Row(
                   children: [
                     Semantics(
-                      label: 'Logo FreeData.AI',
+                      label: tr('Logo FreeData.AI'),
                       child: const FDLogoBadge(size: 34, radius: 8),
                     ),
                     const SizedBox(width: 10),
@@ -2224,8 +2256,8 @@ class _SidebarContentState extends State<_SidebarContent> {
                           const SizedBox(height: 2),
                           Text(
                             widget.hasPremiumKey
-                                ? 'Abonnement PRO actif · Tchad'
-                                : 'Intelligence des Marchés · Tchad',
+                                ? tr('Abonnement PRO actif · Tchad')
+                                : tr('Intelligence des Marchés · Tchad'),
                             style: TextStyle(
                               fontSize: 12.0,
                               color: widget.hasPremiumKey
@@ -2319,20 +2351,19 @@ class _RenameConversationDialogState extends State<_RenameConversationDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Renommer la conversation'),
+      title: Text(tr('Renommer la conversation')),
       content: TextField(
         controller: _controller,
         autofocus: true,
-        decoration:
-            const InputDecoration(labelText: 'Titre de la conversation'),
+        decoration: InputDecoration(labelText: tr('Titre de la conversation')),
       ),
       actions: [
         TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Annuler')),
+            child: Text(tr('Annuler'))),
         FilledButton(
           onPressed: () => Navigator.pop(context, _controller.text.trim()),
-          child: const Text('Enregistrer'),
+          child: Text(tr('Enregistrer')),
         ),
       ],
     );

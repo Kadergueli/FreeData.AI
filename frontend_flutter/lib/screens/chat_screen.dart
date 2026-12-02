@@ -12,6 +12,7 @@ import '../services/conversation_storage.dart';
 import '../widgets/chat/chat_widgets.dart';
 import '../core/utils/document_limits.dart';
 import '../core/utils/error_text.dart';
+import '../l10n/app_locale.dart';
 
 class ChatScreen extends StatefulWidget {
   final ApiService apiService;
@@ -72,49 +73,50 @@ class _ChatScreenState extends State<ChatScreen> {
   Map<String, dynamic>? _initialStudyContext;
   String _selectedDomain = 'auto';
 
-  static const List<Map<String, String>> _domainChoices = [
-    // « auto » (et non null) : un PopupMenuItem de valeur null n'appelle jamais onSelected.
-    {'id': 'auto', 'label': 'Auto (Tchad)'},
-    {'id': 'markets_and_prices', 'label': 'Marchés & Prix'},
-    {'id': 'agriculture', 'label': 'Agriculture'},
-    {'id': 'economy', 'label': 'Économie'},
-    {'id': 'health', 'label': 'Santé'},
-    {'id': 'population', 'label': 'Population'},
-    {'id': 'environment', 'label': 'Environnement'},
-    {'id': 'infrastructure', 'label': 'Infrastructures'},
-    {'id': 'transport', 'label': 'Transport'},
-  ];
+  static List<Map<String, String>> get _domainChoices => [
+        // « auto » (et non null) : un PopupMenuItem de valeur null n'appelle jamais onSelected.
+        {'id': 'auto', 'label': tr('Auto (Tchad)')},
+        {'id': 'markets_and_prices', 'label': tr('Marchés & Prix')},
+        {'id': 'agriculture', 'label': tr('Agriculture')},
+        {'id': 'economy', 'label': tr('Économie')},
+        {'id': 'health', 'label': tr('Santé')},
+        {'id': 'population', 'label': tr('Population')},
+        {'id': 'environment', 'label': tr('Environnement')},
+        {'id': 'infrastructure', 'label': tr('Infrastructures')},
+        {'id': 'transport', 'label': tr('Transport')},
+      ];
 
-  static const List<_QuickAction> _quickActions = [
-    _QuickAction(
-      icon: Icons.show_chart_rounded,
-      label: "Prévision Mil · N'Djamena",
-      prompt: "Quelle est la prévision du prix du mil à N'Djamena ?",
-    ),
-    _QuickAction(
-      icon: Icons.shield_outlined,
-      label: "Crédit 3M FCFA · Salamat",
-      prompt:
-          "Évalue le risque de financer 3 millions de FCFA de mil au Salamat.",
-    ),
-    _QuickAction(
-      icon: Icons.warning_amber_rounded,
-      label: "Alertes de hausse (>15%)",
-      prompt: "Quelles sont les alertes de hausse de prix actuelles ?",
-    ),
-    _QuickAction(
-      icon: Icons.swap_horiz_rounded,
-      label: "Tendance Sorgho rouge",
-      prompt: "Quelle est la prévision du prix du sorgho rouge au Tchad ?",
-    ),
-  ];
+  static List<_QuickAction> get _quickActions => [
+        _QuickAction(
+          icon: Icons.show_chart_rounded,
+          label: tr('Prévision Mil · N\'Djamena'),
+          prompt: tr('Quelle est la prévision du prix du mil à N\'Djamena ?'),
+        ),
+        _QuickAction(
+          icon: Icons.shield_outlined,
+          label: tr('Crédit 3M FCFA · Salamat'),
+          prompt: tr(
+              'Évalue le risque de financer 3 millions de FCFA de mil au Salamat.'),
+        ),
+        _QuickAction(
+          icon: Icons.warning_amber_rounded,
+          label: tr('Alertes de hausse (>15%)'),
+          prompt: tr('Quelles sont les alertes de hausse de prix actuelles ?'),
+        ),
+        _QuickAction(
+          icon: Icons.swap_horiz_rounded,
+          label: tr('Tendance Sorgho rouge'),
+          prompt:
+              tr('Quelle est la prévision du prix du sorgho rouge au Tchad ?'),
+        ),
+      ];
 
-  static const _QuickAction _proQuickAction = _QuickAction(
-    icon: Icons.calendar_month_rounded,
-    label: "Saisonnalité & Stockage · Mil",
-    prompt:
-        "Quel est le meilleur mois pour acheter, stocker et revendre du mil au Salamat ?",
-  );
+  static _QuickAction get _proQuickAction => _QuickAction(
+        icon: Icons.calendar_month_rounded,
+        label: tr('Saisonnalité & Stockage · Mil'),
+        prompt: tr(
+            'Quel est le meilleur mois pour acheter, stocker et revendre du mil au Salamat ?'),
+      );
 
   /// Sauvegarde locale tolérante : si le stockage du navigateur est plein ou indisponible, la conversation reste
   /// affichée en mémoire et l'envoi n'est jamais bloqué (sinon le spinner tournerait indéfiniment).
@@ -125,9 +127,9 @@ class _ChatScreenState extends State<ChatScreen> {
       if (!mounted) return;
       ScaffoldMessenger.maybeOf(context)
         ?..clearSnackBars()
-        ..showSnackBar(const SnackBar(
-          content: Text(
-              'Stockage local plein ou indisponible : cette conversation n’a pas pu être sauvegardée.'),
+        ..showSnackBar(SnackBar(
+          content: Text(tr(
+              'Stockage local plein ou indisponible : cette conversation n’a pas pu être sauvegardée.')),
         ));
     }
   }
@@ -159,9 +161,9 @@ class _ChatScreenState extends State<ChatScreen> {
       if (!mounted) return;
       ScaffoldMessenger.maybeOf(context)
         ?..clearSnackBars()
-        ..showSnackBar(const SnackBar(
+        ..showSnackBar(SnackBar(
           content: Text(
-            'Le domaine est sélectionné, mais sa préférence n’a pas pu être sauvegardée.',
+            tr('Le domaine est sélectionné, mais sa préférence n’a pas pu être sauvegardée.'),
           ),
         ));
     }
@@ -189,21 +191,23 @@ class _ChatScreenState extends State<ChatScreen> {
     } catch (_) {
       if (!mounted) return;
       setState(() {
-        _documentsError =
-            'Impossible de charger vos documents. Vérifiez votre connexion puis réessayez.';
+        _documentsError = tr(
+            'Impossible de charger vos documents. Vérifiez votre connexion puis réessayez.');
       });
     }
   }
 
   String _friendlyUploadError(Object e) {
     if (e is TimeoutException) {
-      return 'Envoi trop long (réseau lent). Réessayez avec une meilleure connexion ou un fichier plus léger.';
+      return tr(
+          'Envoi trop long (réseau lent). Réessayez avec une meilleure connexion ou un fichier plus léger.');
     }
     final msg = errText(e);
     if (msg.contains('SocketException') ||
         msg.contains('ClientException') ||
         msg.contains('Failed to fetch')) {
-      return 'Connexion perdue pendant l\'envoi. Vérifiez votre réseau puis réessayez.';
+      return tr(
+          'Connexion perdue pendant l\'envoi. Vérifiez votre réseau puis réessayez.');
     }
     return msg;
   }
@@ -220,9 +224,9 @@ class _ChatScreenState extends State<ChatScreen> {
       // perdu. On demande donc un second appui plutôt que d'échouer en silence.
       ScaffoldMessenger.maybeOf(context)
         ?..clearSnackBars()
-        ..showSnackBar(const SnackBar(
-          content: Text(
-              'Connecté. Touchez de nouveau le trombone pour choisir votre fichier.'),
+        ..showSnackBar(SnackBar(
+          content: Text(tr(
+              'Connecté. Touchez de nouveau le trombone pour choisir votre fichier.')),
         ));
       return;
     }
@@ -243,8 +247,8 @@ class _ChatScreenState extends State<ChatScreen> {
       ?..clearSnackBars()
       ..showSnackBar(
         SnackBar(
-          content:
-              Text('Indexation sémantique en cours pour « ${picked.name} »…'),
+          content: Text(tr('Indexation sémantique en cours pour « {v1} »…',
+              {'v1': picked.name})),
         ),
       );
     try {
@@ -287,10 +291,13 @@ class _ChatScreenState extends State<ChatScreen> {
     final isDuplicate = uploaded['duplicate'] == true;
 
     final msg = isDuplicate
-        ? 'Document « ${picked.name} » déjà indexé dans cet espace.'
+        ? tr('Document « {v1} » déjà indexé dans cet espace.',
+            {'v1': picked.name})
         : (isTruncated && warning != null && warning.isNotEmpty)
             ? warning
-            : 'Document privé « ${picked.name} » indexé ($chunksCount segments). Posez votre question !';
+            : tr(
+                'Document privé « {v1} » indexé ({v2} segments). Posez votre question !',
+                {'v1': picked.name, 'v2': chunksCount});
 
     ScaffoldMessenger.maybeOf(context)
       ?..clearSnackBars()
@@ -301,7 +308,7 @@ class _ChatScreenState extends State<ChatScreen> {
           duration: Duration(seconds: isTruncated ? 8 : 4),
           action: (isTruncated && nextOffset is int)
               ? SnackBarAction(
-                  label: 'Poursuivre',
+                  label: tr('Poursuivre'),
                   textColor: Colors.white,
                   onPressed: () {
                     _uploadPickedFileWithProgressiveIndexing(
@@ -316,8 +323,9 @@ class _ChatScreenState extends State<ChatScreen> {
       );
     if (chunkOffset == 0 && _controller.text.trim().isEmpty) {
       setState(() {
-        _controller.text =
-            'Analyse mon document « ${picked.name} » et résume les points clés.';
+        _controller.text = tr(
+            'Analyse mon document « {v1} » et résume les points clés.',
+            {'v1': picked.name});
       });
     }
   }
@@ -334,7 +342,8 @@ class _ChatScreenState extends State<ChatScreen> {
         ?..clearSnackBars()
         ..showSnackBar(
           SnackBar(
-            content: Text('Document privé « $filename » supprimé.'),
+            content:
+                Text(tr('Document privé « {v1} » supprimé.', {'v1': filename})),
             duration: const Duration(seconds: 2),
           ),
         );
@@ -421,7 +430,7 @@ class _ChatScreenState extends State<ChatScreen> {
       if (id != null && _thread?.id != id) {
         _thread = ConversationThread(
           id: id,
-          title: 'Nouvelle conversation',
+          title: tr('Nouvelle conversation'),
           createdAt: now,
           updatedAt: now,
           projectId: activePid,
@@ -548,7 +557,7 @@ class _ChatScreenState extends State<ChatScreen> {
       }
       return {
         'project_id': threadPid,
-        'name': _thread?.projectName ?? 'Projet PRO',
+        'name': _thread?.projectName ?? tr('Projet PRO'),
       };
     }
     if (widget.activeProject != null &&
@@ -587,19 +596,22 @@ class _ChatScreenState extends State<ChatScreen> {
   /// Message calme et lisible : jamais de détail technique, d'URL ni de code.
   String _friendlyChatError(Object e) {
     if (e is ApiHttpException && e.statusCode == 429) {
-      return 'Vous avez envoyé beaucoup de messages en peu de temps. Patientez environ une minute, puis réessayez.';
+      return tr(
+          'Vous avez envoyé beaucoup de messages en peu de temps. Patientez environ une minute, puis réessayez.');
     }
     if (e is ApiHttpException && (e.statusCode == 401 || e.statusCode == 403)) {
-      return 'Votre session a expiré ou l’accès est refusé. Reconnectez-vous, puis réessayez.';
+      return tr(
+          'Votre session a expiré ou l’accès est refusé. Reconnectez-vous, puis réessayez.');
     }
     if (e is ApiHttpException && e.statusCode >= 500) {
-      return 'Le service est momentanément indisponible. Réessayez dans un instant.';
+      return tr(
+          'Le service est momentanément indisponible. Réessayez dans un instant.');
     }
     final text = errText(e);
     // Un texte qui contient un code HTTP ou un détail technique n'est jamais montré tel quel.
     if (RegExp(r'\b(4\d\d|5\d\d)\b|Exception|Instance of|Failed to fetch')
         .hasMatch(text)) {
-      return 'La réponse n’a pas pu aboutir. Réessayez dans un instant.';
+      return tr('La réponse n’a pas pu aboutir. Réessayez dans un instant.');
     }
     return text;
   }
@@ -659,7 +671,7 @@ class _ChatScreenState extends State<ChatScreen> {
     final targetThreadId = currentThread.id;
     final updatedMessages = [...currentThread.messages, userMessage];
 
-    final nextTitle = currentThread.title == 'Nouvelle conversation'
+    final nextTitle = isDefaultConversationTitle(currentThread.title)
         ? _titleFromPrompt(trimmed)
         : currentThread.title;
 
@@ -810,7 +822,7 @@ class _ChatScreenState extends State<ChatScreen> {
       final raw = Map<String, dynamic>.from(response);
       final reply = raw['reply']?.toString() ??
           raw['message']?.toString() ??
-          'Réponse reçue.';
+          tr('Réponse reçue.');
 
       final assistantMessage = ChatMessage.assistant(
         text: reply,
@@ -906,8 +918,8 @@ class _ChatScreenState extends State<ChatScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(next
-            ? 'Conversation ajoutée à la Library'
-            : 'Conversation retirée de la Library'),
+            ? tr('Conversation ajoutée à la Library')
+            : tr('Conversation retirée de la Library')),
         duration: const Duration(seconds: 2),
       ),
     );
@@ -916,7 +928,7 @@ class _ChatScreenState extends State<ChatScreen> {
   Widget _buildActiveProjectBanner() {
     final proj = _effectiveProject();
     if (proj == null) return const SizedBox.shrink();
-    final name = proj['name']?.toString().trim() ?? 'Projet PRO';
+    final name = proj['name']?.toString().trim() ?? tr('Projet PRO');
     final ctx = proj['study_context'];
     final chips = <String>[];
     if (ctx is Map) {
@@ -937,7 +949,8 @@ class _ChatScreenState extends State<ChatScreen> {
       }
       final bud = ctx['budget_and_assumptions'];
       if (bud is Map && bud['capital_xaf'] is num) {
-        chips.add('${formatXaf((bud['capital_xaf'] as num).toDouble())} FCFA');
+        chips.add(tr('{v1} FCFA',
+            {'v1': formatXaf((bud['capital_xaf'] as num).toDouble())}));
       }
     }
     return Container(
@@ -955,8 +968,9 @@ class _ChatScreenState extends State<ChatScreen> {
           Expanded(
             child: Text(
               chips.isEmpty
-                  ? 'Projet actif : $name'
-                  : 'Projet : $name · ${chips.join(' · ')}',
+                  ? tr('Projet actif : {v1}', {'v1': name})
+                  : tr('Projet : {v1} · {v2}',
+                      {'v1': name, 'v2': chips.join(' · ')}),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
@@ -974,8 +988,8 @@ class _ChatScreenState extends State<ChatScreen> {
                 minimumSize: const Size(0, 28),
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
-              child: const Text(
-                'Ouvrir le dossier',
+              child: Text(
+                tr('Ouvrir le dossier'),
                 style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
               ),
             ),
@@ -1022,8 +1036,8 @@ class _ChatScreenState extends State<ChatScreen> {
             children: [
               Text(
                 activeProj != null
-                    ? 'Projet « ${activeProj['name'] ?? 'PRO'} »'
-                    : 'Que souhaitez-vous analyser ?',
+                    ? tr('Projet « {v1} »', {'v1': activeProj['name'] ?? 'PRO'})
+                    : tr('Que souhaitez-vous analyser ?'),
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   fontSize: 26,
@@ -1034,8 +1048,8 @@ class _ChatScreenState extends State<ChatScreen> {
               ),
               if (activeProj != null) ...[
                 const SizedBox(height: 8),
-                const Text(
-                  'Vos paramètres métier et documents de ce dossier sont pris en compte automatiquement.',
+                Text(
+                  tr('Vos paramètres métier et documents de ce dossier sont pris en compte automatiquement.'),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 13.5,
@@ -1168,8 +1182,8 @@ class _ChatScreenState extends State<ChatScreen> {
       ?..clearSnackBars()
       ..showSnackBar(SnackBar(
           content: Text(activePid != null && activePid.isNotEmpty
-              ? 'Génération et enregistrement du PDF PRO dans le projet...'
-              : 'Génération du dossier PDF PRO en cours...')));
+              ? tr('Génération et enregistrement du PDF PRO dans le projet...')
+              : tr('Génération du dossier PDF PRO en cours...'))));
     try {
       if (activePid != null && activePid.isNotEmpty) {
         final created = await widget.apiService.createProjectStudy(
@@ -1192,8 +1206,9 @@ class _ChatScreenState extends State<ChatScreen> {
         ScaffoldMessenger.maybeOf(context)
           ?..clearSnackBars()
           ..showSnackBar(SnackBar(
-              content: Text(
-                  'Étude PDF enregistrée dans le projet (v$vNum) et téléchargée.')));
+              content: Text(tr(
+                  'Étude PDF enregistrée dans le projet (v{v1}) et téléchargée.',
+                  {'v1': vNum}))));
       } else {
         final bytes = await widget.apiService.downloadMarketStudyPdf(
           commodity: comm,
@@ -1211,7 +1226,7 @@ class _ChatScreenState extends State<ChatScreen> {
         ScaffoldMessenger.maybeOf(context)
           ?..clearSnackBars()
           ..showSnackBar(
-              const SnackBar(content: Text('Étude PDF PRO téléchargée.')));
+              SnackBar(content: Text(tr('Étude PDF PRO téléchargée.'))));
       }
     } catch (e) {
       if (!mounted) return;
@@ -1223,9 +1238,9 @@ class _ChatScreenState extends State<ChatScreen> {
 
   String _selectedDomainLabel() {
     for (final item in _domainChoices) {
-      if (item['id'] == _selectedDomain) return item['label'] ?? 'Auto';
+      if (item['id'] == _selectedDomain) return item['label'] ?? tr('Auto');
     }
-    return 'Auto';
+    return tr('Auto');
   }
 
   Widget _buildInputBar(List<ChatMessage> messages) {
@@ -1357,7 +1372,7 @@ class _ChatScreenState extends State<ChatScreen> {
                         ),
                         TextButton(
                           onPressed: _loadUserDocuments,
-                          child: const Text('Réessayer'),
+                          child: Text(tr('Réessayer')),
                         ),
                       ],
                     ),
@@ -1378,8 +1393,8 @@ class _ChatScreenState extends State<ChatScreen> {
                   onSubmitted: (_) {
                     if (!_loading) _sendMessage(_controller.text);
                   },
-                  decoration: const InputDecoration(
-                    hintText: 'Posez une question ou joignez un document…',
+                  decoration: InputDecoration(
+                    hintText: tr('Posez une question ou joignez un document…'),
                     hintStyle: TextStyle(
                       color: FDTheme.subtle,
                       fontSize: 15,
@@ -1404,7 +1419,8 @@ class _ChatScreenState extends State<ChatScreen> {
                   children: [
                     // Bouton Joindre un document privé (PDF / CSV / TXT / MD / JSON)
                     Tooltip(
-                      message: 'Joindre un document privé (PDF, CSV, TXT, MD)',
+                      message:
+                          tr('Joindre un document privé (PDF, CSV, TXT, MD)'),
                       child: InkWell(
                         borderRadius: BorderRadius.circular(99),
                         onTap: _uploadingDoc ? null : _handleAttachDocument,
@@ -1454,7 +1470,7 @@ class _ChatScreenState extends State<ChatScreen> {
                     const SizedBox(width: 6),
                     // Sélecteur de domaine compact (style ChatGPT / Claude)
                     PopupMenuButton<String>(
-                      tooltip: 'Choisir le domaine IA',
+                      tooltip: tr('Choisir le domaine IA'),
                       onSelected: _setSelectedDomain,
                       itemBuilder: (_) => _domainChoices
                           .map((d) => PopupMenuItem<String>(
@@ -1471,7 +1487,7 @@ class _ChatScreenState extends State<ChatScreen> {
                                           : FDTheme.subtle,
                                     ),
                                     const SizedBox(width: 8),
-                                    Text(d['label'] ?? 'Auto'),
+                                    Text(d['label'] ?? tr('Auto')),
                                   ],
                                 ),
                               ))
@@ -1506,7 +1522,7 @@ class _ChatScreenState extends State<ChatScreen> {
                     if (followUps.isNotEmpty) ...[
                       const SizedBox(width: 6),
                       PopupMenuButton<String>(
-                        tooltip: 'Suggestions de suite',
+                        tooltip: tr('Suggestions de suite'),
                         onSelected: _sendMessage,
                         itemBuilder: (_) => followUps
                             .map((p) => PopupMenuItem<String>(
@@ -1523,13 +1539,13 @@ class _ChatScreenState extends State<ChatScreen> {
                             color: FDTheme.canvasSoft,
                             borderRadius: BorderRadius.circular(99),
                           ),
-                          child: const Row(
+                          child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Icon(Icons.lightbulb_outline_rounded,
                                   size: 14, color: FDTheme.muted),
                               SizedBox(width: 4),
-                              Text('Suite',
+                              Text(tr('Suite'),
                                   style: TextStyle(
                                       fontSize: 12.5,
                                       fontWeight: FontWeight.w600,
@@ -1551,13 +1567,13 @@ class _ChatScreenState extends State<ChatScreen> {
                             color: FDTheme.blueSoft,
                             borderRadius: BorderRadius.circular(99),
                           ),
-                          child: const Row(
+                          child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Icon(Icons.picture_as_pdf_outlined,
                                   size: 14, color: FDTheme.blue),
                               SizedBox(width: 4),
-                              Text('PDF PRO',
+                              Text(tr('PDF PRO'),
                                   style: TextStyle(
                                       fontSize: 12.5,
                                       fontWeight: FontWeight.w700,
@@ -1569,8 +1585,8 @@ class _ChatScreenState extends State<ChatScreen> {
                     ],
                     IconButton(
                       tooltip: _loading
-                          ? 'Arrêter la réponse'
-                          : 'Envoyer le message',
+                          ? tr('Arrêter la réponse')
+                          : tr('Envoyer le message'),
                       onPressed: _loading
                           ? (_streamSub != null ? _stopGeneration : null)
                           : () => _sendMessage(_controller.text),
@@ -1595,10 +1611,10 @@ class _ChatScreenState extends State<ChatScreen> {
                     _selectedDomain != 'markets_and_prices' &&
                     _selectedDomain != 'agriculture') ...[
                   const SizedBox(height: 4),
-                  const Align(
+                  Align(
                     alignment: Alignment.centerLeft,
                     child: Text(
-                      'Domaine Tchad en préparation : analyse basée sur vos documents privés et les données Marchés & Prix disponibles.',
+                      tr('Domaine Tchad en préparation : analyse basée sur vos documents privés et les données Marchés & Prix disponibles.'),
                       style: TextStyle(fontSize: 10.5, color: FDTheme.subtle),
                     ),
                   ),

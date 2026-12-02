@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/fd_theme.dart';
+import '../../l10n/app_locale.dart';
 
 class AnalysisSummary extends StatelessWidget {
   final Map<String, dynamic> summary;
@@ -8,7 +9,7 @@ class AnalysisSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final title = summary['title']?.toString() ?? 'Synthèse de l’analyse';
+    final title = summary['title']?.toString() ?? tr('Synthèse de l’analyse');
     final items =
         summary['items'] is List ? summary['items'] as List : const <dynamic>[];
 
@@ -97,13 +98,13 @@ class DataTableCard extends StatelessWidget {
               color: FDTheme.canvas,
               borderRadius: BorderRadius.vertical(top: Radius.circular(10)),
             ),
-            child: const Row(
+            child: Row(
               children: [
                 Icon(Icons.table_chart_outlined,
                     size: 15, color: FDTheme.subtle),
                 SizedBox(width: 6),
                 Text(
-                  'Données structurées',
+                  tr('Données structurées'),
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
@@ -188,12 +189,12 @@ class ChartCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
               Icon(Icons.bar_chart_rounded, size: 16, color: FDTheme.blue),
               SizedBox(width: 6),
               Text(
-                'Aperçu comparatif',
+                tr('Aperçu comparatif'),
                 style: TextStyle(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w600,

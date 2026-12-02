@@ -7,6 +7,7 @@ import 'markdown_renderer.dart';
 import 'source_card.dart';
 import 'data_cards.dart';
 import 'error_message.dart';
+import '../../l10n/app_locale.dart';
 
 class AssistantMessage extends StatelessWidget {
   final ChatMessage message;
@@ -151,8 +152,9 @@ class AssistantMessage extends StatelessWidget {
                     Flexible(
                       child: Text(
                         stoppedByUser
-                            ? 'Réponse arrêtée'
-                            : 'Réponse interrompue : le texte ci-dessus est incomplet.',
+                            ? tr('Réponse arrêtée')
+                            : tr(
+                                'Réponse interrompue : le texte ci-dessus est incomplet.'),
                         style: const TextStyle(
                           fontSize: 12.5,
                           color: FDTheme.subtle,
@@ -167,7 +169,7 @@ class AssistantMessage extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(horizontal: 8),
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         ),
-                        child: const Text('Réessayer',
+                        child: Text(tr('Réessayer'),
                             style: TextStyle(fontSize: 12.5)),
                       ),
                   ],
@@ -182,7 +184,7 @@ class AssistantMessage extends StatelessWidget {
                   IconButton(
                     icon: const Icon(Icons.copy_rounded,
                         size: 18, color: FDTheme.subtle),
-                    tooltip: 'Copier la réponse',
+                    tooltip: tr('Copier la réponse'),
                     padding: const EdgeInsets.all(10),
                     constraints:
                         const BoxConstraints(minWidth: 44, minHeight: 44),
@@ -190,9 +192,9 @@ class AssistantMessage extends StatelessWidget {
                       Clipboard.setData(ClipboardData(
                           text: cleanMarkdownForClipboard(message.text)));
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
+                        SnackBar(
                           content:
-                              Text('Réponse copiée dans le presse-papiers'),
+                              Text(tr('Réponse copiée dans le presse-papiers')),
                           duration: Duration(seconds: 2),
                         ),
                       );
@@ -205,8 +207,8 @@ class AssistantMessage extends StatelessWidget {
                       key: const ValueKey('regenerate-answer'),
                       icon: const Icon(Icons.refresh_rounded,
                           size: 18, color: FDTheme.subtle),
-                      label: const Text(
-                        'Régénérer',
+                      label: Text(
+                        tr('Régénérer'),
                         style: TextStyle(
                           fontSize: 13.5,
                           fontWeight: FontWeight.w500,
@@ -232,8 +234,8 @@ class AssistantMessage extends StatelessWidget {
                       ),
                       label: Text(
                         isSavedInLibrary
-                            ? 'Enregistrée dans Library'
-                            : 'Sauvegarder dans Library',
+                            ? tr('Enregistrée dans Library')
+                            : tr('Sauvegarder dans Library'),
                         style: TextStyle(
                           fontSize: 13.5,
                           fontWeight: FontWeight.w500,
@@ -252,9 +254,9 @@ class AssistantMessage extends StatelessWidget {
                           onSaveToLibrary!();
                         } else {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text(
-                                  'Analyse enregistrée dans la Bibliothèque locale'),
+                            SnackBar(
+                              content: Text(tr(
+                                  'Analyse enregistrée dans la Bibliothèque locale')),
                               duration: Duration(seconds: 2),
                             ),
                           );
@@ -294,17 +296,17 @@ class _AnswerFeedbackButtonsState extends State<AnswerFeedbackButtons> {
       if (!mounted) return;
       setState(() => _sent = rating);
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-        const SnackBar(
-          content: Text('Merci pour votre retour.'),
+        SnackBar(
+          content: Text(tr('Merci pour votre retour.')),
           duration: Duration(seconds: 2),
         ),
       );
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-        const SnackBar(
-          content:
-              Text('Votre avis n’a pas pu être envoyé. Réessayez plus tard.'),
+        SnackBar(
+          content: Text(
+              tr('Votre avis n’a pas pu être envoyé. Réessayez plus tard.')),
           duration: Duration(seconds: 3),
         ),
       );
@@ -333,9 +335,9 @@ class _AnswerFeedbackButtonsState extends State<AnswerFeedbackButtons> {
       mainAxisSize: MainAxisSize.min,
       children: [
         button(5, Icons.thumb_up_alt_outlined, Icons.thumb_up_alt_rounded,
-            'Réponse utile', const ValueKey('feedback-up')),
+            tr('Réponse utile'), const ValueKey('feedback-up')),
         button(1, Icons.thumb_down_alt_outlined, Icons.thumb_down_alt_rounded,
-            'Réponse à améliorer', const ValueKey('feedback-down')),
+            tr('Réponse à améliorer'), const ValueKey('feedback-down')),
       ],
     );
   }

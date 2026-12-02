@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freedata_ai/l10n/app_locale.dart';
 import 'package:freedata_ai/l10n/en_strings.dart';
+import 'package:freedata_ai/widgets/chat/loading_indicator.dart';
 import 'package:freedata_ai/widgets/language_selector.dart';
 
 void main() {
@@ -32,5 +33,12 @@ void main() {
     await tester.tap(find.text('English'));
     await tester.pumpAndSettle();
     expect(AppLocale.code, 'en');
+  });
+
+  testWidgets('les écrans communs s’affichent en anglais', (tester) async {
+    AppLocale.setForTest('en');
+    await tester.pumpWidget(
+        MaterialApp(home: Scaffold(body: const LoadingIndicator())));
+    expect(find.text('FreeData.AI is analyzing the data...'), findsOneWidget);
   });
 }

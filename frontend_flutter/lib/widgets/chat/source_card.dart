@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../core/fd_theme.dart';
 import '../../core/utils/open_url.dart';
+import '../../l10n/app_locale.dart';
 
 class SourceCard extends StatelessWidget {
   final Map<String, dynamic> source;
@@ -12,7 +13,7 @@ class SourceCard extends StatelessWidget {
     final name = source['name']?.toString() ??
         source['title']?.toString() ??
         source['source']?.toString() ??
-        'Source';
+        tr('Source');
     final details = source['details']?.toString() ??
         source['provenance']?.toString() ??
         source['description']?.toString();
@@ -92,15 +93,15 @@ class SourceCard extends StatelessWidget {
     if (!hasLink) return card;
     return Semantics(
       link: true,
-      label: 'Ouvrir la source $name',
+      label: tr('Ouvrir la source {v1}', {'v1': name}),
       child: InkWell(
         key: const ValueKey('source-link'),
         borderRadius: BorderRadius.circular(10),
         onTap: () {
           if (!openExternalUrl(rawLink)) {
             ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-              const SnackBar(
-                  content: Text('Ce lien ne peut pas être ouvert ici.')),
+              SnackBar(
+                  content: Text(tr('Ce lien ne peut pas être ouvert ici.'))),
             );
           }
         },
