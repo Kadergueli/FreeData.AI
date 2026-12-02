@@ -2093,9 +2093,13 @@ class MarketDataProvider:
         min_similarity: float = 0.68,
     ) -> tuple[list[dict], str]:
         """Status-aware adapter that preserves tests and callers overriding the legacy list method."""
-        chunks = self.retrieve_rag_chunks(
-            query, match_count=match_count, min_similarity=min_similarity
-        )
+        if min_similarity == 0.68:
+            # Preserve legacy overrides that accept only (query, match_count).
+            chunks = self.retrieve_rag_chunks(query, match_count=match_count)
+        else:
+            chunks = self.retrieve_rag_chunks(
+                query, match_count=match_count, min_similarity=min_similarity
+            )
         status = getattr(chunks, "status", None)
         if status not in {
             "not_requested", "retrieval_unavailable", "no_indexed_documents",
