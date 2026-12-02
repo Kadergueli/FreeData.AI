@@ -1178,6 +1178,28 @@ def _retrieve_private_chunks(
     return chunks, ("ok" if chunks else "no_relevant_evidence")
 
 
+def _enforce_private_document_retrieval(query: str, retrieval_status: str) -> None:
+    """Prevent explicit private-document requests from disguising retrieval failures as empty evidence."""
+    if not _is_explicit_private_document_query(query):
+        return
+    if retrieval_status == "owner_unavailable":
+        raise HTTPException(
+            status_code=401,
+            detail="Connectez-vous pour consulter vos documents personnels.",
+        )
+    if retrieval_status == "retrieval_unavailable":
+        raise HTTPException(
+            status_code=503,
+            detail="La recherche dans vos documents est temporairement indisponible. Réessayez dans un instant.",
+            headers={"Retry-After": "15"},
+        )
+    if retrieval_status == "no_relevant_evidence":
+        raise HTTPException(
+            status_code=404,
+            detail="Aucun passage pertinent n'a été retrouvé dans vos documents personnels pour cette demande.",
+        )
+
+
 def _prepare_chat_context(
     payload: ChatRequest,
     *,
@@ -1197,23 +1219,7 @@ def _prepare_chat_context(
     private_chunks, retrieval_status = _retrieve_private_chunks(
         doc_store, owner_id, payload.message, verified_project_id
     )
-    if _is_explicit_private_document_query(payload.message):
-        if retrieval_status == "owner_unavailable":
-            raise HTTPException(
-                status_code=401,
-                detail="Connectez-vous pour consulter vos documents personnels.",
-            )
-        if retrieval_status == "retrieval_unavailable":
-            raise HTTPException(
-                status_code=503,
-                detail="La recherche dans vos documents est temporairement indisponible. Réessayez dans un instant.",
-                headers={"Retry-After": "15"},
-            )
-        if retrieval_status == "no_relevant_evidence":
-            raise HTTPException(
-                status_code=404,
-                detail="Aucun passage pertinent n'a été retrouvé dans vos documents personnels pour cette demande.",
-            )
+    _enforce_private_document_retrieval(payload.message, retrieval_status)
     return tier, private_chunks
 
 
@@ -3645,17 +3651,10 @@ def platform_chat_endpoint(
     except OverflowError as exc:
         raise HTTPException(status_code=429, detail=str(exc)) from exc
 
-    private_chunks: list[dict] = []
-    if owner_id and isinstance(doc_store, UserDocumentStore):
-        try:
-            private_chunks = doc_store.retrieve_for_owner(
-                owner_id,
-                payload.message,
-                project_id=verified_project_id,
-                top_k=5,
-            )
-        except Exception:
-            private_chunks = []
+    private_chunks, private_retrieval_status = _retrieve_private_chunks(
+        doc_store, owner_id, payload.message, verified_project_id
+    )
+    _enforce_private_document_retrieval(payload.message, private_retrieval_status)
 
     domain_mod = DomainRegistry.classify_domain(payload.message, explicit_domain=payload.domain)
     if not DomainRegistry.is_domain_active(domain_mod.domain_id):
