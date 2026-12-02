@@ -102,3 +102,47 @@ def test_platform_chat_cross_domain_routing_and_quota(monkeypatch):
     assert len(doms["domains"]) == 8
     assert doms["entitlements"]["used_today"] == 3
 
+
+
+def test_platform_chat_prioritizes_structured_study_context_over_selected_domain(monkeypatch):
+    class RecordingAgent:
+        def __init__(self):
+            self.call = None
+
+        def answer(self, message, **kwargs):
+            self.call = {"message": message, **kwargs}
+            return {"reply": "Contexte de simulation reçu.", "intent": "study_context_test"}
+
+    agent = RecordingAgent()
+    study_context = {
+        "context_version": 1,
+        "project_profile": "agricultural_trading",
+        "product_activity": {"commodity": "Millet", "quantity_kg": 1200},
+        "geography": {"origin_province": "Lac", "dest_province": "N'Djamena"},
+    }
+    monkeypatch.setattr(
+        server,
+        "_retrieve_private_chunks",
+        lambda *args, **kwargs: ([], "ok"),
+    )
+
+    response = server.platform_chat_endpoint(
+        server.PlatformChatRequest(
+            message="Explique les résultats de ma simulation.",
+            domain="markets_and_prices",
+            study_context=study_context,
+            tier="free",
+        ),
+        state={"agent": agent},
+        x_user_id="user:study-context-routing",
+        x_premium_key=None,
+        rag=HybridRAGEngine(),
+        svc=server.get_analytics_service(),
+        ent=EntitlementManager(),
+    )
+
+    assert response["intent"] == "study_context_test"
+    assert response["domain"] == "markets_and_prices"
+    assert agent.call is not None
+    assert agent.call["study_context"] == study_context
+    assert agent.call["message"] == "Explique les résultats de ma simulation."
