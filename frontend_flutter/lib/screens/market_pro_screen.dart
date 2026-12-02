@@ -174,7 +174,9 @@ class _MarketProScreenState extends State<MarketProScreen> {
     final result = _arbResult;
     if (result == null ||
         (widget.onAskAssistant == null &&
-            widget.onAskAssistantWithContext == null)) return;
+            widget.onAskAssistantWithContext == null)) {
+      return;
+    }
 
     final routes = ((result['routes'] as List?) ?? const [])
         .whereType<Map>()
