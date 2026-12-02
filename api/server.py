@@ -39,7 +39,7 @@ from src.governance import LicensingRegistry, PrivacyController, build_default_l
 from src.analytics import AnalyticsService
 from src.ml_benchmark import BenchmarkJobManager, DatasetSpec, MAX_CSV_BYTES, promotion_blockers
 from src.ml_engine import ModelRegistry, build_lag_features, evaluate_ridge_chronological
-from src.rag_engine import HybridRAGEngine
+from src.rag_engine import HybridRAGEngine, ingest_public_manifest
 from src.orchestrator_ml_rag import IntelligenceOrchestrator
 from src.data_products import DataProductCatalog
 from src.api_keys import ApiKeyManager
@@ -3359,6 +3359,11 @@ def get_hybrid_rag() -> HybridRAGEngine:
             p = root / doc_name
             if p.is_file():
                 rag.ingest_file(p, source=doc_name)
+        ingest_public_manifest(
+            rag,
+            docs_dir=root / "docs",
+            manifest_path=root / "docs" / "manifest.json",
+        )
         _HYBRID_RAG = rag
     return _HYBRID_RAG
 
