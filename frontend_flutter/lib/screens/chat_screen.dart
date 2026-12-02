@@ -18,6 +18,7 @@ class ChatScreen extends StatefulWidget {
   final String? conversationId;
   final VoidCallback? onConversationUpdated;
   final String? initialPrompt;
+  final Map<String, dynamic>? initialStudyContext;
   final VoidCallback? onPromptHandled;
   final Future<bool> Function()? onRequireAuth;
   final Future<PickedDocumentFile?> Function()? onPickDocument;
@@ -30,6 +31,7 @@ class ChatScreen extends StatefulWidget {
     this.conversationId,
     this.onConversationUpdated,
     this.initialPrompt,
+    this.initialStudyContext,
     this.onPromptHandled,
     this.onRequireAuth,
     this.onPickDocument,
@@ -696,7 +698,7 @@ class _ChatScreenState extends State<ChatScreen> {
           trimmed,
           history: recentHistory,
           tier: tierVal,
-          studyContext: _latestStudyContext(),
+          studyContext: _latestStudyContext() ?? widget.initialStudyContext,
           projectId: activePid,
         )
             .listen(
