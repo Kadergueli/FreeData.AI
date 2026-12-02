@@ -1989,18 +1989,22 @@ class MarketDataProvider:
         cache["value"] = value
         return value
 
-    def retrieve_rag_chunks(
+    def retrieve_rag_chunks_with_status(
         self,
         query: str,
         match_count: int = 6,
         min_similarity: float = 0.68,
-    ) -> list[dict]:
-        """Recherche les passages publics pertinents avec validation stricte des embeddings."""
-        if not query or not settings.embed_api_key or not settings.supabase_url or not settings.supabase_key:
-            return []
-        if not self._rag_has_documents():
-            return []
+    ) -> tuple[list[dict], str]:
+        """Search public evidence and distinguish empty corpus, no match, and infrastructure failure."""
+        if not query or not query.strip():
+            return [], "not_requested"
+        if not settings.embed_api_key or not settings.supabase_url or not settings.supabase_key:
+            logger.warning("Public RAG retrieval unavailable: provider configuration is incomplete.")
+            return [], "retrieval_unavailable"
         try:
+            if not self._rag_has_documents():
+                return [], "no_indexed_documents"
+
             emb_resp = requests.post(
                 settings.embed_base_url,
                 headers={
@@ -2013,16 +2017,14 @@ class MarketDataProvider:
             emb_resp.raise_for_status()
             emb_data = emb_resp.json().get("data") or []
             if len(emb_data) != 1 or not isinstance(emb_data[0], dict):
-                logger.warning("RAG retrieval skipped: invalid Jina response cardinality.")
-                return []
+                raise ValueError("invalid_embedding_response_cardinality")
             query_vec = emb_data[0].get("embedding")
             if (
                 not isinstance(query_vec, list)
                 or len(query_vec) != 1024
                 or any(not isinstance(value, (int, float)) or not math.isfinite(value) for value in query_vec)
             ):
-                logger.warning("RAG retrieval skipped: invalid Jina query vector (expected 1024 finite values).")
-                return []
+                raise ValueError("invalid_embedding_vector")
 
             rpc_url = f"{settings.supabase_url.rstrip('/')}/rest/v1/rpc/match_chunks"
             rpc_resp = requests.post(
@@ -2038,8 +2040,8 @@ class MarketDataProvider:
             rpc_resp.raise_for_status()
             rows = rpc_resp.json()
             if not isinstance(rows, list):
-                logger.warning("RAG retrieval skipped: match_chunks returned a non-list payload.")
-                return []
+                raise ValueError("invalid_match_chunks_payload")
+
             chunks: list[dict] = []
             for c in rows:
                 if not isinstance(c, dict) or not str(c.get("content") or "").strip():
@@ -2059,11 +2061,22 @@ class MarketDataProvider:
                             "similarity": sim,
                         }
                     )
-            return chunks
+            return chunks, ("ok" if chunks else "no_relevant_evidence")
         except Exception as exc:
-            # Do not silently turn infrastructure errors into an indistinguishable "no relevant source".
-            logger.warning("RAG retrieval unavailable (%s).", type(exc).__name__)
-            return []
+            logger.warning("Public RAG retrieval unavailable (%s).", type(exc).__name__)
+            return [], "retrieval_unavailable"
+
+    def retrieve_rag_chunks(
+        self,
+        query: str,
+        match_count: int = 6,
+        min_similarity: float = 0.68,
+    ) -> list[dict]:
+        """Backward-compatible list API; use retrieve_rag_chunks_with_status for diagnostics."""
+        chunks, _status = self.retrieve_rag_chunks_with_status(
+            query, match_count=match_count, min_similarity=min_similarity
+        )
+        return chunks
 
 
 class FreeDataAIAgent(FormattersMixin):
