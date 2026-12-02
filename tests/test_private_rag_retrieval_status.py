@@ -101,3 +101,17 @@ def test_explicit_private_document_request_requires_authentication(monkeypatch):
         _prepare_private_document_request(monkeypatch, _WorkingDocumentStore(), owner_id=None)
 
     assert exc.value.status_code == 401
+
+
+def test_explicit_private_document_request_does_not_fall_through_to_public_rag(monkeypatch):
+    class EmptyDocumentStore:
+        def retrieve_for_owner(self, *args, **kwargs):
+            return []
+
+    monkeypatch.setattr(server, "UserDocumentStore", EmptyDocumentStore)
+
+    with pytest.raises(HTTPException) as exc:
+        _prepare_private_document_request(monkeypatch, EmptyDocumentStore())
+
+    assert exc.value.status_code == 404
+    assert "documents personnels" in exc.value.detail.lower()
