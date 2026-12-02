@@ -3607,16 +3607,20 @@ class FreeDataAIAgent(FormattersMixin):
                 "source": publisher,
                 "details": detail,
                 "similarity": chunk.get("similarity"),
+                "retrieval_method": chunk.get("retrieval_method", "vector"),
             })
             excerpt = str(chunk.get("content") or "").strip()
             if len(excerpt) > 1100:
                 excerpt = excerpt[:1097].rsplit(" ", 1)[0] + "…"
             excerpts.append(f"**{title}** ({detail})\n> {excerpt}")
+        used_lexical_fallback = any(c.get("retrieval_method") == "lexical" for c in selected)
         reply = (
             ("⚠️ **Indexation partielle — réponse non exhaustive.** " + partial_notice + "\n\n")
             if partial_notice else ""
         ) + (
-            "J’ai retrouvé des passages documentaires correspondant à votre question. "
+            ("**Méthode de recherche : correspondance lexicale de secours.** Les passages ci-dessous ont été retrouvés par leurs termes ; cette méthode peut manquer des formulations synonymes.\n\n"
+             if used_lexical_fallback else "")
+            + "J’ai retrouvé des passages documentaires correspondant à votre question. "
             "Voici les éléments disponibles dans les sources indexées :\n\n"
             + "\n\n".join(excerpts)
             + "\n\n*Ces extraits sont des éléments documentaires ; ils ne remplacent pas les indicateurs calculés par les moteurs de données et de ML.*"
@@ -3649,10 +3653,8 @@ class FreeDataAIAgent(FormattersMixin):
             "client_state": client_state,
             "document_coverage": partial_docs,
             "document_indexing_warning": partial_notice,
-            "retrieval_status": retrieval_status,
-            "retrieval_method": (
-                "lexical_fallback" if retrieval_status == "ok_lexical" else "vector"
-            ),
+            "retrieval_status": ("ok_lexical" if used_lexical_fallback else (retrieval_status or "ok")),
+            "retrieval_method": ("lexical_fallback" if used_lexical_fallback else "vector"),
         }
 
     @staticmethod
