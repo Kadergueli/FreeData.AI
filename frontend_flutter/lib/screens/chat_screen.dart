@@ -704,7 +704,7 @@ class _ChatScreenState extends State<ChatScreen> {
           trimmed,
           history: recentHistory,
           tier: tierVal,
-          studyContext: _latestStudyContext() ?? widget.initialStudyContext,
+          studyContext: _latestStudyContext() ?? _initialStudyContext,
           projectId: activePid,
         )
             .listen(
@@ -801,7 +801,7 @@ class _ChatScreenState extends State<ChatScreen> {
           domain: _selectedDomain,
           history: recentHistory,
           tier: tierVal,
-          studyContext: _latestStudyContext(),
+          studyContext: _latestStudyContext() ?? _initialStudyContext,
           projectId: activePid,
         );
       }
