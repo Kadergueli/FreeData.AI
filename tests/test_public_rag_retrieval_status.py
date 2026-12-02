@@ -164,3 +164,22 @@ def test_status_adapter_preserves_legacy_retriever_overrides(monkeypatch):
 
     assert chunks == expected
     assert status == "ok"
+
+
+def test_rag_evidence_response_discloses_lexical_fallback_method():
+    agent = ai_agent.FreeDataAIAgent(pd.DataFrame(), pd.DataFrame(), pd.DataFrame())
+    response = agent._rag_evidence_response(
+        "Comment calculer le point mort ?",
+        [{
+            "titre": "Méthodologie",
+            "editeur": "FreeData.td",
+            "page": 3,
+            "content": "Le point mort dépend des coûts fixes et variables.",
+            "similarity": 0.3,
+            "retrieval_method": "lexical",
+        }],
+    )
+
+    assert response["retrieval_status"] == "ok_lexical"
+    assert response["retrieval_method"] == "lexical_fallback"
+    assert "correspondance lexicale de secours" in response["reply"].lower()
