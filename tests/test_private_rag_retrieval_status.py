@@ -115,3 +115,26 @@ def test_explicit_private_document_request_does_not_fall_through_to_public_rag(m
 
     assert exc.value.status_code == 404
     assert "documents personnels" in exc.value.detail.lower()
+
+
+@pytest.mark.parametrize(
+    ("owner_id", "retrieval_status", "expected_status"),
+    [
+        (None, "owner_unavailable", 401),
+        ("owner-1", "retrieval_unavailable", 503),
+        ("owner-1", "no_relevant_evidence", 404),
+    ],
+)
+def test_shared_private_retrieval_guard_preserves_failure_statuses(
+    owner_id, retrieval_status, expected_status
+):
+    with pytest.raises(HTTPException) as exc:
+        server._enforce_private_document_retrieval("Résume mon PDF", retrieval_status)
+
+    assert exc.value.status_code == expected_status
+
+
+def test_shared_private_retrieval_guard_does_not_block_normal_chat():
+    server._enforce_private_document_retrieval(
+        "Explique la marge EBITDA", "retrieval_unavailable"
+    )
