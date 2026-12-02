@@ -1,6 +1,6 @@
 import pandas as pd
 
-from src.ai_agent import FreeDataAIAgent
+from src.ai_agent import FreeDataAIAgent, extract_client_state
 
 
 def _farm_context(mode: str) -> dict:
@@ -79,3 +79,19 @@ def test_farm_account_explanation_shortcut_preserves_simulator_values():
     assert "600000 XAF" in response["reply"]
     assert "DSCR n'est pas calculable" in response["reply"]
     assert "203.3 XAF/kg" in response["reply"]
+
+
+def test_explicit_farm_shortcut_context_survives_client_state_extraction():
+    context = _farm_context("explanation")
+    state = extract_client_state(
+        [],
+        "Explique le compte d’exploitation agricole et la rentabilité de cette parcelle.",
+        provider=_agent().provider,
+        previous_context=context,
+    )
+
+    assert state["study_context"]["project_profile"] == "agricultural_production"
+    assert (
+        state["study_context"]["budget_and_assumptions"]["shortcut_mode"]
+        == "explanation"
+    )
