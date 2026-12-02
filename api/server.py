@@ -1140,9 +1140,9 @@ def _consume_user_quota(
 
 
 _EXPLICIT_PRIVATE_DOCUMENT_QUERY_RE = re.compile(
-    r"\\b(?:mon|ma|mes|ce|cette|le|la)\\s+(?:document|pdf|fichier|contrat|rapport)\\b"
-    r"|\\b(?:dans|sur|depuis)\\s+(?:mon|ma|mes|ce|cette|le|la)\\s+(?:document|pdf|fichier|contrat|rapport)\\b"
-    r"|\\b(?:document|pdf|fichier)\\s+(?:que\\s+j['’]ai\\s+)?(?:importe|joint|televerse)\\b"
+    r"\\b(?:mon|ma|mes|ce|cette)\\s+(?:document|pdf|fichier|contrat|rapport)\\b"
+    r"|\\b(?:dans|sur|depuis)\\s+(?:mon|ma|mes|ce|cette)\\s+(?:document|pdf|fichier|contrat|rapport)\\b"
+    r"|\\b(?:document|pdf|fichier)\\s+(?:que\\s+j['’]ai\\s+)?(?:import[eé]|joint|t[eé]l[eé]vers[eé])\\b"
     r"|\\b(?:my|this|the)\\s+(?:document|pdf|file|contract|report)\\b"
     r"|\\b(?:uploaded|attached)\\s+(?:document|pdf|file)\\b",
     re.IGNORECASE,
