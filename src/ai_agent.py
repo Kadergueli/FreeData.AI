@@ -19,7 +19,12 @@ from src.disclaimers import CREDIT_PASSPORT_DISCLAIMER
 from src.freshness import assess_dataset_freshness
 from src.season_study import StudyBook
 from src.seasonality import MONTHS_FR as _SEASON_MONTHS_FR
-from src.study_context import StudyContext, apply_structured_update, extract_structured_instructions
+from src.study_context import (
+    StudyContext,
+    apply_structured_update,
+    classify_user_turn,
+    extract_structured_instructions,
+)
 from src.analytics import AnalyticsService
 from src.rag_engine import HybridRAGEngine, ingest_public_manifest
 
@@ -4011,7 +4016,9 @@ class FreeDataAIAgent(FormattersMixin):
         contextual_rag_query = self._contextual_rag_query(q, history)
         # Detect an unknown product against the current turn before inheriting older products.
         unknown_candidate = (
-            self._detect_unknown_product(q_norm, entities) if not private_chunks else None
+            self._detect_unknown_product(q_norm, entities)
+            if not private_chunks and not is_private_document_request
+            else None
         )
         if history:
             entities = self._extract_entities(q, history=history)
@@ -4021,6 +4028,9 @@ class FreeDataAIAgent(FormattersMixin):
         )
         entities = self._apply_client_state_to_entities(entities, client_state)
         structured_study_context = client_state.get("study_context") or {}
+        is_private_document_request = (
+            classify_user_turn(q, has_history=bool(history)) == "file_analysis"
+        )
         entities["study_project_profile"] = structured_study_context.get("project_profile")
         entities["structured_study_context"] = structured_study_context
         hist_user_norm = _normalize_text(" ".join(
@@ -4037,6 +4047,21 @@ class FreeDataAIAgent(FormattersMixin):
             structured_study_context.get("project_profile") == "agricultural_production"
             and shortcut_mode in {"business_plan", "explanation"}
         )
+        if is_private_document_request and not private_chunks:
+            return {
+                "reply": (
+                    "Je n'ai trouvé aucun passage suffisamment pertinent dans vos documents privés indexés pour "
+                    "répondre à cette question. Vérifiez que le document concerné est bien importé dans cet espace "
+                    "(bouton 📎) ou précisez le passage ou le mot-clé recherché — je préfère signaler cette absence "
+                    "plutôt que d'inventer un contenu."
+                ),
+                "intent": "document_not_found",
+                "entities": entities,
+                "sources": [],
+                "chart": None,
+                "client_state": client_state,
+                "follow_ups": ["Importer un document PDF/CSV (📎)", "Résumer les points clés de mon document"],
+            }
 
         family = families.by_intent(entities.get("intent"))
         # Les raccourcis du compte d'exploitation transmettent déjà un contexte structuré :
@@ -4073,6 +4098,7 @@ class FreeDataAIAgent(FormattersMixin):
         # ou de business plan explicite reste prioritaire et passe par les calculs déterministes.
         if (
             not is_farm_account_shortcut
+            and not is_private_document_request
             and self._is_rag_knowledge_query(q_norm)
             and not self._is_financial_action_query(q_norm)
         ):
@@ -4317,12 +4343,15 @@ class FreeDataAIAgent(FormattersMixin):
             )
         rag_query = " ".join(dict.fromkeys(t for t in rag_terms if t))
         allow_local_rag = (
-            is_farm_account_shortcut
-            or entities.get("is_business_plan_request", False)
+            not is_private_document_request
+            and (
+                is_farm_account_shortcut
+                or entities.get("is_business_plan_request", False)
             or self._is_rag_knowledge_query(q_norm)
             or (
                 bool(history)
                 and self._is_contextual_explanation_followup(q_norm, history)
+                )
             )
         )
         public_chunks = self.provider.retrieve_rag_chunks(
