@@ -74,6 +74,15 @@ def test_farm_account_explanation_shortcut_preserves_simulator_values():
         study_context=_farm_context("explanation"),
     )
 
+    assert response.get("client_state", {}).get("study_context", {}).get("project_profile") == "agricultural_production", response
+    assert (
+        response.get("client_state", {})
+        .get("study_context", {})
+        .get("budget_and_assumptions", {})
+        .get("shortcut_mode")
+        == "explanation"
+    ), response
+    assert response.get("entities", {}).get("study_project_profile") == "agricultural_production", response
     assert response["intent"] == "farm_account_explanation"
     assert "66400 XAF" in response["reply"]
     assert "600000 XAF" in response["reply"]
