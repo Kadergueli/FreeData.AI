@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:freedata_ai/l10n/app_locale.dart';
 import 'package:freedata_ai/widgets/decision_summary.dart';
 
 Map<String, dynamic> _rec(num prudentNet, num centralNet, {num? mape}) => {
@@ -73,5 +74,15 @@ void main() {
     expect(find.textContaining('seulement si le prix se maintient'),
         findsOneWidget);
     expect(find.textContaining('À vérifier'), findsOneWidget);
+  });
+
+  test('verdict et vérifications en anglais', () {
+    AppLocale.setForTest('en');
+    addTearDown(() => AppLocale.setForTest('fr'));
+    final d = campaignDecision(_rec(-40000, 80000))!;
+    expect(d.title, 'Profitable only if the price holds');
+    expect(d.checks.first, startsWith('Ask 2 or 3 sellers'));
+    final f = farmDecision(_farm(opex: 0))!;
+    expect(f.title, 'Costs to complete');
   });
 }

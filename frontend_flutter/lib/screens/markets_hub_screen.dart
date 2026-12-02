@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/app_locale.dart';
 
 import '../core/design_system/fd_design_system.dart';
 import '../core/theme/app_theme.dart';
@@ -88,7 +89,7 @@ class _MarketsHubScreenState extends State<MarketsHubScreen>
                           ),
                         ),
                         const SizedBox(width: 10),
-                        const Expanded(
+                        Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -101,7 +102,7 @@ class _MarketsHubScreenState extends State<MarketsHubScreen>
                                 ),
                               ),
                               Text(
-                                'Prévisions de prix, investissement, exploitation et financement agricole',
+                                tr('Prévisions de prix, investissement, exploitation et financement agricole'),
                                 style: TextStyle(
                                   fontSize: 12,
                                   color: AppColors.muted,
@@ -131,36 +132,36 @@ class _MarketsHubScreenState extends State<MarketsHubScreen>
                         fontSize: 13.5,
                       ),
                       tabs: [
-                        const Tab(
+                        Tab(
                           icon: Icon(Icons.dashboard_outlined, size: 18),
-                          text: 'Vue d’ensemble',
+                          text: tr('Vue d’ensemble'),
                         ),
-                        const Tab(
+                        Tab(
                           icon: Icon(Icons.show_chart_rounded, size: 18),
-                          text: 'Prévisions',
+                          text: tr('Prévisions'),
                         ),
-                        const Tab(
+                        Tab(
                           icon: Icon(Icons.insights_rounded, size: 18),
-                          text: 'Intelligence',
+                          text: tr('Intelligence'),
                         ),
-                        const Tab(
+                        Tab(
                           icon: Icon(
                             Icons.notifications_active_outlined,
                             size: 18,
                           ),
-                          text: 'Surveillance',
+                          text: tr('Surveillance'),
                         ),
-                        const Tab(
+                        Tab(
                           icon: Icon(Icons.calculate_outlined, size: 18),
-                          text: 'Investissement',
+                          text: tr('Investissement'),
                         ),
-                        const Tab(
+                        Tab(
                           icon: Icon(Icons.assessment_outlined, size: 18),
-                          text: 'Exploitation',
+                          text: tr('Exploitation'),
                         ),
-                        const Tab(
+                        Tab(
                           icon: Icon(Icons.shield_outlined, size: 18),
-                          text: 'Crédit',
+                          text: tr('Crédit'),
                         ),
                         Tab(
                           icon: Icon(
@@ -212,9 +213,9 @@ class _MarketsHubScreenState extends State<MarketsHubScreen>
                   AnalyticsScreen(apiService: widget.apiService)
                 else
                   _ProLockView(
-                    title: 'Analytics PRO — Analytique & Benchmarks ML',
+                    title: tr('Analytics PRO — Analytique & Benchmarks ML'),
                     description:
-                        'Débloquez les courbes de tendance multi-provinces, l’analyse de volatilité, les benchmarks 70/30 et le profilage de marché complet.',
+                        tr('Débloquez les courbes de tendance multi-provinces, l’analyse de volatilité, les benchmarks 70/30 et le profilage de marché complet.'),
                     onUnlock: widget.onRequestPro,
                   ),
               ],
@@ -249,8 +250,8 @@ class _ProLockView extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const FDBadge(
-                  label: 'FONCTIONNALITÉ PRO',
+                FDBadge(
+                  label: tr('FONCTIONNALITÉ PRO'),
                   color: AppColors.blue,
                   backgroundColor: AppColors.blueSoft,
                 ),
@@ -275,7 +276,7 @@ class _ProLockView extends StatelessWidget {
                 if (onUnlock != null) ...[
                   const SizedBox(height: 16),
                   FDPrimaryButton(
-                    label: 'Activer l’accès PRO',
+                    label: tr('Activer l’accès PRO'),
                     icon: Icons.workspace_premium_outlined,
                     onPressed: onUnlock,
                   ),
@@ -309,8 +310,8 @@ class _MarketWorkflowOverview extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Votre parcours de décision agricole',
+                    Text(
+                      tr('Votre parcours de décision agricole'),
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w800,
@@ -318,8 +319,8 @@ class _MarketWorkflowOverview extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 6),
-                    const Text(
-                      'Partez des marchés et des prix, simulez votre besoin de financement, puis vérifiez la rentabilité de votre activité. Chaque résultat dépend des données disponibles et des hypothèses que vous renseignez.',
+                    Text(
+                      tr('Partez des marchés et des prix, simulez votre besoin de financement, puis vérifiez la rentabilité de votre activité. Chaque résultat dépend des données disponibles et des hypothèses que vous renseignez.'),
                       style: TextStyle(
                         fontSize: 13,
                         height: 1.45,
@@ -327,29 +328,29 @@ class _MarketWorkflowOverview extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 14),
-                    const _WorkflowStep(
+                    _WorkflowStep(
                       number: '1',
-                      title: 'Observer le marché',
+                      title: tr('Observer le marché'),
                       description:
-                          'Consultez les prix, les tendances, les prévisions et la couverture géographique avant de choisir une culture ou un marché.',
+                          tr('Consultez les prix, les tendances, les prévisions et la couverture géographique avant de choisir une culture ou un marché.'),
                     ),
-                    const _WorkflowStep(
+                    _WorkflowStep(
                       number: '2',
-                      title: 'Simuler un investissement commercial',
+                      title: tr('Simuler un investissement commercial'),
                       description:
-                          'Évaluez un cycle d’achat, de stockage et de revente : capital mobilisable, transport, stockage, pertes et prix de sortie.',
+                          tr('Évaluez un cycle d’achat, de stockage et de revente : capital mobilisable, transport, stockage, pertes et prix de sortie.'),
                     ),
-                    const _WorkflowStep(
+                    _WorkflowStep(
                       number: '3',
-                      title: 'Calculer l’exploitation agricole',
+                      title: tr('Calculer l’exploitation agricole'),
                       description:
-                          'Évaluez une parcelle et une campagne de production : superficie, rendement, intrants, main-d’œuvre, récolte et investissement initial.',
+                          tr('Évaluez une parcelle et une campagne de production : superficie, rendement, intrants, main-d’œuvre, récolte et investissement initial.'),
                     ),
-                    const _WorkflowStep(
+                    _WorkflowStep(
                       number: '4',
-                      title: 'Préparer le dossier de financement',
+                      title: tr('Préparer le dossier de financement'),
                       description:
-                          'Examinez les besoins et les risques. Un prêt demandé n’est pas un prêt accordé ; les conditions de remboursement doivent être confirmées.',
+                          tr('Examinez les besoins et les risques. Un prêt demandé n’est pas un prêt accordé ; les conditions de remboursement doivent être confirmées.'),
                     ),
                   ],
                 ),
@@ -361,34 +362,34 @@ class _MarketWorkflowOverview extends StatelessWidget {
                   final cards = <Widget>[
                     _WorkflowActionCard(
                       icon: Icons.query_stats_outlined,
-                      title: 'Marchés & prévisions',
+                      title: tr('Marchés & prévisions'),
                       description:
-                          'Comparer les prix observés, les tendances et les prévisions disponibles.',
-                      actionLabel: 'Explorer les marchés',
+                          tr('Comparer les prix observés, les tendances et les prévisions disponibles.'),
+                      actionLabel: tr('Explorer les marchés'),
                       onPressed: () => onOpenTab(1),
                     ),
                     _WorkflowActionCard(
                       icon: Icons.inventory_2_outlined,
-                      title: 'Investissement commercial',
+                      title: tr('Investissement commercial'),
                       description:
-                          'Calculer la rentabilité d’un cycle d’achat, stockage et revente.',
-                      actionLabel: 'Ouvrir le simulateur',
+                          tr('Calculer la rentabilité d’un cycle d’achat, stockage et revente.'),
+                      actionLabel: tr('Ouvrir le simulateur'),
                       onPressed: () => onOpenTab(4),
                     ),
                     _WorkflowActionCard(
                       icon: Icons.agriculture_outlined,
-                      title: 'Compte d’exploitation',
+                      title: tr('Compte d’exploitation'),
                       description:
-                          'Évaluer les charges et les résultats d’une production agricole.',
-                      actionLabel: 'Calculer l’exploitation',
+                          tr('Évaluer les charges et les résultats d’une production agricole.'),
+                      actionLabel: tr('Calculer l’exploitation'),
                       onPressed: () => onOpenTab(5),
                     ),
                     _WorkflowActionCard(
                       icon: Icons.account_balance_outlined,
-                      title: 'Crédit agricole',
+                      title: tr('Crédit agricole'),
                       description:
-                          'Examiner les indicateurs de risque et les éléments du dossier.',
-                      actionLabel: 'Consulter le crédit',
+                          tr('Examiner les indicateurs de risque et les éléments du dossier.'),
+                      actionLabel: tr('Consulter le crédit'),
                       onPressed: () => onOpenTab(6),
                     ),
                   ];
@@ -414,8 +415,8 @@ class _MarketWorkflowOverview extends StatelessWidget {
                 },
               ),
               const SizedBox(height: 4),
-              const Text(
-                'Important : investissement commercial et compte d’exploitation agricole sont complémentaires, mais leurs coûts, revenus et indicateurs ne doivent pas être additionnés sans un plan de trésorerie consolidé.',
+              Text(
+                tr('Important : investissement commercial et compte d’exploitation agricole sont complémentaires, mais leurs coûts, revenus et indicateurs ne doivent pas être additionnés sans un plan de trésorerie consolidé.'),
                 style: TextStyle(
                   fontSize: 12,
                   height: 1.4,
