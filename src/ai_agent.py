@@ -4233,8 +4233,6 @@ class FreeDataAIAgent(FormattersMixin):
                         "Comparer les prix du document aux marchés officiels du Tchad",
                     ],
                 }
-            from src.study_context import classify_user_turn
-
             if classify_user_turn(q, has_history=bool(history)) == "file_analysis":
                 return {
                     "reply": (
@@ -4347,10 +4345,10 @@ class FreeDataAIAgent(FormattersMixin):
             and (
                 is_farm_account_shortcut
                 or entities.get("is_business_plan_request", False)
-            or self._is_rag_knowledge_query(q_norm)
-            or (
-                bool(history)
-                and self._is_contextual_explanation_followup(q_norm, history)
+                or self._is_rag_knowledge_query(q_norm)
+                or (
+                    bool(history)
+                    and self._is_contextual_explanation_followup(q_norm, history)
                 )
             )
         )
