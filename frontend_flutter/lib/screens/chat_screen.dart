@@ -369,8 +369,9 @@ class _ChatScreenState extends State<ChatScreen> {
   @override
   void didUpdateWidget(covariant ChatScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.initialStudyContext != null &&
-        widget.initialStudyContext != oldWidget.initialStudyContext) {
+    if (widget.conversationId != oldWidget.conversationId ||
+        (widget.initialPrompt != null &&
+            widget.initialPrompt != oldWidget.initialPrompt)) {
       _initialStudyContext = widget.initialStudyContext;
     }
     _loadDefaultDomain();
