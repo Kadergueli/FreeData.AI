@@ -1209,6 +1209,11 @@ def _prepare_chat_context(
                 detail="La recherche dans vos documents est temporairement indisponible. Réessayez dans un instant.",
                 headers={"Retry-After": "15"},
             )
+        if retrieval_status == "no_relevant_evidence":
+            raise HTTPException(
+                status_code=404,
+                detail="Aucun passage pertinent n'a été retrouvé dans vos documents personnels pour cette demande.",
+            )
     return tier, private_chunks
 
 
