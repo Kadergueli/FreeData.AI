@@ -5,6 +5,8 @@ import math
 import re
 import time
 import unicodedata
+from functools import lru_cache
+from pathlib import Path
 from datetime import datetime, timedelta, timezone
 from typing import Literal, Optional
 
@@ -17,10 +19,37 @@ from src.disclaimers import CREDIT_PASSPORT_DISCLAIMER
 from src.freshness import assess_dataset_freshness
 from src.season_study import StudyBook
 from src.seasonality import MONTHS_FR as _SEASON_MONTHS_FR
-from src.study_context import StudyContext, apply_structured_update, extract_structured_instructions
+from src.study_context import (
+    StudyContext,
+    apply_structured_update,
+    classify_user_turn,
+    extract_structured_instructions,
+)
 from src.analytics import AnalyticsService
+from src.rag_engine import HybridRAGEngine, ingest_public_manifest
 
 logger = logging.getLogger("freedata.agent")
+
+@lru_cache(maxsize=1)
+def _get_local_public_rag_engine() -> HybridRAGEngine:
+    """Loads only enabled, redistribution-approved first-party docs from the repository manifest."""
+    root = Path(__file__).resolve().parents[1]
+    engine = HybridRAGEngine()
+    summary = ingest_public_manifest(
+        engine,
+        docs_dir=root / "docs",
+        manifest_path=root / "docs" / "manifest.json",
+    )
+    logger.info(
+        "Local public RAG ready: %s documents, %s chunks, %s skipped.",
+        summary.get("documents_ingested", 0),
+        summary.get("chunks_ingested", 0),
+        len(summary.get("skipped", [])),
+    )
+    if summary.get("errors"):
+        logger.warning("Local public RAG manifest issues: %s", summary["errors"])
+    return engine
+
 from src.chat.lexicon import (  # noqa: F401
     fr_commodity,
     CITY_TO_PROVINCE,
@@ -344,10 +373,15 @@ def extract_client_state(
     full_user_norm = _normalize_text(" ".join(user_turns))
 
     user_profile = ctx.project_profile or "general"
-    for profile, pattern in _PROFILE_RULES:
-        if pattern.search(full_user_norm):
-            user_profile = profile
-            break
+    is_explicit_farm_shortcut = (
+        ctx.project_profile == "agricultural_production"
+        and ctx.budget_and_assumptions.get("shortcut_mode") in {"business_plan", "explanation"}
+    )
+    if not is_explicit_farm_shortcut:
+        for profile, pattern in _PROFILE_RULES:
+            if pattern.search(full_user_norm):
+                user_profile = profile
+                break
 
     known_commodity: Optional[str] = ctx.product_activity.get("commodity")
     provs_ordered: list[str] = list(ctx.geography.get("provinces_mentioned") or [])
@@ -478,6 +512,20 @@ def extract_client_state(
     ctx.missing_information = [f for f in check_fields if known_params.get(f) is None]
 
     return ctx.to_client_state_dict()
+
+
+class _RAGChunkList(list):
+    """List-compatible retrieval result carrying diagnostics without breaking legacy callers."""
+
+    def __init__(
+        self,
+        chunks=(),
+        status: str = "no_relevant_evidence",
+        retrieval_method: str = "vector",
+    ):
+        super().__init__(chunks)
+        self.status = status
+        self.retrieval_method = retrieval_method
 
 
 class MarketDataProvider:
@@ -1989,81 +2037,256 @@ class MarketDataProvider:
         cache["value"] = value
         return value
 
+    def _retrieve_local_public_rag_chunks(
+        self,
+        query: str,
+        match_count: int = 6,
+    ) -> list[dict]:
+        """Zero-external-API fallback over the approved first-party manifest corpus."""
+        engine = _get_local_public_rag_engine()
+        if not engine.chunks:
+            return []
+        hits = engine.search(query, top_k=min(max(int(match_count), 1), 20))
+        chunk_by_id = {chunk.chunk_id: chunk for chunk in engine.chunks}
+        chunks: list[dict] = []
+        for hit in hits:
+            source_chunk = chunk_by_id.get(hit.get("chunk_id"))
+            if source_chunk is None or not source_chunk.content.strip():
+                continue
+            metadata = source_chunk.metadata or {}
+            try:
+                score = float(hit.get("score") or 0.0)
+            except (TypeError, ValueError):
+                continue
+            if not math.isfinite(score) or score <= 0:
+                continue
+            chunks.append({
+                "titre": metadata.get("titre") or hit.get("title"),
+                "editeur": metadata.get("editeur") or hit.get("source"),
+                "page": metadata.get("page", 1),
+                "url_source": metadata.get("url_source"),
+                "content": source_chunk.content,
+                "similarity": score,
+            })
+        return chunks
+
+    def _retrieve_public_rag_lexical_chunks(
+        self,
+        query: str,
+        match_count: int = 6,
+    ) -> list[dict]:
+        """Lexical fallback over the same RLS-protected approved public corpus."""
+        rpc_url = f"{settings.supabase_url.rstrip('/')}/rest/v1/rpc/search_chunks_lexical"
+        response = requests.post(
+            rpc_url,
+            headers={
+                "apikey": settings.supabase_key,
+                "Authorization": f"Bearer {settings.supabase_key}",
+                "Content-Type": "application/json",
+            },
+            json={"query_text": query, "match_count": min(max(int(match_count), 1), 20)},
+            timeout=8,
+        )
+        response.raise_for_status()
+        rows = response.json()
+        if not isinstance(rows, list):
+            raise ValueError("invalid_search_chunks_lexical_payload")
+        chunks: list[dict] = []
+        for row in rows:
+            if not isinstance(row, dict) or not str(row.get("content") or "").strip():
+                continue
+            try:
+                score = float(row.get("similarity") or 0.0)
+            except (TypeError, ValueError):
+                continue
+            if not math.isfinite(score) or score <= 0:
+                continue
+            chunks.append({
+                "titre": row.get("titre"),
+                "editeur": row.get("editeur"),
+                "page": row.get("page"),
+                "url_source": row.get("url_source"),
+                "content": str(row.get("content") or "").strip(),
+                "similarity": score,
+            })
+        return chunks
+
+    def _try_local_public_rag_fallback(
+        self,
+        query: str,
+        match_count: int,
+        fallback_status: str,
+    ) -> tuple[list[dict], str]:
+        try:
+            chunks = self._retrieve_local_public_rag_chunks(query, match_count=match_count)
+            if chunks:
+                return chunks, "ok_local_hybrid"
+        except Exception as exc:
+            logger.warning("Local public RAG fallback failed (%s).", type(exc).__name__)
+        return [], fallback_status
+
+    def _retrieve_rag_chunks_with_status(
+        self,
+        query: str,
+        match_count: int = 6,
+        min_similarity: float = 0.68,
+        allow_local_fallback: bool = False,
+    ) -> tuple[list[dict], str]:
+        """Try Supabase vector/lexical retrieval; use local first-party RAG only when explicitly allowed."""
+        if not query or not query.strip():
+            return [], "not_requested"
+
+        def local_fallback(fallback_status: str) -> tuple[list[dict], str]:
+            if not allow_local_fallback:
+                return [], fallback_status
+            return self._try_local_public_rag_fallback(
+                query, match_count, fallback_status
+            )
+
+        if not settings.supabase_url or not settings.supabase_key:
+            logger.warning("Supabase RAG unavailable.")
+            return local_fallback("retrieval_unavailable")
+        try:
+            if not self._rag_has_documents():
+                return local_fallback("no_indexed_documents")
+        except Exception as exc:
+            logger.warning("Public RAG index check failed (%s).", type(exc).__name__)
+            return local_fallback("retrieval_unavailable")
+
+        vector_completed = False
+        if settings.embed_api_key:
+            try:
+                emb_resp = requests.post(
+                    settings.embed_base_url,
+                    headers={
+                        "Authorization": f"Bearer {settings.embed_api_key}",
+                        "Content-Type": "application/json",
+                    },
+                    json={"model": settings.embed_model, "input": [query]},
+                    timeout=8,
+                )
+                emb_resp.raise_for_status()
+                emb_data = emb_resp.json().get("data") or []
+                if len(emb_data) != 1 or not isinstance(emb_data[0], dict):
+                    raise ValueError("invalid_embedding_response_cardinality")
+                query_vec = emb_data[0].get("embedding")
+                if (
+                    not isinstance(query_vec, list)
+                    or len(query_vec) != 1024
+                    or any(not isinstance(value, (int, float)) or not math.isfinite(value) for value in query_vec)
+                ):
+                    raise ValueError("invalid_embedding_vector")
+
+                rpc_url = f"{settings.supabase_url.rstrip('/')}/rest/v1/rpc/match_chunks"
+                rpc_resp = requests.post(
+                    rpc_url,
+                    headers={
+                        "apikey": settings.supabase_key,
+                        "Authorization": f"Bearer {settings.supabase_key}",
+                        "Content-Type": "application/json",
+                    },
+                    json={"query_embedding": query_vec, "match_count": min(max(int(match_count), 1), 20)},
+                    timeout=8,
+                )
+                rpc_resp.raise_for_status()
+                rows = rpc_resp.json()
+                if not isinstance(rows, list):
+                    raise ValueError("invalid_match_chunks_payload")
+                vector_completed = True
+
+                vector_chunks: list[dict] = []
+                for row in rows:
+                    if not isinstance(row, dict) or not str(row.get("content") or "").strip():
+                        continue
+                    try:
+                        score = float(row.get("similarity") or 0.0)
+                    except (TypeError, ValueError):
+                        continue
+                    if math.isfinite(score) and score >= min_similarity:
+                        vector_chunks.append({
+                            "titre": row.get("titre"),
+                            "editeur": row.get("editeur"),
+                            "page": row.get("page"),
+                            "url_source": row.get("url_source"),
+                            "content": str(row.get("content") or "").strip(),
+                            "similarity": score,
+                        })
+                if vector_chunks:
+                    return vector_chunks, "ok"
+            except Exception as exc:
+                logger.warning("Public vector RAG unavailable (%s); trying lexical/local fallback.", type(exc).__name__)
+        else:
+            logger.info("Jina embedding key is not configured; using lexical/local public RAG fallback.")
+
+        try:
+            lexical_chunks = self._retrieve_public_rag_lexical_chunks(query, match_count=match_count)
+            if lexical_chunks:
+                return lexical_chunks, "ok_lexical"
+            local_chunks, local_status = local_fallback("no_relevant_evidence")
+            if local_chunks:
+                return local_chunks, local_status
+            if vector_completed or not settings.embed_api_key:
+                return [], "no_relevant_evidence"
+            return [], "retrieval_unavailable"
+        except Exception as exc:
+            logger.warning("Public lexical RAG fallback unavailable (%s); trying local RAG.", type(exc).__name__)
+            local_chunks, local_status = local_fallback(
+                "no_relevant_evidence" if vector_completed else "retrieval_unavailable"
+            )
+            if local_chunks:
+                return local_chunks, local_status
+            return [], local_status
+
     def retrieve_rag_chunks(
         self,
         query: str,
         match_count: int = 6,
         min_similarity: float = 0.68,
+        allow_local_fallback: bool = False,
     ) -> list[dict]:
-        """Recherche les passages publics pertinents avec validation stricte des embeddings."""
-        if not query or not settings.embed_api_key or not settings.supabase_url or not settings.supabase_key:
-            return []
-        if not self._rag_has_documents():
-            return []
-        try:
-            emb_resp = requests.post(
-                settings.embed_base_url,
-                headers={
-                    "Authorization": f"Bearer {settings.embed_api_key}",
-                    "Content-Type": "application/json",
-                },
-                json={"model": settings.embed_model, "input": [query]},
-                timeout=8,
-            )
-            emb_resp.raise_for_status()
-            emb_data = emb_resp.json().get("data") or []
-            if len(emb_data) != 1 or not isinstance(emb_data[0], dict):
-                logger.warning("RAG retrieval skipped: invalid Jina response cardinality.")
-                return []
-            query_vec = emb_data[0].get("embedding")
-            if (
-                not isinstance(query_vec, list)
-                or len(query_vec) != 1024
-                or any(not isinstance(value, (int, float)) or not math.isfinite(value) for value in query_vec)
-            ):
-                logger.warning("RAG retrieval skipped: invalid Jina query vector (expected 1024 finite values).")
-                return []
+        """Backward-compatible list API; local manifest fallback is opt-in per query intent."""
+        chunks, status = self._retrieve_rag_chunks_with_status(
+            query,
+            match_count=match_count,
+            min_similarity=min_similarity,
+            allow_local_fallback=allow_local_fallback,
+        )
+        return _RAGChunkList(
+            chunks,
+            status=status,
+            retrieval_method=(
+                "lexical" if status == "ok_lexical"
+                else "local_hybrid" if status == "ok_local_hybrid"
+                else "vector"
+            ),
+        )
 
-            rpc_url = f"{settings.supabase_url.rstrip('/')}/rest/v1/rpc/match_chunks"
-            rpc_resp = requests.post(
-                rpc_url,
-                headers={
-                    "apikey": settings.supabase_key,
-                    "Authorization": f"Bearer {settings.supabase_key}",
-                    "Content-Type": "application/json",
-                },
-                json={"query_embedding": query_vec, "match_count": min(max(int(match_count), 1), 20)},
-                timeout=8,
+    def retrieve_rag_chunks_with_status(
+        self,
+        query: str,
+        match_count: int = 6,
+        min_similarity: float = 0.68,
+        allow_local_fallback: bool = False,
+    ) -> tuple[list[dict], str]:
+        """Status-aware adapter that preserves legacy overrides and explicit local fallback intent."""
+        if min_similarity == 0.68 and not allow_local_fallback:
+            # Preserve legacy overrides that accept only (query, match_count).
+            chunks = self.retrieve_rag_chunks(query, match_count=match_count)
+        elif allow_local_fallback:
+            chunks = self.retrieve_rag_chunks(
+                query, match_count=match_count, allow_local_fallback=True
             )
-            rpc_resp.raise_for_status()
-            rows = rpc_resp.json()
-            if not isinstance(rows, list):
-                logger.warning("RAG retrieval skipped: match_chunks returned a non-list payload.")
-                return []
-            chunks: list[dict] = []
-            for c in rows:
-                if not isinstance(c, dict) or not str(c.get("content") or "").strip():
-                    continue
-                try:
-                    sim = float(c.get("similarity") or 0.0)
-                except (TypeError, ValueError):
-                    continue
-                if math.isfinite(sim) and sim >= min_similarity:
-                    chunks.append(
-                        {
-                            "titre": c.get("titre"),
-                            "editeur": c.get("editeur"),
-                            "page": c.get("page"),
-                            "url_source": c.get("url_source"),
-                            "content": str(c.get("content") or "").strip(),
-                            "similarity": sim,
-                        }
-                    )
-            return chunks
-        except Exception as exc:
-            # Do not silently turn infrastructure errors into an indistinguishable "no relevant source".
-            logger.warning("RAG retrieval unavailable (%s).", type(exc).__name__)
-            return []
+        else:
+            chunks = self.retrieve_rag_chunks(
+                query, match_count=match_count, min_similarity=min_similarity
+            )
+        status = getattr(chunks, "status", None)
+        if status not in {
+            "not_requested", "retrieval_unavailable", "no_indexed_documents",
+            "no_relevant_evidence", "ok", "ok_lexical", "ok_local_hybrid",
+        }:
+            status = "ok" if chunks else "no_relevant_evidence"
+        return list(chunks), status
 
 
 class FreeDataAIAgent(FormattersMixin):
@@ -2518,6 +2741,77 @@ class FreeDataAIAgent(FormattersMixin):
             out["commodities"] = [data["commodity"]]
         return out
 
+    @staticmethod
+    def _format_farm_account_shortcut_context(study_context: dict, mode: str) -> str:
+        """Formats only the values already produced by the farm operating-account simulator."""
+        activity = study_context.get("product_activity") or {}
+        geography = study_context.get("geography") or {}
+        budget = study_context.get("budget_and_assumptions") or {}
+        province = geography.get("origin_province") or "non renseignée"
+        commodity = activity.get("commodity_label_fr") or activity.get("commodity") or "non renseignée"
+        lines = [
+            "**Périmètre : exploitation agricole / production à la ferme.**",
+            "**Attention :** ne pas utiliser le modèle de négoce achat-stockage-revente pour cette demande.",
+            f"Province : {province}.",
+            f"Culture : {commodity}.",
+            f"Superficie : {activity.get('area_hectares', 'non renseignée')} ha.",
+            f"Rendement affiché : {activity.get('yield_kg_ha', 'non renseigné')} kg/ha ; source : {activity.get('yield_source', 'non renseignée')}.",
+            f"Production estimée affichée : {activity.get('production_kg', 'non renseignée')} kg.",
+            f"OPEX total affiché : {budget.get('opex_total_xaf', 'non renseigné')} XAF.",
+            f"CAPEX saisi : {budget.get('capex_total_xaf', 'non renseigné')} XAF.",
+            f"Investissement total affiché : {budget.get('total_investment_xaf', 'non renseigné')} XAF.",
+            f"Seuil de rentabilité OPEX affiché : {budget.get('breakeven_price_opex_xaf_kg', 'non renseigné')} XAF/kg.",
+            f"Rendement au point mort affiché : {budget.get('breakeven_yield_kg_ha', 'non renseigné')} kg/ha.",
+            f"Prêt demandé (accord non vérifié) : {budget.get('loan_amount_requested_xaf', 'non renseigné')} XAF.",
+            f"Statut du prêt : {budget.get('loan_status', 'non renseigné')} ; taux saisi : {budget.get('interest_rate_pct', 'non renseigné')} %.",
+            f"Périmètre historique des prix : {budget.get('history_data_scope', 'non renseigné')} ; provinces sources : {', '.join(map(str, budget.get('history_source_provinces') or [])) or 'non renseignées'}.",
+            f"Périmètre prévisionnel ML : {budget.get('forecast_data_scope', 'non renseigné')} ; provinces sources : {', '.join(map(str, budget.get('forecast_source_provinces') or [])) or 'non renseignées'}.",
+        ]
+        scenarios = budget.get("farm_account_scenarios") or []
+        if scenarios:
+            lines.append("Scénarios calculés par le simulateur (valeurs à conserver sans recalcul) :")
+            for scenario in scenarios:
+                if not isinstance(scenario, dict):
+                    continue
+                lines.append(
+                    "- {label} : prix bord-champ {price} XAF/kg ; périmètre {scope} "
+                    "({provinces}) ; chiffre d'affaires {revenue} XAF ; marge EBITDA {ebitda} XAF ; "
+                    "résultat net après CAPEX {net} XAF ; ROI OPEX {roi} % ; DSCR {dscr}.".format(
+                        label=scenario.get("label", "Scénario"),
+                        price=scenario.get("farmgate_price_xaf_kg", "N/D"),
+                        scope=scenario.get("data_scope", "non renseigné"),
+                        provinces=", ".join(map(str, scenario.get("source_provinces") or [])) or "non renseignées",
+                        revenue=scenario.get("gross_revenue_xaf", "N/D"),
+                        ebitda=scenario.get("ebitda_margin_xaf", "N/D"),
+                        net=scenario.get("net_profit_after_capex_xaf", "N/D"),
+                        roi=scenario.get("roi_on_opex_pct", "N/D"),
+                        dscr=scenario.get("dscr", "N/D"),
+                    )
+                )
+        breakdown = budget.get("opex_breakdown") or []
+        if breakdown:
+            lines.append("Détail OPEX fourni par le simulateur : " + "; ".join(str(item) for item in breakdown))
+        notes = budget.get("investor_readiness_notes") or []
+        if notes:
+            lines.append("Notes de préparation au financement : " + "; ".join(map(str, notes)))
+        missing = study_context.get("missing_information") or []
+        if missing:
+            lines.append("Informations encore manquantes : " + ", ".join(map(str, missing)) + ".")
+        lines.extend([
+            "Les valeurs ci-dessus sont les données d'entrée et résultats du simulateur ; elles ne sont pas des preuves indépendantes.",
+            "Les fonds propres disponibles ne sont pas renseignés. Un CAPEX saisi et un prêt demandé ne constituent pas des fonds propres ni un prêt accordé.",
+            "Le DSCR n'est pas calculable sans durée, fréquence et échéancier de remboursement confirmés.",
+        ])
+        if mode == "business_plan":
+            lines.extend([
+                "**Limite de livraison :** le moteur financier actuellement documenté couvre principalement le négoce, pas un budget cultural complet.",
+                "Cette réponse est un cadrage de préfaisabilité et une liste de pièces à réunir, pas un business plan agricole complet ni une décision de crédit.",
+                "Ne pas inventer l'itinéraire technique, les intrants, les devis, les rendements validés, les contrats d'achat, les coûts de main-d'œuvre ou les échéances du prêt.",
+            ])
+        else:
+            lines.append("Explique les indicateurs et leurs limites sans modifier ni recalculer les chiffres affichés.")
+        return "\n".join(lines)
+
     def _run_deterministic_tools(
         self, user_query: str, entities: Optional[dict] = None
     ) -> tuple[str, str, dict]:
@@ -2526,8 +2820,19 @@ class FreeDataAIAgent(FormattersMixin):
         prov = entities["province"]
         comm = entities["commodity"]
         focus_city = entities.get("focus_city")
-
-        if intent == "credit_passport":
+        structured_context = entities.get("structured_study_context") or {}
+        shortcut_mode = (
+            (structured_context.get("budget_and_assumptions") or {}).get("shortcut_mode")
+        )
+        if (
+            entities.get("study_project_profile") == "agricultural_production"
+            and shortcut_mode in {"business_plan", "explanation"}
+        ):
+            raw_data = {"shortcut_mode": shortcut_mode, "study_context": structured_context}
+            facts = self._format_farm_account_shortcut_context(structured_context, shortcut_mode)
+            intent = "farm_production_plan_scope" if shortcut_mode == "business_plan" else "farm_account_explanation"
+            entities["intent"] = intent
+        elif intent == "credit_passport":
             raw_data = self.provider.get_credit_passport(prov, comm or "Millet", entities["loan_amount"])
             facts = self._format_credit_passport(
                 raw_data, prov, comm or "Millet", entities["loan_amount"],
@@ -3447,14 +3752,43 @@ class FreeDataAIAgent(FormattersMixin):
         client_state: Optional[dict] = None,
         history: Optional[list[dict]] = None,
         tier: Literal["free", "premium"] = "free",
+        retrieval_status: Optional[str] = None,
     ) -> Optional[dict]:
-        """Returns traceable source excerpts instead of a generic answer when RAG has evidence."""
+        """Returns traceable source excerpts or an explicit retrieval-state response."""
+        chunks_retrieval_method = getattr(chunks, "retrieval_method", "vector")
         valid = [
             c for c in (chunks or [])
             if isinstance(c, dict) and str(c.get("content") or "").strip()
         ]
         if not valid:
-            return None
+            status_messages = {
+                "retrieval_unavailable": (
+                    "La recherche documentaire est momentanément indisponible. "
+                    "Je ne peux pas confirmer si le corpus contient une réponse. Réessayez dans un instant."
+                ),
+                "no_indexed_documents": (
+                    "Aucun document public n'est actuellement indexé dans le corpus documentaire. "
+                    "Je ne peux donc pas fournir de réponse sourcée."
+                ),
+                "no_relevant_evidence": (
+                    "Je n'ai retrouvé aucun passage suffisamment pertinent dans les documents indexés "
+                    "pour répondre de manière fiable à cette question."
+                ),
+            }
+            message = status_messages.get(retrieval_status or "")
+            if not message:
+                return None
+            return {
+                "reply": message,
+                "intent": (
+                    "rag_unavailable" if retrieval_status == "retrieval_unavailable"
+                    else "document_not_found"
+                ),
+                "entities": entities or {},
+                "sources": [],
+                "chart": None,
+                "retrieval_status": retrieval_status,
+            }
         valid.sort(key=lambda c: float(c.get("similarity") or 0.0), reverse=True)
         selected = valid[:4]
         partial_docs, partial_notice = self._partial_private_document_notice(valid)
@@ -3475,16 +3809,36 @@ class FreeDataAIAgent(FormattersMixin):
                 "source": publisher,
                 "details": detail,
                 "similarity": chunk.get("similarity"),
+                "retrieval_method": chunk.get("retrieval_method", chunks_retrieval_method),
             })
             excerpt = str(chunk.get("content") or "").strip()
             if len(excerpt) > 1100:
                 excerpt = excerpt[:1097].rsplit(" ", 1)[0] + "…"
             excerpts.append(f"**{title}** ({detail})\n> {excerpt}")
+        used_local_hybrid = (
+            retrieval_status == "ok_local_hybrid"
+            or chunks_retrieval_method == "local_hybrid"
+            or any(c.get("retrieval_method") == "local_hybrid" for c in selected)
+        )
+        used_lexical_fallback = (
+            retrieval_status == "ok_lexical"
+            or chunks_retrieval_method == "lexical"
+            or any(c.get("retrieval_method") == "lexical" for c in selected)
+        )
+        retrieval_method_label = (
+            "**Méthode de recherche : moteur local hybride BM25 + similarité déterministe.** "
+            "Les documents de première partie approuvés sont recherchés sans appel à un fournisseur d'embeddings externe.\n\n"
+            if used_local_hybrid else
+            "**Méthode de recherche : correspondance lexicale de secours.** "
+            "Les passages ont été retrouvés par leurs termes ; cette méthode peut manquer des formulations synonymes.\n\n"
+            if used_lexical_fallback else ""
+        )
         reply = (
             ("⚠️ **Indexation partielle — réponse non exhaustive.** " + partial_notice + "\n\n")
             if partial_notice else ""
         ) + (
-            "J’ai retrouvé des passages documentaires correspondant à votre question. "
+            retrieval_method_label
+            + "J’ai retrouvé des passages documentaires correspondant à votre question. "
             "Voici les éléments disponibles dans les sources indexées :\n\n"
             + "\n\n".join(excerpts)
             + "\n\n*Ces extraits sont des éléments documentaires ; ils ne remplacent pas les indicateurs calculés par les moteurs de données et de ML.*"
@@ -3517,6 +3871,16 @@ class FreeDataAIAgent(FormattersMixin):
             "client_state": client_state,
             "document_coverage": partial_docs,
             "document_indexing_warning": partial_notice,
+            "retrieval_status": (
+                "ok_local_hybrid" if used_local_hybrid
+                else "ok_lexical" if used_lexical_fallback
+                else (retrieval_status or "ok")
+            ),
+            "retrieval_method": (
+                "local_hybrid" if used_local_hybrid
+                else "lexical_fallback" if used_lexical_fallback
+                else "vector"
+            ),
         }
 
     @staticmethod
@@ -3650,9 +4014,69 @@ class FreeDataAIAgent(FormattersMixin):
                     "intent": "clarification", "entities": entities, "sources": [], "chart": None}
 
         contextual_rag_query = self._contextual_rag_query(q, history)
+        is_private_document_request = (
+            classify_user_turn(q, has_history=bool(history)) == "file_analysis"
+        )
+        # Detect an unknown product against the current turn before inheriting older products.
+        unknown_candidate = (
+            self._detect_unknown_product(q_norm, entities)
+            if not private_chunks and not is_private_document_request
+            else None
+        )
+        if history:
+            entities = self._extract_entities(q, history=history)
+
+        client_state = extract_client_state(
+            history, q, provider=self.provider, previous_context=study_context
+        )
+        entities = self._apply_client_state_to_entities(entities, client_state)
+        structured_study_context = client_state.get("study_context") or {}
+        entities["study_project_profile"] = structured_study_context.get("project_profile")
+        entities["structured_study_context"] = structured_study_context
+        hist_user_norm = _normalize_text(" ".join(
+            str(m.get("content") or "") for m in (history or [])
+            if isinstance(m, dict) and m.get("role", "user") == "user"
+        ))
+        entities["is_business_plan_request"] = bool(
+            _BUSINESS_PLAN_RE.search(q_norm) or _BUSINESS_PLAN_RE.search(hist_user_norm)
+        )
+        shortcut_mode = (
+            (structured_study_context.get("budget_and_assumptions") or {}).get("shortcut_mode")
+        )
+        is_farm_account_shortcut = (
+            structured_study_context.get("project_profile") == "agricultural_production"
+            and shortcut_mode in {"business_plan", "explanation"}
+        )
+        if is_private_document_request and not private_chunks:
+            return {
+                "reply": (
+                    "Je n'ai trouvé aucun passage suffisamment pertinent dans vos documents privés indexés pour "
+                    "répondre à cette question. Vérifiez que le document concerné est bien importé dans cet espace "
+                    "(bouton 📎) ou précisez le passage ou le mot-clé recherché — je préfère signaler cette absence "
+                    "plutôt que d'inventer un contenu."
+                ),
+                "intent": "document_not_found",
+                "entities": entities,
+                "sources": [],
+                "chart": None,
+                "client_state": client_state,
+                "follow_ups": ["Importer un document PDF/CSV (📎)", "Résumer les points clés de mon document"],
+            }
+
         family = families.by_intent(entities.get("intent"))
-        # Ne pas interrompre un suivi conversationnel avant d'avoir hérité des paramètres précédents.
-        ask = family.clarify(self, entities, bool(history)) if (family and family.clarify and not private_chunks and not history) else None
+        # Les raccourcis du compte d'exploitation transmettent déjà un contexte structuré :
+        # ne pas les interrompre par la clarification générique du Credit Passport.
+        ask = (
+            family.clarify(self, entities, bool(history))
+            if (
+                family
+                and family.clarify
+                and not private_chunks
+                and not history
+                and not is_farm_account_shortcut
+            )
+            else None
+        )
         if ask:
             evidence = private_chunks or self.provider.retrieve_rag_chunks(contextual_rag_query, match_count=6)
             evidence_answer = self._rag_evidence_response(q, evidence, entities, history=history, tier=tier)
@@ -3661,7 +4085,7 @@ class FreeDataAIAgent(FormattersMixin):
             return {"reply": ask, "intent": "clarification", "entities": entities, "sources": [], "chart": None}
 
         # Un produit absent des séries de prix peut néanmoins être documenté dans le corpus RAG.
-        unknown = self._detect_unknown_product(q_norm, entities) if not private_chunks else None
+        unknown = unknown_candidate if not is_farm_account_shortcut else None
         if unknown:
             evidence = self.provider.retrieve_rag_chunks(contextual_rag_query, match_count=6)
             evidence_answer = self._rag_evidence_response(q, evidence, {**entities, "unknown_product": unknown}, history=history, tier=tier)
@@ -3669,27 +4093,50 @@ class FreeDataAIAgent(FormattersMixin):
                 return evidence_answer
             return self._unknown_product_response(unknown, entities)
 
-        if history:
-            entities = self._extract_entities(q, history=history)
-
-        client_state = extract_client_state(history, q, provider=self.provider, previous_context=study_context)
-        entities = self._apply_client_state_to_entities(entities, client_state)
-        hist_user_norm = _normalize_text(" ".join(
-            str(m.get("content") or "") for m in (history or []) if isinstance(m, dict) and m.get("role", "user") == "user"
-        ))
-        entities["is_business_plan_request"] = bool(
-            _BUSINESS_PLAN_RE.search(q_norm) or _BUSINESS_PLAN_RE.search(hist_user_norm)
-        )
-
         # Une demande d'explication pure doit être traitée comme une question documentaire,
         # même si le lexique "marge" a déclenché le simulateur métier. Une demande d'estimation
         # ou de business plan explicite reste prioritaire et passe par les calculs déterministes.
-        if self._is_rag_knowledge_query(q_norm) and not self._is_financial_action_query(q_norm):
-            evidence = private_chunks or self.provider.retrieve_rag_chunks(contextual_rag_query, match_count=6)
+        if (
+            not is_farm_account_shortcut
+            and not is_private_document_request
+            and self._is_rag_knowledge_query(q_norm)
+            and not self._is_financial_action_query(q_norm)
+        ):
+            if private_chunks:
+                evidence, retrieval_status = private_chunks, "ok"
+            else:
+                evidence, retrieval_status = self.provider.retrieve_rag_chunks_with_status(
+                    contextual_rag_query,
+                    match_count=6,
+                    allow_local_fallback=True,
+                )
             evidence_answer = self._rag_evidence_response(
-                q, evidence, entities, client_state, history=history, tier=tier
+                q, evidence, entities, client_state, history=history, tier=tier,
+                retrieval_status=retrieval_status,
             )
             if evidence_answer:
+                if tier == "premium" and settings.llm_api_key and evidence:
+                    rag_facts = "\n\n".join(
+                        (
+                            f"[SOURCE: {chunk.get('editeur') or 'Source'} | "
+                            f"{chunk.get('titre') or 'Document'} | page {chunk.get('page') or '?'}]\n"
+                            f"{chunk.get('content') or ''}"
+                        )
+                        for chunk in evidence
+                    )
+                    synthesized = self._synthesize_with_llm(
+                        q,
+                        rag_facts,
+                        evidence,
+                        history=history,
+                        client_state=client_state,
+                        rag_only=True,
+                    ).strip()
+                    if synthesized:
+                        evidence_answer["reply"] = synthesized
+                        evidence_answer["rag_synthesis"] = (
+                            "llm" if synthesized != rag_facts else "evidence_only"
+                        )
                 evidence_answer["client_state"] = client_state
                 return evidence_answer
 
@@ -3699,12 +4146,6 @@ class FreeDataAIAgent(FormattersMixin):
             or entities.get("intent") not in (None, "forecast")
         )
         if not (has_domain_request or has_context or _FORECAST_HINT_RE.search(q_norm)):
-            if not private_chunks:
-                public_chunks = self.provider.retrieve_rag_chunks(contextual_rag_query, match_count=6)
-                evidence_answer = self._rag_evidence_response(q, public_chunks, entities, client_state, history=history, tier=tier)
-                if evidence_answer:
-                    evidence_answer["client_state"] = client_state
-                    return evidence_answer
             if private_chunks:
                 doc_text = " ".join(str(c.get("content") or "") for c in private_chunks)
                 doc_provs, doc_comm = _resolve_provinces_and_commodity(doc_text, provider=self.provider)
@@ -3814,8 +4255,6 @@ class FreeDataAIAgent(FormattersMixin):
                         "Comparer les prix du document aux marchés officiels du Tchad",
                     ],
                 }
-            from src.study_context import classify_user_turn
-
             if classify_user_turn(q, has_history=bool(history)) == "file_analysis":
                 return {
                     "reply": (
@@ -3843,7 +4282,8 @@ class FreeDataAIAgent(FormattersMixin):
             if kp.get(k) is not None
         )
         if (
-            entities.get("intent") == "business_simulator"
+            not is_farm_account_shortcut
+            and entities.get("intent") == "business_simulator"
             and (
                 (entities.get("is_default_capital", True)
                  and not entities.get("volume_kg")
@@ -3916,8 +4356,33 @@ class FreeDataAIAgent(FormattersMixin):
                 "méthodologie prévision prix agricole validation chronologique MAE MAPE "
                 "intervalle de prévision 80 pour cent fraîcheur données"
             )
+        elif intent in ("farm_production_plan_scope", "farm_account_explanation"):
+            rag_terms.append(
+                "compte exploitation agricole production rendement OPEX CAPEX intrants "
+                "coûts agricoles seuil rentabilité financement rural risques agronomiques"
+            )
         rag_query = " ".join(dict.fromkeys(t for t in rag_terms if t))
-        chunks = list(private_chunks or []) + self.provider.retrieve_rag_chunks(rag_query, match_count=6)
+        allow_local_rag = (
+            not is_private_document_request
+            and (
+                is_farm_account_shortcut
+                or entities.get("is_business_plan_request", False)
+                or self._is_rag_knowledge_query(q_norm)
+                or (
+                    bool(history)
+                    and self._is_contextual_explanation_followup(q_norm, history)
+                )
+            )
+        )
+        public_chunks = self.provider.retrieve_rag_chunks(
+            rag_query,
+            match_count=6,
+            allow_local_fallback=allow_local_rag,
+        )
+        public_retrieval_method = getattr(public_chunks, "retrieval_method", "vector")
+        public_retrieval_status = getattr(public_chunks, "status", "not_requested")
+        private_chunk_count = len(private_chunks or [])
+        chunks = list(private_chunks or []) + list(public_chunks)
 
         sources = [
             {
@@ -3929,20 +4394,32 @@ class FreeDataAIAgent(FormattersMixin):
                 "source": c.get("editeur"),
                 "details": f"{c.get('editeur', '')} · p.{c.get('page', '')}".strip(" ·"),
                 "similarity": c.get("similarity"),
+                "retrieval_method": (
+                    "private_document_store" if index < private_chunk_count
+                    else public_retrieval_method
+                ),
             }
-            for c in chunks
+            for index, c in enumerate(chunks)
         ]
 
         # Les questions de méthode, de provenance et de qualité doivent recevoir le contenu RAG,
         # pas uniquement un modèle de réponse orienté prix qui ne cite que les titres des documents.
-        if chunks and (
+        if chunks and not is_farm_account_shortcut and (
             (self._is_rag_knowledge_query(q_norm) and not self._is_financial_action_query(q_norm))
             or (
                 self._is_contextual_explanation_followup(q_norm, history)
                 and intent != "business_simulator"
             )
         ):
-            evidence_answer = self._rag_evidence_response(q, chunks, entities, client_state, history=history, tier=tier)
+            evidence_answer = self._rag_evidence_response(
+                q,
+                chunks,
+                entities,
+                client_state,
+                history=history,
+                tier=tier,
+                retrieval_status=public_retrieval_status,
+            )
             if evidence_answer:
                 return evidence_answer
 
@@ -3951,7 +4428,7 @@ class FreeDataAIAgent(FormattersMixin):
         if partial_notice:
             free_reply = "⚠️ **Attention : les documents privés ne sont indexés que partiellement.** " + partial_notice + "\n\n" + free_reply
 
-        if tier == "premium" and settings.llm_api_key:
+        if tier == "premium" and settings.llm_api_key and intent != "farm_production_plan_scope":
             causal = self._build_causal_context(entities)
             enriched_facts = f"{structured_facts}\n\n{causal}".strip() if causal else structured_facts
             bp_blueprint = (meta.get("provider_data") or {}).get("business_plan_blueprint")
@@ -3980,6 +4457,8 @@ class FreeDataAIAgent(FormattersMixin):
             "client_state": client_state,
             "document_coverage": partial_docs,
             "document_indexing_warning": partial_notice,
+            "public_retrieval_method": public_retrieval_method,
+            "public_retrieval_status": public_retrieval_status,
             "follow_ups": self._build_dynamic_follow_ups(client_state, entities, intent=intent),
         }
 

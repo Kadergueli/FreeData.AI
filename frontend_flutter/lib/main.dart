@@ -91,6 +91,7 @@ class _MainShellState extends State<MainShell> {
   late final ApiService _apiService = widget.apiService ?? ApiService();
   String? _activeConversationId;
   String? _pendingPrompt;
+  Map<String, dynamic>? _pendingStudyContext;
   Map<String, dynamic>? _activeProject;
   int _projectsRefreshToken = 0;
   List<ConversationThread> _conversations = const [];
@@ -344,6 +345,7 @@ class _MainShellState extends State<MainShell> {
       _activeConversationId = newThread.id;
       _activeProject = null;
       _pendingPrompt = null;
+      _pendingStudyContext = null;
     });
     await _reloadConversations();
   }
@@ -358,6 +360,25 @@ class _MainShellState extends State<MainShell> {
       _activeConversationId = newThread.id;
       _activeProject = null;
       _pendingPrompt = prompt;
+      _pendingStudyContext = null;
+    });
+    await _reloadConversations();
+  }
+
+  Future<void> _openPromptInChatWithContext(
+    String prompt,
+    Map<String, dynamic> studyContext,
+  ) async {
+    final newThread =
+        await LocalConversationStorage.instance.createConversation();
+    if (!mounted) return;
+    setState(() {
+      _selectedIndex = 0;
+      _visitedTabs.add(0);
+      _activeConversationId = newThread.id;
+      _activeProject = null;
+      _pendingPrompt = prompt;
+      _pendingStudyContext = Map<String, dynamic>.from(studyContext);
     });
     await _reloadConversations();
   }
@@ -381,6 +402,7 @@ class _MainShellState extends State<MainShell> {
         _activeProject = proj;
         _activeConversationId = conversationId;
         _pendingPrompt = initialPrompt;
+        _pendingStudyContext = null;
       });
       return;
     }
@@ -1065,10 +1087,14 @@ class _MainShellState extends State<MainShell> {
         onOpenProjects: _apiService.hasPremiumKey ? () => _selectTab(3) : null,
         onConversationUpdated: _reloadConversations,
         initialPrompt: _pendingPrompt,
+        initialStudyContext: _pendingStudyContext,
         onRequireAuth: widget.requireAuthOnChat ? _ensureAuthenticated : null,
         onPromptHandled: () {
           if (!mounted || _pendingPrompt == null) return;
-          setState(() => _pendingPrompt = null);
+          setState(() {
+            _pendingPrompt = null;
+            _pendingStudyContext = null;
+          });
         },
       ),
       if (_visitedTabs.contains(1))
@@ -1107,6 +1133,7 @@ class _MainShellState extends State<MainShell> {
         MarketsHubScreen(
           apiService: _apiService,
           onSelectPrompt: _openPromptInChat,
+          onSelectPromptWithContext: _openPromptInChatWithContext,
           onRequestPro: _openSubscriptionScreen,
         )
       else
@@ -1115,6 +1142,7 @@ class _MainShellState extends State<MainShell> {
         AgroProScreen(
           apiService: _apiService,
           onAskAssistant: _openPromptInChat,
+          onAskAssistantWithContext: _openPromptInChatWithContext,
           onRequestPro: _openSubscriptionScreen,
         )
       else
