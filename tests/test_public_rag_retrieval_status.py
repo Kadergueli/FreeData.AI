@@ -1,0 +1,98 @@
+import pandas as pd
+from types import SimpleNamespace
+
+from src import ai_agent
+
+
+class _Response:
+    def __init__(self, payload):
+        self.payload = payload
+
+    def raise_for_status(self):
+        return None
+
+    def json(self):
+        return self.payload
+
+
+def _configured_provider(monkeypatch):
+    monkeypatch.setattr(
+        ai_agent,
+        "settings",
+        SimpleNamespace(
+            embed_api_key="test-key",
+            supabase_url="https://supabase.example",
+            supabase_key="test-anon-key",
+            embed_base_url="https://embed.example",
+            embed_model="jina-embeddings-v3",
+        ),
+    )
+    return ai_agent.MarketDataProvider(pd.DataFrame(), pd.DataFrame())
+
+
+def test_public_rag_reports_unavailable_when_provider_configuration_is_missing(monkeypatch):
+    provider = ai_agent.MarketDataProvider(pd.DataFrame(), pd.DataFrame())
+    monkeypatch.setattr(
+        ai_agent,
+        "settings",
+        SimpleNamespace(embed_api_key="", supabase_url="", supabase_key=""),
+    )
+
+    chunks, status = provider.retrieve_rag_chunks_with_status("méthodologie prix")
+
+    assert chunks == []
+    assert status == "retrieval_unavailable"
+
+
+def test_public_rag_distinguishes_an_empty_index(monkeypatch):
+    provider = _configured_provider(monkeypatch)
+    monkeypatch.setattr(provider, "_rag_has_documents", lambda: False)
+
+    chunks, status = provider.retrieve_rag_chunks_with_status("méthodologie prix")
+
+    assert chunks == []
+    assert status == "no_indexed_documents"
+
+
+def test_public_rag_reports_provider_failure_separately_from_no_match(monkeypatch):
+    provider = _configured_provider(monkeypatch)
+    monkeypatch.setattr(provider, "_rag_has_documents", lambda: True)
+
+    def fail_request(*args, **kwargs):
+        raise TimeoutError("embedding provider timeout")
+
+    monkeypatch.setattr(ai_agent.requests, "post", fail_request)
+    chunks, status = provider.retrieve_rag_chunks_with_status("méthodologie prix")
+
+    assert chunks == []
+    assert status == "retrieval_unavailable"
+
+
+def test_public_rag_returns_no_relevant_evidence_when_search_succeeds_without_matches(monkeypatch):
+    provider = _configured_provider(monkeypatch)
+    monkeypatch.setattr(provider, "_rag_has_documents", lambda: True)
+    responses = iter([
+        _Response({"data": [{"embedding": [0.0] * 1024}]}),
+        _Response([]),
+    ])
+    monkeypatch.setattr(ai_agent.requests, "post", lambda *args, **kwargs: next(responses))
+
+    chunks, status = provider.retrieve_rag_chunks_with_status("méthodologie prix")
+
+    assert chunks == []
+    assert status == "no_relevant_evidence"
+
+
+def test_rag_evidence_response_explains_retrieval_outage_instead_of_claiming_no_match():
+    agent = ai_agent.FreeDataAIAgent(pd.DataFrame(), pd.DataFrame(), pd.DataFrame())
+
+    response = agent._rag_evidence_response(
+        "Quelle est la méthodologie ?",
+        [],
+        retrieval_status="retrieval_unavailable",
+    )
+
+    assert response["intent"] == "rag_unavailable"
+    assert response["retrieval_status"] == "retrieval_unavailable"
+    assert "ne peux pas confirmer" in response["reply"].lower()
+    assert response["sources"] == []
