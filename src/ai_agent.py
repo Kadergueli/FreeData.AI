@@ -480,6 +480,14 @@ def extract_client_state(
     return ctx.to_client_state_dict()
 
 
+class _RAGChunkList(list):
+    """List-compatible retrieval result carrying diagnostics without breaking legacy callers."""
+
+    def __init__(self, chunks=(), status: str = "no_relevant_evidence"):
+        super().__init__(chunks)
+        self.status = status
+
+
 class MarketDataProvider:
     """
     Couche pure d'accès aux données (Tables Gold + recherche vectorielle RAG).
@@ -1989,7 +1997,7 @@ class MarketDataProvider:
         cache["value"] = value
         return value
 
-    def retrieve_rag_chunks_with_status(
+    def _retrieve_rag_chunks_with_status(
         self,
         query: str,
         match_count: int = 6,
@@ -2072,11 +2080,29 @@ class MarketDataProvider:
         match_count: int = 6,
         min_similarity: float = 0.68,
     ) -> list[dict]:
-        """Backward-compatible list API; use retrieve_rag_chunks_with_status for diagnostics."""
-        chunks, _status = self.retrieve_rag_chunks_with_status(
+        """Backward-compatible list API; the returned list also carries a diagnostic status."""
+        chunks, status = self._retrieve_rag_chunks_with_status(
             query, match_count=match_count, min_similarity=min_similarity
         )
-        return chunks
+        return _RAGChunkList(chunks, status=status)
+
+    def retrieve_rag_chunks_with_status(
+        self,
+        query: str,
+        match_count: int = 6,
+        min_similarity: float = 0.68,
+    ) -> tuple[list[dict], str]:
+        """Status-aware adapter that preserves tests and callers overriding the legacy list method."""
+        chunks = self.retrieve_rag_chunks(
+            query, match_count=match_count, min_similarity=min_similarity
+        )
+        status = getattr(chunks, "status", None)
+        if status not in {
+            "not_requested", "retrieval_unavailable", "no_indexed_documents",
+            "no_relevant_evidence", "ok",
+        }:
+            status = "ok" if chunks else "no_relevant_evidence"
+        return list(chunks), status
 
 
 class FreeDataAIAgent(FormattersMixin):
