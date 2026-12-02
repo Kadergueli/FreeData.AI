@@ -30,13 +30,37 @@ def build_reset_link(token: str) -> str:
     return f"{base}/?reset_token={quote(token, safe='')}"
 
 
-def send_password_reset_email(to_email: str, token: str, *, ttl_minutes: int) -> bool:
+def send_password_reset_email(to_email: str, token: str, *, ttl_minutes: int, lang: str = "fr") -> bool:
     """Envoie le lien de réinitialisation. Retourne True si le fournisseur a accepté l'envoi."""
     if not mail_configured():
         return False
     link = build_reset_link(token)
     safe_link = html.escape(link, quote=True)
-    body = {
+    if lang == "en":
+        body = {
+            "from": os.getenv("MAIL_FROM", "").strip(),
+            "to": [to_email],
+            "subject": "Reset your FreeData.AI password",
+            "text": (
+                "You asked to reset your FreeData.AI password.\n\n"
+                f"Open this link (valid for {ttl_minutes} minutes, single use):\n{link}\n\n"
+                "If you did not make this request, ignore this message: your password stays unchanged."
+            ),
+            "html": (
+                "<p>You asked to reset your FreeData.AI password.</p>"
+                f'<p><a href="{safe_link}">Choose a new password</a></p>'
+                f"<p>This link is valid for {ttl_minutes} minutes and can be used once.</p>"
+                "<p>If you did not make this request, ignore this message: "
+                "your password stays unchanged.</p>"
+            ),
+        }
+    else:
+        body = _french_reset_body(to_email, safe_link, link, ttl_minutes)
+    return _post_resend(body)
+
+
+def _french_reset_body(to_email: str, safe_link: str, link: str, ttl_minutes: int) -> dict:
+    return {
         "from": os.getenv("MAIL_FROM", "").strip(),
         "to": [to_email],
         "subject": "Réinitialisation de votre mot de passe FreeData.AI",
@@ -53,6 +77,9 @@ def send_password_reset_email(to_email: str, token: str, *, ttl_minutes: int) ->
             "votre mot de passe reste inchangé.</p>"
         ),
     }
+
+
+def _post_resend(body: dict) -> bool:
     req = urllib.request.Request(
         _RESEND_URL,
         data=json.dumps(body).encode("utf-8"),

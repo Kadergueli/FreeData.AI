@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'l10n/app_locale.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'services/auth_token_storage.dart';
 import 'core/fd_theme.dart';
@@ -21,16 +23,34 @@ import 'screens/support_screen.dart';
 import 'widgets/auth_dialog.dart';
 import 'widgets/password_reset_dialogs.dart';
 
-void main() => runApp(const FreeDataAIApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await AppLocale.init();
+  runApp(const FreeDataAIApp());
+}
 
 class FreeDataAIApp extends StatelessWidget {
   const FreeDataAIApp({super.key});
 
   @override
   Widget build(BuildContext context) {
+    return ValueListenableBuilder<String>(
+      valueListenable: AppLocale.notifier,
+      builder: (context, _, __) => _buildApp(),
+    );
+  }
+
+  Widget _buildApp() {
     return MaterialApp(
       title: 'FreeData.AI',
       debugShowCheckedModeBanner: false,
+      locale: AppLocale.locale,
+      supportedLocales: const [Locale('fr'), Locale('en')],
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
       theme: FDTheme.light(),
       onGenerateRoute: (settings) {
         if (settings.name == '/admin') {
@@ -124,9 +144,9 @@ class _MainShellState extends State<MainShell> {
             ResetPasswordDialog(apiService: _apiService, token: token),
       );
       if (done == true && mounted) {
-        _showSnackBar(const SnackBar(
-            content:
-                Text('Mot de passe mis à jour. Vous pouvez vous connecter.')));
+        _showSnackBar(SnackBar(
+            content: Text(
+                tr('Mot de passe mis à jour. Vous pouvez vous connecter.'))));
         await _openAuthDialog();
       }
     });

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:math';
 import 'dart:typed_data';
 import 'package:http/http.dart' as http;
+import '../l10n/app_locale.dart';
 
 class ApiHttpException implements Exception {
   final int statusCode;
@@ -50,7 +51,8 @@ class ApiService {
   Future<Map<String, dynamic>>? _metadataCache;
   DateTime? _metadataCachedAt;
 
-  ApiService({http.Client? client}) : _client = client ?? http.Client();
+  ApiService({http.Client? client})
+      : _client = _LanguageClient(client ?? http.Client());
 
   String get activePremiumKey => _runtimePremiumKey?.trim() ?? '';
 
@@ -2735,4 +2737,20 @@ class ApiService {
           _extractErrorDetail(resp, 'Suppression du document impossible'));
     }
   }
+}
+
+/// Ajoute la langue de l'interface à chaque requête, pour que le serveur
+/// réponde (messages d'erreur, recommandations) dans la même langue.
+class _LanguageClient extends http.BaseClient {
+  _LanguageClient(this._inner);
+  final http.Client _inner;
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) {
+    request.headers.putIfAbsent('Accept-Language', () => AppLocale.code);
+    return _inner.send(request);
+  }
+
+  @override
+  void close() => _inner.close();
 }

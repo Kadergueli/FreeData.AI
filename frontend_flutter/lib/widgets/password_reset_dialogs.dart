@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/theme/app_theme.dart';
+import '../l10n/app_locale.dart';
 import '../core/utils/error_text.dart';
 import '../services/api_service.dart';
 
@@ -35,7 +36,7 @@ class _ForgotPasswordDialogState extends State<ForgotPasswordDialog> {
     if (_busy) return;
     final email = _emailCtrl.text.trim();
     if (!email.contains('@') || !email.contains('.')) {
-      setState(() => _error = 'Veuillez saisir une adresse e-mail valide.');
+      setState(() => _error = tr('Veuillez saisir une adresse e-mail valide.'));
       return;
     }
     setState(() {
@@ -61,7 +62,7 @@ class _ForgotPasswordDialogState extends State<ForgotPasswordDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Mot de passe oublié'),
+      title: Text(tr('Mot de passe oublié')),
       content: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 380),
         child: _sent
@@ -74,8 +75,8 @@ class _ForgotPasswordDialogState extends State<ForgotPasswordDialog> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                      'Saisissez l’adresse e-mail de votre compte : nous vous enverrons un lien pour choisir un nouveau mot de passe.'),
+                  Text(tr(
+                      'Saisissez l’adresse e-mail de votre compte : nous vous enverrons un lien pour choisir un nouveau mot de passe.')),
                   const SizedBox(height: 14),
                   TextField(
                     key: const ValueKey('forgot-email'),
@@ -84,8 +85,8 @@ class _ForgotPasswordDialogState extends State<ForgotPasswordDialog> {
                     keyboardType: TextInputType.emailAddress,
                     autofillHints: const [AutofillHints.email],
                     onSubmitted: (_) => _submit(),
-                    decoration: const InputDecoration(
-                      labelText: 'Adresse e-mail',
+                    decoration: InputDecoration(
+                      labelText: tr('Adresse e-mail'),
                       prefixIcon: Icon(Icons.email_outlined, size: 19),
                     ),
                   ),
@@ -103,18 +104,18 @@ class _ForgotPasswordDialogState extends State<ForgotPasswordDialog> {
           ? [
               FilledButton(
                 onPressed: () => Navigator.of(context).pop(),
-                child: const Text('Fermer'),
+                child: Text(tr('Fermer')),
               ),
             ]
           : [
               TextButton(
                 onPressed: _busy ? null : () => Navigator.of(context).pop(),
-                child: const Text('Annuler'),
+                child: Text(tr('Annuler')),
               ),
               FilledButton(
                 key: const ValueKey('forgot-submit'),
                 onPressed: _busy ? null : _submit,
-                child: Text(_busy ? 'Envoi…' : 'Envoyer le lien'),
+                child: Text(_busy ? tr('Envoi…') : tr('Envoyer le lien')),
               ),
             ],
     );
@@ -155,11 +156,12 @@ class _ResetPasswordDialogState extends State<ResetPasswordDialog> {
     final pass = _passCtrl.text;
     if (pass.length < 8) {
       setState(() =>
-          _error = 'Le mot de passe doit contenir au moins 8 caractères.');
+          _error = tr('Le mot de passe doit contenir au moins 8 caractères.'));
       return;
     }
     if (pass != _confirmCtrl.text) {
-      setState(() => _error = 'Les deux mots de passe ne sont pas identiques.');
+      setState(
+          () => _error = tr('Les deux mots de passe ne sont pas identiques.'));
       return;
     }
     setState(() {
@@ -183,7 +185,7 @@ class _ResetPasswordDialogState extends State<ResetPasswordDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Nouveau mot de passe'),
+      title: Text(tr('Nouveau mot de passe')),
       content: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 380),
         child: AutofillGroup(
@@ -198,11 +200,11 @@ class _ResetPasswordDialogState extends State<ResetPasswordDialog> {
                 obscureText: _obscure,
                 autofillHints: const [AutofillHints.newPassword],
                 decoration: InputDecoration(
-                  labelText: 'Nouveau mot de passe',
-                  helperText: 'Minimum 8 caractères',
+                  labelText: tr('Nouveau mot de passe'),
+                  helperText: tr('Minimum 8 caractères'),
                   prefixIcon: const Icon(Icons.key_outlined, size: 19),
                   suffixIcon: IconButton(
-                    tooltip: _obscure ? 'Afficher' : 'Masquer',
+                    tooltip: _obscure ? tr('Afficher') : tr('Masquer'),
                     icon: Icon(
                         _obscure
                             ? Icons.visibility_outlined
@@ -220,8 +222,8 @@ class _ResetPasswordDialogState extends State<ResetPasswordDialog> {
                 obscureText: _obscure,
                 autofillHints: const [AutofillHints.newPassword],
                 onSubmitted: (_) => _submit(),
-                decoration: const InputDecoration(
-                  labelText: 'Confirmer le mot de passe',
+                decoration: InputDecoration(
+                  labelText: tr('Confirmer le mot de passe'),
                   prefixIcon: Icon(Icons.key_outlined, size: 19),
                 ),
               ),
@@ -239,12 +241,12 @@ class _ResetPasswordDialogState extends State<ResetPasswordDialog> {
       actions: [
         TextButton(
           onPressed: _busy ? null : () => Navigator.of(context).pop(false),
-          child: const Text('Annuler'),
+          child: Text(tr('Annuler')),
         ),
         FilledButton(
           key: const ValueKey('reset-submit'),
           onPressed: _busy ? null : _submit,
-          child: Text(_busy ? 'Enregistrement…' : 'Enregistrer'),
+          child: Text(_busy ? tr('Enregistrement…') : tr('Enregistrer')),
         ),
       ],
     );
