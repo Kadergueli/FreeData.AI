@@ -2512,6 +2512,8 @@ def markets_farm_operating_account_endpoint(
     state: dict = Depends(get_state),
 ):
     """Compte d'exploitation agricole prévisionnel (OPEX/CAPEX saisis + prix WFP/FEWS NET vérifiés)."""
+    started = time.perf_counter()
+    outcome = "success"
     try:
         return compute_farm_operating_account(
             province=payload.province,
@@ -2534,7 +2536,18 @@ def markets_farm_operating_account_endpoint(
             interest_rate_pct=payload.interest_rate_pct,
         )
     except ValueError as exc:
+        outcome = "validation_error"
         raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except Exception:
+        outcome = "server_error"
+        logger.exception("farm_operating_account_failed")
+        raise
+    finally:
+        elapsed = time.perf_counter() - started
+        logger.info(
+            "farm_operating_account_completed outcome=%s elapsed_seconds=%.3f province=%s crop_id=%s",
+            outcome, elapsed, payload.province, payload.crop_id,
+        )
 
 
 @app.get("/api/v1/markets/spatial-arbitrage", dependencies=[Depends(_data_rate_limit_dependency)])
