@@ -4115,6 +4115,28 @@ class FreeDataAIAgent(FormattersMixin):
                 retrieval_status=retrieval_status,
             )
             if evidence_answer:
+                if tier == "premium" and settings.llm_api_key and evidence:
+                    rag_facts = "\\n\\n".join(
+                        (
+                            f"[SOURCE: {chunk.get('editeur') or 'Source'} | "
+                            f"{chunk.get('titre') or 'Document'} | page {chunk.get('page') or '?'}]\\n"
+                            f"{chunk.get('content') or ''}"
+                        )
+                        for chunk in evidence
+                    )
+                    synthesized = self._synthesize_with_llm(
+                        q,
+                        rag_facts,
+                        evidence,
+                        history=history,
+                        client_state=client_state,
+                        rag_only=True,
+                    ).strip()
+                    if synthesized:
+                        evidence_answer["reply"] = synthesized
+                        evidence_answer["rag_synthesis"] = (
+                            "llm" if synthesized != rag_facts else "evidence_only"
+                        )
                 evidence_answer["client_state"] = client_state
                 return evidence_answer
 
