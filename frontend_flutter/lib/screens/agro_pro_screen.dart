@@ -193,8 +193,7 @@ class _AgroProScreenState extends State<AgroProScreen>
                     apiService: widget.apiService,
                     embedded: true,
                     onAskAssistant: widget.onAskAssistant,
-                    onAskAssistantWithContext:
-                        widget.onAskAssistantWithContext,
+                    onAskAssistantWithContext: widget.onAskAssistantWithContext,
                   )
                 else
                   _AgroProLockCard(onUnlock: widget.onRequestPro),
