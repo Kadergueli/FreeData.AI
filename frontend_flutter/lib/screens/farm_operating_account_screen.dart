@@ -328,7 +328,7 @@ class _FarmOperatingAccountScreenState
       'context_version': 1,
       'project_profile': 'agricultural_production',
       'product_activity': {
-        'commodity': _cropId,
+        'commodity': result['label_fr'] ?? _cropId,
         'activity_type': 'farm_production',
         'area_hectares': result['area_hectares'] ?? _num(_areaCtrl),
         'yield_kg_ha': result['yield_kg_ha'],
@@ -353,6 +353,8 @@ class _FarmOperatingAccountScreenState
         'repayment_frequency': null,
         'repayment_schedule_confirmed': false,
         'monthly_fixed_costs_xaf': null,
+        'breakeven_price_opex_xaf_kg': result['breakeven_price_opex_xaf_kg'],
+        'breakeven_yield_kg_ha': result['breakeven_yield_kg_ha'],
         'shortcut_mode': createBusinessPlan ? 'business_plan' : 'explanation',
         'farm_account_scenarios': result['scenarios'] ?? const [],
         'opex_breakdown': result['opex_breakdown'] ?? const [],
