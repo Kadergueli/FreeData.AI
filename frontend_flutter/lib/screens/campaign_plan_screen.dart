@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../core/design_system/fd_design_system.dart';
 import '../core/theme/app_theme.dart';
+import '../widgets/decision_summary.dart';
 import '../services/api_service.dart';
 import '../core/utils/error_text.dart';
 
@@ -685,6 +686,10 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
                 ),
               ],
               if (rec != null) ...[
+                if (campaignDecision(rec) case final d?) ...[
+                  const SizedBox(height: 14),
+                  DecisionSummaryCard(summary: d),
+                ],
                 const SizedBox(height: 14),
                 FDCard(
                   child: Column(

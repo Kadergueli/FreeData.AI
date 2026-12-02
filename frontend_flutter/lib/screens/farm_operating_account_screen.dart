@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../core/design_system/fd_design_system.dart';
 import '../core/theme/app_theme.dart';
+import '../widgets/decision_summary.dart';
 import '../services/api_service.dart';
 import '../core/utils/error_text.dart';
 
@@ -636,6 +637,10 @@ class _FarmOperatingAccountScreenState
                       ],
                     ),
                   ),
+                ],
+                if (farmDecision(res) case final d?) ...[
+                  const SizedBox(height: 10),
+                  DecisionSummaryCard(summary: d),
                 ],
                 const SizedBox(height: 10),
                 FDCard(
