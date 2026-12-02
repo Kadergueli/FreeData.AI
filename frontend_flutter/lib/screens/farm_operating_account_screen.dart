@@ -10,6 +10,8 @@ import '../core/utils/error_text.dart';
 class FarmOperatingAccountScreen extends StatefulWidget {
   final ApiService apiService;
   final void Function(String prompt)? onSelectPrompt;
+  final void Function(String prompt, Map<String, dynamic> studyContext)?
+      onSelectPromptWithContext;
   final String? initialProvince;
   final String? initialCropId;
   final double? initialAreaHectares;
@@ -19,6 +21,7 @@ class FarmOperatingAccountScreen extends StatefulWidget {
     super.key,
     required this.apiService,
     this.onSelectPrompt,
+    this.onSelectPromptWithContext,
     this.initialProvince,
     this.initialCropId,
     this.initialAreaHectares,
@@ -254,7 +257,9 @@ class _FarmOperatingAccountScreenState
 
   void _askAssistantAboutFarmAccount({required bool createBusinessPlan}) {
     final result = _result;
-    if (result == null || widget.onSelectPrompt == null) return;
+    if (result == null ||
+        (widget.onSelectPrompt == null &&
+            widget.onSelectPromptWithContext == null)) return;
 
     final scenarios = (result['scenarios'] as List? ?? const [])
         .whereType<Map>()
@@ -317,7 +322,71 @@ class _FarmOperatingAccountScreenState
             'Ne modifie pas les chiffres du simulateur. Sépare clairement les valeurs saisies, les références de marché, les prévisions et les limites de calcul.',
           ].join('\n');
 
-    widget.onSelectPrompt!(prompt);
+    final context = <String, dynamic>{
+      'context_version': 1,
+      'project_profile': 'agricultural_production',
+      'product_activity': {
+        'commodity': _cropId,
+        'activity_type': 'farm_production',
+        'area_hectares': result['area_hectares'] ?? _num(_areaCtrl),
+        'yield_kg_ha': result['yield_kg_ha'],
+        'yield_source': result['yield_source'],
+        'production_kg': result['production_kg'],
+      },
+      'geography': {
+        'origin_province': result['province'] ?? _province,
+        'provinces_mentioned': [result['province'] ?? _province],
+      },
+      'budget_and_assumptions': {
+        // CAPEX et prêt demandé ne sont pas des fonds propres confirmés.
+        'capital_xaf': null,
+        'own_equity_xaf': null,
+        'opex_total_xaf': result['opex_total_xaf'],
+        'capex_total_xaf': result['capex_total_xaf'],
+        'total_investment_xaf': result['total_investment_xaf'],
+        'loan_amount_requested_xaf': _num(_loanCtrl),
+        'loan_status': 'requested_unverified',
+        'interest_rate_pct': _num(_rateCtrl),
+        'loan_term_months': null,
+        'repayment_frequency': null,
+        'repayment_schedule_confirmed': false,
+        'monthly_fixed_costs_xaf': null,
+      },
+      'objectives': [
+        createBusinessPlan
+            ? 'Préparer un business plan de production agricole et un dossier de financement'
+            : 'Expliquer le compte d’exploitation et la rentabilité de la parcelle',
+      ],
+      'user_instructions': [
+        'Ne jamais assimiler le CAPEX saisi ou le prêt demandé aux fonds propres disponibles.',
+        'Ne jamais présenter un prêt demandé comme accordé.',
+        'Ne pas calculer ni afficher de DSCR sans échéancier de remboursement confirmé.',
+        'Ne pas modifier les chiffres du simulateur.',
+        'Distinguer les valeurs saisies, les observations de marché, les prévisions ML et les hypothèses.',
+      ],
+      'missing_information': [
+        'capital_xaf',
+        'own_equity_xaf',
+        'loan_approval_status',
+        'loan_term_months',
+        'repayment_frequency',
+        'repayment_schedule',
+        'capex_quotes',
+        if ((result['opex_total_xaf'] as num? ?? 0) <= 0)
+          'verified_opex_costs',
+      ],
+      'sources_and_evidence_preferences': [
+        'Respecter les périmètres historiques et prévisionnels affichés pour la province.',
+        'Ne pas substituer une référence régionale à une donnée locale sans le signaler.',
+      ],
+      'report_format': 'chat',
+      'report_language': 'fr',
+    };
+    if (widget.onSelectPromptWithContext != null) {
+      widget.onSelectPromptWithContext!(prompt, context);
+    } else {
+      widget.onSelectPrompt!(prompt);
+    }
   }
 
   String _fmtXaf(dynamic val) {
