@@ -73,6 +73,7 @@ from src import market_intel
 from src.market_alerts import MarketAlertStore, evaluate_rules as evaluate_market_alert_rules
 from src.entitlements import EntitlementManager
 from src.auth import AuthStore, DEFAULT_TOKEN_TTL_SECONDS, MAX_SESSION_LIFETIME_SECONDS, get_auth_secret
+from src.i18n import pick_language, translate as translate_message
 from src.mailer import mail_configured, send_password_reset_email
 from src.conversations import ConversationStore
 from src.user_documents import UserDocumentStore
@@ -616,6 +617,26 @@ async def limit_body_size(request: Request, call_next):
         if not raw.isdigit() or int(raw) > max_allowed:
             return JSONResponse({"detail": "Requête trop volumineuse."}, status_code=413)
     return await call_next(request)
+
+
+@app.middleware("http")
+async def translate_error_details(request: Request, call_next):
+    """Traduit le champ `detail` des erreurs JSON selon Accept-Language (français par défaut)."""
+    response = await call_next(request)
+    if response.status_code < 400 or pick_language(request.headers.get("accept-language")) != "en":
+        return response
+    if "application/json" not in (response.headers.get("content-type") or ""):
+        return response
+    body = b"".join([chunk async for chunk in response.body_iterator])
+    headers = {k: v for k, v in response.headers.items() if k.lower() not in ("content-length", "content-encoding")}
+    try:
+        data = json.loads(body)
+        if isinstance(data, dict) and isinstance(data.get("detail"), str):
+            data["detail"] = translate_message(data["detail"], "en")
+            body = json.dumps(data, ensure_ascii=False).encode("utf-8")
+    except ValueError:
+        pass
+    return Response(content=body, status_code=response.status_code, headers=headers, media_type="application/json")
 
 
 app.add_middleware(GZipMiddleware, minimum_size=500)
@@ -4361,6 +4382,7 @@ class AuthResetPasswordRequest(BaseModel):
 def auth_forgot_password_endpoint(
     payload: AuthForgotPasswordRequest,
     auth_store: AuthStore = Depends(get_auth_store),
+    accept_language: Optional[str] = Header(default=None),
 ):
     """Envoie un lien de réinitialisation. Réponse identique que le compte existe ou non."""
     if not mail_configured():
@@ -4376,7 +4398,10 @@ def auth_forgot_password_endpoint(
     if created:
         token, clean_email = created
         send_password_reset_email(
-            clean_email, token, ttl_minutes=AuthStore.PASSWORD_RESET_TTL_SECONDS // 60
+            clean_email,
+            token,
+            ttl_minutes=AuthStore.PASSWORD_RESET_TTL_SECONDS // 60,
+            lang=pick_language(accept_language),
         )
     return {"sent": True}
 

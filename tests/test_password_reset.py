@@ -94,7 +94,7 @@ def test_forgot_endpoint_never_reveals_whether_account_exists(store, monkeypatch
     monkeypatch.setenv("RESEND_API_KEY", "re_test")
     monkeypatch.setenv("MAIL_FROM", "FreeData <no-reply@example.td>")
     sent = []
-    monkeypatch.setattr(server, "send_password_reset_email", lambda to, token, ttl_minutes: sent.append(to) or True)
+    monkeypatch.setattr(server, "send_password_reset_email", lambda to, token, ttl_minutes, lang="fr": sent.append(to) or True)
 
     known = server.auth_forgot_password_endpoint(server.AuthForgotPasswordRequest(email="amina@example.td"), auth_store=store)
     unknown = server.auth_forgot_password_endpoint(server.AuthForgotPasswordRequest(email="fantome@example.td"), auth_store=store)

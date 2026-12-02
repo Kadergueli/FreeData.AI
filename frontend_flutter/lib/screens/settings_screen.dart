@@ -3,6 +3,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/design_system/fd_design_system.dart';
 import '../core/theme/app_theme.dart';
+import '../l10n/app_locale.dart';
+import '../widgets/language_selector.dart';
 import '../services/api_service.dart';
 import '../services/session_logout.dart';
 import '../widgets/auth_dialog.dart';
@@ -169,9 +171,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return Scaffold(
       backgroundColor: AppColors.canvas,
       appBar: AppBar(
-        title: const Text(
-          'Préférences',
-          style: TextStyle(fontWeight: FontWeight.w700),
+        title: Text(
+          tr('Préférences'),
+          style: const TextStyle(fontWeight: FontWeight.w700),
         ),
       ),
       body: Center(
@@ -180,6 +182,24 @@ class _SettingsScreenState extends State<SettingsScreen> {
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
+              FDCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      tr('Langue de l’interface'),
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.ink,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    const LanguageSelector(),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 14),
               FDCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

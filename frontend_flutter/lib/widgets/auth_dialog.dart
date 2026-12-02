@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/design_system/fd_design_system.dart';
 import '../core/theme/app_theme.dart';
+import '../l10n/app_locale.dart';
 import '../services/api_service.dart';
 import '../services/auth_token_storage.dart';
 import '../core/utils/error_text.dart';
@@ -55,12 +56,12 @@ class _AuthDialogState extends State<AuthDialog> {
     final email = _emailCtrl.text.trim();
     final pass = _passCtrl.text;
     if (!email.contains('@') || !email.contains('.')) {
-      setState(() => _error = 'Veuillez saisir une adresse e-mail valide.');
+      setState(() => _error = tr('Veuillez saisir une adresse e-mail valide.'));
       return;
     }
     if (_registerMode && pass.length < 8) {
       setState(() =>
-          _error = 'Le mot de passe doit contenir au moins 8 caractères.');
+          _error = tr('Le mot de passe doit contenir au moins 8 caractères.'));
       return;
     }
     if (!_registerMode && pass.isEmpty) {
@@ -326,7 +327,7 @@ class _AuthDialogState extends State<AuthDialog> {
                   onPressed: _submitting
                       ? null
                       : () => Navigator.of(context).pop(false),
-                  tooltip: 'Fermer',
+                  tooltip: tr('Fermer'),
                 ),
               ],
             ),
@@ -425,8 +426,8 @@ class _AuthDialogState extends State<AuthDialog> {
               keyboardType: TextInputType.emailAddress,
               autofillHints: const [AutofillHints.email],
               textInputAction: TextInputAction.next,
-              decoration: const InputDecoration(
-                labelText: 'Adresse e-mail',
+              decoration: InputDecoration(
+                labelText: tr('Adresse e-mail'),
                 prefixIcon: Icon(Icons.email_outlined, size: 19),
               ),
             ),
@@ -444,7 +445,7 @@ class _AuthDialogState extends State<AuthDialog> {
               onSubmitted: (_) => _submit(),
               decoration: InputDecoration(
                 labelText: 'Mot de passe',
-                helperText: _registerMode ? 'Minimum 8 caractères' : null,
+                helperText: _registerMode ? tr('Minimum 8 caractères') : null,
                 prefixIcon: const Icon(Icons.key_outlined, size: 19),
                 suffixIcon: IconButton(
                   icon: Icon(
@@ -474,7 +475,7 @@ class _AuthDialogState extends State<AuthDialog> {
                               initialEmail: _emailCtrl.text.trim(),
                             ),
                           ),
-                  child: const Text('Mot de passe oublié ?'),
+                  child: Text(tr('Mot de passe oublié ?')),
                 ),
               ),
             if (_registerMode && _passCtrl.text.isNotEmpty) ...[
