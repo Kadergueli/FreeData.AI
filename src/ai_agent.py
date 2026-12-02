@@ -3804,17 +3804,29 @@ class FreeDataAIAgent(FormattersMixin):
             if len(excerpt) > 1100:
                 excerpt = excerpt[:1097].rsplit(" ", 1)[0] + "…"
             excerpts.append(f"**{title}** ({detail})\n> {excerpt}")
+        used_local_hybrid = (
+            retrieval_status == "ok_local_hybrid"
+            or chunks_retrieval_method == "local_hybrid"
+            or any(c.get("retrieval_method") == "local_hybrid" for c in selected)
+        )
         used_lexical_fallback = (
             retrieval_status == "ok_lexical"
             or chunks_retrieval_method == "lexical"
             or any(c.get("retrieval_method") == "lexical" for c in selected)
         )
+        retrieval_method_label = (
+            "**Méthode de recherche : moteur local hybride BM25 + similarité déterministe.** "
+            "Les documents de première partie approuvés sont recherchés sans appel à un fournisseur d'embeddings externe.\n\n"
+            if used_local_hybrid else
+            "**Méthode de recherche : correspondance lexicale de secours.** "
+            "Les passages ont été retrouvés par leurs termes ; cette méthode peut manquer des formulations synonymes.\n\n"
+            if used_lexical_fallback else ""
+        )
         reply = (
             ("⚠️ **Indexation partielle — réponse non exhaustive.** " + partial_notice + "\n\n")
             if partial_notice else ""
         ) + (
-            ("**Méthode de recherche : correspondance lexicale de secours.** Les passages ci-dessous ont été retrouvés par leurs termes ; cette méthode peut manquer des formulations synonymes.\n\n"
-             if used_lexical_fallback else "")
+            retrieval_method_label
             + "J’ai retrouvé des passages documentaires correspondant à votre question. "
             "Voici les éléments disponibles dans les sources indexées :\n\n"
             + "\n\n".join(excerpts)
@@ -3848,8 +3860,16 @@ class FreeDataAIAgent(FormattersMixin):
             "client_state": client_state,
             "document_coverage": partial_docs,
             "document_indexing_warning": partial_notice,
-            "retrieval_status": ("ok_lexical" if used_lexical_fallback else (retrieval_status or "ok")),
-            "retrieval_method": ("lexical_fallback" if used_lexical_fallback else "vector"),
+            "retrieval_status": (
+                "ok_local_hybrid" if used_local_hybrid
+                else "ok_lexical" if used_lexical_fallback
+                else (retrieval_status or "ok")
+            ),
+            "retrieval_method": (
+                "local_hybrid" if used_local_hybrid
+                else "lexical_fallback" if used_lexical_fallback
+                else "vector"
+            ),
         }
 
     @staticmethod
