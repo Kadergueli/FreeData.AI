@@ -353,6 +353,14 @@ class _FarmOperatingAccountScreenState
         'repayment_frequency': null,
         'repayment_schedule_confirmed': false,
         'monthly_fixed_costs_xaf': null,
+        'shortcut_mode': createBusinessPlan ? 'business_plan' : 'explanation',
+        'farm_account_scenarios': result['scenarios'] ?? const [],
+        'opex_breakdown': result['opex_breakdown'] ?? const [],
+        'investor_readiness_notes': result['investor_readiness_notes'] ?? const [],
+        'history_data_scope': result['history_data_scope'],
+        'history_source_provinces': result['history_source_provinces'] ?? const [],
+        'forecast_data_scope': result['forecast_data_scope'],
+        'forecast_source_provinces': result['forecast_source_provinces'] ?? const [],
       },
       'objectives': [
         createBusinessPlan
