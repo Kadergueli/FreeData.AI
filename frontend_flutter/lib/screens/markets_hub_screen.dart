@@ -17,12 +17,15 @@ import 'passport_screen.dart';
 class MarketsHubScreen extends StatefulWidget {
   final ApiService apiService;
   final void Function(String prompt)? onSelectPrompt;
+  final void Function(String prompt, Map<String, dynamic> studyContext)?
+      onSelectPromptWithContext;
   final VoidCallback? onRequestPro;
 
   const MarketsHubScreen({
     super.key,
     required this.apiService,
     this.onSelectPrompt,
+    this.onSelectPromptWithContext,
     this.onRequestPro,
   });
 
@@ -194,10 +197,12 @@ class _MarketsHubScreenState extends State<MarketsHubScreen>
                 CampaignPlanScreen(
                   apiService: widget.apiService,
                   onSelectPrompt: widget.onSelectPrompt,
+                  onSelectPromptWithContext: widget.onSelectPromptWithContext,
                 ),
                 FarmOperatingAccountScreen(
                   apiService: widget.apiService,
                   onSelectPrompt: widget.onSelectPrompt,
+                  onSelectPromptWithContext: widget.onSelectPromptWithContext,
                 ),
                 PassportScreen(
                   apiService: widget.apiService,
