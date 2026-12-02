@@ -54,8 +54,7 @@ class AppLocale {
   }
 
   @visibleForTesting
-  static void setForTest(String languageCode) =>
-      notifier.value = languageCode;
+  static void setForTest(String languageCode) => notifier.value = languageCode;
 }
 
 /// Traduit un texte source français. Les variables s'écrivent `{nom}`.

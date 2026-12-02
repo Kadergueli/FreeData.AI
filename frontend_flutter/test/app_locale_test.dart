@@ -13,7 +13,8 @@ void main() {
     expect(tr('Annuler'), 'Cancel');
   });
 
-  test('texte sans traduction : repli sur le français, variables remplacées', () {
+  test('texte sans traduction : repli sur le français, variables remplacées',
+      () {
     AppLocale.setForTest('en');
     expect(tr('Texte inconnu {n}', {'n': 3}), 'Texte inconnu 3');
   });
