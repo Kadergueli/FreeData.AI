@@ -24,8 +24,13 @@ Base URL (production): `https://freedata-ai.onrender.com`
   - Headers: `X-Premium-Key` (required when `tier == "premium"`)
   - Returns: `reply`, `intent`, `entities`, `sources`, `chart`, `summary`, `client_state` (includes `study_context`), `follow_ups`.
 
+## Analytics Entitlements
+- `GET /api/v1/anomalies`, `GET /api/v1/studies/seasonality`, and `GET /api/v1/analytics/anomalies` — Require `advanced_analytics` or a valid partner Premium key.
+- `GET /api/v1/analytics/forecast-benchmark` — Standard analytics endpoint; available without the advanced analytics entitlement.
+
 ## PRO Market Studies & Async Jobs
-- `POST /api/v1/reports/market-study` and `/pdf` — Require `pro_pdf_reports` (Trial and Premium) or a valid partner Premium key.
+- `POST /api/v1/reports/market-study` — Returns the structured study dossier; requires `pro_pdf_reports` (Trial and Premium) or a valid partner Premium key.
+- `POST /api/v1/reports/market-study/pdf` — Returns the validated PDF; requires `pro_pdf_reports` (Trial and Premium) or a valid partner Premium key.
 - `POST /api/v1/reports/jobs` — Requires `async_report_jobs` (Premium only) or a valid partner Premium key, in addition to an authenticated owner.
 - `GET /api/v1/reports/jobs/{job_id}` — Poll job `status`, `progress_pct`, `validation`, `study_id`, `version_number` for its authenticated owner.
 - `GET /api/v1/reports/jobs/{job_id}/pdf` — Download completed job PDF for its authenticated owner.
