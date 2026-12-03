@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/design_system/fd_design_system.dart';
 import '../core/theme/app_theme.dart';
+import '../l10n/app_locale.dart';
 import '../services/api_service.dart';
 import 'agronomist_pro_screen.dart';
 import '../core/utils/error_text.dart';
@@ -639,7 +640,7 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
                     style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
                   subtitle: Text(
-                    'Prévu (${cp['forecast_month'] ?? 'mois non précisé'}) : ${cp['predicted_xaf_kg'] ?? 'indisponible'} XAF/kg · indicatif',
+                    'Prévu (${cp['forecast_month'] ?? 'mois non précisé'}) : ${cp['predicted_xaf_kg'] ?? tr('indisponible')} XAF/kg · indicatif',
                     style:
                         const TextStyle(fontSize: 12.5, color: AppColors.muted),
                   ),

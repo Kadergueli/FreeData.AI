@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import '../core/fd_theme.dart';
 import '../core/utils/formatters.dart';
 import '../services/api_service.dart';
+import '../l10n/app_locale.dart';
 
 class PassportScreen extends StatefulWidget {
   final ApiService apiService;
@@ -15,10 +16,8 @@ class PassportScreen extends StatefulWidget {
 }
 
 class _PassportScreenState extends State<PassportScreen> {
-  static const String _officialDisclaimer =
-      "Indicateur informatif fondé sur la volatilité des prix de marché. "
-      "Il n'a pas été calibré sur des historiques de défaut de paiement et ne constitue "
-      "ni une décision de crédit ni un conseil financier.";
+  static String get _officialDisclaimer => tr(
+      'Indicateur informatif fondé sur la volatilité des prix de marché. Il n\'a pas été calibré sur des historiques de défaut de paiement et ne constitue ni une décision de crédit ni un conseil financier.');
 
   static const List<String> _defaultCommodities = [
     'Millet',
@@ -92,8 +91,8 @@ class _PassportScreenState extends State<PassportScreen> {
       if (mounted && token == _requestToken) setState(() => _passports = items);
     } catch (_) {
       if (mounted && token == _requestToken) {
-        setState(() => _error =
-            'Les données Credit Passport ne sont pas accessibles pour le moment.');
+        setState(() => _error = tr(
+            'Les données Credit Passport ne sont pas accessibles pour le moment.'));
       }
     } finally {
       if (mounted && token == _requestToken) setState(() => _loading = false);
@@ -157,8 +156,8 @@ class _PassportScreenState extends State<PassportScreen> {
                                 ? _commodity
                                 : null,
                             isExpanded: true,
-                            decoration: const InputDecoration(
-                              labelText: 'Produit',
+                            decoration: InputDecoration(
+                              labelText: tr('Produit'),
                               isDense: true,
                               contentPadding: EdgeInsets.symmetric(
                                   horizontal: 12, vertical: 12),
@@ -186,8 +185,8 @@ class _PassportScreenState extends State<PassportScreen> {
                           child: DropdownButtonFormField<int>(
                             initialValue: _collateralValue,
                             isExpanded: true,
-                            decoration: const InputDecoration(
-                              labelText: 'Valeur estimée du stock nanti',
+                            decoration: InputDecoration(
+                              labelText: tr('Valeur estimée du stock nanti'),
                               isDense: true,
                               contentPadding: EdgeInsets.symmetric(
                                   horizontal: 12, vertical: 12),
@@ -276,8 +275,8 @@ class _PassportScreenState extends State<PassportScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Ce que mesure cet indicateur',
+                    Text(
+                      tr('Ce que mesure cet indicateur'),
                       style: TextStyle(
                         color: Color(0xFF1E3A8A),
                         fontWeight: FontWeight.w700,
@@ -285,8 +284,8 @@ class _PassportScreenState extends State<PassportScreen> {
                       ),
                     ),
                     const SizedBox(height: 5),
-                    const Text(
-                      'Il évalue la stabilité historique des prix d’un produit par province. Il ne constitue pas une note de crédit, une évaluation de l’emprunteur ou une prédiction de défaut.',
+                    Text(
+                      tr('Il évalue la stabilité historique des prix d’un produit par province. Il ne constitue pas une note de crédit, une évaluation de l’emprunteur ou une prédiction de défaut.'),
                       style: TextStyle(
                         color: Color(0xFF1E40AF),
                         fontSize: 12,
@@ -295,7 +294,8 @@ class _PassportScreenState extends State<PassportScreen> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Valeur du stock nanti déclarée : ${formatXaf(_collateralValue)} XAF. Le repère affiché applique uniquement le ratio de garantie indicatif associé à la classe de stabilité.',
+                      tr('Valeur du stock nanti déclarée : {v1} XAF. Le repère affiché applique uniquement le ratio de garantie indicatif associé à la classe de stabilité.',
+                          {'v1': formatXaf(_collateralValue)}),
                       style: const TextStyle(
                         color: Color(0xFF1E40AF),
                         fontSize: 12,
@@ -325,9 +325,9 @@ class _PassportScreenState extends State<PassportScreen> {
                   ),
                 )
               else if (_passports.isEmpty)
-                const FDCard(
+                FDCard(
                   child: Text(
-                    'Aucun résultat disponible pour cette sélection.',
+                    tr('Aucun résultat disponible pour cette sélection.'),
                     style: TextStyle(color: FDTheme.muted),
                   ),
                 )
@@ -338,7 +338,8 @@ class _PassportScreenState extends State<PassportScreen> {
                   children: [
                     Expanded(
                       child: Text(
-                        '${_passports.length} province(s) évaluée(s)',
+                        tr('{v1} province(s) évaluée(s)',
+                            {'v1': _passports.length}),
                         style: const TextStyle(
                           color: FDTheme.muted,
                           fontSize: 12,
@@ -351,11 +352,12 @@ class _PassportScreenState extends State<PassportScreen> {
                         onPressed: () {
                           final comm = commodityLabelFr(_commodity);
                           widget.onSelectPrompt!(
-                            'Compare la stabilité des prix de $comm entre les provinces et explique les limites de cet indicateur.',
+                            tr('Compare la stabilité des prix de {v1} entre les provinces et explique les limites de cet indicateur.',
+                                {'v1': comm}),
                           );
                         },
                         icon: const Icon(Icons.auto_awesome_outlined, size: 16),
-                        label: const Text('Interpréter les résultats (IA)',
+                        label: Text(tr('Interpréter les résultats (IA)'),
                             style: TextStyle(
                                 fontSize: 12.5, fontWeight: FontWeight.w600)),
                         style: TextButton.styleFrom(
@@ -368,7 +370,7 @@ class _PassportScreenState extends State<PassportScreen> {
                     TextButton.icon(
                       onPressed: _copyPassportCsv,
                       icon: const Icon(Icons.download_rounded, size: 16),
-                      label: const Text('Copier CSV',
+                      label: Text(tr('Copier CSV'),
                           style: TextStyle(
                               fontSize: 12.5, fontWeight: FontWeight.w600)),
                       style: TextButton.styleFrom(
@@ -409,8 +411,9 @@ class _PassportScreenState extends State<PassportScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Semantics(
-                                label:
-                                    'Indice de stabilité marché ${score.toStringAsFixed(0)} sur 100 (pas une décision de crédit bancaire)',
+                                label: tr(
+                                    'Indice de stabilité marché {v1} sur 100 (pas une décision de crédit bancaire)',
+                                    {'v1': score.toStringAsFixed(0)}),
                                 child: Container(
                                   width: 48,
                                   height: 48,
@@ -436,7 +439,7 @@ class _PassportScreenState extends State<PassportScreen> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      '${r['province'] ?? 'Province non précisée'}',
+                                      '${r['province'] ?? tr('Province non précisée')}',
                                       style: const TextStyle(
                                         fontWeight: FontWeight.w700,
                                         color: FDTheme.ink,
@@ -445,7 +448,11 @@ class _PassportScreenState extends State<PassportScreen> {
                                     ),
                                     const SizedBox(height: 4),
                                     Text(
-                                      'Indice de stabilité du marché : ${r['grade'] ?? 'non classé'}',
+                                      tr(
+                                          'Indice de stabilité du marché : {v1}',
+                                          {
+                                            'v1': r['grade'] ?? tr('non classé')
+                                          }),
                                       style: const TextStyle(
                                         color: FDTheme.muted,
                                         fontSize: 13.5,
@@ -462,8 +469,8 @@ class _PassportScreenState extends State<PassportScreen> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.end,
                                   children: [
-                                    const Text(
-                                      'Repère indicatif de garantie',
+                                    Text(
+                                      tr('Repère indicatif de garantie'),
                                       textAlign: TextAlign.right,
                                       style: TextStyle(
                                           fontSize: 10.5, color: FDTheme.muted),
@@ -487,14 +494,21 @@ class _PassportScreenState extends State<PassportScreen> {
                             spacing: 6,
                             runSpacing: 6,
                             children: [
-                              _MetricBadge(text: 'CV : $cvLabel%'),
                               _MetricBadge(
-                                  text: 'Baisse max : $drawdownLabel%'),
-                              _MetricBadge(text: '$obsMonths mois observés'),
+                                  text: tr('CV : {v1}%', {'v1': cvLabel})),
+                              _MetricBadge(
+                                  text: tr('Baisse max : {v1}%',
+                                      {'v1': drawdownLabel})),
+                              _MetricBadge(
+                                  text: tr(
+                                      '{v1} mois observés', {'v1': obsMonths})),
                               if (r['s_coverage'] != null)
                                 _MetricBadge(
-                                  text:
-                                      'Couverture : ${parseNum(r['s_coverage'])?.toStringAsFixed(0) ?? '—'}/100',
+                                  text: tr('Couverture : {v1}/100', {
+                                    'v1': parseNum(r['s_coverage'])
+                                            ?.toStringAsFixed(0) ??
+                                        '—'
+                                  }),
                                 ),
                             ],
                           ),
@@ -514,9 +528,9 @@ class _PassportScreenState extends State<PassportScreen> {
                                       child: Row(
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
-                                          const Flexible(
+                                          Flexible(
                                             child: Text(
-                                              'Détails du calcul',
+                                              tr('Détails du calcul'),
                                               style: TextStyle(
                                                   fontSize: 12.5,
                                                   fontWeight: FontWeight.w600,
@@ -541,9 +555,15 @@ class _PassportScreenState extends State<PassportScreen> {
                                     Padding(
                                       padding: const EdgeInsets.only(top: 4),
                                       child: Text(
-                                        'Indice de stabilité : ${score.toStringAsFixed(0)}/100 calculé sur $obsMonths mois observés '
-                                        '(coefficient de variation = $cvLabel %, baisse maximale = $drawdownLabel %). '
-                                        'Le repère indicatif de garantie ($maxLoanLabel) est une simulation mécanique de la valeur du stock nanti et du ratio de référence. Ce résultat ne mesure ni la solvabilité de l’emprunteur ni le risque de défaut ni une note de crédit.',
+                                        tr(
+                                            'Indice de stabilité : {v1}/100 calculé sur {v2} mois observés (coefficient de variation = {v3} %, baisse maximale = {v4} %). Le repère indicatif de garantie ({v5}) est une simulation mécanique de la valeur du stock nanti et du ratio de référence. Ce résultat ne mesure ni la solvabilité de l’emprunteur ni le risque de défaut ni une note de crédit.',
+                                            {
+                                              'v1': score.toStringAsFixed(0),
+                                              'v2': obsMonths,
+                                              'v3': cvLabel,
+                                              'v4': drawdownLabel,
+                                              'v5': maxLoanLabel
+                                            }),
                                         style: const TextStyle(
                                             fontSize: 12,
                                             height: 1.45,
@@ -583,17 +603,17 @@ class _PassportScreenState extends State<PassportScreen> {
       runSpacing: 12,
       children: [
         FDMetricCard(
-          label: 'Provinces évaluées',
+          label: tr('Provinces évaluées'),
           value: '${rows.length}',
           icon: Icons.location_on_outlined,
         ),
         FDMetricCard(
-          label: 'Meilleure stabilité',
+          label: tr('Meilleure stabilité'),
           value: '${bestScore.toStringAsFixed(0)}/100',
           icon: Icons.shield_outlined,
         ),
         FDMetricCard(
-          label: 'Repère indicatif de garantie (max)',
+          label: tr('Repère indicatif de garantie (max)'),
           value: '${formatXaf(bestLoan)} XAF',
           icon: Icons.payments_outlined,
         ),
@@ -624,8 +644,8 @@ class _PassportScreenState extends State<PassportScreen> {
     ScaffoldMessenger.maybeOf(context)
       ?..clearSnackBars()
       ..showSnackBar(
-        const SnackBar(
-          content: Text('Tableau Credit Passport CSV copié pour Excel'),
+        SnackBar(
+          content: Text(tr('Tableau Credit Passport CSV copié pour Excel')),
           duration: Duration(seconds: 2),
         ),
       );

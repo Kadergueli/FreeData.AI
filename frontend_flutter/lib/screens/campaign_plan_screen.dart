@@ -967,7 +967,7 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
                                   : (rec['forecast_data_scope'] ==
                                           'commodity_fallback'
                                       ? tr('repli géographique')
-                                      : 'indisponible'),
+                                      : tr('indisponible')),
                               'v2': rec['forecast_observations'] ??
                                   rec['forecast_rows_used'] ??
                                   0,

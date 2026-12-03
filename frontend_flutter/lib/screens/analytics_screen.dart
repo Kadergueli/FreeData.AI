@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import '../l10n/app_locale.dart';
 
 import 'package:flutter/material.dart';
 
@@ -253,8 +254,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
             isExpanded: true,
             decoration: const InputDecoration(labelText: 'Produit / Céréale'),
             items: [
-              const DropdownMenuItem<String?>(
-                  value: null, child: Text('Tous les produits')),
+              DropdownMenuItem<String?>(
+                  value: null, child: Text(tr('Tous les produits'))),
               ..._commodities.map(
                 (c) => DropdownMenuItem<String?>(
                   value: c,
@@ -276,8 +277,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
             isExpanded: true,
             decoration: const InputDecoration(labelText: 'Province'),
             items: [
-              const DropdownMenuItem<String?>(
-                  value: null, child: Text('Toutes les provinces')),
+              DropdownMenuItem<String?>(
+                  value: null, child: Text(tr('Toutes les provinces'))),
               ..._provinces.map(
                 (p) => DropdownMenuItem<String?>(
                   value: p,
@@ -323,7 +324,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                       const SizedBox(height: 12),
                       FDErrorState(
                         message: _error!.contains('TimeoutException')
-                            ? 'Le serveur met plus de temps que prévu à répondre (démarrage en cours).'
+                            ? tr(
+                                'Le serveur met plus de temps que prévu à répondre (démarrage en cours).')
                             : _error!,
                         onRetry: _load,
                       ),
@@ -333,8 +335,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               : ListView(
                   padding: const EdgeInsets.all(16),
                   children: [
-                    const Text(
-                      'Analytique PRO',
+                    Text(
+                      tr('Analytique PRO'),
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w800,
@@ -355,14 +357,14 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                           spacing: 10,
                           runSpacing: 10,
                           children: [
-                            _statPill('Séries suivies',
+                            _statPill(tr('Séries suivies'),
                                 '${_profile!['forecast_rows'] ?? '—'}',
                                 color: AppColors.blue),
-                            _statPill('Provinces',
+                            _statPill(tr('Provinces'),
                                 '${_profile!['provinces_count'] ?? '—'}'),
-                            _statPill('Produits',
+                            _statPill(tr('Produits'),
                                 '${_profile!['commodities_count'] ?? '—'}'),
-                            _statPill('Dernier mois',
+                            _statPill(tr('Dernier mois'),
                                 '${_profile!['latest_observed_month'] ?? '—'}',
                                 color: AppColors.green),
                           ],
@@ -377,9 +379,9 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                const Expanded(
+                                Expanded(
                                   child: Text(
-                                    'Historique + prévision t+1 (XAF/kg)',
+                                    tr('Historique + prévision t+1 (XAF/kg)'),
                                     style: TextStyle(
                                         fontSize: 15,
                                         fontWeight: FontWeight.w700,
@@ -400,7 +402,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                       borderRadius: BorderRadius.circular(99),
                                     ),
                                     child: Text(
-                                      '12m : $change12m %',
+                                      tr('12m : {v1} %', {'v1': change12m}),
                                       style: TextStyle(
                                         fontSize: 12,
                                         fontWeight: FontWeight.w700,
@@ -429,10 +431,10 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                       ''),
                             ),
                             if (_forecastUnavailable)
-                              const Padding(
+                              Padding(
                                 padding: EdgeInsets.only(top: 8),
                                 child: Text(
-                                  'Prévision temporairement indisponible. Les prix historiques restent affichés.',
+                                  tr('Prévision temporairement indisponible. Les prix historiques restent affichés.'),
                                   style: TextStyle(
                                       fontSize: 12, color: AppColors.muted),
                                 ),
@@ -442,8 +444,10 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                 padding: const EdgeInsets.only(top: 8),
                                 child: Text(
                                   _forecastNeedsScope
-                                      ? 'Choisissez un produit et une province pour afficher la prévision correspondante.'
-                                      : 'Aucune prévision disponible pour cette sélection.',
+                                      ? tr(
+                                          'Choisissez un produit et une province pour afficher la prévision correspondante.')
+                                      : tr(
+                                          'Aucune prévision disponible pour cette sélection.'),
                                   key:
                                       const ValueKey('analytics-forecast-note'),
                                   style: const TextStyle(
@@ -461,7 +465,12 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Preuve Statistique — Backtest 70/30 (${_selectedCommodity ?? 'Millet'} · ${_selectedProvince ?? "N'Djamena"})',
+                              tr(
+                                  'Preuve Statistique — Backtest 70/30 ({v1} · {v2})',
+                                  {
+                                    'v1': _selectedCommodity ?? 'Millet',
+                                    'v2': _selectedProvince ?? "N'Djamena"
+                                  }),
                               style: const TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w700,
@@ -469,7 +478,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              'Évaluation chronologique hors-échantillon sur ${_benchmark?['observations'] ?? '—'} mois observés (zéro fuite future).',
+                              tr('Évaluation chronologique hors-échantillon sur {v1} mois observés (zéro fuite future).',
+                                  {'v1': _benchmark?['observations'] ?? '—'}),
                               style: const TextStyle(
                                   fontSize: 12.5, color: AppColors.muted),
                             ),
@@ -483,7 +493,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                     children: [
                                       Expanded(
                                         child: Text(
-                                          m['model']?.toString() ?? 'Modèle',
+                                          m['model']?.toString() ??
+                                              tr('Modèle'),
                                           style: const TextStyle(
                                               fontWeight: FontWeight.w600,
                                               color: AppColors.ink),
@@ -508,8 +519,10 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                       FDCard(
                         child: Text(
                           _benchmarkUnavailable
-                              ? 'Le backtest est temporairement indisponible pour cette sélection.'
-                              : 'Aucun backtest disponible pour cette sélection.',
+                              ? tr(
+                                  'Le backtest est temporairement indisponible pour cette sélection.')
+                              : tr(
+                                  'Aucun backtest disponible pour cette sélection.'),
                           style: const TextStyle(
                               fontSize: 12.5, color: AppColors.muted),
                         ),
@@ -521,8 +534,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
-                              'Statistiques descriptives (XAF/kg)',
+                            Text(
+                              tr('Statistiques descriptives (XAF/kg)'),
                               style: TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w700,
@@ -534,13 +547,14 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                               runSpacing: 10,
                               children: [
                                 _statPill(
-                                    'Médiane', '${stats['median']} XAF/kg',
+                                    tr('Médiane'), '${stats['median']} XAF/kg',
                                     color: AppColors.blue),
-                                _statPill('Moyenne', '${stats['mean']} XAF/kg'),
-                                _statPill('Min – Max',
-                                    '${stats['min']} – ${stats['max']}'),
                                 _statPill(
-                                    'Volatilité (CV)', '${stats['cv_pct']} %',
+                                    tr('Moyenne'), '${stats['mean']} XAF/kg'),
+                                _statPill(tr('Min – Max'),
+                                    '${stats['min']} – ${stats['max']}'),
+                                _statPill(tr('Volatilité (CV)'),
+                                    '${stats['cv_pct']} %',
                                     color: AppColors.warning),
                               ],
                             ),
@@ -554,8 +568,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
-                              'Graphique — Prix médians observés par province (XAF/kg)',
+                            Text(
+                              tr('Graphique — Prix médians observés par province (XAF/kg)'),
                               style: TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w700,
@@ -573,7 +587,15 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                       children: [
                                         Expanded(
                                           child: Text(
-                                            '${p['province']} (${p['markets_count']} marchés · prévu t+1 : ${p['median_forecast_t1_xaf_kg'] ?? '—'})',
+                                            tr(
+                                                '{v1} ({v2} marchés · prévu t+1 : {v3})',
+                                                {
+                                                  'v1': p['province'],
+                                                  'v2': p['markets_count'],
+                                                  'v3':
+                                                      p['median_forecast_t1_xaf_kg'] ??
+                                                          '—'
+                                                }),
                                             style: const TextStyle(
                                                 fontSize: 13,
                                                 color: AppColors.body),
@@ -599,8 +621,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
-                              'Graphique — Produits les plus volatils (CV %)',
+                            Text(
+                              tr('Graphique — Produits les plus volatils (CV %)'),
                               style: TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w700,
@@ -615,10 +637,10 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                     FDCard(
                       padding: const EdgeInsets.symmetric(
                           horizontal: 14, vertical: 6),
-                      child: const ExpansionTile(
+                      child: ExpansionTile(
                         tilePadding: EdgeInsets.zero,
                         title: Text(
-                          'Méthode & Formules Mathématiques',
+                          tr('Méthode & Formules Mathématiques'),
                           style: TextStyle(
                               fontSize: 14.5,
                               fontWeight: FontWeight.w700,
@@ -628,10 +650,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                           Padding(
                             padding: EdgeInsets.only(bottom: 10),
                             child: Text(
-                              '1. Normalisation : tous les relevés WFP / FEWS NET sont convertis en XAF/kg.\n'
-                              '2. Backtest chronologique 70/30 : MAE = moyenne(|y - ŷ|), RMSE = √(moyenne((y - ŷ)²)), MAPE = moyenne(|y - ŷ| / y) × 100.\n'
-                              '3. Intervalles 80 % : calibration conforme hors-échantillon (ci_low_80, ci_high_80) avec mention explicite si l’historique est lacunaire.\n'
-                              '4. Moteur financier 80/8/12 : sépare données observées, simulées et hypothèses promoteur sans jamais forcer la rentabilité.',
+                              tr('1. Normalisation : tous les relevés WFP / FEWS NET sont convertis en XAF/kg.\n2. Backtest chronologique 70/30 : MAE = moyenne(|y - ŷ|), RMSE = √(moyenne((y - ŷ)²)), MAPE = moyenne(|y - ŷ| / y) × 100.\n3. Intervalles 80 % : calibration conforme hors-échantillon (ci_low_80, ci_high_80) avec mention explicite si l’historique est lacunaire.\n4. Moteur financier 80/8/12 : sépare données observées, simulées et hypothèses promoteur sans jamais forcer la rentabilité.'),
                               style: TextStyle(
                                   fontSize: 12.5,
                                   height: 1.5,
@@ -713,7 +732,8 @@ class _PriceTrendLineChart extends StatelessWidget {
                 style: const TextStyle(fontSize: 11, color: AppColors.subtle)),
             Text(
               forecastT1 != null
-                  ? '$lastMonth → t+1 (${forecastT1!.toStringAsFixed(0)})'
+                  ? tr('{v1} → t+1 ({v2})',
+                      {'v1': lastMonth, 'v2': forecastT1!.toStringAsFixed(0)})
                   : lastMonth,
               style: const TextStyle(fontSize: 11, color: AppColors.subtle),
             ),
@@ -725,13 +745,14 @@ class _PriceTrendLineChart extends StatelessWidget {
             spacing: 12,
             runSpacing: 4,
             children: [
-              const Text('● Historique (XAF/kg)',
+              Text(tr('● Historique (XAF/kg)'),
                   style: TextStyle(
                       fontSize: 11,
                       color: AppColors.blue,
                       fontWeight: FontWeight.w600)),
               Text(
-                '● Prévision t+1 : ${forecastT1!.toStringAsFixed(0)} XAF/kg',
+                tr('● Prévision t+1 : {v1} XAF/kg',
+                    {'v1': forecastT1!.toStringAsFixed(0)}),
                 style: const TextStyle(
                     fontSize: 11,
                     color: AppColors.greenDark,
@@ -739,7 +760,10 @@ class _PriceTrendLineChart extends StatelessWidget {
               ),
               if (ciLow80 != null && ciHigh80 != null)
                 Text(
-                  '▒ Intervalle 80 % : [${ciLow80!.toStringAsFixed(0)} – ${ciHigh80!.toStringAsFixed(0)}]',
+                  tr('▒ Intervalle 80 % : [{v1} – {v2}]', {
+                    'v1': ciLow80!.toStringAsFixed(0),
+                    'v2': ciHigh80!.toStringAsFixed(0)
+                  }),
                   style: const TextStyle(fontSize: 11, color: AppColors.muted),
                 ),
             ],
