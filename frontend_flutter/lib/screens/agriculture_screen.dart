@@ -30,39 +30,40 @@ class AgricultureScreen extends StatefulWidget {
 }
 
 class _AgricultureScreenState extends State<AgricultureScreen> {
-  static String get _screenTitle => tr('Pré-diagnostic agro-climatique de zone');
+  static String get _screenTitle =>
+      tr('Pré-diagnostic agro-climatique de zone');
 
   static Map<String, String> get _confidenceFr => {
-    'Satellite_Modeled_Regional': tr('Satellite modélisé (régional)'),
-    'Official_Macro_National': tr('Statistiques officielles (national)'),
-  };
+        'Satellite_Modeled_Regional': tr('Satellite modélisé (régional)'),
+        'Official_Macro_National': tr('Statistiques officielles (national)'),
+      };
   static Map<String, String> get _spatialFr => {
-    'regional_city_hub': tr('Pôle régional (ville)'),
-    'national': 'National',
-  };
+        'regional_city_hub': tr('Pôle régional (ville)'),
+        'national': 'National',
+      };
   static Map<String, String> get _nationalLabelsFr => {
-    'cereal_yield': tr('Rendement céréalier'),
-    'cereal_production': tr('Production céréalière'),
-    'crop_production_index': tr('Indice de production agricole'),
-    'food_production_index': tr('Indice de production alimentaire'),
-    'arable_land_share': tr('Terres arables'),
-    'agricultural_land_share': tr('Terres agricoles'),
-    'agricultural_land_area': tr('Superficie agricole'),
-    'forest_area_share': tr('Couvert forestier'),
-    'fertilizer_consumption': tr('Consommation d’engrais'),
-    'agriculture_forestry_and_fishing_value_added':
-        tr('Valeur ajoutée agricole (PIB)'),
-    'employment_in_agriculture_ilo_modeled': tr('Emploi agricole'),
-  };
+        'cereal_yield': tr('Rendement céréalier'),
+        'cereal_production': tr('Production céréalière'),
+        'crop_production_index': tr('Indice de production agricole'),
+        'food_production_index': tr('Indice de production alimentaire'),
+        'arable_land_share': tr('Terres arables'),
+        'agricultural_land_share': tr('Terres agricoles'),
+        'agricultural_land_area': tr('Superficie agricole'),
+        'forest_area_share': tr('Couvert forestier'),
+        'fertilizer_consumption': tr('Consommation d’engrais'),
+        'agriculture_forestry_and_fishing_value_added':
+            tr('Valeur ajoutée agricole (PIB)'),
+        'employment_in_agriculture_ilo_modeled': tr('Emploi agricole'),
+      };
   static Map<String, String> get _unitsFr => {
-    'metric tons': 'tonnes',
-    'sq. km': 'km²',
-    '% of land area': tr('% du territoire'),
-    '% of GDP': tr('% du PIB'),
-    '% of total employment': tr('% de l’emploi'),
-    'index (2014-2016=100)': tr('indice (2014-2016 = 100)'),
-    'ratio (0-1)': tr('indice (0-1)'),
-  };
+        'metric tons': 'tonnes',
+        'sq. km': 'km²',
+        '% of land area': tr('% du territoire'),
+        '% of GDP': tr('% du PIB'),
+        '% of total employment': tr('% de l’emploi'),
+        'index (2014-2016=100)': tr('indice (2014-2016 = 100)'),
+        'ratio (0-1)': tr('indice (0-1)'),
+      };
 
   List<Map<String, dynamic>> _zones = const [];
   String? _selectedRegion;
@@ -228,7 +229,9 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
 
   String _askPrompt() {
     final region = _selectedRegion ?? tr('cette zone');
-    return tr('Donne-moi le pré-diagnostic agro-climatique de la zone de {v1} (humidité des sols, précipitations moyennes quotidiennes, températures mensuelles, rayonnement PAR et anomalies par rapport à la normale 2020–2023). Distingue les données régionales modélisées des mesures parcellaires et cite les sources.', {'v1': region});
+    return tr(
+        'Donne-moi le pré-diagnostic agro-climatique de la zone de {v1} (humidité des sols, précipitations moyennes quotidiennes, températures mensuelles, rayonnement PAR et anomalies par rapport à la normale 2020–2023). Distingue les données régionales modélisées des mesures parcellaires et cite les sources.',
+        {'v1': region});
   }
 
   @override
@@ -345,7 +348,8 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
             if (_loadingProfile && profile == null)
               Padding(
                 padding: EdgeInsets.symmetric(vertical: 40),
-                child: FDLoadingState(message: tr('Chargement du profil de zone…')),
+                child: FDLoadingState(
+                    message: tr('Chargement du profil de zone…')),
               )
             else if (profile != null) ...[
               if (_loadingProfile)
@@ -640,7 +644,10 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
                     style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
                   subtitle: Text(
-                    tr('Prévu ({v1}) : {v2} XAF/kg · indicatif', {'v1': cp['forecast_month'] ?? tr('mois non précisé'), 'v2': cp['predicted_xaf_kg'] ?? tr('indisponible')}),
+                    tr('Prévu ({v1}) : {v2} XAF/kg · indicatif', {
+                      'v1': cp['forecast_month'] ?? tr('mois non précisé'),
+                      'v2': cp['predicted_xaf_kg'] ?? tr('indisponible')
+                    }),
                     style:
                         const TextStyle(fontSize: 12.5, color: AppColors.muted),
                   ),
@@ -718,7 +725,14 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
       padding: const EdgeInsets.only(bottom: 10),
       child: _notice(
         Icons.water_drop_outlined,
-        tr('{v1} ({v2}) — {v3}{v4}\nRepère indicatif, à confirmer sur le terrain.', {'v1': label, 'v2': _monthYear(alert['reference_date']?.toString()), 'v3': alert['message'] ?? '', 'v4': stale ? tr(' Relevé ancien.') : ''}),
+        tr(
+            '{v1} ({v2}) — {v3}{v4}\nRepère indicatif, à confirmer sur le terrain.',
+            {
+              'v1': label,
+              'v2': _monthYear(alert['reference_date']?.toString()),
+              'v3': alert['message'] ?? '',
+              'v4': stale ? tr(' Relevé ancien.') : ''
+            }),
         color,
       ),
     );
@@ -864,7 +878,8 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
               _joinMapped(prov['confidence_level'], _confidenceFr)),
           if (natProv.isNotEmpty) ...[
             const SizedBox(height: 6),
-            row(tr('Source nationale'), _joinMapped(natProv['sources'], const {})),
+            row(tr('Source nationale'),
+                _joinMapped(natProv['sources'], const {})),
             row(tr('Licence nationale'),
                 _joinMapped(natProv['licenses'], const {})),
           ],

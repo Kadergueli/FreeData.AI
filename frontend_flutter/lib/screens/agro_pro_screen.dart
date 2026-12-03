@@ -111,8 +111,13 @@ class _AgroProScreenState extends State<AgroProScreen>
                                 ),
                                 Text(
                                   hasAgroPro && displayName.isNotEmpty
-                                      ? tr('Zones, diagnostic terrain, arbitrage & crédit · {v1}', {'v1': displayName})
-                                      : tr('Pré-diagnostic agro-climatique (12 pôles), terrain & crédit agricole'),
+                                      ? tr(
+                                          'Zones, diagnostic terrain, arbitrage & crédit · {v1}',
+                                          {
+                                              'v1': displayName
+                                            })
+                                      : tr(
+                                          'Pré-diagnostic agro-climatique (12 pôles), terrain & crédit agricole'),
                                   style: const TextStyle(
                                     fontSize: 12,
                                     color: AppColors.muted,
