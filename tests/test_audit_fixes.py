@@ -396,7 +396,7 @@ def test_project_idempotency_key_cannot_bypass_active_project_limit(tmp_path):
     assert len(store.list_projects(owner_id, include_archived=False)) == 5
 
 
-def test_rag_search_consumes_account_daily_rag_quota_even_on_cache_hits(tmp_path, monkeypatch):
+def test_rag_search_consumes_account_daily_rag_quota_even_on_cache_hits(tmp_path):
     from uuid import uuid4
 
     owner_id = "user:" + "u" + "r" * 32
@@ -438,12 +438,14 @@ def test_rag_search_consumes_account_daily_rag_quota_even_on_cache_hits(tmp_path
 
 
 def test_anonymous_rag_search_keeps_public_access_without_account_quota():
+    from uuid import uuid4
+
     class FakeRag:
         def search(self, query, *, top_k, filters=None):
             return []
 
     result = server.rag_hybrid_search_endpoint(
-        server.RagSearchRequest(query="anonymous-public-rag-quota-check", top_k=1),
+        server.RagSearchRequest(query=f"anonymous-public-rag-{uuid4().hex}", top_k=1),
         rag=FakeRag(),
         owner_id=None,
         x_premium_key=None,
