@@ -249,3 +249,27 @@ def test_chat_quota_uses_persistent_counter_as_single_source(tmp_path, monkeypat
         owner_id=owner_id, x_premium_key=None, sub_store=sub_store
     )
     assert billing["quotas"]["daily_chat"]["used"] == 2
+
+
+def test_domains_endpoint_reads_authenticated_quota_from_subscription_store(tmp_path, monkeypatch):
+    from src.entitlements import EntitlementManager
+
+    owner_id = "user:" + "u" + "e" * 32
+    sub_store = SubscriptionStore(db_path=str(tmp_path / "billing.db"))
+    ent = EntitlementManager()
+    monkeypatch.setattr(server, "_resolve_owner_id_optional", lambda **kwargs: owner_id)
+
+    server._consume_user_quota(owner_id, None, "daily_chat", sub_store, "chat limit")
+    server._consume_user_quota(owner_id, None, "daily_chat", sub_store, "chat limit")
+
+    response = server.list_domains_endpoint(
+        x_user_id=None,
+        x_premium_key=None,
+        authorization=None,
+        ent=ent,
+        sub_store=sub_store,
+    )
+
+    assert response["entitlements"]["used_today"] == 2
+    assert response["entitlements"]["remaining_today"] == 28
+    assert response["entitlements"]["plan_id"] == "free"
