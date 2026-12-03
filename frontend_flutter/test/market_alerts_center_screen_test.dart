@@ -6,7 +6,8 @@ import 'package:freedata_ai/services/api_service.dart';
 
 class _AlertsCenterApi extends ApiService {
   @override
-  bool get hasPremiumKey => true;
+  bool can(String capability) =>
+      capability == 'market_intel' || capability == 'watchlists';
 
   @override
   Future<List<dynamic>> getAlerts({
