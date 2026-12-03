@@ -1680,8 +1680,8 @@ def generate_market_study_pdf(
                 "validation": validation,
             },
         )
-    _consume_user_quota(owner_id, x_premium_key, "monthly_pdf", sub_store, "Quota mensuel de PDF atteint.")
     pdf_bytes = render_market_study_pdf(dossier)
+    _consume_user_quota(owner_id, x_premium_key, "monthly_pdf", sub_store, "Quota mensuel de PDF atteint.")
     safe_slug = "".join(c if c.isalnum() else "_" for c in dossier["commodity"].lower()).strip("_") or "marche"
     return Response(
         content=pdf_bytes,
