@@ -7,6 +7,9 @@ import 'package:freedata_ai/screens/agronomist_pro_screen.dart';
 import 'package:freedata_ai/services/api_service.dart';
 
 class _AgroProFakeApi extends ApiService {
+  @override
+  bool can(String capability) => capability == 'agro_pro';
+
   Map<String, dynamic>? lastPayload;
   String? lastPdfId;
   bool compareCalled = false;
