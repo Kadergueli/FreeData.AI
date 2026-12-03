@@ -1145,17 +1145,18 @@ def _consume_user_quota(
     metric: str,
     sub_store: Any,
     limit_message: str,
-) -> None:
+) -> Optional[dict[str, Any]]:
+    """Consume a quota once in the persistent subscription store; return None for guests."""
     if not owner_id or not isinstance(sub_store, SubscriptionStore):
-        return
+        return None
     pkey = x_premium_key if isinstance(x_premium_key, str) else None
     sub = sub_store.get_subscription(owner_id)
     limits = sub["limits"]
-    if _premium_key_ok(pkey) and sub.get("plan_id") == "free" and sub.get("status") == "active":
+    if _premium_key_ok(pkey) and sub.get("effective_plan_id") == "free":
         limits = DEFAULT_PLANS["premium"]
     limit_val = int(limits.get(f"{metric}_limit", 0))
     try:
-        sub_store.consume_usage_atomic(owner_id, metric, limit_val)
+        return sub_store.consume_usage_atomic(owner_id, metric, limit_val)
     except OverflowError as exc:
         raise HTTPException(status_code=429, detail=limit_message) from exc
 
@@ -3665,9 +3666,31 @@ def list_domains_endpoint(
     owner_id = _resolve_owner_id_optional(x_user_id=x_user_id, x_premium_key=x_premium_key, authorization=authorization)
     eff_tier = "premium" if _has_pro_access(owner_id, x_premium_key, sub_store) else "free"
     uid = (owner_id or x_user_id or "anonymous").strip()[:80]
+    entitlements = ent.get_entitlements(eff_tier, uid)
+    if owner_id and isinstance(sub_store, SubscriptionStore):
+        usage = sub_store.get_usage_summary(owner_id)
+        subscription = usage["subscription"]
+        effective_plan = subscription.get("effective_plan_id", "free")
+        limits = subscription["limits"]
+        if _premium_key_ok(x_premium_key) and effective_plan == "free":
+            effective_plan = "premium"
+            limits = DEFAULT_PLANS["premium"]
+        chat_usage = usage["quotas"]["daily_chat"]
+        chat_limit = int(limits["daily_chat_limit"])
+        entitlements.update(
+            {
+                "tier": eff_tier,
+                "plan_id": effective_plan,
+                "allowed_features": sorted(limits["features"]),
+                "daily_chat_quota": chat_limit,
+                "used_today": chat_usage["used"],
+                "remaining_today": max(0, chat_limit - chat_usage["used"]),
+                "max_active_projects": limits["max_projects"],
+            }
+        )
     return {
         "domains": DomainRegistry.list_domains(),
-        "entitlements": ent.get_entitlements(eff_tier, uid),
+        "entitlements": entitlements,
     }
 
 
@@ -3688,12 +3711,23 @@ def platform_chat_endpoint(
     owner_id = _resolve_owner_id_optional(x_user_id=x_user_id, x_premium_key=x_premium_key, authorization=authorization)
     verified_project_id = _assert_project_owned(owner_id, payload.project_id, project_store)
     eff_tier = "premium" if (payload.tier == "premium" and _has_pro_access(owner_id, x_premium_key, sub_store)) else "free"
-    _consume_user_quota(owner_id, x_premium_key, "daily_chat", sub_store, "Quota journalier de messages atteint.")
-    uid = (owner_id or x_user_id or "anonymous").strip()[:80]
-    try:
-        quota_info = ent.consume_chat_quota(eff_tier, uid)
-    except OverflowError as exc:
-        raise HTTPException(status_code=429, detail=str(exc)) from exc
+    persistent_quota = _consume_user_quota(
+        owner_id, x_premium_key, "daily_chat", sub_store, "Quota journalier de messages atteint."
+    )
+    if persistent_quota is not None:
+        quota_info = {
+            "tier": eff_tier,
+            "used_today": persistent_quota["used"],
+            "remaining_today": persistent_quota["remaining"],
+            "daily_chat_quota": persistent_quota["limit"],
+        }
+    else:
+        # Guest sessions have no durable account key; retain the bounded in-memory guest quota.
+        uid = (owner_id or x_user_id or "anonymous").strip()[:80]
+        try:
+            quota_info = ent.consume_chat_quota(eff_tier, uid)
+        except OverflowError as exc:
+            raise HTTPException(status_code=429, detail=str(exc)) from exc
 
     private_chunks, private_retrieval_status = _retrieve_private_chunks(
         doc_store, owner_id, payload.message, verified_project_id

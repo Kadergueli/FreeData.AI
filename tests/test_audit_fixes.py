@@ -221,3 +221,55 @@ def test_max_projects_limit_and_privacy_deletion_purges_conversations(tmp_path):
     assert out["deleted_conversations"] == 1
     assert len(conv_store.list_conversations(owner_id)) == 0
 
+
+
+def test_chat_quota_uses_persistent_counter_as_single_source(tmp_path, monkeypatch):
+    from src.entitlements import EntitlementManager
+
+    monkeypatch.setattr(server, "settings", replace(server.settings, premium_api_keys="pro-key-1234567890"))
+    sub_store = SubscriptionStore(db_path=str(tmp_path / "billing.db"))
+    owner_id = "user:" + "u" + "d" * 32
+    guest_entitlements = EntitlementManager()
+
+    first = server._consume_user_quota(
+        owner_id, None, "daily_chat", sub_store, "chat limit"
+    )
+    second = server._consume_user_quota(
+        owner_id, None, "daily_chat", sub_store, "chat limit"
+    )
+
+    assert first is not None
+    assert second is not None
+    assert first["used"] == 1
+    assert second["used"] == 2
+    assert second["remaining"] == 28
+    # Authenticated requests are accounted for only in SubscriptionStore.
+    assert guest_entitlements.get_entitlements("free", owner_id)["used_today"] == 0
+    billing = server.get_my_billing_endpoint(
+        owner_id=owner_id, x_premium_key=None, sub_store=sub_store
+    )
+    assert billing["quotas"]["daily_chat"]["used"] == 2
+
+
+def test_domains_endpoint_reads_authenticated_quota_from_subscription_store(tmp_path, monkeypatch):
+    from src.entitlements import EntitlementManager
+
+    owner_id = "user:" + "u" + "e" * 32
+    sub_store = SubscriptionStore(db_path=str(tmp_path / "billing.db"))
+    ent = EntitlementManager()
+    monkeypatch.setattr(server, "_resolve_owner_id_optional", lambda **kwargs: owner_id)
+
+    server._consume_user_quota(owner_id, None, "daily_chat", sub_store, "chat limit")
+    server._consume_user_quota(owner_id, None, "daily_chat", sub_store, "chat limit")
+
+    response = server.list_domains_endpoint(
+        x_user_id=None,
+        x_premium_key=None,
+        authorization=None,
+        ent=ent,
+        sub_store=sub_store,
+    )
+
+    assert response["entitlements"]["used_today"] == 2
+    assert response["entitlements"]["remaining_today"] == 28
+    assert response["entitlements"]["plan_id"] == "free"
