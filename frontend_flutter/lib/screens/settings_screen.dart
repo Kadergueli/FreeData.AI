@@ -29,19 +29,19 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
-  static const List<Map<String, String>> _domainOptions = [
-    {'id': 'auto', 'label': 'Détection automatique (Tchad)'},
+  static List<Map<String, String>> get _domainOptions => [
+    {'id': 'auto', 'label': tr('Détection automatique (Tchad)')},
     {
       'id': 'markets_and_prices',
-      'label': 'Marchés et prix des produits (données actives)'
+      'label': tr('Marchés et prix des produits (données actives)')
     },
-    {'id': 'agriculture', 'label': 'Agriculture (données actives)'},
-    {'id': 'economy', 'label': 'Économie (en préparation)'},
-    {'id': 'health', 'label': 'Santé (en préparation)'},
-    {'id': 'population', 'label': 'Population (en préparation)'},
-    {'id': 'environment', 'label': 'Environnement (en préparation)'},
-    {'id': 'infrastructure', 'label': 'Infrastructures (en préparation)'},
-    {'id': 'transport', 'label': 'Transport (en préparation)'},
+    {'id': 'agriculture', 'label': tr('Agriculture (données actives)')},
+    {'id': 'economy', 'label': tr('Économie (en préparation)')},
+    {'id': 'health', 'label': tr('Santé (en préparation)')},
+    {'id': 'population', 'label': tr('Population (en préparation)')},
+    {'id': 'environment', 'label': tr('Environnement (en préparation)')},
+    {'id': 'infrastructure', 'label': tr('Infrastructures (en préparation)')},
+    {'id': 'transport', 'label': tr('Transport (en préparation)')},
   ];
 
   static const List<String> _agroHubOptions = [
@@ -97,7 +97,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-              'Connecté : ${widget.apiService.authUser?['email'] ?? 'compte actif'}'),
+              'Connecté : ${widget.apiService.authUser?['email'] ?? tr('compte actif')}'),
         ),
       );
     }
@@ -144,14 +144,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
       widget.onPreferencesSaved?.call();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Préférences enregistrées.')),
+        SnackBar(content: Text(tr('Préférences enregistrées.'))),
       );
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            'Impossible d’enregistrer les préférences. Vos modifications ne sont pas confirmées.',
+            tr('Impossible d’enregistrer les préférences. Vos modifications ne sont pas confirmées.'),
           ),
         ),
       );
@@ -206,9 +206,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   children: [
                     Row(
                       children: [
-                        const Expanded(
+                        Expanded(
                           child: Text(
-                            'Compte FreeData.AI',
+                            tr('Compte FreeData.AI'),
                             style: TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w700,
@@ -218,7 +218,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ),
                         if (loggedIn)
                           FDBadge(
-                            label: isPro ? 'ABONNEMENT PRO' : 'PLAN GRATUIT',
+                            label: isPro ? tr('ABONNEMENT PRO') : tr('PLAN GRATUIT'),
                             color: isPro ? AppColors.greenDark : AppColors.blue,
                             backgroundColor: isPro
                                 ? AppColors.greenSoft
@@ -231,7 +231,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       Text(
                         displayName.isNotEmpty
                             ? '$displayName · $email'
-                            : (email.isNotEmpty ? email : 'Compte actif'),
+                            : (email.isNotEmpty ? email : tr('Compte actif')),
                         style: const TextStyle(
                           fontWeight: FontWeight.w600,
                           color: AppColors.ink,
@@ -240,8 +240,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       const SizedBox(height: 4),
                       Text(
                         isPro
-                            ? 'Votre espace, vos projets et vos avantages PRO sont synchronisés sur tous vos appareils.'
-                            : 'Votre espace, vos discussions et vos documents privés sont synchronisés sur tous vos appareils.',
+                            ? tr('Votre espace, vos projets et vos avantages PRO sont synchronisés sur tous vos appareils.')
+                            : tr('Votre espace, vos discussions et vos documents privés sont synchronisés sur tous vos appareils.'),
                         style: const TextStyle(
                           fontSize: 13,
                           color: AppColors.muted,
@@ -254,7 +254,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         runSpacing: 8,
                         children: [
                           FDPrimaryButton(
-                            label: 'Gérer mon compte',
+                            label: tr('Gérer mon compte'),
                             icon: Icons.person_outline_rounded,
                             onPressed: () {
                               Navigator.of(context)
@@ -277,15 +277,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           ),
                           FDSecondaryButton(
                             label:
-                                _loggingOut ? 'Déconnexion…' : 'Se déconnecter',
+                                _loggingOut ? tr('Déconnexion…') : 'Se déconnecter',
                             icon: Icons.logout_rounded,
                             onPressed: _loggingOut ? null : _logout,
                           ),
                         ],
                       ),
                     ] else ...[
-                      const Text(
-                        'Connectez-vous ou créez un compte gratuit pour synchroniser vos discussions, vos projets, vos documents privés et votre abonnement PRO.',
+                      Text(
+                        tr('Connectez-vous ou créez un compte gratuit pour synchroniser vos discussions, vos projets, vos documents privés et votre abonnement PRO.'),
                         style: TextStyle(
                           fontSize: 13,
                           color: AppColors.muted,
@@ -303,7 +303,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             onPressed: () => _openAuth(register: false),
                           ),
                           FDSecondaryButton(
-                            label: 'Créer un compte',
+                            label: tr('Créer un compte'),
                             icon: Icons.person_add_alt_1_rounded,
                             onPressed: () => _openAuth(register: true),
                           ),
@@ -318,8 +318,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Assistant IA — Préférences d’analyse',
+                    Text(
+                      tr('Assistant IA — Préférences d’analyse'),
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
@@ -327,8 +327,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                     ),
                     const SizedBox(height: 6),
-                    const Text(
-                      'Choisissez le domaine prioritaire appliqué à l’ouverture d’une nouvelle discussion sur le Tchad.',
+                    Text(
+                      tr('Choisissez le domaine prioritaire appliqué à l’ouverture d’une nouvelle discussion sur le Tchad.'),
                       style: TextStyle(
                         fontSize: 13,
                         color: AppColors.muted,
@@ -340,10 +340,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       key: ValueKey(_defaultDomain),
                       initialValue: _defaultDomain,
                       isExpanded: true,
-                      decoration: const InputDecoration(
-                        labelText: 'Domaine par défaut du chat',
+                      decoration: InputDecoration(
+                        labelText: tr('Domaine par défaut du chat'),
                         helperText:
-                            'Recommandé : Détection automatique (Tchad).',
+                            tr('Recommandé : Détection automatique (Tchad).'),
                       ),
                       items: _domainOptions
                           .map(
@@ -361,10 +361,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       key: ValueKey(_defaultAgroHub),
                       initialValue: _defaultAgroHub,
                       isExpanded: true,
-                      decoration: const InputDecoration(
-                        labelText: 'Pôle agro-climatique favori',
+                      decoration: InputDecoration(
+                        labelText: tr('Pôle agro-climatique favori'),
                         helperText:
-                            'Utilisé par défaut pour vos pré-diagnostics et audits agricoles.',
+                            tr('Utilisé par défaut pour vos pré-diagnostics et audits agricoles.'),
                       ),
                       items: _agroHubOptions
                           .map(

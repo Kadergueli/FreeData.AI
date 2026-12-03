@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/app_locale.dart';
 
 import '../core/design_system/fd_design_system.dart';
 import '../core/theme/app_theme.dart';
@@ -76,7 +77,7 @@ class _SupportScreenState extends State<SupportScreen> {
     } catch (e) {
       if (mounted) {
         setState(() {
-          _loadError = 'Impossible de charger vos demandes (${errText(e)}).';
+          _loadError = tr('Impossible de charger vos demandes ({v1}).', {'v1': errText(e)});
           _loading = false;
         });
       }
@@ -93,9 +94,9 @@ class _SupportScreenState extends State<SupportScreen> {
     final desc = _descCtrl.text.trim();
     if (subj.length < 3 || desc.length < 5) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            'Veuillez saisir un sujet (min. 3 car.) et une description (min. 5 car.).',
+            tr('Veuillez saisir un sujet (min. 3 car.) et une description (min. 5 car.).'),
           ),
         ),
       );
@@ -113,12 +114,12 @@ class _SupportScreenState extends State<SupportScreen> {
       await _loadTickets();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Votre demande a bien été envoyée.')),
+        SnackBar(content: Text(tr('Votre demande a bien été envoyée.'))),
       );
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Envoi impossible : ${errText(e)}')),
+        SnackBar(content: Text(tr('Envoi impossible : {v1}', {'v1': errText(e)}))),
       );
     } finally {
       if (mounted) setState(() => _submittingTicket = false);
@@ -141,12 +142,12 @@ class _SupportScreenState extends State<SupportScreen> {
       _fbCommentCtrl.clear();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Merci pour votre avis !')),
+        SnackBar(content: Text(tr('Merci pour votre avis !'))),
       );
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Envoi impossible : ${errText(e)}')),
+        SnackBar(content: Text(tr('Envoi impossible : {v1}', {'v1': errText(e)}))),
       );
     } finally {
       if (mounted) setState(() => _submittingFeedback = false);
@@ -156,15 +157,15 @@ class _SupportScreenState extends State<SupportScreen> {
   static String _categoryLabel(String category) {
     switch (category) {
       case 'technical_bug':
-        return 'Problème technique';
+        return tr('Problème technique');
       case 'incorrect_ai':
-        return 'Réponse IA incorrecte';
+        return tr('Réponse IA incorrecte');
       case 'pdf_issue':
-        return 'Problème génération PDF';
+        return tr('Problème génération PDF');
       case 'account_help':
-        return 'Assistance compte / abonnement';
+        return tr('Assistance compte / abonnement');
       case 'feature_request':
-        return 'Suggestion de fonctionnalité';
+        return tr('Suggestion de fonctionnalité');
       default:
         return category;
     }
@@ -174,13 +175,13 @@ class _SupportScreenState extends State<SupportScreen> {
     switch (priority.toLowerCase()) {
       case 'urgent':
       case 'critical':
-        return 'Urgente';
+        return tr('Urgente');
       case 'high':
-        return 'Haute';
+        return tr('Haute');
       case 'low':
         return 'Faible';
       default:
-        return 'Normale';
+        return tr('Normale');
     }
   }
 
@@ -188,14 +189,14 @@ class _SupportScreenState extends State<SupportScreen> {
     switch (status.toLowerCase()) {
       case 'open':
       case 'new':
-        return 'Ouverte';
+        return tr('Ouverte');
       case 'in_progress':
       case 'pending':
-        return 'En cours';
+        return tr('En cours');
       case 'resolved':
-        return 'Résolue';
+        return tr('Résolue');
       case 'closed':
-        return 'Fermée';
+        return tr('Fermée');
       default:
         return status;
     }
@@ -258,8 +259,8 @@ class _SupportScreenState extends State<SupportScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Besoin d’aide ou envie de partager un avis ?',
+                      Text(
+                        tr('Besoin d’aide ou envie de partager un avis ?'),
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w800,
@@ -267,8 +268,8 @@ class _SupportScreenState extends State<SupportScreen> {
                         ),
                       ),
                       const SizedBox(height: 8),
-                      const Text(
-                        'Connectez-vous à votre compte FreeData.AI pour contacter le support technique, suivre le traitement de vos demandes et évaluer nos fonctionnalités.',
+                      Text(
+                        tr('Connectez-vous à votre compte FreeData.AI pour contacter le support technique, suivre le traitement de vos demandes et évaluer nos fonctionnalités.'),
                         style: TextStyle(
                           fontSize: 13.5,
                           color: AppColors.muted,
@@ -286,7 +287,7 @@ class _SupportScreenState extends State<SupportScreen> {
                             onPressed: () => _openAuth(register: false),
                           ),
                           FDSecondaryButton(
-                            label: 'Créer un compte',
+                            label: tr('Créer un compte'),
                             icon: Icons.person_add_alt_1_rounded,
                             onPressed: () => _openAuth(register: true),
                           ),
@@ -300,8 +301,8 @@ class _SupportScreenState extends State<SupportScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Signaler un problème ou proposer une amélioration',
+                      Text(
+                        tr('Signaler un problème ou proposer une amélioration'),
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
@@ -313,27 +314,27 @@ class _SupportScreenState extends State<SupportScreen> {
                         initialValue: _category,
                         isExpanded: true,
                         decoration:
-                            const InputDecoration(labelText: 'Catégorie'),
-                        items: const [
+                            InputDecoration(labelText: tr('Catégorie')),
+                        items: [
                           DropdownMenuItem(
                             value: 'technical_bug',
-                            child: Text('Problème technique'),
+                            child: Text(tr('Problème technique')),
                           ),
                           DropdownMenuItem(
                             value: 'incorrect_ai',
-                            child: Text('Réponse IA incorrecte'),
+                            child: Text(tr('Réponse IA incorrecte')),
                           ),
                           DropdownMenuItem(
                             value: 'pdf_issue',
-                            child: Text('Problème génération PDF'),
+                            child: Text(tr('Problème génération PDF')),
                           ),
                           DropdownMenuItem(
                             value: 'account_help',
-                            child: Text('Assistance compte / abonnement'),
+                            child: Text(tr('Assistance compte / abonnement')),
                           ),
                           DropdownMenuItem(
                             value: 'feature_request',
-                            child: Text('Suggestion de fonctionnalité'),
+                            child: Text(tr('Suggestion de fonctionnalité')),
                           ),
                         ],
                         onChanged: (v) =>
@@ -342,20 +343,20 @@ class _SupportScreenState extends State<SupportScreen> {
                       const SizedBox(height: 10),
                       TextField(
                         controller: _subjCtrl,
-                        decoration: const InputDecoration(labelText: 'Sujet'),
+                        decoration: InputDecoration(labelText: tr('Sujet')),
                       ),
                       const SizedBox(height: 10),
                       TextField(
                         controller: _descCtrl,
                         maxLines: 3,
                         decoration:
-                            const InputDecoration(labelText: 'Description'),
+                            InputDecoration(labelText: tr('Description')),
                       ),
                       const SizedBox(height: 12),
                       FDPrimaryButton(
                         label: _submittingTicket
-                            ? 'Envoi en cours…'
-                            : 'Envoyer la demande',
+                            ? tr('Envoi en cours…')
+                            : tr('Envoyer la demande'),
                         icon: Icons.send_rounded,
                         onPressed: _submittingTicket ? null : _sendTicket,
                       ),
@@ -367,8 +368,8 @@ class _SupportScreenState extends State<SupportScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Évaluer une fonctionnalité',
+                      Text(
+                        tr('Évaluer une fonctionnalité'),
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
@@ -380,27 +381,27 @@ class _SupportScreenState extends State<SupportScreen> {
                         initialValue: _fbFeature,
                         isExpanded: true,
                         decoration:
-                            const InputDecoration(labelText: 'Fonctionnalité'),
-                        items: const [
+                            InputDecoration(labelText: tr('Fonctionnalité')),
+                        items: [
                           DropdownMenuItem(
                             value: 'ai_response',
-                            child: Text('Qualité des réponses IA'),
+                            child: Text(tr('Qualité des réponses IA')),
                           ),
                           DropdownMenuItem(
                             value: 'rag_relevance',
-                            child: Text('Pertinence des sources documentaires'),
+                            child: Text(tr('Pertinence des sources documentaires')),
                           ),
                           DropdownMenuItem(
                             value: 'ml_prediction',
-                            child: Text('Prévisions des prix'),
+                            child: Text(tr('Prévisions des prix')),
                           ),
                           DropdownMenuItem(
                             value: 'pdf_quality',
-                            child: Text('Qualité des rapports PDF'),
+                            child: Text(tr('Qualité des rapports PDF')),
                           ),
                           DropdownMenuItem(
                             value: 'usability',
-                            child: Text('Ergonomie générale'),
+                            child: Text(tr('Ergonomie générale')),
                           ),
                         ],
                         onChanged: (v) =>
@@ -409,8 +410,8 @@ class _SupportScreenState extends State<SupportScreen> {
                       const SizedBox(height: 8),
                       Row(
                         children: [
-                          const Text(
-                            'Note : ',
+                          Text(
+                            tr('Note : '),
                             style: TextStyle(
                               fontWeight: FontWeight.w600,
                               color: AppColors.ink,
@@ -432,15 +433,15 @@ class _SupportScreenState extends State<SupportScreen> {
                       ),
                       TextField(
                         controller: _fbCommentCtrl,
-                        decoration: const InputDecoration(
-                          labelText: 'Commentaire (optionnel)',
+                        decoration: InputDecoration(
+                          labelText: tr('Commentaire (optionnel)'),
                         ),
                       ),
                       const SizedBox(height: 12),
                       FDSecondaryButton(
                         label: _submittingFeedback
-                            ? 'Envoi en cours…'
-                            : 'Envoyer mon avis',
+                            ? tr('Envoi en cours…')
+                            : tr('Envoyer mon avis'),
                         icon: Icons.thumb_up_alt_outlined,
                         onPressed: _submittingFeedback ? null : _sendFeedback,
                       ),
@@ -452,8 +453,8 @@ class _SupportScreenState extends State<SupportScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Mes demandes récentes',
+                      Text(
+                        tr('Mes demandes récentes'),
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
@@ -483,8 +484,8 @@ class _SupportScreenState extends State<SupportScreen> {
                           ],
                         )
                       else if (_tickets.isEmpty)
-                        const Text(
-                          'Aucune demande envoyée pour le moment.',
+                        Text(
+                          tr('Aucune demande envoyée pour le moment.'),
                           style: TextStyle(color: AppColors.muted),
                         )
                       else
@@ -504,7 +505,7 @@ class _SupportScreenState extends State<SupportScreen> {
                                         CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        t['subject']?.toString() ?? 'Demande',
+                                        t['subject']?.toString() ?? tr('Demande'),
                                         style: const TextStyle(
                                           fontWeight: FontWeight.w600,
                                           color: AppColors.ink,
@@ -512,7 +513,7 @@ class _SupportScreenState extends State<SupportScreen> {
                                       ),
                                       const SizedBox(height: 2),
                                       Text(
-                                        '${_categoryLabel(rawCategory)} · Priorité : ${_priorityLabel(rawPriority)}',
+                                        tr('{v1} · Priorité : {v2}', {'v1': _categoryLabel(rawCategory), 'v2': _priorityLabel(rawPriority)}),
                                         style: const TextStyle(
                                           fontSize: 12.5,
                                           color: AppColors.muted,

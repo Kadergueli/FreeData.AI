@@ -65,7 +65,7 @@ class _AuthDialogState extends State<AuthDialog> {
       return;
     }
     if (!_registerMode && pass.isEmpty) {
-      setState(() => _error = 'Veuillez saisir votre mot de passe.');
+      setState(() => _error = tr('Veuillez saisir votre mot de passe.'));
       return;
     }
 
@@ -85,8 +85,8 @@ class _AuthDialogState extends State<AuthDialog> {
       final tok = res['token']?.toString().trim() ?? '';
       if (tok.isEmpty) {
         widget.apiService.clearAuthSession();
-        throw const _AuthPersistenceException(
-          'Le serveur n’a pas fourni de jeton de session. Veuillez réessayer.',
+        throw _AuthPersistenceException(
+          tr('Le serveur n’a pas fourni de jeton de session. Veuillez réessayer.'),
         );
       }
       try {
@@ -94,8 +94,8 @@ class _AuthDialogState extends State<AuthDialog> {
       } catch (_) {
         // Revoke the in-memory session if its credential cannot be persisted.
         await widget.apiService.logoutAccount();
-        throw const _AuthPersistenceException(
-          'Connexion non finalisée : impossible de sécuriser votre session sur cet appareil. Vérifiez le stockage sécurisé puis réessayez.',
+        throw _AuthPersistenceException(
+          tr('Connexion non finalisée : impossible de sécuriser votre session sur cet appareil. Vérifiez le stockage sécurisé puis réessayez.'),
         );
       }
       if (!mounted) return;
@@ -183,8 +183,8 @@ class _AuthDialogState extends State<AuthDialog> {
             ],
           ),
           const SizedBox(height: 28),
-          const Text(
-            'Transformez vos données en décisions intelligentes.',
+          Text(
+            tr('Transformez vos données en décisions intelligentes.'),
             style: TextStyle(
               color: Colors.white,
               fontSize: 20,
@@ -193,8 +193,8 @@ class _AuthDialogState extends State<AuthDialog> {
             ),
           ),
           const SizedBox(height: 12),
-          const Text(
-            'Exploitez les données sectorielles et vos propres documents grâce à l’intelligence artificielle et à l’analyse prédictive.',
+          Text(
+            tr('Exploitez les données sectorielles et vos propres documents grâce à l’intelligence artificielle et à l’analyse prédictive.'),
             style: TextStyle(
               color: Color(0xFF94A3B8),
               fontSize: 13,
@@ -204,24 +204,24 @@ class _AuthDialogState extends State<AuthDialog> {
           const SizedBox(height: 28),
           _brandFeature(
             Icons.auto_awesome_outlined,
-            'IA & Analyse documentaire',
-            'Interrogez vos données et vos fichiers PDF/CSV. Obtenez des synthèses structurées et sourcées.',
+            tr('IA & Analyse documentaire'),
+            tr('Interrogez vos données et vos fichiers PDF/CSV. Obtenez des synthèses structurées et sourcées.'),
           ),
           const SizedBox(height: 16),
           _brandFeature(
             Icons.insights_outlined,
-            'Analyses prédictives & simulations',
-            'Explorez les tendances, estimez les risques et comparez des scénarios à partir des données disponibles.',
+            tr('Analyses prédictives & simulations'),
+            tr('Explorez les tendances, estimez les risques et comparez des scénarios à partir des données disponibles.'),
           ),
           const SizedBox(height: 16),
           _brandFeature(
             Icons.description_outlined,
-            'Rapports & espaces de travail',
-            'Organisez vos études, exportez des rapports PDF vérifiables et pilotez vos projets.',
+            tr('Rapports & espaces de travail'),
+            tr('Organisez vos études, exportez des rapports PDF vérifiables et pilotez vos projets.'),
           ),
           const Spacer(),
-          const Text(
-            'FreeData.AI · Un produit de FreeData.td',
+          Text(
+            tr('FreeData.AI · Un produit de FreeData.td'),
             style: TextStyle(
               color: Color(0xFF64748B),
               fontSize: 11.5,
@@ -281,7 +281,7 @@ class _AuthDialogState extends State<AuthDialog> {
         ? AppColors.danger
         : (strength == 2 ? AppColors.warning : AppColors.green);
     final strengthLabel =
-        strength <= 1 ? 'Faible' : (strength == 2 ? 'Moyen' : 'Solide');
+        strength <= 1 ? 'Faible' : (strength == 2 ? tr('Moyen') : tr('Solide'));
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(26),
@@ -302,8 +302,8 @@ class _AuthDialogState extends State<AuthDialog> {
                     children: [
                       Text(
                         _registerMode
-                            ? 'Créer votre compte'
-                            : 'Connexion à votre espace',
+                            ? tr('Créer votre compte')
+                            : tr('Connexion à votre espace'),
                         style: const TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w800,
@@ -313,8 +313,8 @@ class _AuthDialogState extends State<AuthDialog> {
                       const SizedBox(height: 2),
                       Text(
                         _registerMode
-                            ? 'Créez votre espace pour retrouver vos données, analyses et projets.'
-                            : 'Retrouvez vos conversations, projets et analyses sauvegardés.',
+                            ? tr('Créez votre espace pour retrouver vos données, analyses et projets.')
+                            : tr('Retrouvez vos conversations, projets et analyses sauvegardés.'),
                         style: const TextStyle(
                             fontSize: 12.5, color: AppColors.muted),
                       ),
@@ -386,7 +386,7 @@ class _AuthDialogState extends State<AuthDialog> {
                   ),
                   Expanded(
                     child: _modeTab(
-                      label: 'Créer un compte',
+                      label: tr('Créer un compte'),
                       selected: _registerMode,
                       onTap: _submitting
                           ? null
@@ -411,8 +411,8 @@ class _AuthDialogState extends State<AuthDialog> {
                         enabled: !_submitting,
                         autofillHints: const [AutofillHints.name],
                         textInputAction: TextInputAction.next,
-                        decoration: const InputDecoration(
-                          labelText: 'Nom complet ou organisation (facultatif)',
+                        decoration: InputDecoration(
+                          labelText: tr('Nom complet ou organisation (facultatif)'),
                           prefixIcon:
                               Icon(Icons.person_outline_rounded, size: 19),
                         ),
@@ -444,7 +444,7 @@ class _AuthDialogState extends State<AuthDialog> {
               onChanged: _registerMode ? (_) => setState(() {}) : null,
               onSubmitted: (_) => _submit(),
               decoration: InputDecoration(
-                labelText: 'Mot de passe',
+                labelText: tr('Mot de passe'),
                 helperText: _registerMode ? tr('Minimum 8 caractères') : null,
                 prefixIcon: const Icon(Icons.key_outlined, size: 19),
                 suffixIcon: IconButton(
@@ -538,9 +538,9 @@ class _AuthDialogState extends State<AuthDialog> {
             FDPrimaryButton(
               expanded: true,
               label: _submitting
-                  ? 'Patientez…'
+                  ? tr('Patientez…')
                   : (_registerMode
-                      ? 'Créer mon compte gratuit'
+                      ? tr('Créer mon compte gratuit')
                       : 'Se connecter'),
               icon: _registerMode
                   ? Icons.person_add_alt_1_rounded
@@ -548,14 +548,14 @@ class _AuthDialogState extends State<AuthDialog> {
               onPressed: _submitting ? null : _submit,
             ),
             const SizedBox(height: 12),
-            const Row(
+            Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Icon(Icons.shield_outlined, size: 13, color: AppColors.subtle),
                 SizedBox(width: 5),
                 Flexible(
                   child: Text(
-                    'Espace sécurisé · Accès Standard immédiat, évolutif vers PRO',
+                    tr('Espace sécurisé · Accès Standard immédiat, évolutif vers PRO'),
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 11.5, color: AppColors.subtle),
                   ),
