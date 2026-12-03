@@ -9,7 +9,8 @@ class _FailingAlertsApi extends ApiService {
   _FailingAlertsApi({required this.pro});
 
   @override
-  bool get hasPremiumKey => pro;
+  bool can(String capability) => pro &&
+      (capability == 'market_intel' || capability == 'watchlists');
 
   @override
   Future<List<dynamic>> getAlerts({
@@ -32,7 +33,7 @@ class _PartialIntelApi extends ApiService {
   int entryCalls = 0;
 
   @override
-  bool get hasPremiumKey => true;
+  bool can(String capability) => capability == 'market_intel';
 
   @override
   Future<Map<String, dynamic>> getMarketIntelProduct(String id) async => {
