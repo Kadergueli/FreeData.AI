@@ -149,6 +149,22 @@ class ProjectStore:
             if self._pg_url:
                 _db.harden_tables(conn)
 
+    def get_project_by_idempotency_key(
+        self, owner_id: str, idempotency_key: Optional[str]
+    ) -> Optional[dict[str, Any]]:
+        """Return an existing owner-scoped project for a retry key, if present."""
+        key = (idempotency_key or "").strip()
+        if not key:
+            return None
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT project_id FROM projects WHERE owner_id = ? AND idempotency_key = ?",
+                (owner_id, key),
+            ).fetchone()
+        if not row:
+            return None
+        return self.get_project(owner_id, row["project_id"])
+
     def create_project(
         self,
         owner_id: str,
