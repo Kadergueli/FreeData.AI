@@ -48,7 +48,8 @@ class _AgroProScreenState extends State<AgroProScreen>
 
   @override
   Widget build(BuildContext context) {
-    final isPro = widget.apiService.hasPremiumKey;
+    final hasAgroPro = widget.apiService.can('agro_pro');
+    final hasMarketPro = widget.apiService.can('watchlists');
     final displayName =
         widget.apiService.authUser?['display_name']?.toString().trim() ?? '';
 
@@ -98,7 +99,7 @@ class _AgroProScreenState extends State<AgroProScreen>
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  isPro
+                                  hasAgroPro
                                       ? 'Agriculture · Agro PRO'
                                       : 'Agriculture',
                                   style: const TextStyle(
@@ -108,7 +109,7 @@ class _AgroProScreenState extends State<AgroProScreen>
                                   ),
                                 ),
                                 Text(
-                                  isPro && displayName.isNotEmpty
+                                  hasAgroPro && displayName.isNotEmpty
                                       ? 'Zones, diagnostic terrain, arbitrage & crédit · $displayName'
                                       : 'Pré-diagnostic agro-climatique (12 pôles), terrain & crédit agricole',
                                   style: const TextStyle(
@@ -121,7 +122,7 @@ class _AgroProScreenState extends State<AgroProScreen>
                           ],
                         ),
                         FDBadge(
-                          label: isPro
+                          label: hasAgroPro
                               ? 'AGRO PRO ACTIF'
                               : 'DONNÉES OUVERTES + PRO',
                           color: AppColors.greenDark,
@@ -148,22 +149,22 @@ class _AgroProScreenState extends State<AgroProScreen>
                         ),
                         Tab(
                           icon: Icon(
-                            isPro
+                            hasAgroPro
                                 ? Icons.science_outlined
                                 : Icons.lock_outline_rounded,
                             size: 18,
                           ),
                           text:
-                              isPro ? 'Diagnostic terrain' : 'Diagnostic (PRO)',
+                              hasAgroPro ? 'Diagnostic terrain' : 'Diagnostic (PRO)',
                         ),
                         Tab(
                           icon: Icon(
-                            isPro
+                            hasMarketPro
                                 ? Icons.trending_up_rounded
                                 : Icons.lock_outline_rounded,
                             size: 18,
                           ),
-                          text: isPro
+                          text: hasMarketPro
                               ? 'Marchés & crédit'
                               : 'Marchés & crédit (PRO)',
                         ),
@@ -188,7 +189,7 @@ class _AgroProScreenState extends State<AgroProScreen>
                   onAskAssistant: widget.onAskAssistant,
                   embedded: true,
                 ),
-                if (isPro)
+                if (hasMarketPro)
                   MarketProScreen(
                     apiService: widget.apiService,
                     embedded: true,
