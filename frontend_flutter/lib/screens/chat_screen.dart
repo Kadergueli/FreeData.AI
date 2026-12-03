@@ -1066,7 +1066,8 @@ class _ChatScreenState extends State<ChatScreen> {
                   for (var i = 0; i < actions.length; i++)
                     _buildQuickActionButton(
                       actions[i],
-                      isPro: isPro && i == actions.length - 1,
+                      isPro: widget.apiService.can('advanced_analytics') &&
+                          i == actions.length - 1,
                     ),
                 ],
               ),
