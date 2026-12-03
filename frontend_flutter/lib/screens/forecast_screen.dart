@@ -25,13 +25,17 @@ String forecastIntervalLabelForStatus(String status) {
 String forecastIntervalEvidenceForStatus(String status) {
   switch (status) {
     case 'calibrated_80':
-      return tr('Calibration estimée hors échantillon (split chronologique 70/30). La couverture réelle reste à contrôler sur le backtest.');
+      return tr(
+          'Calibration estimée hors échantillon (split chronologique 70/30). La couverture réelle reste à contrôler sur le backtest.');
     case 'wide_reduced':
-      return tr('Calibration hors échantillon disponible ; intervalle élargi pour tenir compte d’une série lacunaire.');
+      return tr(
+          'Calibration hors échantillon disponible ; intervalle élargi pour tenir compte d’une série lacunaire.');
     case 'insufficient_history':
-      return tr('Échantillon de calibration insuffisant : cette fourchette est indicative et ne constitue pas un intervalle calibré à 80 %.');
+      return tr(
+          'Échantillon de calibration insuffisant : cette fourchette est indicative et ne constitue pas un intervalle calibré à 80 %.');
     default:
-      return tr('Calibration non confirmée : la couverture statistique de cette fourchette n’est pas établie.');
+      return tr(
+          'Calibration non confirmée : la couverture statistique de cette fourchette n’est pas établie.');
   }
 }
 
@@ -47,19 +51,19 @@ class ForecastScreen extends StatefulWidget {
 
 class _ForecastScreenState extends State<ForecastScreen> {
   static List<String> get _monthsFr => [
-    tr('Janvier'),
-    tr('Février'),
-    tr('Mars'),
-    tr('Avril'),
-    tr('Mai'),
-    tr('Juin'),
-    tr('Juillet'),
-    tr('Août'),
-    tr('Septembre'),
-    tr('Octobre'),
-    tr('Novembre'),
-    tr('Décembre'),
-  ];
+        tr('Janvier'),
+        tr('Février'),
+        tr('Mars'),
+        tr('Avril'),
+        tr('Mai'),
+        tr('Juin'),
+        tr('Juillet'),
+        tr('Août'),
+        tr('Septembre'),
+        tr('Octobre'),
+        tr('Novembre'),
+        tr('Décembre'),
+      ];
 
   static const List<String> _defaultProvinces = [
     "N'Djamena",
@@ -191,8 +195,8 @@ class _ForecastScreenState extends State<ForecastScreen> {
       if (mounted && token == _requestToken) setState(() => _items = items);
     } catch (_) {
       if (mounted && token == _requestToken) {
-        setState(() =>
-            _error = tr('Les prévisions ne sont pas accessibles pour le moment.'));
+        setState(() => _error =
+            tr('Les prévisions ne sont pas accessibles pour le moment.'));
       }
     } finally {
       if (mounted && token == _requestToken) setState(() => _loading = false);
@@ -261,8 +265,9 @@ class _ForecastScreenState extends State<ForecastScreen> {
       if (mounted && token == _requestToken) {
         if (e.statusCode == 403 || e.statusCode == 503) {
           setState(
-            () => _error =
-                tr('{v1}\nPassez à l’abonnement PRO depuis « Abonnement » pour débloquer cette étude, ou utilisez l’Assistant IA.', {'v1': e.message}),
+            () => _error = tr(
+                '{v1}\nPassez à l’abonnement PRO depuis « Abonnement » pour débloquer cette étude, ou utilisez l’Assistant IA.',
+                {'v1': e.message}),
           );
         } else {
           setState(() => _error = errText(e));
@@ -540,7 +545,8 @@ class _ForecastScreenState extends State<ForecastScreen> {
                                     _selectedCommodity ?? 'Millet');
                                 final prov = _selectedProvince ?? 'Moundou';
                                 widget.onSelectPrompt!(
-                                  tr('Simule la rentabilité pour acheter du {v1} à {v2} et le revendre sur un autre marché au Tchad.', {'v1': comm, 'v2': prov}),
+                                  tr('Simule la rentabilité pour acheter du {v1} à {v2} et le revendre sur un autre marché au Tchad.',
+                                      {'v1': comm, 'v2': prov}),
                                 );
                               },
                               icon: const Icon(Icons.auto_awesome_outlined,
@@ -566,7 +572,9 @@ class _ForecastScreenState extends State<ForecastScreen> {
                               size: 16,
                             ),
                             label: Text(
-                              _showTechnicalDetails ? tr('Vue simple') : tr('Détails'),
+                              _showTechnicalDetails
+                                  ? tr('Vue simple')
+                                  : tr('Détails'),
                               style: const TextStyle(
                                   fontSize: 12.5, fontWeight: FontWeight.w600),
                             ),
@@ -610,7 +618,12 @@ class _ForecastScreenState extends State<ForecastScreen> {
                       child: FDCard(
                         padding: const EdgeInsets.all(16),
                         child: Text(
-                          tr('{v1} : prix observé ou prévision indisponible pour cette série.', {'v1': r['market_name'] ?? tr('Marché non précisé')}),
+                          tr(
+                              '{v1} : prix observé ou prévision indisponible pour cette série.',
+                              {
+                                'v1':
+                                    r['market_name'] ?? tr('Marché non précisé')
+                              }),
                           style: const TextStyle(
                             color: FDTheme.muted,
                             fontSize: 13,
@@ -690,7 +703,8 @@ class _ForecastScreenState extends State<ForecastScreen> {
                                 value: '${formatXaf(last)} XAF/kg',
                               ),
                               _PriceValue(
-                                label: tr('Prévision {v1}', {'v1': r['forecast_month'] ?? ''}),
+                                label: tr('Prévision {v1}',
+                                    {'v1': r['forecast_month'] ?? ''}),
                                 value: '${formatXaf(forecast)} XAF/kg',
                               ),
                               _PriceValue(
@@ -701,14 +715,26 @@ class _ForecastScreenState extends State<ForecastScreen> {
                           ),
                           const SizedBox(height: 10),
                           Text(
-                            tr('Source : {v1}  •  Dernière observation : {v2}  •  Mois prévu : {v3}', {'v1': r['source'] ?? tr('Non précisée'), 'v2': r['last_observed_month'] ?? tr('indisponible'), 'v3': r['forecast_month'] ?? tr('indisponible')}),
+                            tr(
+                                'Source : {v1}  •  Dernière observation : {v2}  •  Mois prévu : {v3}',
+                                {
+                                  'v1': r['source'] ?? tr('Non précisée'),
+                                  'v2': r['last_observed_month'] ??
+                                      tr('indisponible'),
+                                  'v3':
+                                      r['forecast_month'] ?? tr('indisponible')
+                                }),
                             style: const TextStyle(
                                 color: FDTheme.muted, fontSize: 11.5),
                           ),
                           const SizedBox(height: 3),
                           Text(
                             ciLow != null && ciHigh != null
-                                ? tr('{v1} : {v2} – {v3} XAF/kg', {'v1': intervalLabel, 'v2': formatXaf(ciLow), 'v3': formatXaf(ciHigh)})
+                                ? tr('{v1} : {v2} – {v3} XAF/kg', {
+                                    'v1': intervalLabel,
+                                    'v2': formatXaf(ciLow),
+                                    'v3': formatXaf(ciHigh)
+                                  })
                                 : tr('Intervalle de prévision : indisponible'),
                             key: const ValueKey('forecast-interval'),
                             style: const TextStyle(
@@ -767,7 +793,20 @@ class _ForecastScreenState extends State<ForecastScreen> {
                                       Padding(
                                         padding: const EdgeInsets.only(top: 4),
                                         child: Text(
-                                          tr('Série normalisée en XAF/kg (source : {v1}, dernier relevé : {v2}). Statut de l’intervalle : {v3}. {v4}', {'v1': r['source'] ?? '—', 'v2': r['last_observed_month'] ?? '—', 'v3': intervalStatus.isEmpty ? 'absent' : intervalStatus, 'v4': forecastIntervalEvidenceForStatus(intervalStatus)}),
+                                          tr(
+                                              'Série normalisée en XAF/kg (source : {v1}, dernier relevé : {v2}). Statut de l’intervalle : {v3}. {v4}',
+                                              {
+                                                'v1': r['source'] ?? '—',
+                                                'v2':
+                                                    r['last_observed_month'] ??
+                                                        '—',
+                                                'v3': intervalStatus.isEmpty
+                                                    ? 'absent'
+                                                    : intervalStatus,
+                                                'v4':
+                                                    forecastIntervalEvidenceForStatus(
+                                                        intervalStatus)
+                                              }),
                                           style: const TextStyle(
                                               fontSize: 11.5,
                                               height: 1.45,
@@ -790,13 +829,13 @@ class _ForecastScreenState extends State<ForecastScreen> {
                                   final mkt = r['market_name']?.toString() ??
                                       (_selectedProvince ?? '');
                                   widget.onSelectPrompt!(
-                                    tr('Explique la prévision et fais un business plan pour du {v1} à {v2}.', {'v1': comm, 'v2': mkt}),
+                                    tr('Explique la prévision et fais un business plan pour du {v1} à {v2}.',
+                                        {'v1': comm, 'v2': mkt}),
                                   );
                                 },
                                 icon: const Icon(Icons.auto_awesome_outlined,
                                     size: 15),
-                                label: Text(
-                                    tr('Analyser / Business Plan (IA)'),
+                                label: Text(tr('Analyser / Business Plan (IA)'),
                                     style: TextStyle(fontSize: 12)),
                                 style: TextButton.styleFrom(
                                   padding: const EdgeInsets.symmetric(
@@ -817,12 +856,16 @@ class _ForecastScreenState extends State<ForecastScreen> {
               const SizedBox(height: 12),
               Text(
                 effectiveMode == 'alerts'
-                    ? tr('Détection automatique des écarts entre le dernier prix observé et le prix attendu. Ce signal (>15 %) n’est pas une règle personnalisée ni une alerte sur une prévision future.')
+                    ? tr(
+                        'Détection automatique des écarts entre le dernier prix observé et le prix attendu. Ce signal (>15 %) n’est pas une règle personnalisée ni une alerte sur une prévision future.')
                     : (effectiveMode == 'seasonality'
-                        ? tr('Étude fondée sur les écarts saisonniers historiques (hors frais de transport et pertes).')
+                        ? tr(
+                            'Étude fondée sur les écarts saisonniers historiques (hors frais de transport et pertes).')
                         : (effectiveMode == 'anomalies'
-                            ? tr('Signaux statistiques à vérifier sur le terrain avant engagement commercial ou décision de financement.')
-                            : tr('Une prévision est une estimation issue du modèle, et non un prix observé ou garanti.'))),
+                            ? tr(
+                                'Signaux statistiques à vérifier sur le terrain avant engagement commercial ou décision de financement.')
+                            : tr(
+                                'Une prévision est une estimation issue du modèle, et non un prix observé ou garanti.'))),
                 style: const TextStyle(color: FDTheme.muted, fontSize: 11.5),
               ),
             ],
@@ -919,7 +962,10 @@ class _ForecastScreenState extends State<ForecastScreen> {
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  tr('Source : {v1}  •  Mois : {v2}', {'v1': r['source'] ?? tr('Non précisée'), 'v2': r['month'] ?? '—'}),
+                  tr('Source : {v1}  •  Mois : {v2}', {
+                    'v1': r['source'] ?? tr('Non précisée'),
+                    'v2': r['month'] ?? '—'
+                  }),
                   style: const TextStyle(color: FDTheme.muted, fontSize: 11.5),
                 ),
               ],
@@ -935,8 +981,8 @@ class _ForecastScreenState extends State<ForecastScreen> {
     if (study == null || study['status'] != 'ok') {
       return [
         _StateMessage(
-          text:
-              tr('Historique insuffisant pour établir une étude saisonnière fiable pour cette sélection.'),
+          text: tr(
+              'Historique insuffisant pour établir une étude saisonnière fiable pour cette sélection.'),
         ),
       ];
     }
@@ -1053,7 +1099,8 @@ class _ForecastScreenState extends State<ForecastScreen> {
                       ),
                     if (amplitude != null)
                       FDBadge(
-                        label: tr('AMPLITUDE {v1} %', {'v1': amplitude.toStringAsFixed(0)}),
+                        label: tr('AMPLITUDE {v1} %',
+                            {'v1': amplitude.toStringAsFixed(0)}),
                         color: FDTheme.blueDark,
                         backgroundColor: FDTheme.blueSoft,
                       ),
@@ -1074,7 +1121,8 @@ class _ForecastScreenState extends State<ForecastScreen> {
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
-                  tr('Historique propre à {v1} insuffisant : étude établie sur la tendance nationale (toutes provinces suivies).', {'v1': requestedProvince}),
+                  tr('Historique propre à {v1} insuffisant : étude établie sur la tendance nationale (toutes provinces suivies).',
+                      {'v1': requestedProvince}),
                   style: const TextStyle(
                       fontSize: 12, color: FDTheme.blueDark, height: 1.35),
                 ),
@@ -1087,13 +1135,15 @@ class _ForecastScreenState extends State<ForecastScreen> {
               children: [
                 _PriceValue(
                   label: buyDiscount != null
-                      ? tr('Mois favorables d’achat ({v1}%)', {'v1': buyDiscount.toStringAsFixed(0)})
+                      ? tr('Mois favorables d’achat ({v1}%)',
+                          {'v1': buyDiscount.toStringAsFixed(0)})
                       : tr('Mois favorables d’achat'),
                   value: _formatMonthList(buyMonths),
                 ),
                 _PriceValue(
                   label: sellPremium != null
-                      ? tr('Mois hauts de revente (+{v1}%)', {'v1': sellPremium.toStringAsFixed(0)})
+                      ? tr('Mois hauts de revente (+{v1}%)',
+                          {'v1': sellPremium.toStringAsFixed(0)})
                       : tr('Mois hauts de revente'),
                   value: _formatMonthList(sellMonths),
                 ),
@@ -1107,7 +1157,8 @@ class _ForecastScreenState extends State<ForecastScreen> {
             if (minYearsObserved != null && minYearsObserved < 3) ...[
               const SizedBox(height: 10),
               Text(
-                tr('Historique court : chaque mois n’a été observé que sur {v1} année(s).', {'v1': minYearsObserved}),
+                tr('Historique court : chaque mois n’a été observé que sur {v1} année(s).',
+                    {'v1': minYearsObserved}),
                 style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
@@ -1120,7 +1171,18 @@ class _ForecastScreenState extends State<ForecastScreen> {
               const Divider(height: 1, color: FDTheme.line),
               const SizedBox(height: 12),
               Text(
-                tr('Stratégie achat au creux / vente au pic : {v1} % de réussite (rendement médian {v2} % sur {v3} cycles{v4})', {'v1': (parseNum(strategy['hit_rate_pct']) ?? 0).toStringAsFixed(0), 'v2': (parseNum(strategy['median_return_pct']) ?? 0).toStringAsFixed(1), 'v3': strategy['n_cycles'] ?? '—', 'v4': nYears != null ? tr(' · {v1} ans', {'v1': nYears}) : ''}),
+                tr(
+                    'Stratégie achat au creux / vente au pic : {v1} % de réussite (rendement médian {v2} % sur {v3} cycles{v4})',
+                    {
+                      'v1': (parseNum(strategy['hit_rate_pct']) ?? 0)
+                          .toStringAsFixed(0),
+                      'v2': (parseNum(strategy['median_return_pct']) ?? 0)
+                          .toStringAsFixed(1),
+                      'v3': strategy['n_cycles'] ?? '—',
+                      'v4': nYears != null
+                          ? tr(' · {v1} ans', {'v1': nYears})
+                          : ''
+                    }),
                 style: const TextStyle(
                   fontSize: 13.5,
                   fontWeight: FontWeight.w600,
@@ -1131,7 +1193,14 @@ class _ForecastScreenState extends State<ForecastScreen> {
               if (p10Return != null && p90Return != null) ...[
                 const SizedBox(height: 4),
                 Text(
-                  tr('Risque & potentiel historiques : 10 % pires cas ({v1}{v2} %) · 10 % meilleurs cas ({v3}{v4} %)', {'v1': p10Return >= 0 ? '+' : '', 'v2': p10Return.toStringAsFixed(0), 'v3': p90Return >= 0 ? '+' : '', 'v4': p90Return.toStringAsFixed(0)}),
+                  tr(
+                      'Risque & potentiel historiques : 10 % pires cas ({v1}{v2} %) · 10 % meilleurs cas ({v3}{v4} %)',
+                      {
+                        'v1': p10Return >= 0 ? '+' : '',
+                        'v2': p10Return.toStringAsFixed(0),
+                        'v3': p90Return >= 0 ? '+' : '',
+                        'v4': p90Return.toStringAsFixed(0)
+                      }),
                   style: const TextStyle(
                     fontSize: 12.5,
                     color: FDTheme.muted,
@@ -1143,7 +1212,18 @@ class _ForecastScreenState extends State<ForecastScreen> {
                   strategy['net_median_return_pct'] != null) ...[
                 const SizedBox(height: 6),
                 Text(
-                  tr('Rendement net après frais de stockage ({v1} %/mois) : {v2} % de réussite (médiane nette {v3} %)', {'v1': (parseNum(strategy['storage_cost_pct_month']) ?? _storageCostPctMonth ?? 0).toStringAsFixed(1), 'v2': (parseNum(strategy['net_hit_rate_pct']) ?? 0).toStringAsFixed(0), 'v3': (parseNum(strategy['net_median_return_pct']) ?? 0).toStringAsFixed(1)}),
+                  tr(
+                      'Rendement net après frais de stockage ({v1} %/mois) : {v2} % de réussite (médiane nette {v3} %)',
+                      {
+                        'v1': (parseNum(strategy['storage_cost_pct_month']) ??
+                                _storageCostPctMonth ??
+                                0)
+                            .toStringAsFixed(1),
+                        'v2': (parseNum(strategy['net_hit_rate_pct']) ?? 0)
+                            .toStringAsFixed(0),
+                        'v3': (parseNum(strategy['net_median_return_pct']) ?? 0)
+                            .toStringAsFixed(1)
+                      }),
                   style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
@@ -1158,7 +1238,14 @@ class _ForecastScreenState extends State<ForecastScreen> {
               const Divider(height: 1, color: FDTheme.line),
               const SizedBox(height: 12),
               Text(
-                tr('Taux de réussite non publié : historique insuffisant ({v1} cycle(s){v2}, minimum 3 années requis).', {'v1': strategy['n_cycles'] ?? 0, 'v2': nYears != null ? tr(' sur {v1} an(s)', {'v1': nYears}) : ''}),
+                tr(
+                    'Taux de réussite non publié : historique insuffisant ({v1} cycle(s){v2}, minimum 3 années requis).',
+                    {
+                      'v1': strategy['n_cycles'] ?? 0,
+                      'v2': nYears != null
+                          ? tr(' sur {v1} an(s)', {'v1': nYears})
+                          : ''
+                    }),
                 style: const TextStyle(
                     fontSize: 12.5, color: FDTheme.muted, height: 1.4),
               ),
@@ -1200,8 +1287,8 @@ class _ForecastScreenState extends State<ForecastScreen> {
               ),
               const SizedBox(height: 12),
               ...profile.map((row) {
-                final label =
-                    row['label']?.toString() ?? tr('Mois {v1}', {'v1': row['month'] ?? ''});
+                final label = row['label']?.toString() ??
+                    tr('Mois {v1}', {'v1': row['month'] ?? ''});
                 final pct = parseNum(row['pct_vs_avg'])?.toDouble() ?? 0.0;
                 final cons =
                     ((parseNum(row['consistency'])?.toDouble() ?? 0.0) * 100)
@@ -1320,7 +1407,10 @@ class _ForecastScreenState extends State<ForecastScreen> {
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                tr('Achat : {v1} · Vente : {v2}', {'v1': _formatMonthList(p['buy_months']), 'v2': _formatMonthList(p['sell_months'])}),
+                                tr('Achat : {v1} · Vente : {v2}', {
+                                  'v1': _formatMonthList(p['buy_months']),
+                                  'v2': _formatMonthList(p['sell_months'])
+                                }),
                                 style: const TextStyle(
                                     fontSize: 12, color: FDTheme.muted),
                               ),
@@ -1405,7 +1495,10 @@ class _ForecastScreenState extends State<ForecastScreen> {
         ? tr('Hausse attendue (+{v1}%)', {'v1': trendPct.toStringAsFixed(1)})
         : (trendPct < -1.5
             ? tr('Baisse attendue ({v1}%)', {'v1': trendPct.toStringAsFixed(1)})
-            : tr('Prix stables ({v1}{v2}%)', {'v1': trendPct >= 0 ? '+' : '', 'v2': trendPct.toStringAsFixed(1)}));
+            : tr('Prix stables ({v1}{v2}%)', {
+                'v1': trendPct >= 0 ? '+' : '',
+                'v2': trendPct.toStringAsFixed(1)
+              }));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1426,7 +1519,14 @@ class _ForecastScreenState extends State<ForecastScreen> {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  tr('Verdict rapide · {v1} ({v2}) : {v3} · Sac 100 kg ≈ {v4} XAF', {'v1': commodityLabelFr(_selectedCommodity ?? 'Millet'), 'v2': _selectedProvince ?? '', 'v3': trendLabel, 'v4': formatXaf(medianFc * 100)}),
+                  tr(
+                      'Verdict rapide · {v1} ({v2}) : {v3} · Sac 100 kg ≈ {v4} XAF',
+                      {
+                        'v1': commodityLabelFr(_selectedCommodity ?? 'Millet'),
+                        'v2': _selectedProvince ?? '',
+                        'v3': trendLabel,
+                        'v4': formatXaf(medianFc * 100)
+                      }),
                   style: const TextStyle(
                       color: FDTheme.ink,
                       fontSize: 13.5,
@@ -1605,8 +1705,8 @@ class _ForecastScreenState extends State<ForecastScreen> {
       const SizedBox(height: 12),
       if (filtered.isEmpty)
         _StateMessage(
-          text:
-              tr('Aucun signal d’anomalie ou de qualité détecté pour ces filtres.'),
+          text: tr(
+              'Aucun signal d’anomalie ou de qualité détecté pour ces filtres.'),
         )
       else ...[
         Text(
@@ -1623,7 +1723,8 @@ class _ForecastScreenState extends State<ForecastScreen> {
           final kind = r['kind']?.toString() ?? '';
           final severity = r['severity']?.toString() ?? tr('modérée');
           final source = r['source']?.toString().trim() ?? '';
-          final marketName = r['market_name']?.toString().trim() ?? tr('Marché');
+          final marketName =
+              r['market_name']?.toString().trim() ?? tr('Marché');
           final provinceName = r['province']?.toString().trim() ?? '';
           final isStrong = severity == 'forte';
           final isQuality = kind == 'stale' || kind == 'stopped';
@@ -1743,8 +1844,10 @@ class _ForecastScreenState extends State<ForecastScreen> {
                       label: kind == 'stopped'
                           ? tr('Collecte interrompue')
                           : tr('Série figée'),
-                      value:
-                          tr('{v1} mois · {v2} XAF/kg', {'v1': score.toStringAsFixed(0), 'v2': formatXaf(value)}),
+                      value: tr('{v1} mois · {v2} XAF/kg', {
+                        'v1': score.toStringAsFixed(0),
+                        'v2': formatXaf(value)
+                      }),
                     ),
                   const SizedBox(height: 10),
                   Container(
@@ -1808,26 +1911,40 @@ class _ForecastScreenState extends State<ForecastScreen> {
     double value,
     String source,
   ) {
-    final srcPrefix =
-        source.isNotEmpty && source != 'multi' ? tr('Source {v1}', {'v1': source}) : tr('Collecte');
+    final srcPrefix = source.isNotEmpty && source != 'multi'
+        ? tr('Source {v1}', {'v1': source})
+        : tr('Collecte');
     switch (kind) {
       case 'stopped':
-        return tr('{v1} interrompue depuis {v2} mois : appuyez-vous sur les prévisions actives (FEWS NET) ou vérifiez le cours sur place avant contrat.', {'v1': srcPrefix, 'v2': score.toStringAsFixed(0)});
+        return tr(
+            '{v1} interrompue depuis {v2} mois : appuyez-vous sur les prévisions actives (FEWS NET) ou vérifiez le cours sur place avant contrat.',
+            {'v1': srcPrefix, 'v2': score.toStringAsFixed(0)});
       case 'stale':
-        return tr('{v1} figée à {v2} XAF/kg depuis {v3} mois : ne pas engager de chiffrage sur cette seule série.', {'v1': srcPrefix, 'v2': formatXaf(value), 'v3': score.toStringAsFixed(0)});
+        return tr(
+            '{v1} figée à {v2} XAF/kg depuis {v3} mois : ne pas engager de chiffrage sur cette seule série.',
+            {
+              'v1': srcPrefix,
+              'v2': formatXaf(value),
+              'v3': score.toStringAsFixed(0)
+            });
       case 'regional':
-        return tr('Choc provincial coordonné : vérifiez l’état des routes, la logistique et l’offre régionale.');
+        return tr(
+            'Choc provincial coordonné : vérifiez l’état des routes, la logistique et l’offre régionale.');
       case 'divergence':
       case 'jump+divergence':
         if (changePct <= -15) {
-          return tr('Décote locale marquée par rapport aux marchés pairs : piste potentielle d’approvisionnement B2B (à confirmer sur place).');
+          return tr(
+              'Décote locale marquée par rapport aux marchés pairs : piste potentielle d’approvisionnement B2B (à confirmer sur place).');
         }
         if (changePct >= 15) {
-          return tr('Prime locale marquée par rapport aux marchés pairs : tension d’offre ou débouché vendeur potentiel.');
+          return tr(
+              'Prime locale marquée par rapport aux marchés pairs : tension d’offre ou débouché vendeur potentiel.');
         }
-        return tr('Décrochage par rapport aux marchés pairs : vérifiez les conditions locales d’offre et de transport.');
+        return tr(
+            'Décrochage par rapport aux marchés pairs : vérifiez les conditions locales d’offre et de transport.');
       default:
-        return tr('Variation mensuelle atypique : confirmez s’il s’agit d’un choc d’offre ou d’une anomalie de relevé.');
+        return tr(
+            'Variation mensuelle atypique : confirmez s’il s’agit d’un choc d’offre ou d’une anomalie de relevé.');
     }
   }
 }
@@ -1859,28 +1976,39 @@ class _TrackRecordBanner extends StatelessWidget {
       border = FDTheme.greenBorder;
       fg = FDTheme.greenDark;
       icon = Icons.verified_outlined;
-      title =
-          tr('Fiabilité vérifiée ({v1} mois · {v2}) : +{v3} % plus précis que la référence naïve', {'v1': months, 'v2': commodityLabel, 'v3': vsNaive.abs().toStringAsFixed(0)});
-      subtitle =
-          tr('Exploitable pour calibrer vos achats, stocks et besoins de trésorerie B2B.');
+      title = tr(
+          'Fiabilité vérifiée ({v1} mois · {v2}) : +{v3} % plus précis que la référence naïve',
+          {
+            'v1': months,
+            'v2': commodityLabel,
+            'v3': vsNaive.abs().toStringAsFixed(0)
+          });
+      subtitle = tr(
+          'Exploitable pour calibrer vos achats, stocks et besoins de trésorerie B2B.');
     } else if (verdict == 'worse') {
       bg = FDTheme.warning.withValues(alpha: 0.10);
       border = FDTheme.warning.withValues(alpha: 0.35);
       fg = FDTheme.warningDark;
       icon = Icons.info_outline_rounded;
-      title =
-          tr('Prudence modèle ({v1} mois · {v2}) : écart supérieur de {v3} % à la référence naïve', {'v1': months, 'v2': commodityLabel, 'v3': vsNaive.abs().toStringAsFixed(0)});
-      subtitle =
-          tr('Privilégiez des engagements courts et croisez avec les cours locaux.');
+      title = tr(
+          'Prudence modèle ({v1} mois · {v2}) : écart supérieur de {v3} % à la référence naïve',
+          {
+            'v1': months,
+            'v2': commodityLabel,
+            'v3': vsNaive.abs().toStringAsFixed(0)
+          });
+      subtitle = tr(
+          'Privilégiez des engagements courts et croisez avec les cours locaux.');
     } else {
       bg = FDTheme.blueSoft;
       border = FDTheme.blue.withValues(alpha: 0.25);
       fg = FDTheme.blueDark;
       icon = Icons.balance_outlined;
-      title =
-          tr('Fiabilité ({v1} mois · {v2}) : précision équivalente au prix du mois précédent', {'v1': months, 'v2': commodityLabel});
-      subtitle =
-          tr('Croisez la prévision avec les écarts inter-marchés et la saisonnalité.');
+      title = tr(
+          'Fiabilité ({v1} mois · {v2}) : précision équivalente au prix du mois précédent',
+          {'v1': months, 'v2': commodityLabel});
+      subtitle = tr(
+          'Croisez la prévision avec les écarts inter-marchés et la saisonnalité.');
     }
 
     return Container(

@@ -684,8 +684,7 @@ const Map<String, String> enStrings = {
   ' · DSCR : {v1}': ' · DSCR: {v1}',
   'Intervalle prévisionnel 80 % (calibré)':
       '80 % forecast interval (calibrated)',
-  'Intervalle élargi (série lacunaire)':
-      'Widened interval (incomplete series)',
+  'Intervalle élargi (série lacunaire)': 'Widened interval (incomplete series)',
   'Fourchette indicative (historique insuffisant)':
       'Indicative range (insufficient history)',
   'Intervalle indicatif (calibration non confirmée)':
@@ -698,30 +697,18 @@ const Map<String, String> enStrings = {
       'Insufficient calibration sample: this range is indicative and is not an 80 % calibrated interval.',
   'Calibration non confirmée : la couverture statistique de cette fourchette n’est pas établie.':
       'Calibration not confirmed: the statistical coverage of this range is not established.',
-  'Janvier':
-      'January',
-  'Février':
-      'February',
-  'Mars':
-      'March',
-  'Avril':
-      'April',
-  'Mai':
-      'May',
-  'Juin':
-      'June',
-  'Juillet':
-      'July',
-  'Août':
-      'August',
-  'Septembre':
-      'September',
-  'Octobre':
-      'October',
-  'Novembre':
-      'November',
-  'Décembre':
-      'December',
+  'Janvier': 'January',
+  'Février': 'February',
+  'Mars': 'March',
+  'Avril': 'April',
+  'Mai': 'May',
+  'Juin': 'June',
+  'Juillet': 'July',
+  'Août': 'August',
+  'Septembre': 'September',
+  'Octobre': 'October',
+  'Novembre': 'November',
+  'Décembre': 'December',
   'Les prévisions ne sont pas accessibles pour le moment.':
       'Forecasts are not available at the moment.',
   'Les alertes ne sont pas accessibles pour le moment.':
@@ -732,62 +719,41 @@ const Map<String, String> enStrings = {
       '{v1}\nUpgrade to PRO from “Subscription” to unlock this study, or use the AI Assistant.',
   'L’étude saisonnière n’est pas accessible pour le moment.':
       'The seasonal study is not available at the moment.',
-  'Non précisé':
-      'Not specified',
-  'Produit':
-      'Product',
-  'Séries prévues':
-      'Forecast series',
-  'Alertes (>15%)':
-      'Alerts (>15%)',
-  'Saisonnalité & Stockage':
-      'Seasonality & Storage',
-  'Anomalies & Qualité':
-      'Anomalies & Quality',
+  'Non précisé': 'Not specified',
+  'Produit': 'Product',
+  'Séries prévues': 'Forecast series',
+  'Alertes (>15%)': 'Alerts (>15%)',
+  'Saisonnalité & Stockage': 'Seasonality & Storage',
+  'Anomalies & Qualité': 'Anomalies & Quality',
   'Aucune prévision disponible pour ces filtres.':
       'No forecast available for these filters.',
-  '{v1} résultat(s)':
-      '{v1} result(s)',
+  '{v1} résultat(s)': '{v1} result(s)',
   'Simule la rentabilité pour acheter du {v1} à {v2} et le revendre sur un autre marché au Tchad.':
       'Simulate the profitability of buying {v1} in {v2} and reselling it in another market in Chad.',
-  'Simuler marge (IA)':
-      'Simulate margin (AI)',
-  'Vue simple':
-      'Simple view',
-  'Détails':
-      'Details',
-  'Copier CSV':
-      'Copy CSV',
-  'Marché non précisé':
-      'Market not specified',
+  'Simuler marge (IA)': 'Simulate margin (AI)',
+  'Vue simple': 'Simple view',
+  'Détails': 'Details',
+  'Copier CSV': 'Copy CSV',
+  'Marché non précisé': 'Market not specified',
   '{v1} : prix observé ou prévision indisponible pour cette série.':
       '{v1}: observed price or forecast unavailable for this series.',
-  'Confiance réduite':
-      'Reduced confidence',
-  'Dernier prix observé':
-      'Last observed price',
-  'Prévision {v1}':
-      'Forecast {v1}',
-  'Sac 100 kg (prévu)':
-      '100 kg bag (forecast)',
-  'Non précisée':
-      'Not specified',
+  'Confiance réduite': 'Reduced confidence',
+  'Dernier prix observé': 'Last observed price',
+  'Prévision {v1}': 'Forecast {v1}',
+  'Sac 100 kg (prévu)': '100 kg bag (forecast)',
+  'Non précisée': 'Not specified',
   'Source : {v1}  •  Dernière observation : {v2}  •  Mois prévu : {v3}':
       'Source: {v1}  •  Last observation: {v2}  •  Forecast month: {v3}',
-  '{v1} : {v2} – {v3} XAF/kg':
-      '{v1}: {v2} – {v3} XAF/kg',
-  'Intervalle de prévision : indisponible':
-      'Forecast interval: unavailable',
+  '{v1} : {v2} – {v3} XAF/kg': '{v1}: {v2} – {v3} XAF/kg',
+  'Intervalle de prévision : indisponible': 'Forecast interval: unavailable',
   'Estimation indicative, pas une promesse de prix.':
       'Indicative estimate, not a price promise.',
-  'Preuve & Détails du calcul':
-      'Evidence & Calculation details',
+  'Preuve & Détails du calcul': 'Evidence & Calculation details',
   'Série normalisée en XAF/kg (source : {v1}, dernier relevé : {v2}). Statut de l’intervalle : {v3}. {v4}':
       'Series normalized in XAF/kg (source: {v1}, last reading: {v2}). Interval status: {v3}. {v4}',
   'Explique la prévision et fais un business plan pour du {v1} à {v2}.':
       'Explain the forecast and draft a business plan for {v1} in {v2}.',
-  'Analyser / Business Plan (IA)':
-      'Analyze / Business Plan (AI)',
+  'Analyser / Business Plan (IA)': 'Analyze / Business Plan (AI)',
   'Détection automatique des écarts entre le dernier prix observé et le prix attendu. Ce signal (>15 %) n’est pas une règle personnalisée ni une alerte sur une prévision future.':
       'Automatic detection of gaps between the last observed price and the expected price. This signal (>15 %) is neither a custom rule nor an alert on a future forecast.',
   'Étude fondée sur les écarts saisonniers historiques (hors frais de transport et pertes).':
@@ -798,138 +764,84 @@ const Map<String, String> enStrings = {
       'A forecast is a model estimate, not an observed or guaranteed price.',
   'Aucune alerte active (>15%) pour ces filtres.':
       'No active alert (>15%) for these filters.',
-  '{v1} alerte(s) active(s)':
-      '{v1} active alert(s)',
-  'Marché':
-      'Market',
-  'Prix observé':
-      'Observed price',
-  'Prix attendu':
-      'Expected price',
-  'Source : {v1}  •  Mois : {v2}':
-      'Source: {v1}  •  Month: {v2}',
+  '{v1} alerte(s) active(s)': '{v1} active alert(s)',
+  'Marché': 'Market',
+  'Prix observé': 'Observed price',
+  'Prix attendu': 'Expected price',
+  'Source : {v1}  •  Mois : {v2}': 'Source: {v1}  •  Month: {v2}',
   'Historique insuffisant pour établir une étude saisonnière fiable pour cette sélection.':
       'Insufficient history to build a reliable seasonal study for this selection.',
-  'Toutes provinces suivies':
-      'All tracked provinces',
-  'Sans frais (0%)':
-      'No fees (0%)',
-  'Stockage 1,5%/mois':
-      'Storage 1.5%/month',
-  'Stockage 3%/mois':
-      'Storage 3%/month',
-  'AMPLITUDE {v1} %':
-      'AMPLITUDE {v1} %',
+  'Toutes provinces suivies': 'All tracked provinces',
+  'Sans frais (0%)': 'No fees (0%)',
+  'Stockage 1,5%/mois': 'Storage 1.5%/month',
+  'Stockage 3%/mois': 'Storage 3%/month',
+  'AMPLITUDE {v1} %': 'AMPLITUDE {v1} %',
   'Historique propre à {v1} insuffisant : étude établie sur la tendance nationale (toutes provinces suivies).':
       'History specific to {v1} is insufficient: study based on the national trend (all tracked provinces).',
-  'Mois favorables d’achat ({v1}%)':
-      'Favorable buying months ({v1}%)',
-  'Mois favorables d’achat':
-      'Favorable buying months',
-  'Mois hauts de revente (+{v1}%)':
-      'High resale months (+{v1}%)',
-  'Mois hauts de revente':
-      'High resale months',
-  'Durée de stockage typique':
-      'Typical storage duration',
-  '~{v1} mois':
-      '~{v1} months',
+  'Mois favorables d’achat ({v1}%)': 'Favorable buying months ({v1}%)',
+  'Mois favorables d’achat': 'Favorable buying months',
+  'Mois hauts de revente (+{v1}%)': 'High resale months (+{v1}%)',
+  'Mois hauts de revente': 'High resale months',
+  'Durée de stockage typique': 'Typical storage duration',
+  '~{v1} mois': '~{v1} months',
   'Historique court : chaque mois n’a été observé que sur {v1} année(s).':
       'Short history: each month has only been observed over {v1} year(s).',
-  ' · {v1} ans':
-      ' · {v1} yrs',
+  ' · {v1} ans': ' · {v1} yrs',
   'Stratégie achat au creux / vente au pic : {v1} % de réussite (rendement médian {v2} % sur {v3} cycles{v4})':
       'Buy-at-trough / sell-at-peak strategy: {v1} % success (median return {v2} % over {v3} cycles{v4})',
   'Risque & potentiel historiques : 10 % pires cas ({v1}{v2} %) · 10 % meilleurs cas ({v3}{v4} %)':
       'Historical risk & potential: worst 10 % of cases ({v1}{v2} %) · best 10 % of cases ({v3}{v4} %)',
   'Rendement net après frais de stockage ({v1} %/mois) : {v2} % de réussite (médiane nette {v3} %)':
       'Net return after storage costs ({v1} %/month): {v2} % success (net median {v3} %)',
-  ' sur {v1} an(s)':
-      ' over {v1} year(s)',
+  ' sur {v1} an(s)': ' over {v1} year(s)',
   'Taux de réussite non publié : historique insuffisant ({v1} cycle(s){v2}, minimum 3 années requis).':
       'Success rate not published: insufficient history ({v1} cycle(s){v2}, minimum 3 years required).',
-  'Profil saisonnier sur 12 mois':
-      '12-month seasonal profile',
+  'Profil saisonnier sur 12 mois': '12-month seasonal profile',
   'Écart mensuel moyen par rapport à la moyenne annuelle et régularité historique.':
       'Average monthly deviation from the annual average and historical regularity.',
-  'Mois {v1}':
-      'Month {v1}',
-  'Comparaison des provinces':
-      'Province comparison',
+  'Mois {v1}': 'Month {v1}',
+  'Comparaison des provinces': 'Province comparison',
   'Provinces classées par fiabilité et amplitude saisonnière (achat bas / vente haute).':
       'Provinces ranked by reliability and seasonal amplitude (low buy / high sell).',
-  'Achat : {v1} · Vente : {v2}':
-      'Buy: {v1} · Sell: {v2}',
-  'Fiable':
-      'Reliable',
-  'Faible':
-      'Weak',
-  'Hausse attendue (+{v1}%)':
-      'Rise expected (+{v1}%)',
-  'Baisse attendue ({v1}%)':
-      'Fall expected ({v1}%)',
-  'Prix stables ({v1}{v2}%)':
-      'Stable prices ({v1}{v2}%)',
+  'Achat : {v1} · Vente : {v2}': 'Buy: {v1} · Sell: {v2}',
+  'Fiable': 'Reliable',
+  'Faible': 'Weak',
+  'Hausse attendue (+{v1}%)': 'Rise expected (+{v1}%)',
+  'Baisse attendue ({v1}%)': 'Fall expected ({v1}%)',
+  'Prix stables ({v1}{v2}%)': 'Stable prices ({v1}{v2}%)',
   'Verdict rapide · {v1} ({v2}) : {v3} · Sac 100 kg ≈ {v4} XAF':
       'Quick verdict · {v1} ({v2}): {v3} · 100 kg bag ≈ {v4} XAF',
-  'Médiane prévue':
-      'Forecast median',
-  'Sac 100 kg (médian)':
-      '100 kg bag (median)',
-  'Écart Min–Max':
-      'Min–Max range',
+  'Médiane prévue': 'Forecast median',
+  'Sac 100 kg (médian)': '100 kg bag (median)',
+  'Écart Min–Max': 'Min–Max range',
   'Tableau CSV des prévisions copié pour Excel':
       'Forecast CSV table copied for Excel',
-  'Tous les signaux':
-      'All signals',
-  'Écarts & Arbitrage':
-      'Gaps & Arbitrage',
-  'Chocs régionaux':
-      'Regional shocks',
-  'Qualité relevés':
-      'Reading quality',
-  'Signaux détectés':
-      'Signals detected',
-  'Sévérité FORTE':
-      'HIGH severity',
-  'Tout le Tchad':
-      'All of Chad',
+  'Tous les signaux': 'All signals',
+  'Écarts & Arbitrage': 'Gaps & Arbitrage',
+  'Chocs régionaux': 'Regional shocks',
+  'Qualité relevés': 'Reading quality',
+  'Signaux détectés': 'Signals detected',
+  'Sévérité FORTE': 'HIGH severity',
+  'Tout le Tchad': 'All of Chad',
   'Aucun signal d’anomalie ou de qualité détecté pour ces filtres.':
       'No anomaly or quality signal detected for these filters.',
-  '{v1} signal(aux) détecté(s)':
-      '{v1} signal(s) detected',
-  'modérée':
-      'moderate',
-  'MODÉRÉE':
-      'MODERATE',
-  'Multi-marchés':
-      'Multi-market',
-  'Référence attendue':
-      'Expected reference',
-  'Écart':
-      'Gap',
-  'Collecte interrompue':
-      'Collection interrupted',
-  'Série figée':
-      'Frozen series',
-  '{v1} mois · {v2} XAF/kg':
-      '{v1} months · {v2} XAF/kg',
-  'Écart inter-marchés':
-      'Cross-market gap',
-  'Saut & Écart':
-      'Jump & Gap',
-  'Épisode régional':
-      'Regional episode',
-  'Saut brusque':
-      'Sudden jump',
-  'Prix figé':
-      'Frozen price',
-  'Collecte arrêtée':
-      'Collection stopped',
-  'Source {v1}':
-      'Source {v1}',
-  'Collecte':
-      'Collection',
+  '{v1} signal(aux) détecté(s)': '{v1} signal(s) detected',
+  'modérée': 'moderate',
+  'MODÉRÉE': 'MODERATE',
+  'Multi-marchés': 'Multi-market',
+  'Référence attendue': 'Expected reference',
+  'Écart': 'Gap',
+  'Collecte interrompue': 'Collection interrupted',
+  'Série figée': 'Frozen series',
+  '{v1} mois · {v2} XAF/kg': '{v1} months · {v2} XAF/kg',
+  'Écart inter-marchés': 'Cross-market gap',
+  'Saut & Écart': 'Jump & Gap',
+  'Épisode régional': 'Regional episode',
+  'Saut brusque': 'Sudden jump',
+  'Prix figé': 'Frozen price',
+  'Collecte arrêtée': 'Collection stopped',
+  'Source {v1}': 'Source {v1}',
+  'Collecte': 'Collection',
   '{v1} interrompue depuis {v2} mois : appuyez-vous sur les prévisions actives (FEWS NET) ou vérifiez le cours sur place avant contrat.':
       '{v1} interrupted for {v2} months: rely on active forecasts (FEWS NET) or check the price on site before contracting.',
   '{v1} figée à {v2} XAF/kg depuis {v3} mois : ne pas engager de chiffrage sur cette seule série.':
@@ -962,132 +874,88 @@ const Map<String, String> enStrings = {
       'This section is part of the PRO plan. Enable PRO from Account to monitor your prices.',
   'Cette section est momentanément indisponible. Vos autres informations restent consultables.':
       'This section is temporarily unavailable. Your other information remains available.',
-  'Aucun élément pour le moment.':
-      'No items yet.',
+  'Aucun élément pour le moment.': 'No items yet.',
   'Actualisation impossible pour le moment : les données ci-dessus peuvent ne pas être à jour.':
       'Refresh not possible at the moment: the data above may not be up to date.',
-  'Surveillance des marchés':
-      'Market monitoring',
-  'Actualiser':
-      'Refresh',
+  'Surveillance des marchés': 'Market monitoring',
+  'Actualiser': 'Refresh',
   'Un point d’accès commun, sans mélanger les règles ni les sources de calcul.':
       'A single access point, without mixing rules or calculation sources.',
-  'Écarts de prix observés':
-      'Observed price gaps',
+  'Écarts de prix observés': 'Observed price gaps',
   'Détection automatique des écarts supérieurs au seuil choisi par défaut (15 %) entre le prix observé et le prix attendu.':
       'Automatic detection of gaps above the default threshold (15 %) between the observed price and the expected price.',
   '{v1} · observé {v2} XAF/kg · attendu {v3} XAF/kg':
       '{v1} · observed {v2} XAF/kg · expected {v3} XAF/kg',
-  'Règles personnalisées · prix observés':
-      'Custom rules · observed prices',
+  'Règles personnalisées · prix observés': 'Custom rules · observed prices',
   'Règles créées dans Intelligence : seuil, variation, écart médian ou nouvelle donnée. Elles sont évaluées sur l’historique observé.':
       'Rules created in Intelligence: threshold, change, median gap or new data. They are evaluated on observed history.',
-  'Règle de surveillance':
-      'Monitoring rule',
-  'date inconnue':
-      'unknown date',
-  'Déclenchée':
-      'Triggered',
-  'En attente':
-      'Pending',
-  'Prix observé · {v1} · {v2}':
-      'Observed price · {v1} · {v2}',
-  'Marquer comme lu':
-      'Mark as read',
-  'Supprimer la règle':
-      'Delete rule',
-  'Supprimer cette règle ?':
-      'Delete this rule?',
+  'Règle de surveillance': 'Monitoring rule',
+  'date inconnue': 'unknown date',
+  'Déclenchée': 'Triggered',
+  'En attente': 'Pending',
+  'Prix observé · {v1} · {v2}': 'Observed price · {v1} · {v2}',
+  'Marquer comme lu': 'Mark as read',
+  'Supprimer la règle': 'Delete rule',
+  'Supprimer cette règle ?': 'Delete this rule?',
   'La règle ne sera plus évaluée. Vous pourrez en créer une nouvelle depuis Intelligence.':
       'The rule will no longer be evaluated. You can create a new one from Intelligence.',
-  'Watchlists · prix prévisionnels':
-      'Watchlists · forecast prices',
+  'Watchlists · prix prévisionnels': 'Watchlists · forecast prices',
   'Seuils comparés au prix prévu ; si aucune prévision n’est disponible, le moteur utilise le dernier prix observé.':
       'Thresholds compared with the forecast price; if no forecast is available, the engine uses the last observed price.',
-  'Toutes provinces':
-      'All provinces',
-  'Seuil atteint':
-      'Threshold reached',
-  'Sous surveillance':
-      'Under watch',
+  'Toutes provinces': 'All provinces',
+  'Seuil atteint': 'Threshold reached',
+  'Sous surveillance': 'Under watch',
   'Prévision : {v1} XAF/kg · {v2} · {v3}':
       'Forecast: {v1} XAF/kg · {v2} · {v3}',
-  'Supprimer la watchlist':
-      'Delete watchlist',
-  'Supprimer cette watchlist ?':
-      'Delete this watchlist?',
+  'Supprimer la watchlist': 'Delete watchlist',
+  'Supprimer cette watchlist ?': 'Delete this watchlist?',
   'Le seuil ne sera plus surveillé. Cette action est définitive.':
       'The threshold will no longer be monitored. This action is permanent.',
   'Indicateur informatif fondé sur la volatilité des prix de marché. Il n\'a pas été calibré sur des historiques de défaut de paiement et ne constitue ni une décision de crédit ni un conseil financier.':
       'Informational indicator based on market price volatility. It has not been calibrated on payment default histories and is neither a credit decision nor financial advice.',
   'Les données Credit Passport ne sont pas accessibles pour le moment.':
       'Credit Passport data is not available at the moment.',
-  'Valeur estimée du stock nanti':
-      'Estimated value of pledged stock',
-  'Ce que mesure cet indicateur':
-      'What this indicator measures',
+  'Valeur estimée du stock nanti': 'Estimated value of pledged stock',
+  'Ce que mesure cet indicateur': 'What this indicator measures',
   'Il évalue la stabilité historique des prix d’un produit par province. Il ne constitue pas une note de crédit, une évaluation de l’emprunteur ou une prédiction de défaut.':
       'It assesses the historical price stability of a product by province. It is not a credit score, a borrower assessment or a default prediction.',
   'Valeur du stock nanti déclarée : {v1} XAF. Le repère affiché applique uniquement le ratio de garantie indicatif associé à la classe de stabilité.':
       'Declared pledged stock value: {v1} XAF. The displayed benchmark only applies the indicative collateral ratio associated with the stability class.',
   'Aucun résultat disponible pour cette sélection.':
       'No result available for this selection.',
-  '{v1} province(s) évaluée(s)':
-      '{v1} province(s) assessed',
+  '{v1} province(s) évaluée(s)': '{v1} province(s) assessed',
   'Compare la stabilité des prix de {v1} entre les provinces et explique les limites de cet indicateur.':
       'Compare the price stability of {v1} across provinces and explain the limits of this indicator.',
-  'Interpréter les résultats (IA)':
-      'Interpret the results (AI)',
+  'Interpréter les résultats (IA)': 'Interpret the results (AI)',
   'Indice de stabilité marché {v1} sur 100 (pas une décision de crédit bancaire)':
       'Market stability index {v1} out of 100 (not a bank credit decision)',
-  'Province non précisée':
-      'Province not specified',
-  'non classé':
-      'unranked',
-  'Indice de stabilité du marché : {v1}':
-      'Market stability index: {v1}',
-  'Repère indicatif de garantie':
-      'Indicative collateral benchmark',
-  'CV : {v1}%':
-      'CV: {v1}%',
-  'Baisse max : {v1}%':
-      'Max drop: {v1}%',
-  '{v1} mois observés':
-      '{v1} months observed',
-  'Couverture : {v1}/100':
-      'Coverage: {v1}/100',
-  'Détails du calcul':
-      'Calculation details',
+  'Province non précisée': 'Province not specified',
+  'non classé': 'unranked',
+  'Indice de stabilité du marché : {v1}': 'Market stability index: {v1}',
+  'Repère indicatif de garantie': 'Indicative collateral benchmark',
+  'CV : {v1}%': 'CV: {v1}%',
+  'Baisse max : {v1}%': 'Max drop: {v1}%',
+  '{v1} mois observés': '{v1} months observed',
+  'Couverture : {v1}/100': 'Coverage: {v1}/100',
+  'Détails du calcul': 'Calculation details',
   'Indice de stabilité : {v1}/100 calculé sur {v2} mois observés (coefficient de variation = {v3} %, baisse maximale = {v4} %). Le repère indicatif de garantie ({v5}) est une simulation mécanique de la valeur du stock nanti et du ratio de référence. Ce résultat ne mesure ni la solvabilité de l’emprunteur ni le risque de défaut ni une note de crédit.':
       'Stability index: {v1}/100 computed over {v2} observed months (coefficient of variation = {v3} %, maximum drop = {v4} %). The indicative collateral benchmark ({v5}) is a mechanical simulation of the pledged stock value and the reference ratio. This result does not measure the borrower\'s solvency, default risk or a credit score.',
-  'Provinces évaluées':
-      'Provinces assessed',
-  'Meilleure stabilité':
-      'Best stability',
-  'Repère indicatif de garantie (max)':
-      'Indicative collateral benchmark (max)',
+  'Provinces évaluées': 'Provinces assessed',
+  'Meilleure stabilité': 'Best stability',
+  'Repère indicatif de garantie (max)': 'Indicative collateral benchmark (max)',
   'Tableau Credit Passport CSV copié pour Excel':
       'Credit Passport CSV table copied for Excel',
-  'Tous les produits':
-      'All products',
-  'Toutes les provinces':
-      'All provinces',
+  'Tous les produits': 'All products',
+  'Toutes les provinces': 'All provinces',
   'Le serveur met plus de temps que prévu à répondre (démarrage en cours).':
       'The server is taking longer than expected to respond (starting up).',
-  'Analytique PRO':
-      'Analytics PRO',
-  'Séries suivies':
-      'Tracked series',
-  'Provinces':
-      'Provinces',
-  'Produits':
-      'Products',
-  'Dernier mois':
-      'Last month',
-  'Historique + prévision t+1 (XAF/kg)':
-      'History + t+1 forecast (XAF/kg)',
-  '12m : {v1} %':
-      '12m: {v1} %',
+  'Analytique PRO': 'Analytics PRO',
+  'Séries suivies': 'Tracked series',
+  'Provinces': 'Provinces',
+  'Produits': 'Products',
+  'Dernier mois': 'Last month',
+  'Historique + prévision t+1 (XAF/kg)': 'History + t+1 forecast (XAF/kg)',
+  '12m : {v1} %': '12m: {v1} %',
   'Prévision temporairement indisponible. Les prix historiques restent affichés.':
       'Forecast temporarily unavailable. Historical prices are still displayed.',
   'Choisissez un produit et une province pour afficher la prévision correspondante.':
@@ -1098,76 +966,50 @@ const Map<String, String> enStrings = {
       'Statistical Evidence — 70/30 Backtest ({v1} · {v2})',
   'Évaluation chronologique hors-échantillon sur {v1} mois observés (zéro fuite future).':
       'Out-of-sample chronological evaluation over {v1} observed months (no future leakage).',
-  'Modèle':
-      'Model',
+  'Modèle': 'Model',
   'Le backtest est temporairement indisponible pour cette sélection.':
       'The backtest is temporarily unavailable for this selection.',
   'Aucun backtest disponible pour cette sélection.':
       'No backtest available for this selection.',
-  'Statistiques descriptives (XAF/kg)':
-      'Descriptive statistics (XAF/kg)',
-  'Médiane':
-      'Median',
-  'Moyenne':
-      'Mean',
-  'Min – Max':
-      'Min – Max',
-  'Volatilité (CV)':
-      'Volatility (CV)',
+  'Statistiques descriptives (XAF/kg)': 'Descriptive statistics (XAF/kg)',
+  'Médiane': 'Median',
+  'Moyenne': 'Mean',
+  'Min – Max': 'Min – Max',
+  'Volatilité (CV)': 'Volatility (CV)',
   'Graphique — Prix médians observés par province (XAF/kg)':
       'Chart — Median observed prices by province (XAF/kg)',
   '{v1} ({v2} marchés · prévu t+1 : {v3})':
       '{v1} ({v2} markets · forecast t+1: {v3})',
   'Graphique — Produits les plus volatils (CV %)':
       'Chart — Most volatile products (CV %)',
-  'Méthode & Formules Mathématiques':
-      'Method & Mathematical Formulas',
+  'Méthode & Formules Mathématiques': 'Method & Mathematical Formulas',
   '1. Normalisation : tous les relevés WFP / FEWS NET sont convertis en XAF/kg.\n2. Backtest chronologique 70/30 : MAE = moyenne(|y - ŷ|), RMSE = √(moyenne((y - ŷ)²)), MAPE = moyenne(|y - ŷ| / y) × 100.\n3. Intervalles 80 % : calibration conforme hors-échantillon (ci_low_80, ci_high_80) avec mention explicite si l’historique est lacunaire.\n4. Moteur financier 80/8/12 : sépare données observées, simulées et hypothèses promoteur sans jamais forcer la rentabilité.':
       '1. Normalization: all WFP / FEWS NET readings are converted to XAF/kg.\n2. 70/30 chronological backtest: MAE = mean(|y - ŷ|), RMSE = √(mean((y - ŷ)²)), MAPE = mean(|y - ŷ| / y) × 100.\n3. 80 % intervals: out-of-sample conformal calibration (ci_low_80, ci_high_80) with explicit mention when the history is incomplete.\n4. 80/8/12 financial engine: separates observed data, simulated data and sponsor assumptions without ever forcing profitability.',
-  '{v1} → t+1 ({v2})':
-      '{v1} → t+1 ({v2})',
-  '● Historique (XAF/kg)':
-      '● History (XAF/kg)',
-  '● Prévision t+1 : {v1} XAF/kg':
-      '● Forecast t+1: {v1} XAF/kg',
-  '▒ Intervalle 80 % : [{v1} – {v2}]':
-      '▒ 80 % interval: [{v1} – {v2}]',
-  'indisponible':
-      'unavailable',
-  'Sorgho rouge':
-      'Red sorghum',
-  'Maïs blanc':
-      'White maize',
-  'Niébé (Haricot)':
-      'Cowpea (Bean)',
+  '{v1} → t+1 ({v2})': '{v1} → t+1 ({v2})',
+  '● Historique (XAF/kg)': '● History (XAF/kg)',
+  '● Prévision t+1 : {v1} XAF/kg': '● Forecast t+1: {v1} XAF/kg',
+  '▒ Intervalle 80 % : [{v1} – {v2}]': '▒ 80 % interval: [{v1} – {v2}]',
+  'indisponible': 'unavailable',
+  'Sorgho rouge': 'Red sorghum',
+  'Maïs blanc': 'White maize',
+  'Niébé (Haricot)': 'Cowpea (Bean)',
   'Saisissez un seuil fini en XAF/kg supérieur à 0.':
       'Enter a finite threshold in XAF/kg greater than 0.',
   'Export CSV institutionnel téléchargé.':
       'Institutional CSV export downloaded.',
-  'Origine':
-      'Origin',
-  'Destination':
-      'Destination',
-  'écart brut':
-      'gross gap',
-  'marge après transport déclaré':
-      'margin after declared transport',
-  'non calculé':
-      'not calculated',
-  'non évalué':
-      'not assessed',
+  'Origine': 'Origin',
+  'Destination': 'Destination',
+  'écart brut': 'gross gap',
+  'marge après transport déclaré': 'margin after declared transport',
+  'non calculé': 'not calculated',
+  'non évalué': 'not assessed',
   '- {v1} → {v2} : {v3} {v4} XAF/kg ; résultat total {v5} XAF ; ROI {v6} ; signal {v7}.':
       '- {v1} → {v2}: {v3} {v4} XAF/kg; total result {v5} XAF; ROI {v6}; signal {v7}.',
-  'Coût de transport déclaré : {v1}.':
-      'Declared transport cost: {v1}.',
-  '{v1} tonne(s)':
-      '{v1} tonne(s)',
-  'Tonnage déclaré : {v1}.':
-      'Declared tonnage: {v1}.',
-  'MAPE historique affichée : {v1} %.':
-      'Displayed historical MAPE: {v1} %.',
-  'Résultats du simulateur :':
-      'Simulator results:',
+  'Coût de transport déclaré : {v1}.': 'Declared transport cost: {v1}.',
+  '{v1} tonne(s)': '{v1} tonne(s)',
+  'Tonnage déclaré : {v1}.': 'Declared tonnage: {v1}.',
+  'MAPE historique affichée : {v1} %.': 'Displayed historical MAPE: {v1} %.',
+  'Résultats du simulateur :': 'Simulator results:',
   'Prépare un business plan agricole professionnel pour la commercialisation de {v1}, sur le corridor {v2} vers {v3}.':
       'Prepare a professional agricultural business plan for marketing {v1}, on the {v2} to {v3} corridor.',
   'Utilise ces paramètres comme contexte de la simulation affichée, puis recoupe les prix avec les données observées et les prévisions disponibles dans FreeData.AI. Distingue les données vérifiées des hypothèses.':
@@ -1200,66 +1042,46 @@ const Map<String, String> enStrings = {
       'The tonnage must be a finite number greater than 0.',
   'Credit Passport Agro (3 scénarios DSCR)':
       'Agro Credit Passport (3 DSCR scenarios)',
-  'Montant du prêt demandé (XAF)':
-      'Requested loan amount (XAF)',
+  'Montant du prêt demandé (XAF)': 'Requested loan amount (XAF)',
   'Rendement réf. World Bank : {v1} kg/ha':
       'World Bank reference yield: {v1} kg/ha',
   'Années sèches historiques : {v1} ({v2})':
       'Historical dry years: {v1} ({v2})',
-  '• {v1} : {v2} XAF/kg · DSCR {v3}':
-      '• {v1}: {v2} XAF/kg · DSCR {v3}',
-  'Copier le résumé':
-      'Copy summary',
-  '- {v1} : {v2} XAF/kg · DSCR {v3}':
-      '- {v1}: {v2} XAF/kg · DSCR {v3}',
+  '• {v1} : {v2} XAF/kg · DSCR {v3}': '• {v1}: {v2} XAF/kg · DSCR {v3}',
+  'Copier le résumé': 'Copy summary',
+  '- {v1} : {v2} XAF/kg · DSCR {v3}': '- {v1}: {v2} XAF/kg · DSCR {v3}',
   'Credit Passport Agro — {v1} ({v2}, {v3} ha, prêt {v4} XAF)\nRendement réf. World Bank : {v5} kg/ha\n{v6}\n{v7}':
       'Agro Credit Passport — {v1} ({v2}, {v3} ha, loan {v4} XAF)\nWorld Bank reference yield: {v5} kg/ha\n{v6}\n{v7}',
-  'Résumé Credit Passport Agro copié.':
-      'Agro Credit Passport summary copied.',
+  'Résumé Credit Passport Agro copié.': 'Agro Credit Passport summary copied.',
   'Superficie et montant valides requis.':
       'A valid area and amount are required.',
-  'Calcul…':
-      'Calculating…',
-  'Calculer DSCR':
-      'Calculate DSCR',
-  'Chargement de l’espace Marché PRO…':
-      'Loading the Market PRO workspace…',
+  'Calcul…': 'Calculating…',
+  'Calculer DSCR': 'Calculate DSCR',
+  'Chargement de l’espace Marché PRO…': 'Loading the Market PRO workspace…',
   'Prévisions et écarts indicatifs : ce ne sont pas des promesses de prix. Vérifiez sur le terrain avant de décider.':
       'Indicative forecasts and gaps: these are not price promises. Verify in the field before deciding.',
   'Prévisions Delta-Ridge ML (4 cultures validées)':
       'Delta-Ridge ML forecasts (4 validated crops)',
-  'Export…':
-      'Exporting…',
-  'Export CSV institutionnel':
-      'Institutional CSV export',
-  'Générer Credit Passport Agro':
-      'Generate Agro Credit Passport',
-  '{v1} XAF/kg (prévision)':
-      '{v1} XAF/kg (forecast)',
+  'Export…': 'Exporting…',
+  'Export CSV institutionnel': 'Institutional CSV export',
+  'Générer Credit Passport Agro': 'Generate Agro Credit Passport',
+  '{v1} XAF/kg (prévision)': '{v1} XAF/kg (forecast)',
   'Écart moyen constaté par le passé : ± {v1} % (indicatif)':
       'Average past error: ± {v1} % (indicative)',
-  'Écart moyen passé : indisponible':
-      'Average past error: unavailable',
+  'Écart moyen passé : indisponible': 'Average past error: unavailable',
   'Analyse d’arbitrage interprovincial (écart brut et rentabilité conditionnelle)':
       'Inter-province arbitrage analysis (gross gap and conditional profitability)',
   'Ce calcul évalue une route précise avec le coût réel du transport et le tonnage saisis. L’écart brut affiché plus haut n’est pas un bénéfice net.':
       'This calculation evaluates a specific route with the actual transport cost and tonnage entered. The gross gap shown above is not a net profit.',
-  'Transport réel (XAF/kg)':
-      'Actual transport (XAF/kg)',
-  'Tonnage prévu (t)':
-      'Planned tonnage (t)',
-  'Calculer écart / marge':
-      'Calculate gap / margin',
-  'Période commune de comparaison : {v1}':
-      'Common comparison period: {v1}',
+  'Transport réel (XAF/kg)': 'Actual transport (XAF/kg)',
+  'Tonnage prévu (t)': 'Planned tonnage (t)',
+  'Calculer écart / marge': 'Calculate gap / margin',
+  'Période commune de comparaison : {v1}': 'Common comparison period: {v1}',
   'Données insuffisantes pour établir une comparaison interprovinciale fiable sur une période commune. Aucune opportunité n’est affichée.':
       'Insufficient data to build a reliable inter-province comparison over a common period. No opportunity is shown.',
-  'MAPE historique modèle : {v1} %':
-      'Historical model MAPE: {v1} %',
-  'marge après transport saisi':
-      'margin after entered transport',
-  'signal non évalué':
-      'signal not assessed',
+  'MAPE historique modèle : {v1} %': 'Historical model MAPE: {v1} %',
+  'marge après transport saisi': 'margin after entered transport',
+  'signal non évalué': 'signal not assessed',
   '• {v1} → {v2} : {v3} {v4} XAF/kg · Résultat total {v5} XAF · ROI {v6} · {v7}':
       '• {v1} → {v2}: {v3} {v4} XAF/kg · Total result {v5} XAF · ROI {v6} · {v7}',
   'L’écart de prix est un indicateur brut. Il ne constitue pas un bénéfice garanti : stockage, pertes, manutention, taxes, financement et disponibilité réelle des marchandises doivent être vérifiés séparément.':
@@ -1270,142 +1092,87 @@ const Map<String, String> enStrings = {
       'No significant inter-province gap detected.',
   'Prix prévus {v1} : {v2} → {v3} XAF/kg (indicatif)':
       'Forecast prices {v1}: {v2} → {v3} XAF/kg (indicative)',
-  'période non précisée':
-      'period not specified',
+  'période non précisée': 'period not specified',
   'Prévisions comparées sur {v1} · écart brut, hors coûts logistiques':
       'Forecasts compared over {v1} · gross gap, excluding logistics costs',
-  'Écart brut +{v1} XAF/kg':
-      'Gross gap +{v1} XAF/kg',
+  'Écart brut +{v1} XAF/kg': 'Gross gap +{v1} XAF/kg',
   'Surveillance des prix prévisionnels · Watchlists':
       'Forecast price monitoring · Watchlists',
   'Le seuil est comparé au prix prévu (ou au dernier prix observé si la prévision manque). Pour surveiller des seuils sur les prix historiques, utilisez Intelligence → Alertes personnalisées.':
       'The threshold is compared with the forecast price (or the last observed price if the forecast is missing). To monitor thresholds on historical prices, use Intelligence → Custom alerts.',
-  'Condition':
-      'Condition',
-  'Supérieur ou égal':
-      'Greater than or equal',
-  'Inférieur ou égal':
-      'Less than or equal',
-  'Seuil (XAF/kg)':
-      'Threshold (XAF/kg)',
-  'Province (opt.)':
-      'Province (opt.)',
-  'Ajout…':
-      'Adding…',
-  'Ajouter l’alerte':
-      'Add alert',
-  'ALERTE DÉCLENCHÉE':
-      'ALERT TRIGGERED',
-  'Prévu : {v1} XAF/kg · {v2}':
-      'Forecast: {v1} XAF/kg · {v2}',
+  'Condition': 'Condition',
+  'Supérieur ou égal': 'Greater than or equal',
+  'Inférieur ou égal': 'Less than or equal',
+  'Seuil (XAF/kg)': 'Threshold (XAF/kg)',
+  'Province (opt.)': 'Province (opt.)',
+  'Ajout…': 'Adding…',
+  'Ajouter l’alerte': 'Add alert',
+  'ALERTE DÉCLENCHÉE': 'ALERT TRIGGERED',
+  'Prévu : {v1} XAF/kg · {v2}': 'Forecast: {v1} XAF/kg · {v2}',
   'Sources & Licences : WFP (CC BY-IGO 3.0) · FEWS NET (Attribution Required) · NASA POWER Agro (Public Domain) · World Bank (CC BY 4.0)':
       'Sources & Licenses: WFP (CC BY-IGO 3.0) · FEWS NET (Attribution Required) · NASA POWER Agro (Public Domain) · World Bank (CC BY 4.0)',
-  'Marché PRO — Watchlists & Arbitrage':
-      'Market PRO — Watchlists & Arbitrage',
+  'Marché PRO — Watchlists & Arbitrage': 'Market PRO — Watchlists & Arbitrage',
   'Radar National Agro-Marché (Alerte Précoce & Campagne)':
       'National Agro-Market Radar (Early Warning & Campaign)',
-  'Pôles analysés : {v1}':
-      'Hubs analyzed: {v1}',
-  'Double vulnérabilité : {v1}':
-      'Double vulnerability: {v1}',
-  'Top opportunité : {v1} ({v2})':
-      'Top opportunity: {v1} ({v2})',
-  'Pôle / Province':
-      'Hub / Province',
-  'Anomalie Eau':
-      'Water anomaly',
-  'Années sèches':
-      'Dry years',
-  'Meilleure Culture':
-      'Best crop',
-  'CA / ha (ML t+1)':
-      'Revenue / ha (ML t+1)',
-  'Risque Crédit':
-      'Credit risk',
-  'Alerte':
-      'Alert',
-  'Élevé':
-      'High',
-  'Modéré':
-      'Moderate',
-  'DOUBLE VULNÉRABILITÉ':
-      'DOUBLE VULNERABILITY',
-  'Pôle non renseigné':
-      'Hub not specified',
-  'Province : {v1}':
-      'Province: {v1}',
-  'Risque Crédit : {v1}':
-      'Credit risk: {v1}',
-  'Alerte : Normal':
-      'Alert: Normal',
-  'Riz importé':
-      'Imported rice',
-  'Oignon rouge':
-      'Red onion',
-  'Sucre':
-      'Sugar',
-  'Farine de blé':
-      'Wheat flour',
+  'Pôles analysés : {v1}': 'Hubs analyzed: {v1}',
+  'Double vulnérabilité : {v1}': 'Double vulnerability: {v1}',
+  'Top opportunité : {v1} ({v2})': 'Top opportunity: {v1} ({v2})',
+  'Pôle / Province': 'Hub / Province',
+  'Anomalie Eau': 'Water anomaly',
+  'Années sèches': 'Dry years',
+  'Meilleure Culture': 'Best crop',
+  'CA / ha (ML t+1)': 'Revenue / ha (ML t+1)',
+  'Risque Crédit': 'Credit risk',
+  'Alerte': 'Alert',
+  'Élevé': 'High',
+  'Modéré': 'Moderate',
+  'DOUBLE VULNÉRABILITÉ': 'DOUBLE VULNERABILITY',
+  'Pôle non renseigné': 'Hub not specified',
+  'Province : {v1}': 'Province: {v1}',
+  'Risque Crédit : {v1}': 'Credit risk: {v1}',
+  'Alerte : Normal': 'Alert: Normal',
+  'Riz importé': 'Imported rice',
+  'Oignon rouge': 'Red onion',
+  'Sucre': 'Sugar',
+  'Farine de blé': 'Wheat flour',
   'Ce bloc est momentanément indisponible. Le reste de la fiche reste consultable.':
       'This block is temporarily unavailable. The rest of the sheet remains available.',
   'Les prix ne sont pas disponibles pour le moment. Réessayez dans un instant.':
       'Prices are not available at the moment. Please try again in a moment.',
-  'Saisissez une valeur positive.':
-      'Enter a positive value.',
-  'Supprimer cette alerte ?':
-      'Delete this alert?',
+  'Saisissez une valeur positive.': 'Enter a positive value.',
+  'Supprimer cette alerte ?': 'Delete this alert?',
   'Elle ne sera plus évaluée. Vous pourrez en créer une nouvelle à tout moment.':
       'It will no longer be evaluated. You can create a new one at any time.',
   'Comprendre le marché avant de s’y engager':
       'Understand the market before committing',
   'Suivi et explication des prix de détail observés. Ce n’est ni une prévision ni un conseil d’investissement.':
       'Tracking and explanation of observed retail prices. This is neither a forecast nor investment advice.',
-  'Chargement des analyses complémentaires…':
-      'Loading additional analyses…',
+  'Chargement des analyses complémentaires…': 'Loading additional analyses…',
   'Brief d’entrée marché (où, quand, risques), panier, contexte mondial et alertes.':
       'Market entry brief (where, when, risks), basket, global context and alerts.',
-  'Fiche produit':
-      'Product sheet',
+  'Fiche produit': 'Product sheet',
   'Données insuffisantes pour ce produit.':
       'Insufficient data for this product.',
-  'Fiche produit · {v1} ({v2})':
-      'Product sheet · {v1} ({v2})',
-  'Prix médian':
-      'Median price',
-  'Sur 1 mois':
-      'Over 1 month',
-  'Sur 3 mois':
-      'Over 3 months',
-  'Sur 1 an':
-      'Over 1 year',
-  'Marchés observés':
-      'Markets observed',
-  'Tendance':
-      'Trend',
-  'Mouvement du mois':
-      'Monthly movement',
-  'Variation mensuelle typique':
-      'Typical monthly change',
-  'Fourchette 12 mois':
-      '12-month range',
-  'Position dans l’historique':
-      'Position in history',
-  'Brief d’entrée marché':
-      'Market entry brief',
+  'Fiche produit · {v1} ({v2})': 'Product sheet · {v1} ({v2})',
+  'Prix médian': 'Median price',
+  'Sur 1 mois': 'Over 1 month',
+  'Sur 3 mois': 'Over 3 months',
+  'Sur 1 an': 'Over 1 year',
+  'Marchés observés': 'Markets observed',
+  'Tendance': 'Trend',
+  'Mouvement du mois': 'Monthly movement',
+  'Variation mensuelle typique': 'Typical monthly change',
+  'Fourchette 12 mois': '12-month range',
+  'Position dans l’historique': 'Position in history',
+  'Brief d’entrée marché': 'Market entry brief',
   'Données insuffisantes pour établir un brief sur ce produit.':
       'Insufficient data to build a brief on this product.',
-  'Où acheter le moins cher':
-      'Where to buy cheapest',
-  'Où le prix est le plus haut':
-      'Where the price is highest',
-  'Écart brut entre marchés':
-      'Gross gap between markets',
-  'Quand (étude saisonnière)':
-      'When (seasonal study)',
-  'Mois moins chers':
-      'Cheaper months',
-  'Mois plus chers':
-      'More expensive months',
+  'Où acheter le moins cher': 'Where to buy cheapest',
+  'Où le prix est le plus haut': 'Where the price is highest',
+  'Écart brut entre marchés': 'Gross gap between markets',
+  'Quand (étude saisonnière)': 'When (seasonal study)',
+  'Mois moins chers': 'Cheaper months',
+  'Mois plus chers': 'More expensive months',
   'Moins de 3 années observées : une tendance, pas une règle.':
       'Fewer than 3 years observed: a trend, not a rule.',
   'Sur {v1} ans, {v2} % des cycles ont été gagnants (brut, avant coûts).':
@@ -1414,52 +1181,32 @@ const Map<String, String> enStrings = {
       'Gaps between provinces (forecast, gross)',
   'Écart brut hors transport et pertes : voir Marché PRO pour la marge nette.':
       'Gross gap excluding transport and losses: see Market PRO for the net margin.',
-  'Risques à surveiller':
-      'Risks to watch',
+  'Risques à surveiller': 'Risks to watch',
   'Questions à vous poser avant de vous engager':
       'Questions to ask yourself before committing',
-  'Panier de matières premières':
-      'Commodity basket',
+  'Panier de matières premières': 'Commodity basket',
   'Données insuffisantes pour calculer le panier.':
       'Insufficient data to compute the basket.',
-  'Indice (base 100)':
-      'Index (base 100)',
-  '{v1} sur 12 mois':
-      '{v1} over 12 months',
-  'Contexte mondial et intrants':
-      'Global context and inputs',
-  'Indisponible pour le moment.':
-      'Unavailable at the moment.',
-  'Prix mondial du produit':
-      'World price of the product',
-  'Engrais DAP':
-      'DAP fertilizer',
-  'Engrais urée':
-      'Urea fertilizer',
-  'Pétrole brut':
-      'Crude oil',
-  'Alertes personnalisées · prix observés':
-      'Custom alerts · observed prices',
+  'Indice (base 100)': 'Index (base 100)',
+  '{v1} sur 12 mois': '{v1} over 12 months',
+  'Contexte mondial et intrants': 'Global context and inputs',
+  'Indisponible pour le moment.': 'Unavailable at the moment.',
+  'Prix mondial du produit': 'World price of the product',
+  'Engrais DAP': 'DAP fertilizer',
+  'Engrais urée': 'Urea fertilizer',
+  'Pétrole brut': 'Crude oil',
+  'Alertes personnalisées · prix observés': 'Custom alerts · observed prices',
   'Vos alertes ne peuvent pas être chargées pour le moment.':
       'Your alerts cannot be loaded at the moment.',
   'Ces règles sont évaluées sur les prix observés dans l’historique : seuil, variation, écart à la médiane ou nouvelle donnée. Elles ne surveillent pas le prix prévisionnel.':
       'These rules are evaluated on observed prices in the history: threshold, change, gap to the median or new data. They do not monitor the forecast price.',
-  'Aucune alerte personnalisée pour le moment.':
-      'No custom alert yet.',
-  'Nouvelle règle sur les prix observés':
-      'New rule on observed prices',
-  'Seuil':
-      'Threshold',
-  'Variation %':
-      'Change %',
-  'Écart médiane %':
-      'Median gap %',
-  'Nouveau mois':
-      'New month',
-  'Créer l’alerte':
-      'Create alert',
-  'en dessous':
-      'below',
-  'les deux':
-      'both',
+  'Aucune alerte personnalisée pour le moment.': 'No custom alert yet.',
+  'Nouvelle règle sur les prix observés': 'New rule on observed prices',
+  'Seuil': 'Threshold',
+  'Variation %': 'Change %',
+  'Écart médiane %': 'Median gap %',
+  'Nouveau mois': 'New month',
+  'Créer l’alerte': 'Create alert',
+  'en dessous': 'below',
+  'les deux': 'both',
 };

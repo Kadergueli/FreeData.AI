@@ -324,7 +324,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                       const SizedBox(height: 12),
                       FDErrorState(
                         message: _error!.contains('TimeoutException')
-                            ? tr('Le serveur met plus de temps que prévu à répondre (démarrage en cours).')
+                            ? tr(
+                                'Le serveur met plus de temps que prévu à répondre (démarrage en cours).')
                             : _error!,
                         onRetry: _load,
                       ),
@@ -443,8 +444,10 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                 padding: const EdgeInsets.only(top: 8),
                                 child: Text(
                                   _forecastNeedsScope
-                                      ? tr('Choisissez un produit et une province pour afficher la prévision correspondante.')
-                                      : tr('Aucune prévision disponible pour cette sélection.'),
+                                      ? tr(
+                                          'Choisissez un produit et une province pour afficher la prévision correspondante.')
+                                      : tr(
+                                          'Aucune prévision disponible pour cette sélection.'),
                                   key:
                                       const ValueKey('analytics-forecast-note'),
                                   style: const TextStyle(
@@ -462,7 +465,12 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              tr('Preuve Statistique — Backtest 70/30 ({v1} · {v2})', {'v1': _selectedCommodity ?? 'Millet', 'v2': _selectedProvince ?? "N'Djamena"}),
+                              tr(
+                                  'Preuve Statistique — Backtest 70/30 ({v1} · {v2})',
+                                  {
+                                    'v1': _selectedCommodity ?? 'Millet',
+                                    'v2': _selectedProvince ?? "N'Djamena"
+                                  }),
                               style: const TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w700,
@@ -470,7 +478,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              tr('Évaluation chronologique hors-échantillon sur {v1} mois observés (zéro fuite future).', {'v1': _benchmark?['observations'] ?? '—'}),
+                              tr('Évaluation chronologique hors-échantillon sur {v1} mois observés (zéro fuite future).',
+                                  {'v1': _benchmark?['observations'] ?? '—'}),
                               style: const TextStyle(
                                   fontSize: 12.5, color: AppColors.muted),
                             ),
@@ -484,7 +493,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                     children: [
                                       Expanded(
                                         child: Text(
-                                          m['model']?.toString() ?? tr('Modèle'),
+                                          m['model']?.toString() ??
+                                              tr('Modèle'),
                                           style: const TextStyle(
                                               fontWeight: FontWeight.w600,
                                               color: AppColors.ink),
@@ -509,8 +519,10 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                       FDCard(
                         child: Text(
                           _benchmarkUnavailable
-                              ? tr('Le backtest est temporairement indisponible pour cette sélection.')
-                              : tr('Aucun backtest disponible pour cette sélection.'),
+                              ? tr(
+                                  'Le backtest est temporairement indisponible pour cette sélection.')
+                              : tr(
+                                  'Aucun backtest disponible pour cette sélection.'),
                           style: const TextStyle(
                               fontSize: 12.5, color: AppColors.muted),
                         ),
@@ -537,11 +549,12 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                 _statPill(
                                     tr('Médiane'), '${stats['median']} XAF/kg',
                                     color: AppColors.blue),
-                                _statPill(tr('Moyenne'), '${stats['mean']} XAF/kg'),
+                                _statPill(
+                                    tr('Moyenne'), '${stats['mean']} XAF/kg'),
                                 _statPill(tr('Min – Max'),
                                     '${stats['min']} – ${stats['max']}'),
-                                _statPill(
-                                    tr('Volatilité (CV)'), '${stats['cv_pct']} %',
+                                _statPill(tr('Volatilité (CV)'),
+                                    '${stats['cv_pct']} %',
                                     color: AppColors.warning),
                               ],
                             ),
@@ -574,7 +587,15 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                       children: [
                                         Expanded(
                                           child: Text(
-                                            tr('{v1} ({v2} marchés · prévu t+1 : {v3})', {'v1': p['province'], 'v2': p['markets_count'], 'v3': p['median_forecast_t1_xaf_kg'] ?? '—'}),
+                                            tr(
+                                                '{v1} ({v2} marchés · prévu t+1 : {v3})',
+                                                {
+                                                  'v1': p['province'],
+                                                  'v2': p['markets_count'],
+                                                  'v3':
+                                                      p['median_forecast_t1_xaf_kg'] ??
+                                                          '—'
+                                                }),
                                             style: const TextStyle(
                                                 fontSize: 13,
                                                 color: AppColors.body),
@@ -711,7 +732,8 @@ class _PriceTrendLineChart extends StatelessWidget {
                 style: const TextStyle(fontSize: 11, color: AppColors.subtle)),
             Text(
               forecastT1 != null
-                  ? tr('{v1} → t+1 ({v2})', {'v1': lastMonth, 'v2': forecastT1!.toStringAsFixed(0)})
+                  ? tr('{v1} → t+1 ({v2})',
+                      {'v1': lastMonth, 'v2': forecastT1!.toStringAsFixed(0)})
                   : lastMonth,
               style: const TextStyle(fontSize: 11, color: AppColors.subtle),
             ),
@@ -729,7 +751,8 @@ class _PriceTrendLineChart extends StatelessWidget {
                       color: AppColors.blue,
                       fontWeight: FontWeight.w600)),
               Text(
-                tr('● Prévision t+1 : {v1} XAF/kg', {'v1': forecastT1!.toStringAsFixed(0)}),
+                tr('● Prévision t+1 : {v1} XAF/kg',
+                    {'v1': forecastT1!.toStringAsFixed(0)}),
                 style: const TextStyle(
                     fontSize: 11,
                     color: AppColors.greenDark,
@@ -737,7 +760,10 @@ class _PriceTrendLineChart extends StatelessWidget {
               ),
               if (ciLow80 != null && ciHigh80 != null)
                 Text(
-                  tr('▒ Intervalle 80 % : [{v1} – {v2}]', {'v1': ciLow80!.toStringAsFixed(0), 'v2': ciHigh80!.toStringAsFixed(0)}),
+                  tr('▒ Intervalle 80 % : [{v1} – {v2}]', {
+                    'v1': ciLow80!.toStringAsFixed(0),
+                    'v2': ciHigh80!.toStringAsFixed(0)
+                  }),
                   style: const TextStyle(fontSize: 11, color: AppColors.muted),
                 ),
             ],
