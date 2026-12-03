@@ -105,8 +105,9 @@ class _ExploreScreenState extends State<ExploreScreen> {
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-              tr('Sélection : {v1}. Ouvrez l’Assistant IA pour analyser.', {'v1': fallbackLabel})),
+          content: Text(tr(
+              'Sélection : {v1}. Ouvrez l’Assistant IA pour analyser.',
+              {'v1': fallbackLabel})),
           duration: const Duration(seconds: 2),
         ),
       );
@@ -115,14 +116,21 @@ class _ExploreScreenState extends State<ExploreScreen> {
 
   void _triggerPrompt(String entity, bool isProduct) {
     final prompt = isProduct
-        ? tr('Quelle est la prévision du prix et la tendance pour le produit {v1} au Tchad ?', {'v1': entity})
-        : tr('Quelle est la situation des marchés et des prix dans la province de {v1} ?', {'v1': entity});
+        ? tr(
+            'Quelle est la prévision du prix et la tendance pour le produit {v1} au Tchad ?',
+            {
+                'v1': entity
+              })
+        : tr(
+            'Quelle est la situation des marchés et des prix dans la province de {v1} ?',
+            {'v1': entity});
     _sendPromptOrNotice(prompt, entity);
   }
 
   void _triggerMarketPrompt(String market) {
     _sendPromptOrNotice(
-      tr('Quelle est la situation des prix et la prévision sur le marché de {v1} ?', {'v1': market}),
+      tr('Quelle est la situation des prix et la prévision sur le marché de {v1} ?',
+          {'v1': market}),
       market,
     );
   }
@@ -390,7 +398,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
                               title: tr('Marchés'),
                               subtitle: markets.isEmpty
                                   ? tr('Aucun marché référencé')
-                                  : tr('{v1} marchés disponibles', {'v1': markets.length}),
+                                  : tr('{v1} marchés disponibles',
+                                      {'v1': markets.length}),
                               values: markets,
                               initialLimit: _defaultVisiblePills,
                               onTapItem: _triggerMarketPrompt,
@@ -402,7 +411,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
                               title: 'Provinces',
                               subtitle: provinces.isEmpty
                                   ? tr('Aucune province référencée')
-                                  : tr('{v1} provinces couvertes', {'v1': provinces.length}),
+                                  : tr('{v1} provinces couvertes',
+                                      {'v1': provinces.length}),
                               values: provinces,
                               initialLimit: _defaultVisiblePills,
                               onTapItem: (item) => _triggerPrompt(item, false),
@@ -414,7 +424,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
                               title: tr('Sources'),
                               subtitle: sources.isEmpty
                                   ? tr('Aucune source disponible')
-                                  : tr('{v1} source(s) active(s)', {'v1': sources.length}),
+                                  : tr('{v1} source(s) active(s)',
+                                      {'v1': sources.length}),
                               values: sources,
                               initialLimit: _defaultVisiblePills,
                             ),
@@ -425,12 +436,17 @@ class _ExploreScreenState extends State<ExploreScreen> {
                               title: tr('Périodes couvertes'),
                               subtitle: startPeriod == null || endPeriod == null
                                   ? tr('Aucune période disponible')
-                                  : '$startPeriod → $endPeriod${forecastMonth != null ? tr(' (Prévision : {v1})', {'v1': forecastMonth}) : ''}',
+                                  : '$startPeriod → $endPeriod${forecastMonth != null ? tr(' (Prévision : {v1})', {
+                                          'v1': forecastMonth
+                                        }) : ''}',
                               values: [
-                                if (startPeriod != null) tr('Début : {v1}', {'v1': startPeriod}),
-                                if (endPeriod != null) tr('Fin : {v1}', {'v1': endPeriod}),
+                                if (startPeriod != null)
+                                  tr('Début : {v1}', {'v1': startPeriod}),
+                                if (endPeriod != null)
+                                  tr('Fin : {v1}', {'v1': endPeriod}),
                                 if (forecastMonth != null)
-                                  tr('Horizon prévisionnel : {v1}', {'v1': forecastMonth}),
+                                  tr('Horizon prévisionnel : {v1}',
+                                      {'v1': forecastMonth}),
                               ],
                               initialLimit: _defaultVisiblePills,
                             ),
@@ -463,8 +479,16 @@ class _ExploreScreenState extends State<ExploreScreen> {
                               const SizedBox(height: 3),
                               Text(
                                 lastUpdated != null
-                                    ? tr('Dernier relevé actif : {v1}{v2}', {'v1': lastUpdated, 'v2': forecastMonth != null ? tr('  ·  Prochaine échéance : {v1}', {'v1': forecastMonth}) : ''})
-                                    : tr('Aucune date de mise à jour fournie par le backend.'),
+                                    ? tr('Dernier relevé actif : {v1}{v2}', {
+                                        'v1': lastUpdated,
+                                        'v2': forecastMonth != null
+                                            ? tr(
+                                                '  ·  Prochaine échéance : {v1}',
+                                                {'v1': forecastMonth})
+                                            : ''
+                                      })
+                                    : tr(
+                                        'Aucune date de mise à jour fournie par le backend.'),
                                 style: const TextStyle(
                                     color: FDTheme.muted,
                                     fontSize: 13,
@@ -577,7 +601,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
                                       ],
                                     ),
                                     content: Text(
-                                      tr('Le domaine « {v1} » est en cours d’intégration pour le Tchad. Vous pouvez déjà analyser vos propres documents privés dans ce domaine depuis le chat.', {'v1': entry['label']}),
+                                      tr('Le domaine « {v1} » est en cours d’intégration pour le Tchad. Vous pouvez déjà analyser vos propres documents privés dans ce domaine depuis le chat.',
+                                          {'v1': entry['label']}),
                                       style: const TextStyle(height: 1.5),
                                     ),
                                     actions: [
@@ -690,7 +715,9 @@ class _ExpandablePillListState extends State<_ExpandablePillList> {
         ),
         if (hasOverflow)
           _TogglePill(
-            label: _expanded ? tr('Réduire') : tr('+{v1} autres · Voir tout', {'v1': remaining}),
+            label: _expanded
+                ? tr('Réduire')
+                : tr('+{v1} autres · Voir tout', {'v1': remaining}),
             onTap: () => setState(() => _expanded = !_expanded),
           ),
       ],

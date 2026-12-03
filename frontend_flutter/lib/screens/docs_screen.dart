@@ -16,66 +16,66 @@ class _DocsScreenState extends State<DocsScreen> {
   String _selectedCategory = tr('Toutes');
 
   static List<String> get _categories => [
-    tr('Toutes'),
-    tr('Catalogue des données'),
-    tr('Documents privés'),
-    tr('Méthodologie'),
-    'FAQ',
-  ];
+        tr('Toutes'),
+        tr('Catalogue des données'),
+        tr('Documents privés'),
+        tr('Méthodologie'),
+        'FAQ',
+      ];
 
   static List<Map<String, String>> get _entries => [
-    {
-      'category': tr('Catalogue des données'),
-      'title': tr('Les 8 domaines d’analyse dédiés au Tchad'),
-      'body':
-          tr('FreeData.AI est conçu pour le contexte tchadien autour de 8 domaines : Marchés et prix des produits (données actives et prévisions mensuelles) ainsi que 7 domaines en cours de préparation (Agriculture, Économie, Santé, Population, Environnement, Infrastructures et Transport).'),
-    },
-    {
-      'category': tr('Catalogue des données'),
-      'title': tr('Sources primaires, normalisation et prévisions'),
-      'body':
-          tr('Les relevés de prix proviennent des marchés tchadiens (FreeData.td / PAM-WFP), normalisés en XAF/kg. Les indicateurs de tendance, les prévisions mensuelles, le Credit Passport et la détection d’anomalies sont calculés automatiquement à partir de ces séries vérifiées.'),
-    },
-    {
-      'category': tr('Documents privés'),
-      'title': tr('Analyser vos propres fichiers (PDF, CSV, TXT)'),
-      'body':
-          tr('Depuis le chat, vous pouvez joindre vos rapports, tableaux ou notes. Chaque document est découpé et indexé pour la recherche sémantique IA, tout en restant strictement privé et isolé sur votre compte. Vous pouvez consulter ou supprimer vos documents à tout moment dans Mon compte.'),
-    },
-    {
-      'category': tr('Méthodologie'),
-      'title': tr('Moteur financier déterministe (80/8/12 & 88/0/12)'),
-      'body':
-          tr('Allocation par défaut d’un capital commercial : 80 % fonds de roulement (BFR), 8 % investissement matériel (CAPEX), 12 % réserve de sécurité (ou 88/0/12 si CAPEX = 0). Le point mort est calculé de façon transparente hors charges locales non mesurées.'),
-    },
-    {
-      'category': tr('Méthodologie'),
-      'title': tr('Contrôle Qualité (QA) des rapports PDF PRO'),
-      'body':
-          tr('Chaque étude de marché PRO est contrôlée automatiquement sur 6 critères (conformité, qualité des données, cohérence financière, traçabilité des sources, complétude et transparence). Si un critère critique échoue, la génération est bloquée et les corrections nécessaires sont indiquées.'),
-    },
-    {
-      'category': 'FAQ',
-      'title':
-          tr('Pourquoi certaines sections (concurrence, demande) sont indiquées non mesurées ?'),
-      'body':
-          tr('FreeData.AI mesure les prix de marché et leur volatilité, mais ne dispose pas des volumes de demande des ménages ni des parts de marché des concurrents. Par exigence de fiabilité, aucun chiffre n’est jamais inventé.'),
-    },
-    {
-      'category': 'FAQ',
-      'title':
-          tr('Comment ajuster un budget ou exclure une section en cours de discussion ?'),
-      'body':
-          tr('Écrivez simplement « Finalement budget 1 200 000 XAF », « BFR constant » ou « Exclure projection 6 mois ». Le contexte de votre étude est mis à jour immédiatement sans avoir à tout ressaisir.'),
-    },
-  ];
+        {
+          'category': tr('Catalogue des données'),
+          'title': tr('Les 8 domaines d’analyse dédiés au Tchad'),
+          'body': tr(
+              'FreeData.AI est conçu pour le contexte tchadien autour de 8 domaines : Marchés et prix des produits (données actives et prévisions mensuelles) ainsi que 7 domaines en cours de préparation (Agriculture, Économie, Santé, Population, Environnement, Infrastructures et Transport).'),
+        },
+        {
+          'category': tr('Catalogue des données'),
+          'title': tr('Sources primaires, normalisation et prévisions'),
+          'body': tr(
+              'Les relevés de prix proviennent des marchés tchadiens (FreeData.td / PAM-WFP), normalisés en XAF/kg. Les indicateurs de tendance, les prévisions mensuelles, le Credit Passport et la détection d’anomalies sont calculés automatiquement à partir de ces séries vérifiées.'),
+        },
+        {
+          'category': tr('Documents privés'),
+          'title': tr('Analyser vos propres fichiers (PDF, CSV, TXT)'),
+          'body': tr(
+              'Depuis le chat, vous pouvez joindre vos rapports, tableaux ou notes. Chaque document est découpé et indexé pour la recherche sémantique IA, tout en restant strictement privé et isolé sur votre compte. Vous pouvez consulter ou supprimer vos documents à tout moment dans Mon compte.'),
+        },
+        {
+          'category': tr('Méthodologie'),
+          'title': tr('Moteur financier déterministe (80/8/12 & 88/0/12)'),
+          'body': tr(
+              'Allocation par défaut d’un capital commercial : 80 % fonds de roulement (BFR), 8 % investissement matériel (CAPEX), 12 % réserve de sécurité (ou 88/0/12 si CAPEX = 0). Le point mort est calculé de façon transparente hors charges locales non mesurées.'),
+        },
+        {
+          'category': tr('Méthodologie'),
+          'title': tr('Contrôle Qualité (QA) des rapports PDF PRO'),
+          'body': tr(
+              'Chaque étude de marché PRO est contrôlée automatiquement sur 6 critères (conformité, qualité des données, cohérence financière, traçabilité des sources, complétude et transparence). Si un critère critique échoue, la génération est bloquée et les corrections nécessaires sont indiquées.'),
+        },
+        {
+          'category': 'FAQ',
+          'title': tr(
+              'Pourquoi certaines sections (concurrence, demande) sont indiquées non mesurées ?'),
+          'body': tr(
+              'FreeData.AI mesure les prix de marché et leur volatilité, mais ne dispose pas des volumes de demande des ménages ni des parts de marché des concurrents. Par exigence de fiabilité, aucun chiffre n’est jamais inventé.'),
+        },
+        {
+          'category': 'FAQ',
+          'title': tr(
+              'Comment ajuster un budget ou exclure une section en cours de discussion ?'),
+          'body': tr(
+              'Écrivez simplement « Finalement budget 1 200 000 XAF », « BFR constant » ou « Exclure projection 6 mois ». Le contexte de votre étude est mis à jour immédiatement sans avoir à tout ressaisir.'),
+        },
+      ];
 
   @override
   Widget build(BuildContext context) {
     final q = _query.trim().toLowerCase();
     final filtered = _entries.where((e) {
-      final matchCat =
-          _selectedCategory == tr('Toutes') || e['category'] == _selectedCategory;
+      final matchCat = _selectedCategory == tr('Toutes') ||
+          e['category'] == _selectedCategory;
       if (!matchCat) return false;
       if (q.isEmpty) return true;
       return e['title']!.toLowerCase().contains(q) ||
@@ -101,8 +101,8 @@ class _DocsScreenState extends State<DocsScreen> {
                 child: TextField(
                   decoration: InputDecoration(
                     prefixIcon: Icon(Icons.search_rounded),
-                    hintText:
-                        tr('Rechercher (Tchad, documents privés, formules, FAQ)...'),
+                    hintText: tr(
+                        'Rechercher (Tchad, documents privés, formules, FAQ)...'),
                   ),
                   onChanged: (v) => setState(() => _query = v),
                 ),
@@ -140,7 +140,8 @@ class _DocsScreenState extends State<DocsScreen> {
                                     size: 32, color: AppColors.muted),
                                 const SizedBox(height: 8),
                                 Text(
-                                  tr('Aucun article ne correspond à « {v1} ».', {'v1': _query}),
+                                  tr('Aucun article ne correspond à « {v1} ».',
+                                      {'v1': _query}),
                                   textAlign: TextAlign.center,
                                   style: const TextStyle(
                                     fontSize: 13.5,
