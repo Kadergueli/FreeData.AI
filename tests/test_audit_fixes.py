@@ -339,3 +339,59 @@ def test_partner_premium_key_bypasses_plan_feature_gate(monkeypatch):
         "Espace Marché PRO",
         "market_pro",
     )
+
+def test_project_idempotency_key_cannot_bypass_active_project_limit(tmp_path):
+    store = ProjectStore(
+        db_path=str(tmp_path / "projects.db"),
+        artifacts_dir=str(tmp_path / "artifacts"),
+    )
+    sub_store = SubscriptionStore(db_path=str(tmp_path / "billing.db"))
+    owner_id = "user:" + "u" + "i" * 32
+
+    original = server.create_project_endpoint(
+        server.ProjectCreateRequest(
+            name="Projet idempotent",
+            idempotency_key="retry-original",
+        ),
+        owner_id=owner_id,
+        x_premium_key=None,
+        store=store,
+        sub_store=sub_store,
+    )
+    for index in range(4):
+        server.create_project_endpoint(
+            server.ProjectCreateRequest(name=f"Projet supplémentaire {index + 1}"),
+            owner_id=owner_id,
+            x_premium_key=None,
+            store=store,
+            sub_store=sub_store,
+        )
+
+    # Replaying the same request returns its original resource at the cap.
+    replay = server.create_project_endpoint(
+        server.ProjectCreateRequest(
+            name="Projet idempotent",
+            idempotency_key="retry-original",
+        ),
+        owner_id=owner_id,
+        x_premium_key=None,
+        store=store,
+        sub_store=sub_store,
+    )
+    assert replay["project_id"] == original["project_id"]
+
+    # A new key is a new project request and cannot bypass the free-plan limit.
+    with pytest.raises(HTTPException) as exc:
+        server.create_project_endpoint(
+            server.ProjectCreateRequest(
+                name="Projet de trop",
+                idempotency_key="fresh-key-bypass-attempt",
+            ),
+            owner_id=owner_id,
+            x_premium_key=None,
+            store=store,
+            sub_store=sub_store,
+        )
+    assert exc.value.status_code == 429
+    assert len(store.list_projects(owner_id, include_archived=False)) == 5
+
