@@ -1,4 +1,4 @@
-"""Upload de documents depuis un téléphone : MIME vide/générique, quota non consommé sur refus."""
+"""Upload mobile : MIME générique accepté et quota d’indexation non consommé sur refus."""
 import base64
 
 import pytest
@@ -29,7 +29,7 @@ def test_octet_stream_does_not_bypass_magic_bytes():
         validate_uploaded_document("x.pdf", b"MZ\x90\x00fake", mime_type="application/octet-stream")
 
 
-def test_rejected_upload_does_not_consume_rag_quota(tmp_path):
+def test_rejected_upload_does_not_consume_indexing_quota(tmp_path):
     from api import server
     from src.monetization import SubscriptionStore
     from src.projects import ProjectStore
