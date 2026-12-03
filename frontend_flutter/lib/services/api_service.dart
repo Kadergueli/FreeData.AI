@@ -75,23 +75,55 @@ class ApiService {
         : 'analyste';
   }
 
-  Set<String> _entitlements = const {'chat', 'explore', 'markets'};
+  Set<String> _entitlements = const {'chat', 'explore', 'markets', 'projects'};
   List<String> _roles = const ['user'];
 
   Set<String> get entitlements => _entitlements;
   List<String> get roles => _roles;
 
-  bool can(String capability) {
-    if (_entitlements.contains(capability)) return true;
-    const proCaps = {
-      'agro_pdf',
-      'credit_passport',
-      'projects',
-      'ml_studio',
-      'watchlists',
-    };
-    if (proCaps.contains(capability)) return hasPremiumKey;
-    return const {'chat', 'explore', 'markets'}.contains(capability);
+  bool can(String capability) => _entitlements.contains(capability);
+
+  bool _isPremiumSubscription(Map<String, dynamic> data) {
+    final subscription = data['subscription'];
+    if (subscription is Map) {
+      return subscription['effective_plan_id']?.toString() == 'premium';
+    }
+    return data['plan']?.toString() == 'premium';
+  }
+
+  Future<Map<String, dynamic>> refreshFeatureEntitlements() async {
+    if (!isAuthenticated && !hasExplicitPremiumKey) {
+      _entitlements = const {'chat', 'explore', 'markets', 'projects'};
+      return const <String, dynamic>{};
+    }
+    final uri = Uri.parse('$baseUrl/api/v1/domains');
+    final response = await _getWithRetry(uri, headers: _projectHeaders());
+    if (response.statusCode != 200) {
+      throw ApiHttpException(
+          response.statusCode, 'Erreur de synchronisation des droits');
+    }
+    final payload = Map<String, dynamic>.from(
+        jsonDecode(utf8.decode(response.bodyBytes)) as Map);
+    final envelope = payload['entitlements'];
+    if (envelope is Map && envelope['allowed_features'] is List) {
+      final features = (envelope['allowed_features'] as List)
+          .map((value) => value.toString())
+          .toSet();
+      final mapped = <String>{'chat', 'explore', 'markets'};
+      if (features.contains('project_workspace')) mapped.add('projects');
+      if (features.contains('pro_pdf_reports')) mapped.add('agro_pdf');
+      if (features.contains('credit_passport_pro'))
+        mapped.add('credit_passport');
+      if (features.contains('market_pro')) mapped.add('watchlists');
+      if (features.contains('advanced_analytics'))
+        mapped.add('advanced_analytics');
+      if (features.contains('agro_pro')) mapped.add('agro_pro');
+      if (features.contains('market_intel_pro')) mapped.add('market_intel');
+      if (features.contains('data_exports')) mapped.add('data_exports');
+      if (features.contains('ml_batch_predict')) mapped.add('ml_studio');
+      _entitlements = mapped;
+    }
+    return payload;
   }
 
   String get userId => _userId;
@@ -1666,9 +1698,9 @@ class ApiService {
           jsonDecode(utf8.decode(resp.bodyBytes)) as Map);
       final sub = data['subscription'];
       final effPlan = sub is Map ? sub['effective_plan_id']?.toString() : null;
-      _subscriptionIsPro =
-          data['is_pro'] == true || effPlan == 'premium' || effPlan == 'trial';
+      _subscriptionIsPro = effPlan == 'premium';
       _cachedMyBilling = data;
+      await refreshFeatureEntitlements();
       return data;
     }
     throw ApiHttpException(
@@ -2175,7 +2207,7 @@ class ApiService {
         user: data['user'] is Map
             ? Map<String, dynamic>.from(data['user'] as Map)
             : null,
-        isPro: data['is_pro'] == true,
+        isPro: _isPremiumSubscription(data),
         entitlements: data['entitlements'] is List
             ? (data['entitlements'] as List).map((e) => e.toString())
             : null,
@@ -2210,7 +2242,7 @@ class ApiService {
         user: data['user'] is Map
             ? Map<String, dynamic>.from(data['user'] as Map)
             : null,
-        isPro: hasInlinePro ? data['is_pro'] == true : null,
+        isPro: _isPremiumSubscription(data),
         entitlements: data['entitlements'] is List
             ? (data['entitlements'] as List).map((e) => e.toString())
             : null,
@@ -2218,10 +2250,12 @@ class ApiService {
             ? (data['roles'] as List).map((e) => e.toString())
             : null,
       );
+      try {
+        await refreshFeatureEntitlements();
+      } catch (_) {}
       if (!hasInlinePro) {
         try {
-          final me = await getAuthMe();
-          _subscriptionIsPro = me['is_pro'] == true;
+          await getAuthMe();
         } catch (_) {}
       }
       return data;
@@ -2276,7 +2310,7 @@ class ApiService {
         user: data['user'] is Map
             ? Map<String, dynamic>.from(data['user'] as Map)
             : null,
-        isPro: data['is_pro'] == true,
+        isPro: _isPremiumSubscription(data),
         entitlements: data['entitlements'] is List
             ? (data['entitlements'] as List).map((e) => e.toString())
             : null,
@@ -2284,6 +2318,9 @@ class ApiService {
             ? (data['roles'] as List).map((e) => e.toString())
             : null,
       );
+      try {
+        await refreshFeatureEntitlements();
+      } catch (_) {}
       return data;
     }
     _notifyIfSessionExpired(resp.statusCode);
