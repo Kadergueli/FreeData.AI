@@ -395,3 +395,67 @@ def test_project_idempotency_key_cannot_bypass_active_project_limit(tmp_path):
     assert exc.value.status_code == 429
     assert len(store.list_projects(owner_id, include_archived=False)) == 5
 
+
+def test_rag_search_consumes_account_daily_rag_quota_even_on_cache_hits(tmp_path, monkeypatch):
+    from uuid import uuid4
+
+    owner_id = "user:" + "u" + "r" * 32
+    sub_store = SubscriptionStore(db_path=str(tmp_path / "billing.db"))
+    monkeypatch.setattr(server, "_resolve_owner_id_optional", lambda **kwargs: owner_id)
+
+    class FakeRag:
+        calls = 0
+
+        def search(self, query, *, top_k, filters=None):
+            self.calls += 1
+            return []
+
+    rag = FakeRag()
+    payload = server.RagSearchRequest(query=f"quota-regression-{uuid4().hex}", top_k=1)
+
+    for _ in range(20):
+        server.rag_hybrid_search_endpoint(
+            payload,
+            rag=rag,
+            x_user_id=None,
+            x_premium_key=None,
+            authorization=None,
+            sub_store=sub_store,
+        )
+
+    # Every request consumes quota, even when the shared public-result cache hits.
+    assert rag.calls == 1
+    with pytest.raises(HTTPException) as denied:
+        server.rag_hybrid_search_endpoint(
+            payload,
+            rag=rag,
+            x_user_id=None,
+            x_premium_key=None,
+            authorization=None,
+            sub_store=sub_store,
+        )
+    assert denied.value.status_code == 429
+
+    billing = sub_store.get_usage_summary(owner_id)
+    assert billing["quotas"]["daily_rag"]["used"] == 20
+    assert billing["quotas"]["daily_document_ingest"]["used"] == 0
+
+
+def test_anonymous_rag_search_keeps_public_access_without_account_quota(monkeypatch, tmp_path):
+    monkeypatch.setattr(server, "_resolve_owner_id_optional", lambda **kwargs: None)
+
+    class FakeRag:
+        def search(self, query, *, top_k, filters=None):
+            return []
+
+    result = server.rag_hybrid_search_endpoint(
+        server.RagSearchRequest(query="anonymous-public-rag-quota-check", top_k=1),
+        rag=FakeRag(),
+        x_user_id=None,
+        x_premium_key=None,
+        authorization=None,
+        sub_store=SubscriptionStore(db_path=str(tmp_path / "billing.db")),
+    )
+    assert result["hits"] == []
+    assert result["cached"] is False
+
