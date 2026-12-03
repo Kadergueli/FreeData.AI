@@ -350,18 +350,22 @@ def test_anonymous_rag_search_does_not_require_subscription_database(monkeypatch
         def search(self, query, *, top_k, filters=None):
             return []
 
-    monkeypatch.setattr(server, "get_hybrid_rag", lambda: FakeRag())
+    original_get_hybrid_rag = server.get_hybrid_rag
+    server.app.dependency_overrides[original_get_hybrid_rag] = lambda: FakeRag()
 
     def unavailable_subscription_store():
         raise RuntimeError("subscription database unavailable")
 
     monkeypatch.setattr(server, "get_subscription_store", unavailable_subscription_store)
-    client = TestClient(server.app)
-    response = client.post(
-        "/api/v1/rag/search",
-        json={"query": "anonymous public RAG fallback", "top_k": 1},
-    )
-
-    assert response.status_code == 200
-    assert response.json()["hits"] == []
-
+    server._RATE_LIMIT_BUCKET.clear()
+    try:
+        client = TestClient(server.app)
+        response = client.post(
+            "/api/v1/rag/search",
+            json={"query": "anonymous public RAG fallback", "top_k": 1},
+        )
+        assert response.status_code == 200
+        assert response.json()["hits"] == []
+    finally:
+        server.app.dependency_overrides.pop(original_get_hybrid_rag, None)
+        server._RATE_LIMIT_BUCKET.clear()
