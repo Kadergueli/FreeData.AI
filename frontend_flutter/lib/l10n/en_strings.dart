@@ -1744,218 +1744,139 @@ const Map<String, String> enStrings = {
   'Créer mon compte gratuit': 'Create my free account',
   'Espace sécurisé · Accès Standard immédiat, évolutif vers PRO':
       'Secure workspace · Immediate Standard access, upgradable to PRO',
-  'Action impossible : {v1}':
-      'Action failed: {v1}',
-  'Ouverture impossible : {v1}':
-      'Unable to open: {v1}',
-  'Nouveau Projet PRO':
-      'New PRO Project',
-  'Nom du projet (min. 2 car.) *':
-      'Project name (min. 2 chars) *',
-  'Ex. Négoce Mil Salamat → N’Djamena':
-      'E.g. Millet trade Salamat → N’Djamena',
-  'Objectif / Description':
-      'Goal / Description',
+  'Action impossible : {v1}': 'Action failed: {v1}',
+  'Ouverture impossible : {v1}': 'Unable to open: {v1}',
+  'Nouveau Projet PRO': 'New PRO Project',
+  'Nom du projet (min. 2 car.) *': 'Project name (min. 2 chars) *',
+  'Ex. Négoce Mil Salamat → N’Djamena': 'E.g. Millet trade Salamat → N’Djamena',
+  'Objectif / Description': 'Goal / Description',
   'Ex. Préparer un dossier de financement IMF':
       'E.g. Prepare an MFI financing file',
-  'Filière / Produit (optionnel)':
-      'Value chain / Product (optional)',
-  'Non spécifié':
-      'Not specified',
-  'Province d’origine (optionnel)':
-      'Origin province (optional)',
-  'Non spécifiée':
-      'Not specified',
-  'Province de destination (optionnel)':
-      'Destination province (optional)',
-  'Capital estimé en FCFA (optionnel)':
-      'Estimated capital in FCFA (optional)',
-  'Ex. 2 000 000':
-      'E.g. 2,000,000',
+  'Filière / Produit (optionnel)': 'Value chain / Product (optional)',
+  'Non spécifié': 'Not specified',
+  'Province d’origine (optionnel)': 'Origin province (optional)',
+  'Non spécifiée': 'Not specified',
+  'Province de destination (optionnel)': 'Destination province (optional)',
+  'Capital estimé en FCFA (optionnel)': 'Estimated capital in FCFA (optional)',
+  'Ex. 2 000 000': 'E.g. 2,000,000',
   'Consignes permanentes pour l’IA (optionnel)':
       'Standing instructions for the AI (optional)',
   'Ex. Sans périssables, fret 20 XAF/kg, ton concis':
       'E.g. No perishables, freight 20 XAF/kg, concise tone',
-  'Créer le projet':
-      'Create project',
+  'Créer le projet': 'Create project',
   'Le nom du projet doit contenir au moins 2 caractères.':
       'The project name must contain at least 2 characters.',
-  'Renommer le projet':
-      'Rename project',
-  'Nouveau nom (min. 2 car.)':
-      'New name (min. 2 chars)',
+  'Renommer le projet': 'Rename project',
+  'Nouveau nom (min. 2 car.)': 'New name (min. 2 chars)',
   'Le nouveau nom doit contenir au moins 2 caractères.':
       'The new name must contain at least 2 characters.',
-  'Désactiver les liens de partage ?':
-      'Disable share links?',
+  'Désactiver les liens de partage ?': 'Disable share links?',
   'Tous les liens déjà envoyés pour « {v1} » cesseront de fonctionner immédiatement. Vous pourrez en créer un nouveau à tout moment.':
       'All links already sent for “{v1}” will stop working immediately. You can create a new one at any time.',
-  'Désactiver':
-      'Disable',
-  'Les liens de partage sont désactivés.':
-      'Share links are disabled.',
-  'Créer un lien de partage ?':
-      'Create a share link?',
+  'Désactiver': 'Disable',
+  'Les liens de partage sont désactivés.': 'Share links are disabled.',
+  'Créer un lien de partage ?': 'Create a share link?',
   'Toute personne qui reçoit ce lien pourra lire le projet « {v1} » et ses études, sans compte. Le lien reste valable 72 heures, et vous pouvez le désactiver à tout moment depuis le menu du projet (« Désactiver les liens de partage »). Vos documents privés ne sont pas inclus.':
       'Anyone who receives this link can read the project “{v1}” and its studies, without an account. The link remains valid for 72 hours, and you can disable it at any time from the project menu (“Disable share links”). Your private documents are not included.',
-  'Créer le lien':
-      'Create link',
-  'Lien de partage (lecture seule)':
-      'Share link (read-only)',
+  'Créer le lien': 'Create link',
+  'Lien de partage (lecture seule)': 'Share link (read-only)',
   'Ce lien donne un accès en lecture seule au projet « {v1} » jusqu\'au {v2}.':
       'This link gives read-only access to the project “{v1}” until {v2}.',
   'Lien de partage copié dans le presse-papiers.':
       'Share link copied to the clipboard.',
-  'Copier le lien':
-      'Copy link',
-  'Supprimer le projet ?':
-      'Delete project?',
+  'Copier le lien': 'Copy link',
+  'Supprimer le projet ?': 'Delete project?',
   'Cette action est irréversible pour « {v1} », ses versions d’études et les documents privés rattachés à ce projet (vos discussions restent conservées dans votre historique général).':
       'This action is irreversible for “{v1}”, its study versions and the private documents attached to this project (your conversations remain in your general history).',
-  'Nouvelle étude PDF — {v1}':
-      'New PDF study — {v1}',
-  'Étude cible':
-      'Target study',
-  'Nouvelle étude':
-      'New study',
-  'Nouvelle version de : {v1}':
-      'New version of: {v1}',
-  'Province d\'origine':
-      'Origin province',
-  'Province de destination':
-      'Destination province',
-  'Capital (XAF)':
-      'Capital (XAF)',
-  'Générer & Sauvegarder':
-      'Generate & Save',
+  'Nouvelle étude PDF — {v1}': 'New PDF study — {v1}',
+  'Étude cible': 'Target study',
+  'Nouvelle étude': 'New study',
+  'Nouvelle version de : {v1}': 'New version of: {v1}',
+  'Province d\'origine': 'Origin province',
+  'Province de destination': 'Destination province',
+  'Capital (XAF)': 'Capital (XAF)',
+  'Générer & Sauvegarder': 'Generate & Save',
   'Capital invalide : saisissez un nombre positif (ex. 2 000 000).':
       'Invalid capital: enter a positive number (e.g. 2,000,000).',
   'Étude enregistrée dans le projet (v{v1}).':
       'Study saved in the project (v{v1}).',
-  'Études & Versions — {v1}':
-      'Studies & Versions — {v1}',
+  'Études & Versions — {v1}': 'Studies & Versions — {v1}',
   'Aucune étude générée pour ce projet.':
       'No study generated for this project.',
   'Dernière version : v{v1} · Maj : {v2}':
       'Latest version: v{v1} · Updated: {v2}',
-  'Historique':
-      'History',
-  'Aucune différence de métrique détectée.':
-      'No metric difference detected.',
-  '• {v1} : {v2} → {v3}':
-      '• {v1}: {v2} → {v3}',
-  '• {v1} : {v2}':
-      '• {v1}: {v2}',
-  'Versions — {v1}':
-      'Versions — {v1}',
-  'Version {v1} · QA: {v2}':
-      'Version {v1} · QA: {v2}',
-  'PDF absent':
-      'PDF missing',
-  'Comparer v{v1} et v{v2}':
-      'Compare v{v1} and v{v2}',
-  'Comparaison de versions':
-      'Version comparison',
+  'Historique': 'History',
+  'Aucune différence de métrique détectée.': 'No metric difference detected.',
+  '• {v1} : {v2} → {v3}': '• {v1}: {v2} → {v3}',
+  '• {v1} : {v2}': '• {v1}: {v2}',
+  'Versions — {v1}': 'Versions — {v1}',
+  'Version {v1} · QA: {v2}': 'Version {v1} · QA: {v2}',
+  'PDF absent': 'PDF missing',
+  'Comparer v{v1} et v{v2}': 'Compare v{v1} and v{v2}',
+  'Comparaison de versions': 'Version comparison',
   'Document « {v1} » indexé dans ce projet.':
       'Document “{v1}” indexed in this project.',
-  'Tous les projets':
-      'All projects',
-  'Partager':
-      'Share',
-  'Étude PDF':
-      'PDF study',
-  'Études PDF':
-      'PDF studies',
-  'Documents':
-      'Documents',
-  'Discussions':
-      'Conversations',
-  'Audits Agro':
-      'Agro audits',
-  'Plan de Campagne & Investissement':
-      'Campaign & Investment Plan',
-  'Simuler Plan Campagne':
-      'Simulate Campaign Plan',
-  'Compte d’Exploitation (OPEX / CAPEX)':
-      'Operating Account (OPEX / CAPEX)',
-  'Compte d’Exploitation':
-      'Operating Account',
+  'Tous les projets': 'All projects',
+  'Partager': 'Share',
+  'Étude PDF': 'PDF study',
+  'Études PDF': 'PDF studies',
+  'Documents': 'Documents',
+  'Discussions': 'Conversations',
+  'Audits Agro': 'Agro audits',
+  'Plan de Campagne & Investissement': 'Campaign & Investment Plan',
+  'Simuler Plan Campagne': 'Simulate Campaign Plan',
+  'Compte d’Exploitation (OPEX / CAPEX)': 'Operating Account (OPEX / CAPEX)',
+  'Compte d’Exploitation': 'Operating Account',
   'Impossible de charger les audits parcellaires : {v1}':
       'Unable to load plot audits: {v1}',
-  'Audits parcellaires rattachés':
-      'Linked plot audits',
+  'Audits parcellaires rattachés': 'Linked plot audits',
   '• {v1} · {v2} ({v3} ha) — Score {v4}/100':
       '• {v1} · {v2} ({v3} ha) — Score {v4}/100',
-  'Consignes IA : {v1}':
-      'AI instructions: {v1}',
-  'Nouvelle discussion dans ce projet':
-      'New conversation in this project',
-  'Posez une question dans « {v1} »...':
-      'Ask a question in “{v1}”...',
-  'Démarrer':
-      'Start',
-  'Discussions du projet ({v1})':
-      'Project conversations ({v1})',
-  'Continuer la dernière':
-      'Continue the last one',
+  'Consignes IA : {v1}': 'AI instructions: {v1}',
+  'Nouvelle discussion dans ce projet': 'New conversation in this project',
+  'Posez une question dans « {v1} »...': 'Ask a question in “{v1}”...',
+  'Démarrer': 'Start',
+  'Discussions du projet ({v1})': 'Project conversations ({v1})',
+  'Continuer la dernière': 'Continue the last one',
   'Aucune discussion enregistrée dans ce projet pour le moment. Saisissez une question ci-dessus pour démarrer avec le contexte du projet.':
       'No conversation saved in this project yet. Enter a question above to start with the project context.',
-  '{v1} message(s) · {v2}':
-      '{v1} message(s) · {v2}',
-  'Études PDF & Versions ({v1})':
-      'PDF studies & Versions ({v1})',
+  '{v1} message(s) · {v2}': '{v1} message(s) · {v2}',
+  'Études PDF & Versions ({v1})': 'PDF studies & Versions ({v1})',
   'Aucune étude PDF générée dans ce dossier.':
       'No PDF study generated in this folder.',
-  'Documents privés du projet ({v1})':
-      'Project private documents ({v1})',
-  'Ajouter un PDF/CSV':
-      'Add a PDF/CSV',
+  'Documents privés du projet ({v1})': 'Project private documents ({v1})',
+  'Ajouter un PDF/CSV': 'Add a PDF/CSV',
   'Impossible de charger les documents du projet : {v1}':
       'Unable to load project documents: {v1}',
   'Aucun document privé attaché à ce projet. Ajoutez un devis, contrat ou rapport PDF : seuls les chats de ce projet l’utiliseront.':
       'No private document attached to this project. Add a quote, contract or PDF report: only this project’s chats will use it.',
   '{v1} segment(s) · Document privé indexé':
       '{v1} segment(s) · Private document indexed',
-  'Supprimer du projet':
-      'Remove from project',
+  'Supprimer du projet': 'Remove from project',
   '« {v1} » sera supprimé définitivement de votre espace. Cette action est irréversible.':
       '“{v1}” will be permanently deleted from your workspace. This action is irreversible.',
-  'Vos projets & études enregistrées':
-      'Your projects & saved studies',
+  'Vos projets & études enregistrées': 'Your projects & saved studies',
   'Connectez-vous ou créez un compte gratuit pour créer des dossiers projets, conserver vos discussions associées et générer des études PDF versionnées.':
       'Sign in or create a free account to create project folders, keep your related conversations and generate versioned PDF studies.',
-  'Archivés':
-      'Archived',
-  'Nouveau projet':
-      'New project',
-  'Chargement de vos projets…':
-      'Loading your projects…',
-  'Aucun projet enregistré':
-      'No saved project',
+  'Archivés': 'Archived',
+  'Nouveau projet': 'New project',
+  'Chargement de vos projets…': 'Loading your projects…',
+  'Aucun projet enregistré': 'No saved project',
   'Créez un dossier projet pour conserver vos paramètres métier, vos discussions et vos études PDF versionnées.':
       'Create a project folder to keep your business settings, your conversations and your versioned PDF studies.',
-  'Créer mon premier projet':
-      'Create my first project',
+  'Créer mon premier projet': 'Create my first project',
   'Rechercher un projet par nom ou description…':
       'Search a project by name or description…',
   'Aucun projet ne correspond à votre recherche.':
       'No project matches your search.',
-  'Projet':
-      'Project',
-  'Archivé':
-      'Archived',
+  'Projet': 'Project',
+  'Archivé': 'Archived',
   'Statut : {v1} · Études : {v2} · Maj : {v3}':
       'Status: {v1} · Studies: {v2} · Updated: {v3}',
-  'Partager (lecture seule)':
-      'Share (read-only)',
-  'Désactiver les liens de partage':
-      'Disable share links',
-  'Archiver':
-      'Archive',
-  'Ouvrir':
-      'Open',
-  'Reprendre':
-      'Resume',
-  'Versions':
-      'Versions',
+  'Partager (lecture seule)': 'Share (read-only)',
+  'Désactiver les liens de partage': 'Disable share links',
+  'Archiver': 'Archive',
+  'Ouvrir': 'Open',
+  'Reprendre': 'Resume',
+  'Versions': 'Versions',
 };
