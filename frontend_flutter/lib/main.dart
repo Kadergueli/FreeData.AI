@@ -517,7 +517,7 @@ class _MainShellState extends State<MainShell> {
       case 4:
         return tr('Marchés & Crédit');
       case 5:
-        return _apiService.hasPremiumKey
+        return _apiService.can('agro_pro')
             ? tr('Agriculture · Agro PRO')
             : tr('Agriculture');
       default:
@@ -771,7 +771,7 @@ class _MainShellState extends State<MainShell> {
       w['triggered'] == true || w['alert_triggered'] == true;
 
   Future<void> _refreshWatchlistNotifications() async {
-    if (!_apiService.hasPremiumKey) return;
+    if (!_apiService.can('watchlists')) return;
     try {
       final overview = await _apiService.getMarketProOverview();
       final raw = overview['watchlists'];
@@ -790,7 +790,7 @@ class _MainShellState extends State<MainShell> {
   }
 
   Future<void> _openWatchlistNotificationsDialog() async {
-    bool refreshing = _apiService.hasPremiumKey;
+    bool refreshing = _apiService.can('watchlists');
     bool refreshStarted = false;
 
     await showDialog<void>(
@@ -840,7 +840,7 @@ class _MainShellState extends State<MainShell> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (!_apiService.hasPremiumKey)
+                    if (!_apiService.can('watchlists'))
                       Text(
                         tr('Activez un accès PRO pour créer des watchlists et recevoir les alertes de seuils de prix en temps réel.'),
                         style: TextStyle(fontSize: 13, color: FDTheme.muted),
