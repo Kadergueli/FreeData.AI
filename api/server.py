@@ -5149,7 +5149,16 @@ def upload_user_document_endpoint(
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
-    _consume_user_quota(owner_id, x_premium_key, "daily_document_ingest", sub_store, "Quota journalier d'indexation documentaire atteint.")
+    # Un nouveau document consomme une unité ; les lots de reprise du même document
+    # (chunk_offset > 0) ne doivent pas facturer plusieurs fois la même indexation.
+    if payload.chunk_offset == 0:
+        _consume_user_quota(
+            owner_id,
+            x_premium_key,
+            "daily_document_ingest",
+            sub_store,
+            "Quota journalier de nouveaux documents indexés atteint.",
+        )
 
     try:
         return doc_store.ingest_document(
