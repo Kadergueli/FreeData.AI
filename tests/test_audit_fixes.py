@@ -426,9 +426,8 @@ def test_rag_search_consumes_account_daily_rag_quota_even_on_cache_hits(tmp_path
         server.rag_hybrid_search_endpoint(
             payload,
             rag=rag,
-            x_user_id=None,
+            owner_id=owner_id,
             x_premium_key=None,
-            authorization=None,
             sub_store=sub_store,
         )
     assert denied.value.status_code == 429
@@ -438,7 +437,7 @@ def test_rag_search_consumes_account_daily_rag_quota_even_on_cache_hits(tmp_path
     assert billing["quotas"]["daily_document_ingest"]["used"] == 0
 
 
-def test_anonymous_rag_search_keeps_public_access_without_account_quota(monkeypatch, tmp_path):
+def test_anonymous_rag_search_keeps_public_access_without_account_quota():
     class FakeRag:
         def search(self, query, *, top_k, filters=None):
             return []
