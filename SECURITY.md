@@ -1,7 +1,9 @@
 # FreeData.AI — Security Architecture
 
 ## Authentication & Authorization
-- **PRO Endpoints** (`/api/v1/reports/market-study*`, `/api/v1/reports/jobs*`): Require valid `X-Premium-Key` checked with constant-time comparison (`hmac.compare_digest`).
+- **PRO Endpoints** (`/api/v1/reports/market-study*`): Require the matching subscription feature (`pro_pdf_reports`) or a valid partner Premium key.
+- **Async PDF Jobs** (`POST /api/v1/reports/jobs`): Require the `async_report_jobs` subscription feature (Premium only) or a valid partner Premium key, plus an authenticated owner.
+- **Advanced Analytics** (`/api/v1/anomalies`, `/api/v1/studies/seasonality`, `/api/v1/analytics/anomalies`): Require `advanced_analytics` or a valid partner Premium key.
 - **Project Endpoints** (`/api/v1/projects*`): Require `_require_project_owner()` (`X-User-Id` >= 3 chars or SHA-256 hash of a valid `X-Premium-Key`). Missing credentials return `401 Unauthorized`.
 - **Admin Endpoints** (`/api/v1/refresh`, `/api/v1/metrics`, `/api/v1/diag/client-ip`): Protected by `X-Admin-Token` (`ADMIN_TOKEN`).
 

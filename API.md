@@ -24,12 +24,16 @@ Base URL (production): `https://freedata-ai.onrender.com`
   - Headers: `X-Premium-Key` (required when `tier == "premium"`)
   - Returns: `reply`, `intent`, `entities`, `sources`, `chart`, `summary`, `client_state` (includes `study_context`), `follow_ups`.
 
-## PRO Market Studies & Async Jobs (Requires `X-Premium-Key`)
-- `POST /api/v1/reports/market-study` — Returns structured JSON dossier + `validation` QA report.
-- `POST /api/v1/reports/market-study/pdf` — Returns binary PDF (`200`, header `X-Report-QA-Status`) or `422` if QA blocks delivery.
-- `POST /api/v1/reports/jobs` *(also requires `X-User-Id` or valid `X-Premium-Key`)* — Queues background PDF generation; returns `job_id`.
-- `GET /api/v1/reports/jobs/{job_id}` — Poll job `status`, `progress_pct`, `validation`, `study_id`, `version_number`.
-- `GET /api/v1/reports/jobs/{job_id}/pdf` — Download completed job PDF.
+## Analytics Entitlements
+- `GET /api/v1/anomalies`, `GET /api/v1/studies/seasonality`, and `GET /api/v1/analytics/anomalies` — Require `advanced_analytics` or a valid partner Premium key.
+- `GET /api/v1/analytics/forecast-benchmark` — Standard analytics endpoint; available without the advanced analytics entitlement.
+
+## PRO Market Studies & Async Jobs
+- `POST /api/v1/reports/market-study` — Returns the structured study dossier; requires `pro_pdf_reports` (Trial and Premium) or a valid partner Premium key.
+- `POST /api/v1/reports/market-study/pdf` — Returns the validated PDF; requires `pro_pdf_reports` (Trial and Premium) or a valid partner Premium key.
+- `POST /api/v1/reports/jobs` — Requires `async_report_jobs` (Premium only) or a valid partner Premium key, in addition to an authenticated owner.
+- `GET /api/v1/reports/jobs/{job_id}` — Poll job `status`, `progress_pct`, `validation`, `study_id`, `version_number` for its authenticated owner.
+- `GET /api/v1/reports/jobs/{job_id}/pdf` — Download completed job PDF for its authenticated owner.
 
 ## Persistent Projects & Versions (Requires `X-User-Id` or valid `X-Premium-Key`)
 - `POST /api/v1/projects` — Create project (`name`, `description`, `study_context`, `idempotency_key`).

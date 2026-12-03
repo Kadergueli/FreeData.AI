@@ -1680,8 +1680,8 @@ def generate_market_study_pdf(
                 "validation": validation,
             },
         )
-    _consume_user_quota(owner_id, x_premium_key, "monthly_pdf", sub_store, "Quota mensuel de PDF atteint.")
     pdf_bytes = render_market_study_pdf(dossier)
+    _consume_user_quota(owner_id, x_premium_key, "monthly_pdf", sub_store, "Quota mensuel de PDF atteint.")
     safe_slug = "".join(c if c.isalnum() else "_" for c in dossier["commodity"].lower()).strip("_") or "marche"
     return Response(
         content=pdf_bytes,
@@ -2852,6 +2852,10 @@ def create_project_study_version_endpoint(
         raise HTTPException(status_code=422, detail={"message": "Validation QA échouée.", "validation": validation})
 
     pdf_bytes = render_market_study_pdf(dossier)
+    _consume_user_quota(
+        owner_id, x_premium_key, "monthly_pdf", sub_store,
+        "Quota mensuel de PDF atteint.",
+    )
     try:
         created = store.create_study_version(
             owner_id,
@@ -2863,7 +2867,6 @@ def create_project_study_version_endpoint(
         )
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
-    _consume_user_quota(owner_id, x_premium_key, "monthly_pdf", sub_store, "Quota mensuel de PDF atteint.")
     return created
 
 
@@ -2966,8 +2969,12 @@ def create_report_job_endpoint(
     x_premium_key: Optional[str] = Header(default=None),
     store: ProjectStore = Depends(get_project_store),
     jobs: ReportJobManager = Depends(get_report_job_manager),
+    sub_store: SubscriptionStore = Depends(get_subscription_store),
 ):
-    _require_premium_key(x_premium_key, "Génération asynchrone de rapports PDF PRO")
+    _require_pro_access(
+        owner_id, x_premium_key, sub_store,
+        "Génération asynchrone de rapports PDF PRO", "async_report_jobs",
+    )
 
     def _task(progress_cb):
         progress_cb(30)
@@ -2977,6 +2984,10 @@ def create_report_job_endpoint(
             raise ValueError("Validation QA échouée : " + "; ".join(validation.get("required_corrections") or []))
         progress_cb(70)
         pdf_bytes = render_market_study_pdf(dossier)
+        _consume_user_quota(
+            owner_id, x_premium_key, "monthly_pdf", sub_store,
+            "Quota mensuel de PDF atteint.",
+        )
         ver_info = {}
         if payload.project_id:
             ver_info = store.create_study_version(
@@ -3377,7 +3388,20 @@ def analytics_anomalies_endpoint(
     offset: int = Query(0, ge=0),
     state: dict = Depends(get_state),
     svc: AnalyticsService = Depends(get_analytics_service),
+    x_premium_key: Optional[str] = Header(default=None),
+    x_user_id: Optional[str] = Header(default=None),
+    authorization: Optional[str] = Header(default=None),
+    sub_store: SubscriptionStore = Depends(get_subscription_store),
 ):
+    owner_id = _resolve_owner_id_optional(
+        x_user_id=x_user_id,
+        x_premium_key=x_premium_key,
+        authorization=authorization,
+    )
+    _require_pro_access(
+        owner_id, x_premium_key, sub_store,
+        "Analyse avancée des anomalies", "advanced_analytics",
+    )
     anom_df = state.get("anomalies")
     if anom_df is None or (isinstance(anom_df, pd.DataFrame) and anom_df.empty):
         anom_df = state.get("anomalies_df", pd.DataFrame())
