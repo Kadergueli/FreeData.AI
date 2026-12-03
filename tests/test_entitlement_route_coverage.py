@@ -99,3 +99,37 @@ def test_async_report_jobs_require_premium_async_entitlement(tmp_path, monkeypat
     assert result["job_id"] == "job-test"
     assert result["result"]["pdf_bytes"] == b"%PDF-test"
     assert store.get_usage_summary(premium_owner)["quotas"]["monthly_pdf"]["used"] == 1
+
+def test_async_report_render_failure_does_not_consume_pdf_quota(tmp_path, monkeypatch):
+    store = SubscriptionStore(db_path=str(tmp_path / "billing.db"))
+    owner_id = "user:premium_render_failure"
+    _activate(store, owner_id, "premium")
+    monkeypatch.setattr(
+        server,
+        "_build_study_dossier_or_404",
+        lambda payload, state: {"validation": {"can_deliver_pdf": True}},
+    )
+
+    def fail_render(_dossier):
+        raise RuntimeError("PDF renderer unavailable")
+
+    monkeypatch.setattr(server, "render_market_study_pdf", fail_render)
+    payload = server.ReportJobCreateRequest(
+        commodity="Millet",
+        origin_province="Salamat",
+        capital_xaf=500_000,
+    )
+
+    with pytest.raises(RuntimeError, match="PDF renderer unavailable"):
+        server.create_report_job_endpoint(
+            payload=payload,
+            state={},
+            owner_id=owner_id,
+            x_premium_key=None,
+            store=None,
+            jobs=_JobsStub(),
+            sub_store=store,
+        )
+
+    assert store.get_usage_summary(owner_id)["quotas"]["monthly_pdf"]["used"] == 0
+
