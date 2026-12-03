@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../l10n/app_locale.dart';
 
 import '../core/design_system/fd_design_system.dart';
 import '../core/theme/app_theme.dart';
@@ -132,7 +133,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
       if (!mounted) return;
       final msg = errText(e);
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('Action impossible : $msg')));
+          .showSnackBar(SnackBar(content: Text(tr('Action impossible : {v1}', {'v1': msg}))));
     }
   }
 
@@ -300,7 +301,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
       }
       setState(() => _loadingWorkspace = false);
       if (!silent) {
-        final userError = 'Ouverture impossible : ${errText(e)}';
+        final userError = tr('Ouverture impossible : {v1}', {'v1': errText(e)});
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text(userError)));
       }
@@ -320,35 +321,35 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
         context: context,
         builder: (ctx) => StatefulBuilder(
           builder: (ctx, setLocal) => AlertDialog(
-            title: const Text('Nouveau Projet PRO'),
+            title: Text(tr('Nouveau Projet PRO')),
             content: SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   TextField(
                     controller: nameCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Nom du projet (min. 2 car.) *',
-                      hintText: 'Ex. Négoce Mil Salamat → N’Djamena',
+                    decoration: InputDecoration(
+                      labelText: tr('Nom du projet (min. 2 car.) *'),
+                      hintText: tr('Ex. Négoce Mil Salamat → N’Djamena'),
                     ),
                   ),
                   const SizedBox(height: 8),
                   TextField(
                     controller: descCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Objectif / Description',
-                      hintText: 'Ex. Préparer un dossier de financement IMF',
+                    decoration: InputDecoration(
+                      labelText: tr('Objectif / Description'),
+                      hintText: tr('Ex. Préparer un dossier de financement IMF'),
                     ),
                   ),
                   const SizedBox(height: 12),
                   DropdownButtonFormField<String?>(
                     initialValue: commodity,
                     isExpanded: true,
-                    decoration: const InputDecoration(
-                        labelText: 'Filière / Produit (optionnel)'),
+                    decoration: InputDecoration(
+                        labelText: tr('Filière / Produit (optionnel)')),
                     items: [
-                      const DropdownMenuItem<String?>(
-                          value: null, child: Text('Non spécifié')),
+                      DropdownMenuItem<String?>(
+                          value: null, child: Text(tr('Non spécifié'))),
                       ..._commodities.map((c) => DropdownMenuItem<String?>(
                             value: c,
                             child: Text(commodityLabelFr(c),
@@ -361,11 +362,11 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                   DropdownButtonFormField<String?>(
                     initialValue: origin,
                     isExpanded: true,
-                    decoration: const InputDecoration(
-                        labelText: 'Province d’origine (optionnel)'),
+                    decoration: InputDecoration(
+                        labelText: tr('Province d’origine (optionnel)')),
                     items: [
-                      const DropdownMenuItem<String?>(
-                          value: null, child: Text('Non spécifiée')),
+                      DropdownMenuItem<String?>(
+                          value: null, child: Text(tr('Non spécifiée'))),
                       ..._provinces.map((p) => DropdownMenuItem<String?>(
                             value: p,
                             child: Text(p, overflow: TextOverflow.ellipsis),
@@ -377,11 +378,11 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                   DropdownButtonFormField<String?>(
                     initialValue: dest,
                     isExpanded: true,
-                    decoration: const InputDecoration(
-                        labelText: 'Province de destination (optionnel)'),
+                    decoration: InputDecoration(
+                        labelText: tr('Province de destination (optionnel)')),
                     items: [
-                      const DropdownMenuItem<String?>(
-                          value: null, child: Text('Non spécifiée')),
+                      DropdownMenuItem<String?>(
+                          value: null, child: Text(tr('Non spécifiée'))),
                       ..._provinces.map((p) => DropdownMenuItem<String?>(
                             value: p,
                             child: Text(p, overflow: TextOverflow.ellipsis),
@@ -393,19 +394,19 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                   TextField(
                     controller: capCtrl,
                     keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(
-                      labelText: 'Capital estimé en FCFA (optionnel)',
-                      hintText: 'Ex. 2 000 000',
+                    decoration: InputDecoration(
+                      labelText: tr('Capital estimé en FCFA (optionnel)'),
+                      hintText: tr('Ex. 2 000 000'),
                     ),
                   ),
                   const SizedBox(height: 8),
                   TextField(
                     controller: instCtrl,
                     maxLines: 2,
-                    decoration: const InputDecoration(
-                      labelText: 'Consignes permanentes pour l’IA (optionnel)',
+                    decoration: InputDecoration(
+                      labelText: tr('Consignes permanentes pour l’IA (optionnel)'),
                       hintText:
-                          'Ex. Sans périssables, fret 20 XAF/kg, ton concis',
+                          tr('Ex. Sans périssables, fret 20 XAF/kg, ton concis'),
                     ),
                   ),
                 ],
@@ -414,10 +415,10 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
             actions: [
               TextButton(
                   onPressed: () => Navigator.pop(ctx, false),
-                  child: const Text('Annuler')),
+                  child: Text(tr('Annuler'))),
               ElevatedButton(
                   onPressed: () => Navigator.pop(ctx, true),
-                  child: const Text('Créer le projet')),
+                  child: Text(tr('Créer le projet'))),
             ],
           ),
         ),
@@ -427,9 +428,9 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
       if (name.length < 2) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
+            SnackBar(
                 content: Text(
-                    'Le nom du projet doit contenir au moins 2 caractères.')),
+                    tr('Le nom du projet doit contenir au moins 2 caractères.'))),
           );
         }
         return;
@@ -480,18 +481,18 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
       final ok = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('Renommer le projet'),
+          title: Text(tr('Renommer le projet')),
           content: TextField(
               controller: ctrl,
-              decoration: const InputDecoration(
-                  labelText: 'Nouveau nom (min. 2 car.)')),
+              decoration: InputDecoration(
+                  labelText: tr('Nouveau nom (min. 2 car.)'))),
           actions: [
             TextButton(
                 onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('Annuler')),
+                child: Text(tr('Annuler'))),
             ElevatedButton(
                 onPressed: () => Navigator.pop(ctx, true),
-                child: const Text('Enregistrer')),
+                child: Text(tr('Enregistrer'))),
           ],
         ),
       );
@@ -500,9 +501,9 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
       if (name.length < 2) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
+            SnackBar(
                 content: Text(
-                    'Le nouveau nom doit contenir au moins 2 caractères.')),
+                    tr('Le nouveau nom doit contenir au moins 2 caractères.'))),
           );
         }
         return;
@@ -575,17 +576,17 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Désactiver les liens de partage ?'),
+        title: Text(tr('Désactiver les liens de partage ?')),
         content: Text(
-            'Tous les liens déjà envoyés pour « ${proj['name'] ?? ''} » cesseront de fonctionner immédiatement. Vous pourrez en créer un nouveau à tout moment.'),
+            tr('Tous les liens déjà envoyés pour « {v1} » cesseront de fonctionner immédiatement. Vous pourrez en créer un nouveau à tout moment.', {'v1': proj['name'] ?? ''})),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Annuler')),
+              child: Text(tr('Annuler'))),
           FilledButton(
             key: const ValueKey('revoke-confirm'),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Désactiver'),
+            child: Text(tr('Désactiver')),
           ),
         ],
       ),
@@ -595,7 +596,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
       await widget.apiService.revokeProjectShareLinks(pid);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Les liens de partage sont désactivés.')),
+        SnackBar(content: Text(tr('Les liens de partage sont désactivés.'))),
       );
     });
   }
@@ -606,17 +607,17 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     final proceed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Créer un lien de partage ?'),
+        title: Text(tr('Créer un lien de partage ?')),
         content: Text(
-            'Toute personne qui reçoit ce lien pourra lire le projet « ${proj['name'] ?? ''} » et ses études, sans compte. Le lien reste valable 72 heures, et vous pouvez le désactiver à tout moment depuis le menu du projet (« Désactiver les liens de partage »). Vos documents privés ne sont pas inclus.'),
+            tr('Toute personne qui reçoit ce lien pourra lire le projet « {v1} » et ses études, sans compte. Le lien reste valable 72 heures, et vous pouvez le désactiver à tout moment depuis le menu du projet (« Désactiver les liens de partage »). Vos documents privés ne sont pas inclus.', {'v1': proj['name'] ?? ''})),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Annuler')),
+              child: Text(tr('Annuler'))),
           FilledButton(
             key: const ValueKey('share-confirm'),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Créer le lien'),
+            child: Text(tr('Créer le lien')),
           ),
         ],
       ),
@@ -631,7 +632,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
       await showDialog<void>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('Lien de partage (lecture seule)'),
+          title: Text(tr('Lien de partage (lecture seule)')),
           content: SizedBox(
             width: 440,
             child: Column(
@@ -639,7 +640,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Ce lien donne un accès en lecture seule au projet « ${proj['name'] ?? ''} » jusqu\'au $exp.',
+                  tr('Ce lien donne un accès en lecture seule au projet « {v1} » jusqu\'au {v2}.', {'v1': proj['name'] ?? '', 'v2': exp}),
                   style: const TextStyle(fontSize: 12.5),
                 ),
                 const SizedBox(height: 10),
@@ -654,7 +655,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(),
-              child: const Text('Fermer'),
+              child: Text(tr('Fermer')),
             ),
             FilledButton.icon(
               onPressed: () async {
@@ -662,13 +663,13 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                 if (!ctx.mounted) return;
                 Navigator.of(ctx).pop();
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
+                  SnackBar(
                       content: Text(
-                          'Lien de partage copié dans le presse-papiers.')),
+                          tr('Lien de partage copié dans le presse-papiers.'))),
                 );
               },
               icon: const Icon(Icons.copy_rounded, size: 16),
-              label: const Text('Copier le lien'),
+              label: Text(tr('Copier le lien')),
             ),
           ],
         ),
@@ -685,18 +686,18 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Supprimer le projet ?'),
+        title: Text(tr('Supprimer le projet ?')),
         content: Text(
-            'Cette action est irréversible pour « ${proj['name']} », ses versions d’études et les documents privés rattachés à ce projet (vos discussions restent conservées dans votre historique général).'),
+            tr('Cette action est irréversible pour « {v1} », ses versions d’études et les documents privés rattachés à ce projet (vos discussions restent conservées dans votre historique général).', {'v1': proj['name']})),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Annuler')),
+              child: Text(tr('Annuler'))),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
                 backgroundColor: FDTheme.danger, foregroundColor: Colors.white),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Supprimer'),
+            child: Text(tr('Supprimer')),
           ),
         ],
       ),
@@ -760,7 +761,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
       final ok = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: Text('Nouvelle étude PDF — ${proj['name']}'),
+          title: Text(tr('Nouvelle étude PDF — {v1}', {'v1': proj['name']})),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -769,14 +770,14 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                   DropdownButtonFormField<String?>(
                     initialValue: null,
                     isExpanded: true,
-                    decoration: const InputDecoration(labelText: 'Étude cible'),
+                    decoration: InputDecoration(labelText: tr('Étude cible')),
                     items: [
-                      const DropdownMenuItem<String?>(
-                          value: null, child: Text('Nouvelle étude')),
+                      DropdownMenuItem<String?>(
+                          value: null, child: Text(tr('Nouvelle étude'))),
                       ...existing.map((st) => DropdownMenuItem<String?>(
                             value: st['study_id'].toString(),
                             child: Text(
-                              'Nouvelle version de : ${st['title'] ?? st['study_id']}',
+                              tr('Nouvelle version de : {v1}', {'v1': st['title'] ?? st['study_id']}),
                               overflow: TextOverflow.ellipsis,
                             ),
                           )),
@@ -789,7 +790,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                   initialValue: commodity,
                   isExpanded: true,
                   decoration:
-                      const InputDecoration(labelText: 'Produit / Céréale'),
+                      InputDecoration(labelText: tr('Produit / Céréale')),
                   items: _commodities
                       .map((c) => DropdownMenuItem(
                             value: c,
@@ -804,7 +805,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                   initialValue: origin,
                   isExpanded: true,
                   decoration:
-                      const InputDecoration(labelText: 'Province d\'origine'),
+                      InputDecoration(labelText: tr('Province d\'origine')),
                   items: _provinces
                       .map((p) => DropdownMenuItem(
                           value: p,
@@ -816,8 +817,8 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                 DropdownButtonFormField<String>(
                   initialValue: dest,
                   isExpanded: true,
-                  decoration: const InputDecoration(
-                      labelText: 'Province de destination'),
+                  decoration: InputDecoration(
+                      labelText: tr('Province de destination')),
                   items: _provinces
                       .map((p) => DropdownMenuItem(
                           value: p,
@@ -829,7 +830,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                 TextField(
                   controller: capCtrl,
                   keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(labelText: 'Capital (XAF)'),
+                  decoration: InputDecoration(labelText: tr('Capital (XAF)')),
                 ),
               ],
             ),
@@ -837,10 +838,10 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
           actions: [
             TextButton(
                 onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('Annuler')),
+                child: Text(tr('Annuler'))),
             ElevatedButton(
                 onPressed: () => Navigator.pop(ctx, true),
-                child: const Text('Générer & Sauvegarder')),
+                child: Text(tr('Générer & Sauvegarder'))),
           ],
         ),
       );
@@ -849,9 +850,9 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
       if (cap == null) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
+            SnackBar(
                 content: Text(
-                    'Capital invalide : saisissez un nombre positif (ex. 2 000 000).')),
+                    tr('Capital invalide : saisissez un nombre positif (ex. 2 000 000).'))),
           );
         }
         return;
@@ -870,7 +871,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
         final studyId = created['study_id']?.toString() ?? '';
         final vNum = (created['version_number'] as num?)?.toInt() ?? 1;
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Étude enregistrée dans le projet (v$vNum).')),
+          SnackBar(content: Text(tr('Étude enregistrée dans le projet (v{v1}).', {'v1': vNum}))),
         );
         if (studyId.isNotEmpty) {
           final bytes = await widget.apiService.downloadStudyVersionPdf(
@@ -896,7 +897,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
       full = await widget.apiService.getProject(proj['project_id'].toString());
     } catch (e) {
       if (!mounted) return;
-      final userError = 'Ouverture impossible : ${errText(e)}';
+      final userError = tr('Ouverture impossible : {v1}', {'v1': errText(e)});
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(userError)));
       return;
@@ -919,18 +920,18 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Études & Versions — ${full['name']}',
+                Text(tr('Études & Versions — {v1}', {'v1': full['name']}),
                     style: const TextStyle(
                         fontSize: 16, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 12),
                 if (studies.isEmpty)
-                  const Text('Aucune étude générée pour ce projet.')
+                  Text(tr('Aucune étude générée pour ce projet.'))
                 else
                   ...studies.map((s) => ListTile(
                         title: Text(
                             s['title']?.toString() ?? s['study_id'].toString()),
                         subtitle: Text(
-                            'Dernière version : v${s['latest_version']} · Maj : ${s['updated_at']}'),
+                            tr('Dernière version : v{v1} · Maj : {v2}', {'v1': s['latest_version'], 'v2': s['updated_at']})),
                         trailing: TextButton(
                           onPressed: () => _guard(() async {
                             final versions =
@@ -944,7 +945,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                                 s['study_id'].toString(),
                                 versions);
                           }),
-                          child: const Text('Historique'),
+                          child: Text(tr('Historique')),
                         ),
                       )),
               ],
@@ -958,20 +959,20 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
   /// Rend la différence de métriques lisible (une ligne par métrique) au lieu d'un Map brut.
   String _formatDiff(dynamic raw) {
     if (raw is! Map || raw.isEmpty)
-      return 'Aucune différence de métrique détectée.';
+      return tr('Aucune différence de métrique détectée.');
     final lines = <String>[];
     raw.forEach((k, v) {
       if (v is Map) {
         final before = v['from'] ?? v['old'] ?? v['before'] ?? v['a'];
         final after = v['to'] ?? v['new'] ?? v['after'] ?? v['b'];
         if (before != null || after != null) {
-          lines.add('• $k : ${before ?? '—'} → ${after ?? '—'}');
+          lines.add(tr('• {v1} : {v2} → {v3}', {'v1': k, 'v2': before ?? '—', 'v3': after ?? '—'}));
         } else {
           lines.add(
-              '• $k : ${v.entries.map((e) => '${e.key}=${e.value}').join(', ')}');
+              tr('• {v1} : {v2}', {'v1': k, 'v2': v.entries.map((e) => '${e.key}=${e.value}').join(', ')}));
         }
       } else {
-        lines.add('• $k : $v');
+        lines.add(tr('• {v1} : {v2}', {'v1': k, 'v2': v}));
       }
     });
     return lines.join('\n');
@@ -982,7 +983,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('Versions — $studyId'),
+        title: Text(tr('Versions — {v1}', {'v1': studyId})),
         content: SizedBox(
           width: 420,
           child: SingleChildScrollView(
@@ -996,7 +997,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                   final avail = v['artifact_available'] == true;
                   return ListTile(
                     dense: true,
-                    title: Text('Version $vNum · QA: $qaStatus'),
+                    title: Text(tr('Version {v1} · QA: {v2}', {'v1': vNum, 'v2': qaStatus})),
                     subtitle: Text(v['created_at']?.toString() ?? ''),
                     trailing: avail
                         ? IconButton(
@@ -1010,7 +1011,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                                   bytes, 'freedata_${studyId}_v$vNum.pdf');
                             }),
                           )
-                        : const Text('PDF absent',
+                        : Text(tr('PDF absent'),
                             style:
                                 TextStyle(fontSize: 11, color: FDTheme.muted)),
                   );
@@ -1020,7 +1021,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                   TextButton.icon(
                     icon: const Icon(Icons.compare_arrows_rounded),
                     label: Text(
-                        'Comparer v${versions[1]['version_number']} et v${versions[0]['version_number']}'),
+                        tr('Comparer v{v1} et v{v2}', {'v1': versions[1]['version_number'], 'v2': versions[0]['version_number']})),
                     onPressed: () => _guard(() async {
                       final diff = await widget.apiService.compareStudyVersions(
                         projectId,
@@ -1032,13 +1033,13 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                       showDialog(
                         context: ctx,
                         builder: (c2) => AlertDialog(
-                          title: const Text('Comparaison de versions'),
+                          title: Text(tr('Comparaison de versions')),
                           content: SingleChildScrollView(
                               child: Text(_formatDiff(diff['metrics_diff']))),
                           actions: [
                             TextButton(
                                 onPressed: () => Navigator.pop(c2),
-                                child: const Text('Fermer'))
+                                child: Text(tr('Fermer')))
                           ],
                         ),
                       );
@@ -1051,7 +1052,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
         ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx), child: const Text('Fermer'))
+              onPressed: () => Navigator.pop(ctx), child: Text(tr('Fermer')))
         ],
       ),
     );
@@ -1108,12 +1109,12 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
           content: Text(
             (isTruncated && warning != null && warning.isNotEmpty)
                 ? warning
-                : 'Document « ${picked.name} » indexé dans ce projet.',
+                : tr('Document « {v1} » indexé dans ce projet.', {'v1': picked.name}),
           ),
           duration: Duration(seconds: isTruncated ? 8 : 4),
           action: (isTruncated && nextOffset is int)
               ? SnackBarAction(
-                  label: 'Poursuivre',
+                  label: tr('Poursuivre'),
                   onPressed: () => _uploadProjectDocument(
                     proj,
                     existingPicked: picked,
@@ -1133,7 +1134,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
   }
 
   Widget _buildProjectWorkspace(Map<String, dynamic> proj) {
-    final name = proj['name']?.toString() ?? 'Projet PRO';
+    final name = proj['name']?.toString() ?? tr('Projet PRO');
     final desc = proj['description']?.toString().trim() ?? '';
     final ctx = proj['study_context'] is Map
         ? Map<String, dynamic>.from(proj['study_context'] as Map)
@@ -1162,7 +1163,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     final bud = ctx['budget_and_assumptions'];
     if (bud is Map && bud['capital_xaf'] is num) {
       summaryChips
-          .add('${formatXaf((bud['capital_xaf'] as num).toDouble())} FCFA');
+          .add(tr('{v1} FCFA', {'v1': formatXaf((bud['capital_xaf'] as num).toDouble())}));
     }
     final instructions = (ctx['user_instructions'] as List? ?? const [])
         .map((e) => e.toString().trim())
@@ -1179,20 +1180,20 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
               children: [
                 TextButton.icon(
                   icon: const Icon(Icons.arrow_back_rounded, size: 18),
-                  label: const Text('Tous les projets'),
+                  label: Text(tr('Tous les projets')),
                   onPressed: () => setState(() => _selectedProject = null),
                 ),
                 const Spacer(),
                 TextButton.icon(
                   icon: const Icon(Icons.share_outlined,
                       size: 18, color: FDTheme.blue),
-                  label: const Text('Partager'),
+                  label: Text(tr('Partager')),
                   onPressed: () => _guard(() => _shareProject(proj)),
                 ),
                 TextButton.icon(
                   icon: const Icon(Icons.picture_as_pdf_outlined,
                       size: 18, color: FDTheme.green),
-                  label: const Text('Étude PDF'),
+                  label: Text(tr('Étude PDF')),
                   onPressed: () => _guard(() async {
                     await _generateStudyDialog(proj);
                     if (mounted) await _openWorkspace(proj);
@@ -1239,12 +1240,12 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                               spacing: 8,
                               runSpacing: 6,
                               children: [
-                                _kpiChip('Études PDF', '${studies.length}'),
+                                _kpiChip(tr('Études PDF'), '${studies.length}'),
                                 _kpiChip(
-                                    'Documents', '${_projectDocuments.length}'),
-                                _kpiChip('Discussions',
+                                    tr('Documents'), '${_projectDocuments.length}'),
+                                _kpiChip(tr('Discussions'),
                                     '${_projectConversations.length}'),
-                                _kpiChip('Audits Agro',
+                                _kpiChip(tr('Audits Agro'),
                                     '${_projectAgroAssessments.length}'),
                               ],
                             ),
@@ -1255,13 +1256,13 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                               children: [
                                 OutlinedButton.icon(
                                   onPressed: () => _openToolDialog(
-                                    'Plan de Campagne & Investissement',
+                                    tr('Plan de Campagne & Investissement'),
                                     CampaignPlanScreen(
                                         apiService: widget.apiService),
                                   ),
                                   icon: const Icon(Icons.calculate_outlined,
                                       size: 16),
-                                  label: const Text('Simuler Plan Campagne'),
+                                  label: Text(tr('Simuler Plan Campagne')),
                                 ),
                                 OutlinedButton.icon(
                                   onPressed: () {
@@ -1269,7 +1270,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                                         ? geo['origin_province']?.toString()
                                         : null;
                                     _openToolDialog(
-                                      'Compte d’Exploitation (OPEX / CAPEX)',
+                                      tr('Compte d’Exploitation (OPEX / CAPEX)'),
                                       FarmOperatingAccountScreen(
                                         apiService: widget.apiService,
                                         initialProvince: originProv,
@@ -1278,7 +1279,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                                   },
                                   icon: const Icon(Icons.assessment_outlined,
                                       size: 16),
-                                  label: const Text('Compte d’Exploitation'),
+                                  label: Text(tr('Compte d’Exploitation')),
                                 ),
                               ],
                             ),
@@ -1286,7 +1287,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                               const SizedBox(height: 12),
                               FDErrorState(
                                 message:
-                                    'Impossible de charger les audits parcellaires : $_projectAssessmentsError',
+                                    tr('Impossible de charger les audits parcellaires : {v1}', {'v1': _projectAssessmentsError}),
                                 onRetry: () => _openWorkspace(
                                   proj,
                                   silent: true,
@@ -1294,8 +1295,8 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                               ),
                             ] else if (_projectAgroAssessments.isNotEmpty) ...[
                               const SizedBox(height: 12),
-                              const Text(
-                                'Audits parcellaires rattachés',
+                              Text(
+                                tr('Audits parcellaires rattachés'),
                                 style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w700,
@@ -1307,7 +1308,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                                 Padding(
                                   padding: const EdgeInsets.only(bottom: 4),
                                   child: Text(
-                                    '• ${a['report_verification_code'] ?? a['id']} · ${a['province_hub'] ?? ''} (${a['area_hectares'] ?? '—'} ha) — Score ${a['computed_scores']?['weighted_score']?['total_score'] ?? '—'}/100',
+                                    tr('• {v1} · {v2} ({v3} ha) — Score {v4}/100', {'v1': a['report_verification_code'] ?? a['id'], 'v2': a['province_hub'] ?? '', 'v3': a['area_hectares'] ?? '—', 'v4': a['computed_scores']?['weighted_score']?['total_score'] ?? '—'}),
                                     style: const TextStyle(
                                         fontSize: 12.5, color: AppColors.muted),
                                   ),
@@ -1342,7 +1343,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                             if (instructions.isNotEmpty) ...[
                               const SizedBox(height: 10),
                               Text(
-                                'Consignes IA : ${instructions.join(' · ')}',
+                                tr('Consignes IA : {v1}', {'v1': instructions.join(' · ')}),
                                 style: const TextStyle(
                                     fontSize: 12.5,
                                     color: AppColors.muted,
@@ -1358,8 +1359,8 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
-                              'Nouvelle discussion dans ce projet',
+                            Text(
+                              tr('Nouvelle discussion dans ce projet'),
                               style: TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w700,
@@ -1374,7 +1375,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                                     controller: _workspacePromptCtrl,
                                     decoration: InputDecoration(
                                       hintText:
-                                          'Posez une question dans « $name »...',
+                                          tr('Posez une question dans « {v1} »...', {'v1': name}),
                                       isDense: true,
                                       border: OutlineInputBorder(
                                         borderRadius: BorderRadius.circular(12),
@@ -1396,7 +1397,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                                 ElevatedButton.icon(
                                   icon: const Icon(Icons.arrow_upward_rounded,
                                       size: 18),
-                                  label: const Text('Démarrer'),
+                                  label: Text(tr('Démarrer')),
                                   onPressed: () {
                                     final t = _workspacePromptCtrl.text.trim();
                                     _workspacePromptCtrl.clear();
@@ -1417,7 +1418,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                       Row(
                         children: [
                           Text(
-                            'Discussions du projet (${_projectConversations.length})',
+                            tr('Discussions du projet ({v1})', {'v1': _projectConversations.length}),
                             style: const TextStyle(
                               fontSize: 14.5,
                               fontWeight: FontWeight.w700,
@@ -1429,7 +1430,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                             TextButton.icon(
                               icon: const Icon(Icons.play_arrow_rounded,
                                   size: 18),
-                              label: const Text('Continuer la dernière'),
+                              label: Text(tr('Continuer la dernière')),
                               onPressed: () => _triggerProjectChat(
                                 proj,
                                 conversationId: _projectConversations.first.id,
@@ -1439,9 +1440,9 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                       ),
                       const SizedBox(height: 6),
                       if (_projectConversations.isEmpty)
-                        const FDCard(
+                        FDCard(
                           child: Text(
-                            'Aucune discussion enregistrée dans ce projet pour le moment. Saisissez une question ci-dessus pour démarrer avec le contexte du projet.',
+                            tr('Aucune discussion enregistrée dans ce projet pour le moment. Saisissez une question ci-dessus pour démarrer avec le contexte du projet.'),
                             style:
                                 TextStyle(fontSize: 13, color: AppColors.muted),
                           ),
@@ -1468,7 +1469,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                                     ),
                                   ),
                                   subtitle: Text(
-                                    '${conv.messages.length} message(s) · ${conv.previewText}',
+                                    tr('{v1} message(s) · {v2}', {'v1': conv.messages.length, 'v2': conv.previewText}),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
@@ -1486,7 +1487,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                             )),
                       const SizedBox(height: 14),
                       Text(
-                        'Études PDF & Versions (${studies.length})',
+                        tr('Études PDF & Versions ({v1})', {'v1': studies.length}),
                         style: const TextStyle(
                           fontSize: 14.5,
                           fontWeight: FontWeight.w700,
@@ -1495,9 +1496,9 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                       ),
                       const SizedBox(height: 6),
                       if (studies.isEmpty)
-                        const FDCard(
+                        FDCard(
                           child: Text(
-                            'Aucune étude PDF générée dans ce dossier.',
+                            tr('Aucune étude PDF générée dans ce dossier.'),
                             style:
                                 TextStyle(fontSize: 13, color: AppColors.muted),
                           ),
@@ -1517,7 +1518,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                                   title: Text(s['title']?.toString() ??
                                       s['study_id'].toString()),
                                   subtitle: Text(
-                                      'Dernière version : v${s['latest_version']} · Maj : ${s['updated_at']}'),
+                                      tr('Dernière version : v{v1} · Maj : {v2}', {'v1': s['latest_version'], 'v2': s['updated_at']})),
                                   trailing: TextButton(
                                     onPressed: () => _guard(() async {
                                       final versions = await widget.apiService
@@ -1532,7 +1533,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                                         versions,
                                       );
                                     }),
-                                    child: const Text('Historique'),
+                                    child: Text(tr('Historique')),
                                   ),
                                 ),
                               ),
@@ -1541,7 +1542,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                       Row(
                         children: [
                           Text(
-                            'Documents privés du projet (${_projectDocuments.length})',
+                            tr('Documents privés du projet ({v1})', {'v1': _projectDocuments.length}),
                             style: const TextStyle(
                               fontSize: 14.5,
                               fontWeight: FontWeight.w700,
@@ -1559,7 +1560,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                                   )
                                 : const Icon(Icons.attach_file_rounded,
                                     size: 18),
-                            label: const Text('Ajouter un PDF/CSV'),
+                            label: Text(tr('Ajouter un PDF/CSV')),
                             onPressed: _uploadingDoc
                                 ? null
                                 : () => _uploadProjectDocument(proj),
@@ -1570,16 +1571,16 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                       if (_projectDocumentsError != null)
                         FDErrorState(
                           message:
-                              'Impossible de charger les documents du projet : $_projectDocumentsError',
+                              tr('Impossible de charger les documents du projet : {v1}', {'v1': _projectDocumentsError}),
                           onRetry: () => _openWorkspace(
                             proj,
                             silent: true,
                           ),
                         )
                       else if (_projectDocuments.isEmpty)
-                        const FDCard(
+                        FDCard(
                           child: Text(
-                            'Aucun document privé attaché à ce projet. Ajoutez un devis, contrat ou rapport PDF : seuls les chats de ce projet l’utiliseront.',
+                            tr('Aucun document privé attaché à ce projet. Ajoutez un devis, contrat ou rapport PDF : seuls les chats de ce projet l’utiliseront.'),
                             style:
                                 TextStyle(fontSize: 13, color: AppColors.muted),
                           ),
@@ -1588,7 +1589,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                         ..._projectDocuments.map((doc) {
                           final docId = doc['doc_id']?.toString() ?? '';
                           final fname =
-                              doc['filename']?.toString() ?? 'Document';
+                              doc['filename']?.toString() ?? tr('Document');
                           final chunks = doc['chunks_count'] ?? 0;
                           return Padding(
                             padding: const EdgeInsets.only(bottom: 8),
@@ -1603,27 +1604,27 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis),
                                 subtitle: Text(
-                                  '$chunks segment(s) · Document privé indexé',
+                                  tr('{v1} segment(s) · Document privé indexé', {'v1': chunks}),
                                   style: const TextStyle(
                                       fontSize: 12, color: AppColors.muted),
                                 ),
                                 trailing: IconButton(
                                   icon: const Icon(Icons.delete_outline_rounded,
                                       color: FDTheme.danger, size: 20),
-                                  tooltip: 'Supprimer du projet',
+                                  tooltip: tr('Supprimer du projet'),
                                   onPressed: () async {
                                     final ok = await showDialog<bool>(
                                       context: context,
                                       builder: (ctx) => AlertDialog(
-                                        title: const Text(
-                                            'Supprimer ce document ?'),
+                                        title: Text(
+                                            tr('Supprimer ce document ?')),
                                         content: Text(
-                                            '« $fname » sera supprimé définitivement de votre espace. Cette action est irréversible.'),
+                                            tr('« {v1} » sera supprimé définitivement de votre espace. Cette action est irréversible.', {'v1': fname})),
                                         actions: [
                                           TextButton(
                                               onPressed: () =>
                                                   Navigator.pop(ctx, false),
-                                              child: const Text('Annuler')),
+                                              child: Text(tr('Annuler'))),
                                           ElevatedButton(
                                             key: const ValueKey(
                                                 'doc-delete-confirm'),
@@ -1632,7 +1633,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                                                 foregroundColor: Colors.white),
                                             onPressed: () =>
                                                 Navigator.pop(ctx, true),
-                                            child: const Text('Supprimer'),
+                                            child: Text(tr('Supprimer')),
                                           ),
                                         ],
                                       ),
@@ -1679,8 +1680,8 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'Vos projets & études enregistrées',
+                        Text(
+                          tr('Vos projets & études enregistrées'),
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w800,
@@ -1688,8 +1689,8 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                           ),
                         ),
                         const SizedBox(height: 8),
-                        const Text(
-                          'Connectez-vous ou créez un compte gratuit pour créer des dossiers projets, conserver vos discussions associées et générer des études PDF versionnées.',
+                        Text(
+                          tr('Connectez-vous ou créez un compte gratuit pour créer des dossiers projets, conserver vos discussions associées et générer des études PDF versionnées.'),
                           style: TextStyle(
                             fontSize: 13.5,
                             color: AppColors.muted,
@@ -1702,12 +1703,12 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                           runSpacing: 8,
                           children: [
                             FDPrimaryButton(
-                              label: 'Se connecter',
+                              label: tr('Se connecter'),
                               icon: Icons.login_rounded,
                               onPressed: () => _openAuth(register: false),
                             ),
                             FDSecondaryButton(
-                              label: 'Créer un compte',
+                              label: tr('Créer un compte'),
                               icon: Icons.person_add_alt_1_rounded,
                               onPressed: () => _openAuth(register: true),
                             ),
@@ -1726,7 +1727,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                   child: Row(
                     children: [
                       FilterChip(
-                        label: const Text('Archivés'),
+                        label: Text(tr('Archivés')),
                         selected: _includeArchived,
                         onSelected: (v) {
                           setState(() => _includeArchived = v);
@@ -1736,7 +1737,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                       const Spacer(),
                       TextButton.icon(
                         icon: const Icon(Icons.add_rounded),
-                        label: const Text('Nouveau projet'),
+                        label: Text(tr('Nouveau projet')),
                         onPressed: _createProjectDialog,
                       ),
                     ],
@@ -1750,7 +1751,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
 
   Widget _buildBody() {
     return _loading
-        ? const FDLoadingState(message: 'Chargement de vos projets…')
+        ? FDLoadingState(message: tr('Chargement de vos projets…'))
         : _error != null
             ? Center(
                 child: Padding(
@@ -1759,7 +1760,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                     constraints: const BoxConstraints(maxWidth: 440),
                     child: FDErrorState(
                       message: _error!.contains('TimeoutException')
-                          ? 'Le serveur met plus de temps que prévu à répondre (démarrage en cours).'
+                          ? tr('Le serveur met plus de temps que prévu à répondre (démarrage en cours).')
                           : _error!,
                       onRetry: _load,
                     ),
@@ -1779,8 +1780,8 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                               const Icon(Icons.folder_special_outlined,
                                   size: 36, color: FDTheme.blue),
                               const SizedBox(height: 10),
-                              const Text(
-                                'Aucun projet enregistré',
+                              Text(
+                                tr('Aucun projet enregistré'),
                                 style: TextStyle(
                                   fontSize: 15.5,
                                   fontWeight: FontWeight.w700,
@@ -1788,15 +1789,15 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                                 ),
                               ),
                               const SizedBox(height: 6),
-                              const Text(
-                                'Créez un dossier projet pour conserver vos paramètres métier, vos discussions et vos études PDF versionnées.',
+                              Text(
+                                tr('Créez un dossier projet pour conserver vos paramètres métier, vos discussions et vos études PDF versionnées.'),
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                     fontSize: 13, color: AppColors.muted),
                               ),
                               const SizedBox(height: 14),
                               FDPrimaryButton(
-                                label: 'Créer mon premier projet',
+                                label: tr('Créer mon premier projet'),
                                 icon: Icons.add_rounded,
                                 onPressed: _createProjectDialog,
                               ),
@@ -1816,7 +1817,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                               () => _searchQuery = v.trim().toLowerCase()),
                           decoration: InputDecoration(
                             hintText:
-                                'Rechercher un projet par nom ou description…',
+                                tr('Rechercher un projet par nom ou description…'),
                             prefixIcon:
                                 const Icon(Icons.search_rounded, size: 19),
                             suffixIcon: _searchQuery.isNotEmpty
@@ -1848,9 +1849,9 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                                       d.contains(_searchQuery);
                                 }).toList();
                           if (filtered.isEmpty) {
-                            return const Center(
+                            return Center(
                               child: Text(
-                                'Aucun projet ne correspond à votre recherche.',
+                                tr('Aucun projet ne correspond à votre recherche.'),
                                 style: TextStyle(
                                     fontSize: 13, color: AppColors.muted),
                               ),
@@ -1873,12 +1874,12 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                                       contentPadding: EdgeInsets.zero,
                                       onTap: () => _openWorkspace(p),
                                       title: Text(
-                                          p['name']?.toString() ?? 'Projet',
+                                          p['name']?.toString() ?? tr('Projet'),
                                           style: const TextStyle(
                                               fontWeight: FontWeight.w700,
                                               color: AppColors.ink)),
                                       subtitle: Text(
-                                        'Statut : ${isArchived ? 'Archivé' : 'Actif'} · Études : ${p['studies_count'] ?? 0} · Maj : ${p['updated_at']}',
+                                        tr('Statut : {v1} · Études : {v2} · Maj : {v3}', {'v1': isArchived ? tr('Archivé') : tr('Actif'), 'v2': p['studies_count'] ?? 0, 'v3': p['updated_at']}),
                                         style: const TextStyle(
                                             fontSize: 12.5,
                                             color: AppColors.muted),
@@ -1909,25 +1910,25 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                                           }
                                         }),
                                         itemBuilder: (_) => [
-                                          const PopupMenuItem(
+                                          PopupMenuItem(
                                               value: 'share',
                                               child: Text(
-                                                  'Partager (lecture seule)')),
-                                          const PopupMenuItem(
+                                                  tr('Partager (lecture seule)'))),
+                                          PopupMenuItem(
                                               value: 'revoke_share',
                                               child: Text(
-                                                  'Désactiver les liens de partage')),
-                                          const PopupMenuItem(
+                                                  tr('Désactiver les liens de partage'))),
+                                          PopupMenuItem(
                                               value: 'rename',
-                                              child: Text('Renommer')),
+                                              child: Text(tr('Renommer'))),
                                           PopupMenuItem(
                                               value: 'archive',
                                               child: Text(isArchived
-                                                  ? 'Restaurer'
-                                                  : 'Archiver')),
-                                          const PopupMenuItem(
+                                                  ? tr('Restaurer')
+                                                  : tr('Archiver'))),
+                                          PopupMenuItem(
                                               value: 'delete',
-                                              child: Text('Supprimer')),
+                                              child: Text(tr('Supprimer'))),
                                         ],
                                       ),
                                     ),
@@ -1941,14 +1942,14 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                                               Icons.picture_as_pdf_outlined,
                                               color: FDTheme.green,
                                               size: 18),
-                                          label: const Text('Étude PDF'),
+                                          label: Text(tr('Étude PDF')),
                                           onPressed: () => _guard(
                                               () => _generateStudyDialog(p)),
                                         ),
                                         TextButton.icon(
                                           icon: const Icon(Icons.share_outlined,
                                               color: FDTheme.blue, size: 17),
-                                          label: const Text('Partager'),
+                                          label: Text(tr('Partager')),
                                           onPressed: () =>
                                               _guard(() => _shareProject(p)),
                                         ),
@@ -1957,7 +1958,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                                               Icons.folder_open_rounded,
                                               color: FDTheme.blue,
                                               size: 18),
-                                          label: const Text('Ouvrir'),
+                                          label: Text(tr('Ouvrir')),
                                           onPressed: () => _openWorkspace(p),
                                         ),
                                         TextButton.icon(
@@ -1965,7 +1966,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                                               Icons.play_arrow_rounded,
                                               color: FDTheme.blue,
                                               size: 18),
-                                          label: const Text('Reprendre'),
+                                          label: Text(tr('Reprendre')),
                                           onPressed: () => _guard(() async {
                                             final full = await widget.apiService
                                                 .getProject(
@@ -1990,7 +1991,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                                           icon: const Icon(
                                               Icons.history_rounded,
                                               size: 18),
-                                          label: const Text('Versions'),
+                                          label: Text(tr('Versions')),
                                           onPressed: () =>
                                               _openStudiesAndVersions(p),
                                         ),
