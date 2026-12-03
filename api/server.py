@@ -3488,22 +3488,35 @@ _AI_MONITOR = AIQualityMonitor()
 _MODEL_ROUTER = ModelRouter()
 
 
-@app.post("/api/v1/rag/search", dependencies=[Depends(_data_rate_limit_dependency)])
-def rag_hybrid_search_endpoint(
-    payload: RagSearchRequest,
-    rag: HybridRAGEngine = Depends(get_hybrid_rag),
+def _optional_rag_owner_id(
     x_user_id: Optional[str] = Header(default=None),
     x_premium_key: Optional[str] = Header(default=None),
     authorization: Optional[str] = Header(default=None),
-    sub_store: SubscriptionStore = Depends(get_subscription_store),
-):
-    # Les recherches RAG consomment le quota du compte ; les visiteurs anonymes
-    # restent accessibles via la limite IP de l'endpoint public.
-    owner_id = _resolve_owner_id_optional(
+) -> Optional[str]:
+    return _resolve_owner_id_optional(
         x_user_id=x_user_id,
         x_premium_key=x_premium_key,
         authorization=authorization,
     )
+
+
+def _optional_rag_subscription_store(
+    owner_id: Optional[str] = Depends(_optional_rag_owner_id),
+) -> Optional[SubscriptionStore]:
+    # Ne pas rendre la recherche publique dépendante de la disponibilité de la base abonnements.
+    return get_subscription_store() if owner_id else None
+
+
+@app.post("/api/v1/rag/search", dependencies=[Depends(_data_rate_limit_dependency)])
+def rag_hybrid_search_endpoint(
+    payload: RagSearchRequest,
+    rag: HybridRAGEngine = Depends(get_hybrid_rag),
+    owner_id: Optional[str] = Depends(_optional_rag_owner_id),
+    x_premium_key: Optional[str] = Header(default=None),
+    sub_store: Optional[SubscriptionStore] = Depends(_optional_rag_subscription_store),
+):
+    # Les recherches RAG consomment le quota du compte ; les visiteurs anonymes
+    # restent accessibles via la limite IP de l'endpoint public.
     _consume_user_quota(
         owner_id,
         x_premium_key,
