@@ -1,4 +1,5 @@
 import 'dart:convert';
+import '../l10n/app_locale.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -159,9 +160,10 @@ class _AccountScreenState extends State<AccountScreen> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Supprimer ce document ?'),
+        title: Text(tr('Supprimer ce document ?')),
         content: Text(
-          'Le document « $filename » et ses segments d’indexation seront définitivement supprimés de votre compte.',
+          tr('Le document « {v1} » et ses segments d’indexation seront définitivement supprimés de votre compte.',
+              {'v1': filename}),
         ),
         actions: [
           TextButton(
@@ -191,7 +193,7 @@ class _AccountScreenState extends State<AccountScreen> {
       );
     } catch (e) {
       if (!mounted) return;
-      final userError = 'Suppression impossible : ${errText(e)}';
+      final userError = tr('Suppression impossible : {v1}', {'v1': errText(e)});
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(userError)));
     }
@@ -221,7 +223,7 @@ class _AccountScreenState extends State<AccountScreen> {
         context: context,
         builder: (ctx) => StatefulBuilder(
           builder: (ctx, setDialogState) => AlertDialog(
-            title: const Text('Modifier le nom'),
+            title: Text(tr('Modifier le nom')),
             content: SizedBox(
               width: 380,
               child: TextField(
@@ -229,13 +231,14 @@ class _AccountScreenState extends State<AccountScreen> {
                 autofocus: true,
                 textInputAction: TextInputAction.done,
                 decoration: InputDecoration(
-                  labelText: 'Nom ou organisation affichée',
+                  labelText: tr('Nom ou organisation affichée'),
                   errorText: errorText,
                 ),
                 onSubmitted: (_) {
                   final v = ctrl.text.trim();
                   if (v.length < 2) {
-                    setDialogState(() => errorText = 'Minimum 2 caractères.');
+                    setDialogState(
+                        () => errorText = tr('Minimum 2 caractères.'));
                     return;
                   }
                   Navigator.pop(ctx, v);
@@ -251,7 +254,8 @@ class _AccountScreenState extends State<AccountScreen> {
                 onPressed: () {
                   final v = ctrl.text.trim();
                   if (v.length < 2) {
-                    setDialogState(() => errorText = 'Minimum 2 caractères.');
+                    setDialogState(
+                        () => errorText = tr('Minimum 2 caractères.'));
                     return;
                   }
                   Navigator.pop(ctx, v);
@@ -271,13 +275,13 @@ class _AccountScreenState extends State<AccountScreen> {
         widget.onSessionChanged?.call();
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Nom mis à jour.')),
+          SnackBar(content: Text(tr('Nom mis à jour.'))),
         );
         setState(() {});
       } catch (e) {
         if (!mounted) return;
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('Erreur : ${errText(e)}')));
+        ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(tr('Erreur : {v1}', {'v1': errText(e)}))));
       } finally {
         if (mounted) setState(() => _savingProfile = false);
       }
@@ -297,7 +301,7 @@ class _AccountScreenState extends State<AccountScreen> {
         context: context,
         builder: (ctx) => StatefulBuilder(
           builder: (ctx, setDialogState) => AlertDialog(
-            title: const Text('Changer le mot de passe'),
+            title: Text(tr('Changer le mot de passe')),
             content: SizedBox(
               width: 400,
               child: Column(
@@ -307,8 +311,8 @@ class _AccountScreenState extends State<AccountScreen> {
                     controller: curCtrl,
                     obscureText: true,
                     autofocus: true,
-                    decoration: const InputDecoration(
-                      labelText: 'Mot de passe actuel',
+                    decoration: InputDecoration(
+                      labelText: tr('Mot de passe actuel'),
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -325,7 +329,7 @@ class _AccountScreenState extends State<AccountScreen> {
                     controller: confirmCtrl,
                     obscureText: true,
                     decoration: InputDecoration(
-                      labelText: 'Confirmer le nouveau mot de passe',
+                      labelText: tr('Confirmer le nouveau mot de passe'),
                       errorText: errorText,
                     ),
                   ),
@@ -343,18 +347,18 @@ class _AccountScreenState extends State<AccountScreen> {
                   final next = nextCtrl.text;
                   final conf = confirmCtrl.text;
                   if (cur.isEmpty || next.length < 8) {
-                    setDialogState(() => errorText =
-                        'Mot de passe actuel requis et 8 caractères minimum.');
+                    setDialogState(() => errorText = tr(
+                        'Mot de passe actuel requis et 8 caractères minimum.'));
                     return;
                   }
                   if (next != conf) {
-                    setDialogState(() =>
-                        errorText = 'Les nouveaux mots de passe diffèrent.');
+                    setDialogState(() => errorText =
+                        tr('Les nouveaux mots de passe diffèrent.'));
                     return;
                   }
                   Navigator.pop(ctx, {'cur': cur, 'next': next});
                 },
-                child: const Text('Mettre à jour'),
+                child: Text(tr('Mettre à jour')),
               ),
             ],
           ),
@@ -372,7 +376,7 @@ class _AccountScreenState extends State<AccountScreen> {
         );
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Mot de passe modifié avec succès.')),
+          SnackBar(content: Text(tr('Mot de passe modifié avec succès.'))),
         );
       } catch (e) {
         if (!mounted) return;
@@ -398,12 +402,12 @@ class _AccountScreenState extends State<AccountScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-            content: Text(
-                'Synchronisation terminée (${list.length} conversation(s)).')),
+            content: Text(tr('Synchronisation terminée ({v1} conversation(s)).',
+                {'v1': list.length}))),
       );
     } catch (e) {
       if (!mounted) return;
-      final userError = 'Synchro impossible : ${errText(e)}';
+      final userError = tr('Synchro impossible : {v1}', {'v1': errText(e)});
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(userError)));
     } finally {
@@ -423,13 +427,13 @@ class _AccountScreenState extends State<AccountScreen> {
       await Clipboard.setData(ClipboardData(text: jsonStr));
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-            content: Text(
-                'Export RGPD téléchargé (freedata_rgpd_export.json) et copié.')),
+        SnackBar(
+            content: Text(tr(
+                'Export RGPD téléchargé (freedata_rgpd_export.json) et copié.'))),
       );
     } catch (e) {
       if (!mounted) return;
-      final userError = 'Export impossible : ${errText(e)}';
+      final userError = tr('Export impossible : {v1}', {'v1': errText(e)});
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(userError)));
     }
@@ -472,21 +476,21 @@ class _AccountScreenState extends State<AccountScreen> {
       final route = DialogRoute<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('Supprimer définitivement mon compte ?'),
+          title: Text(tr('Supprimer définitivement mon compte ?')),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Cette action supprime définitivement votre compte, vos projets et vos conversations cloud.',
+              Text(
+                tr('Cette action supprime définitivement votre compte, vos projets et vos conversations cloud.'),
                 style: TextStyle(fontSize: 13, color: AppColors.muted),
               ),
               const SizedBox(height: 12),
               TextField(
                 controller: passCtrl,
                 obscureText: true,
-                decoration: const InputDecoration(
-                    labelText: 'Confirmez votre mot de passe'),
+                decoration: InputDecoration(
+                    labelText: tr('Confirmez votre mot de passe')),
               ),
             ],
           ),
@@ -515,7 +519,7 @@ class _AccountScreenState extends State<AccountScreen> {
       widget.onSessionChanged?.call();
       if (!mounted) return;
       ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Compte supprimé.')));
+          .showSnackBar(SnackBar(content: Text(tr('Compte supprimé.'))));
       Navigator.of(context).pop();
     } catch (e) {
       if (!mounted) return;
@@ -545,10 +549,10 @@ class _AccountScreenState extends State<AccountScreen> {
     final isPending = status == 'pending';
     final isRejected = status == 'rejected';
     final badgeLabel = isApproved
-        ? 'VALIDÉ PAR L’ADMIN'
+        ? tr('VALIDÉ PAR L’ADMIN')
         : (isPending
-            ? 'EN ATTENTE DE VALIDATION'
-            : (isRejected ? 'REFUSÉ' : 'NON SOUMIS'));
+            ? tr('EN ATTENTE DE VALIDATION')
+            : (isRejected ? tr('REFUSÉ') : tr('NON SOUMIS')));
     final badgeColor = isApproved
         ? AppColors.greenDark
         : (isRejected ? AppColors.danger : AppColors.blue);
@@ -565,8 +569,8 @@ class _AccountScreenState extends State<AccountScreen> {
             runSpacing: 6,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              const Text(
-                'Profil officiel Agronome / Cabinet (PDF)',
+              Text(
+                tr('Profil officiel Agronome / Cabinet (PDF)'),
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
@@ -581,14 +585,15 @@ class _AccountScreenState extends State<AccountScreen> {
             ],
           ),
           const SizedBox(height: 6),
-          const Text(
-            'Renseignez vos informations officielles et soumettez-les à l’administrateur. Une fois validées, elles seront automatiquement pré-remplies sur vos rapports PDF Agronome PRO.',
+          Text(
+            tr('Renseignez vos informations officielles et soumettez-les à l’administrateur. Une fois validées, elles seront automatiquement pré-remplies sur vos rapports PDF Agronome PRO.'),
             style: TextStyle(fontSize: 12.5, color: AppColors.muted),
           ),
           if (prof != null) ...[
             const SizedBox(height: 10),
             Text(
-              '${prof['firm_name']} · Agrément : ${prof['license_number']}',
+              tr('{v1} · Agrément : {v2}',
+                  {'v1': prof['firm_name'], 'v2': prof['license_number']}),
               style: const TextStyle(
                 fontWeight: FontWeight.w700,
                 color: AppColors.ink,
@@ -605,7 +610,7 @@ class _AccountScreenState extends State<AccountScreen> {
               Padding(
                 padding: const EdgeInsets.only(top: 6),
                 child: Text(
-                  'Motif : ${prof['admin_note']}',
+                  tr('Motif : {v1}', {'v1': prof['admin_note']}),
                   style: const TextStyle(
                     fontSize: 12.5,
                     color: AppColors.danger,
@@ -619,8 +624,8 @@ class _AccountScreenState extends State<AccountScreen> {
             label: _savingAgroProfile
                 ? 'Envoi…'
                 : (prof == null
-                    ? 'Renseigner & soumettre mon profil officiel'
-                    : 'Mettre à jour mes informations officielles'),
+                    ? tr('Renseigner & soumettre mon profil officiel')
+                    : tr('Mettre à jour mes informations officielles')),
             icon: Icons.verified_user_outlined,
             onPressed: _savingAgroProfile ? null : _openSubmitAgroProfileDialog,
           ),
@@ -645,7 +650,7 @@ class _AccountScreenState extends State<AccountScreen> {
         context: context,
         builder: (ctx) => StatefulBuilder(
           builder: (ctx, setDlg) => AlertDialog(
-            title: const Text('Informations officielles Agronome / Cabinet'),
+            title: Text(tr('Informations officielles Agronome / Cabinet')),
             content: SizedBox(
               width: 440,
               child: SingleChildScrollView(
@@ -654,29 +659,29 @@ class _AccountScreenState extends State<AccountScreen> {
                   children: [
                     TextField(
                       controller: firmCtrl,
-                      decoration: const InputDecoration(
-                        labelText: 'Raison sociale / Nom officiel *',
+                      decoration: InputDecoration(
+                        labelText: tr('Raison sociale / Nom officiel *'),
                       ),
                     ),
                     const SizedBox(height: 8),
                     TextField(
                       controller: licCtrl,
-                      decoration: const InputDecoration(
-                        labelText: 'N° d’agrément / Ordre / RCCM *',
+                      decoration: InputDecoration(
+                        labelText: tr('N° d’agrément / Ordre / RCCM *'),
                       ),
                     ),
                     const SizedBox(height: 8),
                     TextField(
                       controller: addrCtrl,
-                      decoration: const InputDecoration(
-                        labelText: 'Adresse officielle / Ville',
+                      decoration: InputDecoration(
+                        labelText: tr('Adresse officielle / Ville'),
                       ),
                     ),
                     const SizedBox(height: 8),
                     TextField(
                       controller: contactCtrl,
-                      decoration: const InputDecoration(
-                        labelText: 'Téléphone & Email professionnel',
+                      decoration: InputDecoration(
+                        labelText: tr('Téléphone & Email professionnel'),
                       ),
                     ),
                     if (err != null) ...[
@@ -697,13 +702,13 @@ class _AccountScreenState extends State<AccountScreen> {
                 onPressed: () {
                   if (firmCtrl.text.trim().length < 2 ||
                       licCtrl.text.trim().length < 2) {
-                    setDlg(() => err =
-                        'Nom officiel et numéro d’agrément requis (min. 2 caractères).');
+                    setDlg(() => err = tr(
+                        'Nom officiel et numéro d’agrément requis (min. 2 caractères).'));
                     return;
                   }
                   Navigator.pop(ctx, true);
                 },
-                child: const Text('Soumettre à l’admin'),
+                child: Text(tr('Soumettre à l’admin')),
               ),
             ],
           ),
@@ -723,9 +728,9 @@ class _AccountScreenState extends State<AccountScreen> {
         if (!mounted) return;
         setState(() => _agroProfile = updated);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-                'Profil officiel envoyé à l’administrateur pour validation.'),
+          SnackBar(
+            content: Text(tr(
+                'Profil officiel envoyé à l’administrateur pour validation.')),
           ),
         );
       } catch (e) {
@@ -774,16 +779,16 @@ class _AccountScreenState extends State<AccountScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Connectez-vous à votre espace FreeData.AI',
+                      Text(
+                        tr('Connectez-vous à votre espace FreeData.AI'),
                         style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w800,
                             color: AppColors.ink),
                       ),
                       const SizedBox(height: 8),
-                      const Text(
-                        'Créez un compte gratuit pour discuter avec l’assistant IA, synchroniser vos conversations entre mobile et ordinateur, et gérer votre abonnement PRO.',
+                      Text(
+                        tr('Créez un compte gratuit pour discuter avec l’assistant IA, synchroniser vos conversations entre mobile et ordinateur, et gérer votre abonnement PRO.'),
                         style: TextStyle(
                             fontSize: 13.5,
                             color: AppColors.muted,
@@ -800,7 +805,7 @@ class _AccountScreenState extends State<AccountScreen> {
                             onPressed: () => _openAuth(register: false),
                           ),
                           FDSecondaryButton(
-                            label: 'Créer un compte',
+                            label: tr('Créer un compte'),
                             icon: Icons.person_add_alt_1_rounded,
                             onPressed: () => _openAuth(register: true),
                           ),
@@ -847,8 +852,9 @@ class _AccountScreenState extends State<AccountScreen> {
                                           color: AppColors.muted)),
                                 const SizedBox(height: 6),
                                 FDBadge(
-                                  label:
-                                      isPro ? 'PARTENAIRE PRO' : 'PLAN GRATUIT',
+                                  label: isPro
+                                      ? tr('PARTENAIRE PRO')
+                                      : tr('PLAN GRATUIT'),
                                   color: isPro
                                       ? AppColors.greenDark
                                       : AppColors.blue,
@@ -873,12 +879,14 @@ class _AccountScreenState extends State<AccountScreen> {
                             runSpacing: 8,
                             children: [
                               FDBadge(
-                                label: 'Messages IA : $chatUsed / $chatLimit',
+                                label: tr('Messages IA : {v1} / {v2}',
+                                    {'v1': chatUsed, 'v2': chatLimit}),
                                 color: AppColors.ink,
                                 backgroundColor: AppColors.canvas,
                               ),
                               FDBadge(
-                                label: 'Documents privés : ${_myDocs.length}',
+                                label: tr('Documents privés : {v1}',
+                                    {'v1': _myDocs.length}),
                                 color: AppColors.blue,
                                 backgroundColor: AppColors.blueSoft,
                               ),
@@ -889,7 +897,7 @@ class _AccountScreenState extends State<AccountScreen> {
                       ],
                       FDSecondaryButton(
                         label: isPro
-                            ? 'Gérer mon abonnement & quotas'
+                            ? tr('Gérer mon abonnement & quotas')
                             : 'Passer à PRO',
                         icon: Icons.workspace_premium_outlined,
                         onPressed: () => Navigator.of(context).push(
@@ -907,8 +915,8 @@ class _AccountScreenState extends State<AccountScreen> {
                 const SizedBox(height: 14),
                 if (_agroProfileError != null)
                   _AccountLoadError(
-                    message:
-                        'Profil agronome indisponible : $_agroProfileError',
+                    message: tr('Profil agronome indisponible : {v1}',
+                        {'v1': _agroProfileError}),
                     onRetry: _loadBilling,
                   ),
                 _buildAgroOfficialProfileCard(),
@@ -918,7 +926,7 @@ class _AccountScreenState extends State<AccountScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('Informations personnelles',
+                      Text(tr('Informations personnelles'),
                           style: TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w700,
@@ -927,13 +935,13 @@ class _AccountScreenState extends State<AccountScreen> {
                       ListTile(
                         dense: true,
                         contentPadding: EdgeInsets.zero,
-                        title: const Text(
-                          'Nom affiché',
+                        title: Text(
+                          tr('Nom affiché'),
                           style:
                               TextStyle(fontSize: 12.5, color: AppColors.muted),
                         ),
                         subtitle: Text(
-                          name.isNotEmpty ? name : 'Non renseigné',
+                          name.isNotEmpty ? name : tr('Non renseigné'),
                           style: const TextStyle(
                               fontSize: 14.5,
                               fontWeight: FontWeight.w600,
@@ -943,8 +951,9 @@ class _AccountScreenState extends State<AccountScreen> {
                           key: const ValueKey('edit-name-btn'),
                           onPressed:
                               _savingProfile ? null : _openEditNameDialog,
-                          child: Text(
-                              _savingProfile ? 'Enregistrement…' : 'Modifier'),
+                          child: Text(_savingProfile
+                              ? 'Enregistrement…'
+                              : tr('Modifier')),
                         ),
                       ),
                       const Divider(height: 12),
@@ -978,7 +987,7 @@ class _AccountScreenState extends State<AccountScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('Sécurité du compte',
+                      Text(tr('Sécurité du compte'),
                           style: TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w700,
@@ -987,8 +996,8 @@ class _AccountScreenState extends State<AccountScreen> {
                       ListTile(
                         dense: true,
                         contentPadding: EdgeInsets.zero,
-                        title: const Text(
-                          'Mot de passe',
+                        title: Text(
+                          tr('Mot de passe'),
                           style:
                               TextStyle(fontSize: 12.5, color: AppColors.muted),
                         ),
@@ -1004,8 +1013,9 @@ class _AccountScreenState extends State<AccountScreen> {
                           key: const ValueKey('edit-password-btn'),
                           onPressed:
                               _changingPass ? null : _openChangePasswordDialog,
-                          child:
-                              Text(_changingPass ? 'Mise à jour…' : 'Modifier'),
+                          child: Text(_changingPass
+                              ? tr('Mise à jour…')
+                              : tr('Modifier')),
                         ),
                       ),
                     ],
@@ -1017,23 +1027,24 @@ class _AccountScreenState extends State<AccountScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Coffre-fort de documents privés',
+                      Text(
+                        tr('Coffre-fort de documents privés'),
                         style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w700,
                             color: AppColors.ink),
                       ),
                       const SizedBox(height: 6),
-                      const Text(
-                        'Vos documents (PDF, CSV, TXT, MD, JSON) joints depuis le chat sont indexés pour la recherche sémantique IA et restent strictement isolés sur votre compte.',
+                      Text(
+                        tr('Vos documents (PDF, CSV, TXT, MD, JSON) joints depuis le chat sont indexés pour la recherche sémantique IA et restent strictement isolés sur votre compte.'),
                         style: TextStyle(fontSize: 13, color: AppColors.muted),
                       ),
                       const SizedBox(height: 10),
                       if (_documentsError != null)
                         _AccountLoadError(
-                          message:
-                              'Impossible de charger les documents : $_documentsError',
+                          message: tr(
+                              'Impossible de charger les documents : {v1}',
+                              {'v1': _documentsError}),
                           onRetry: _loadBilling,
                         )
                       else if (_loadingBilling && _myDocs.isEmpty)
@@ -1042,15 +1053,16 @@ class _AccountScreenState extends State<AccountScreen> {
                           child: LinearProgressIndicator(minHeight: 2),
                         )
                       else if (_myDocs.isEmpty)
-                        const Text(
-                          'Aucun document privé téléversé pour le moment.',
+                        Text(
+                          tr('Aucun document privé téléversé pour le moment.'),
                           style: TextStyle(
                               fontSize: 12.5, color: AppColors.subtle),
                         )
                       else
                         ..._myDocs.map((d) {
                           final docId = d['doc_id']?.toString() ?? '';
-                          final fname = d['filename']?.toString() ?? 'Document';
+                          final fname =
+                              d['filename']?.toString() ?? tr('Document');
                           final chunks = d['chunks_count'] ?? 1;
                           final idxStatus =
                               d['indexing_status']?.toString() ?? 'complete';
@@ -1064,13 +1076,18 @@ class _AccountScreenState extends State<AccountScreen> {
                                     fontWeight: FontWeight.w600,
                                     color: AppColors.ink)),
                             subtitle: Text(
-                                '$chunks segment(s) · Indexation : ${idxStatus == 'complete' ? 'Complète' : 'Partielle'}',
+                                tr('{v1} segment(s) · Indexation : {v2}', {
+                                  'v1': chunks,
+                                  'v2': idxStatus == 'complete'
+                                      ? tr('Complète')
+                                      : tr('Partielle')
+                                }),
                                 style: const TextStyle(
                                     fontSize: 12, color: AppColors.muted)),
                             trailing: IconButton(
                               icon: const Icon(Icons.delete_outline_rounded,
                                   color: AppColors.danger, size: 19),
-                              tooltip: 'Supprimer ce document',
+                              tooltip: tr('Supprimer ce document'),
                               onPressed: () => _deleteDoc(docId, fname),
                             ),
                           );
@@ -1084,7 +1101,7 @@ class _AccountScreenState extends State<AccountScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('Synchronisation & Données (RGPD)',
+                      Text(tr('Synchronisation & Données (RGPD)'),
                           style: TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w700,
@@ -1097,13 +1114,14 @@ class _AccountScreenState extends State<AccountScreen> {
                         ),
                       if (_billingError != null)
                         _AccountLoadError(
-                          message:
-                              'Informations de facturation non actualisées : $_billingError',
+                          message: tr(
+                              'Informations de facturation non actualisées : {v1}',
+                              {'v1': _billingError}),
                           onRetry: _loadBilling,
                         )
                       else
-                        const Text(
-                          'Vos conversations, projets et préférences sont associés à votre compte sécurisé.',
+                        Text(
+                          tr('Vos conversations, projets et préférences sont associés à votre compte sécurisé.'),
                           style:
                               TextStyle(fontSize: 13, color: AppColors.muted),
                         ),
@@ -1114,13 +1132,13 @@ class _AccountScreenState extends State<AccountScreen> {
                         children: [
                           FDSecondaryButton(
                             label: _syncing
-                                ? 'Synchro…'
-                                : 'Synchroniser mes discussions',
+                                ? tr('Synchro…')
+                                : tr('Synchroniser mes discussions'),
                             icon: Icons.cloud_sync_outlined,
                             onPressed: _syncing ? null : _syncNow,
                           ),
                           FDSecondaryButton(
-                            label: 'Exporter mes données (JSON)',
+                            label: tr('Exporter mes données (JSON)'),
                             icon: Icons.download_outlined,
                             onPressed: _exportData,
                           ),
@@ -1136,8 +1154,8 @@ class _AccountScreenState extends State<AccountScreen> {
                         onPressed: _confirmDeleteAccount,
                         icon: const Icon(Icons.delete_forever_outlined,
                             color: AppColors.danger),
-                        label: const Text(
-                          'Supprimer définitivement mon compte',
+                        label: Text(
+                          tr('Supprimer définitivement mon compte'),
                           style: TextStyle(
                               color: AppColors.danger,
                               fontWeight: FontWeight.w700),

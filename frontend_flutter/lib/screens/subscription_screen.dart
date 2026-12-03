@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../l10n/app_locale.dart';
 
 import '../core/design_system/fd_design_system.dart';
 import '../core/theme/app_theme.dart';
@@ -211,9 +212,9 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
     final key = _activationKeyCtrl.text.trim();
     if (key.length < 8) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-              'Saisissez une clé d’activation valide (ex. FDPRO-XXXX-XXXX-XXXX).'),
+        SnackBar(
+          content: Text(tr(
+              'Saisissez une clé d’activation valide (ex. FDPRO-XXXX-XXXX-XXXX).')),
         ),
       );
       return;
@@ -228,8 +229,9 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
       final days = res['duration_days'] ?? 30;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content:
-              Text('Abonnement PRO activé sur votre compte pour $days jours !'),
+          content: Text(tr(
+              'Abonnement PRO activé sur votre compte pour {v1} jours !',
+              {'v1': days})),
         ),
       );
     } catch (e) {
@@ -252,9 +254,9 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
     final tx = _txCtrl.text.trim();
     if (phone.length < 3 || tx.length < 3) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-              'Renseignez votre numéro/identifiant payeur et la référence de transaction (min. 3 car.).'),
+        SnackBar(
+          content: Text(tr(
+              'Renseignez votre numéro/identifiant payeur et la référence de transaction (min. 3 car.).')),
         ),
       );
       return;
@@ -276,15 +278,16 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
       await _load();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-              'Demande d’activation PRO envoyée. Validation sous 24 h ouvrées.'),
+        SnackBar(
+          content: Text(tr(
+              'Demande d’activation PRO envoyée. Validation sous 24 h ouvrées.')),
         ),
       );
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Envoi impossible : ${errText(e)}')),
+        SnackBar(
+            content: Text(tr('Envoi impossible : {v1}', {'v1': errText(e)}))),
       );
     } finally {
       if (mounted) setState(() => _submittingPayment = false);
@@ -294,13 +297,13 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
   static String _quotaLabel(String key) {
     switch (key) {
       case 'daily_chat':
-        return 'Messages IA / jour';
+        return tr('Messages IA / jour');
       case 'monthly_pdf':
-        return 'Rapports PDF / mois';
+        return tr('Rapports PDF / mois');
       case 'daily_document_ingest':
-        return 'Nouveaux documents indexés / jour';
+        return tr('Nouveaux documents indexés / jour');
       case 'daily_rag':
-        return 'Recherches documentaires / jour';
+        return tr('Recherches documentaires / jour');
       default:
         return key;
     }
@@ -310,27 +313,27 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
     switch (planId.toLowerCase()) {
       case 'premium':
       case 'pro':
-        return 'FreeData PRO';
+        return tr('FreeData PRO');
       case 'trial':
-        return 'Essai PRO';
+        return tr('Essai PRO');
       default:
-        return 'Standard (Gratuit)';
+        return tr('Standard (Gratuit)');
     }
   }
 
   static String _subStatusLabel(String status) {
     switch (status.toLowerCase()) {
       case 'active':
-        return 'Actif';
+        return tr('Actif');
       case 'trialing':
-        return 'En essai';
+        return tr('En essai');
       case 'expired':
-        return 'Expiré';
+        return tr('Expiré');
       case 'cancelled':
       case 'canceled':
-        return 'Annulé';
+        return tr('Annulé');
       default:
-        return 'Actif';
+        return tr('Actif');
     }
   }
 
@@ -341,9 +344,9 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
       case 'moov_money':
         return 'Moov Money';
       case 'bank_transfer':
-        return 'Virement / B2B';
+        return tr('Virement / B2B');
       case 'stripe':
-        return 'Carte bancaire (Stripe)';
+        return tr('Carte bancaire (Stripe)');
       default:
         return provider;
     }
@@ -352,9 +355,9 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
   static String _statusLabel(String status) {
     switch (status) {
       case 'approved':
-        return 'Approuvée';
+        return tr('Approuvée');
       case 'rejected':
-        return 'Refusée';
+        return tr('Refusée');
       default:
         return 'En attente';
     }
@@ -475,15 +478,16 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                             child: LinearProgressIndicator(minHeight: 2),
                           ),
                         if (_billingError != null)
-                          _sectionLoadWarning(
-                              'Impossible de charger votre abonnement et vos quotas : $_billingError'),
+                          _sectionLoadWarning(tr(
+                              'Impossible de charger votre abonnement et vos quotas : {v1}',
+                              {'v1': _billingError})),
                         if (!hasAccessContext) ...[
                           FDCard(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text(
-                                  'Passez à FreeData.AI PRO',
+                                Text(
+                                  tr('Passez à FreeData.AI PRO'),
                                   style: TextStyle(
                                     fontSize: 16,
                                     fontWeight: FontWeight.w800,
@@ -491,8 +495,8 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                                   ),
                                 ),
                                 const SizedBox(height: 6),
-                                const Text(
-                                  'Connectez-vous ou créez un compte gratuit pour suivre vos quotas en temps réel, activer l’offre PRO (Mobile Money, virement ou carte) et retrouver votre abonnement sur tous vos appareils.',
+                                Text(
+                                  tr('Connectez-vous ou créez un compte gratuit pour suivre vos quotas en temps réel, activer l’offre PRO (Mobile Money, virement ou carte) et retrouver votre abonnement sur tous vos appareils.'),
                                   style: TextStyle(
                                     fontSize: 13,
                                     color: AppColors.muted,
@@ -511,14 +515,14 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                                           _openAuth(register: false),
                                     ),
                                     FDSecondaryButton(
-                                      label: 'Créer un compte',
+                                      label: tr('Créer un compte'),
                                       icon: Icons.person_add_alt_1_rounded,
                                       onPressed: () =>
                                           _openAuth(register: true),
                                     ),
                                     if (widget.onConfigureKey != null)
                                       FDSecondaryButton(
-                                        label: 'J’ai une clé partenaire',
+                                        label: tr('J’ai une clé partenaire'),
                                         icon: Icons.vpn_key_outlined,
                                         onPressed: () async {
                                           await widget.onConfigureKey!();
@@ -572,10 +576,14 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                                       const SizedBox(height: 6),
                                       Text(
                                         sub['current_period_end'] != null
-                                            ? 'Échéance : ${sub['current_period_end']}'
+                                            ? tr('Échéance : {v1}', {
+                                                'v1': sub['current_period_end']
+                                              })
                                             : (isPro
-                                                ? 'Accès complet aux rapports PDF, études avancées et projets illimités.'
-                                                : 'Activez PRO par Mobile Money (Tchad), virement bancaire, carte ou clé partenaire.'),
+                                                ? tr(
+                                                    'Accès complet aux rapports PDF, études avancées et projets illimités.')
+                                                : tr(
+                                                    'Activez PRO par Mobile Money (Tchad), virement bancaire, carte ou clé partenaire.')),
                                         style: const TextStyle(
                                           fontSize: 13,
                                           color: AppColors.muted,
@@ -588,7 +596,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                                 if (widget.onConfigureKey != null) ...[
                                   const SizedBox(width: 12),
                                   FDSecondaryButton(
-                                    label: 'Clé partenaire',
+                                    label: tr('Clé partenaire'),
                                     icon: Icons.vpn_key_outlined,
                                     onPressed: () async {
                                       await widget.onConfigureKey!();
@@ -605,8 +613,8 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                           ),
                           if (quotas.isNotEmpty) ...[
                             const SizedBox(height: 16),
-                            const Text(
-                              'Utilisation & quotas restants',
+                            Text(
+                              tr('Utilisation & quotas restants'),
                               style: TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w700,
@@ -671,8 +679,8 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                           ],
                         ],
                         const SizedBox(height: 14),
-                        const Text(
-                          'Activer une clé PRO unique',
+                        Text(
+                          tr('Activer une clé PRO unique'),
                           style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w700,
@@ -684,8 +692,8 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text(
-                                'Si vous avez reçu une clé d’activation unique (ex. FDPRO-XXXX-XXXX-XXXX), liez-la définitivement à votre compte personnel.',
+                              Text(
+                                tr('Si vous avez reçu une clé d’activation unique (ex. FDPRO-XXXX-XXXX-XXXX), liez-la définitivement à votre compte personnel.'),
                                 style: TextStyle(
                                   fontSize: 13,
                                   color: AppColors.muted,
@@ -695,7 +703,8 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                               const SizedBox(height: 10),
                               if (!isAuthenticated)
                                 FDSecondaryButton(
-                                  label: 'Se connecter pour activer une clé',
+                                  label:
+                                      tr('Se connecter pour activer une clé'),
                                   icon: Icons.login_rounded,
                                   onPressed: () => _openAuth(register: false),
                                 )
@@ -704,16 +713,16 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                                   controller: _activationKeyCtrl,
                                   textCapitalization:
                                       TextCapitalization.characters,
-                                  decoration: const InputDecoration(
-                                    labelText: 'Clé d’activation PRO',
+                                  decoration: InputDecoration(
+                                    labelText: tr('Clé d’activation PRO'),
                                     hintText: 'FDPRO-XXXX-XXXX-XXXX',
                                   ),
                                 ),
                                 const SizedBox(height: 10),
                                 FDPrimaryButton(
                                   label: _redeemingKey
-                                      ? 'Activation…'
-                                      : 'Activer la clé PRO',
+                                      ? tr('Activation…')
+                                      : tr('Activer la clé PRO'),
                                   icon: Icons.verified_outlined,
                                   onPressed: _redeemingKey
                                       ? null
@@ -724,8 +733,8 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                           ),
                         ),
                         const SizedBox(height: 14),
-                        const Text(
-                          'Comprendre nos Offres',
+                        Text(
+                          tr('Comprendre nos Offres'),
                           style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w700,
@@ -736,9 +745,9 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                         FDCard(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
-                            children: const [
+                            children: [
                               Text(
-                                '• Standard (Gratuit) — Explorer & Simuler',
+                                tr('• Standard (Gratuit) — Explorer & Simuler'),
                                 style: TextStyle(
                                     fontWeight: FontWeight.w700,
                                     fontSize: 13.5,
@@ -746,13 +755,13 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                               ),
                               SizedBox(height: 2),
                               Text(
-                                'Interrogez l’IA sur 8 secteurs, consultez les prévisions de prix et simulez vos campagnes (Plan Campagne & Exploitation).',
+                                tr('Interrogez l’IA sur 8 secteurs, consultez les prévisions de prix et simulez vos campagnes (Plan Campagne & Exploitation).'),
                                 style: TextStyle(
                                     fontSize: 12.5, color: AppColors.muted),
                               ),
                               SizedBox(height: 10),
                               Text(
-                                '• Essai PRO — Valider sur vos premiers dossiers',
+                                tr('• Essai PRO — Valider sur vos premiers dossiers'),
                                 style: TextStyle(
                                     fontWeight: FontWeight.w700,
                                     fontSize: 13.5,
@@ -760,13 +769,13 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                               ),
                               SizedBox(height: 2),
                               Text(
-                                'Testez la génération de vos 5 premiers rapports PDF et augmentez vos quotas d’analyse et de projets.',
+                                tr('Testez la génération de vos 5 premiers rapports PDF et augmentez vos quotas d’analyse et de projets.'),
                                 style: TextStyle(
                                     fontSize: 12.5, color: AppColors.muted),
                               ),
                               SizedBox(height: 10),
                               Text(
-                                '• FreeData PRO — Production, Certification & Alertes',
+                                tr('• FreeData PRO — Production, Certification & Alertes'),
                                 style: TextStyle(
                                     fontWeight: FontWeight.w700,
                                     fontSize: 13.5,
@@ -774,7 +783,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                               ),
                               SizedBox(height: 2),
                               Text(
-                                'Exportez jusqu’à 50 bulletins PDF certifiés/mois (QR code), recevez les alertes Watchlist, auditez des parcelles (Agronome PRO) et débloquez l’analytique avancée.',
+                                tr('Exportez jusqu’à 50 bulletins PDF certifiés/mois (QR code), recevez les alertes Watchlist, auditez des parcelles (Agronome PRO) et débloquez l’analytique avancée.'),
                                 style: TextStyle(
                                     fontSize: 12.5, color: AppColors.muted),
                               ),
@@ -784,8 +793,10 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                         const SizedBox(height: 14),
                         Text(
                           isPro
-                              ? 'Renouveler ou prolonger votre abonnement PRO'
-                              : 'Activer PRO — Mobile Money (Tchad) / Virement / Carte',
+                              ? tr(
+                                  'Renouveler ou prolonger votre abonnement PRO')
+                              : tr(
+                                  'Activer PRO — Mobile Money (Tchad) / Virement / Carte'),
                           style: const TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w700,
@@ -798,12 +809,16 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               if (_paymentMethodsError != null)
-                                _sectionLoadWarning(
-                                    'Les moyens de paiement sont indisponibles : $_paymentMethodsError'),
+                                _sectionLoadWarning(tr(
+                                    'Les moyens de paiement sont indisponibles : {v1}',
+                                    {'v1': _paymentMethodsError})),
                               if (_paymentMethods?['premium_price_xaf_month']
                                   is num) ...[
                                 Text(
-                                  'Tarif mensuel PRO : ${formatXaf(_paymentMethods!['premium_price_xaf_month'] as num)} XAF / mois',
+                                  tr('Tarif mensuel PRO : {v1} XAF / mois', {
+                                    'v1': formatXaf(_paymentMethods![
+                                        'premium_price_xaf_month'] as num)
+                                  }),
                                   style: const TextStyle(
                                     fontWeight: FontWeight.w700,
                                     color: AppColors.blue,
@@ -812,8 +827,8 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                                 const SizedBox(height: 10),
                               ],
                               if (!isAuthenticated) ...[
-                                const Text(
-                                  'Connectez-vous à votre compte FreeData.AI pour soumettre votre preuve de paiement (Airtel Money, Moov Money ou virement) et activer votre abonnement en toute sécurité.',
+                                Text(
+                                  tr('Connectez-vous à votre compte FreeData.AI pour soumettre votre preuve de paiement (Airtel Money, Moov Money ou virement) et activer votre abonnement en toute sécurité.'),
                                   style: TextStyle(
                                     fontSize: 13,
                                     color: AppColors.muted,
@@ -822,7 +837,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                                 ),
                                 const SizedBox(height: 12),
                                 FDPrimaryButton(
-                                  label: 'Se connecter pour activer PRO',
+                                  label: tr('Se connecter pour activer PRO'),
                                   icon: Icons.login_rounded,
                                   onPressed: () => _openAuth(register: false),
                                 ),
@@ -831,22 +846,22 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                                   key: ValueKey(_selectedProvider),
                                   initialValue: _selectedProvider,
                                   isExpanded: true,
-                                  decoration: const InputDecoration(
-                                    labelText: 'Moyen de paiement',
+                                  decoration: InputDecoration(
+                                    labelText: tr('Moyen de paiement'),
                                   ),
-                                  items: const [
+                                  items: [
                                     DropdownMenuItem(
                                       value: 'airtel_money',
-                                      child: Text('Airtel Money (Tchad)'),
+                                      child: Text(tr('Airtel Money (Tchad)')),
                                     ),
                                     DropdownMenuItem(
                                       value: 'moov_money',
-                                      child: Text('Moov Money (Tchad)'),
+                                      child: Text(tr('Moov Money (Tchad)')),
                                     ),
                                     DropdownMenuItem(
                                       value: 'bank_transfer',
-                                      child: Text(
-                                          'Virement bancaire / Facture B2B'),
+                                      child: Text(tr(
+                                          'Virement bancaire / Facture B2B')),
                                     ),
                                   ],
                                   onChanged: (v) => setState(() =>
@@ -865,33 +880,33 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                                 const SizedBox(height: 10),
                                 TextField(
                                   controller: _phoneCtrl,
-                                  decoration: const InputDecoration(
+                                  decoration: InputDecoration(
                                     labelText:
-                                        'Numéro payeur ou référence compte',
+                                        tr('Numéro payeur ou référence compte'),
                                   ),
                                 ),
                                 const SizedBox(height: 10),
                                 TextField(
                                   controller: _txCtrl,
-                                  decoration: const InputDecoration(
-                                    labelText:
-                                        'Référence de transaction (SMS / reçu)',
+                                  decoration: InputDecoration(
+                                    labelText: tr(
+                                        'Référence de transaction (SMS / reçu)'),
                                   ),
                                 ),
                                 const SizedBox(height: 10),
                                 TextField(
                                   controller: _amountCtrl,
                                   keyboardType: TextInputType.number,
-                                  decoration: const InputDecoration(
-                                    labelText: 'Montant envoyé (XAF)',
+                                  decoration: InputDecoration(
+                                    labelText: tr('Montant envoyé (XAF)'),
                                   ),
                                 ),
                                 const SizedBox(height: 10),
                                 TextField(
                                   controller: _noteCtrl,
-                                  decoration: const InputDecoration(
+                                  decoration: InputDecoration(
                                     labelText:
-                                        'Note / Organisation (optionnel)',
+                                        tr('Note / Organisation (optionnel)'),
                                   ),
                                 ),
                                 const SizedBox(height: 12),
@@ -901,8 +916,9 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                                   children: [
                                     FDPrimaryButton(
                                       label: _submittingPayment
-                                          ? 'Envoi en cours…'
-                                          : 'Soumettre la preuve de paiement',
+                                          ? tr('Envoi en cours…')
+                                          : tr(
+                                              'Soumettre la preuve de paiement'),
                                       icon: Icons.payments_outlined,
                                       onPressed: _submittingPayment
                                           ? null
@@ -910,7 +926,8 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                                     ),
                                     if (stripeMethod?['checkout_url'] != null)
                                       FDSecondaryButton(
-                                        label: 'Copier le lien carte (Stripe)',
+                                        label:
+                                            tr('Copier le lien carte (Stripe)'),
                                         icon: Icons.credit_card_rounded,
                                         onPressed: () {
                                           Clipboard.setData(
@@ -922,9 +939,9 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                                           );
                                           ScaffoldMessenger.of(context)
                                               .showSnackBar(
-                                            const SnackBar(
-                                              content: Text(
-                                                  'Lien de paiement carte copié.'),
+                                            SnackBar(
+                                              content: Text(tr(
+                                                  'Lien de paiement carte copié.')),
                                             ),
                                           );
                                         },
@@ -938,8 +955,8 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                         if (_requestsError != null ||
                             _myRequests.isNotEmpty) ...[
                           const SizedBox(height: 16),
-                          const Text(
-                            'Mes demandes d’activation',
+                          Text(
+                            tr('Mes demandes d’activation'),
                             style: TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w700,
@@ -948,8 +965,9 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                           ),
                           const SizedBox(height: 8),
                           if (_requestsError != null)
-                            _sectionLoadWarning(
-                                'Impossible de charger vos demandes : $_requestsError'),
+                            _sectionLoadWarning(tr(
+                                'Impossible de charger vos demandes : {v1}',
+                                {'v1': _requestsError})),
                           ..._myRequests.map((r) {
                             final st = r['status']?.toString() ?? 'pending';
                             final color = st == 'approved'
@@ -968,7 +986,11 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                                   dense: true,
                                   contentPadding: EdgeInsets.zero,
                                   title: Text(
-                                    '${_providerLabel(r['provider']?.toString() ?? '')} · Réf. ${r['transaction_ref']}',
+                                    tr('{v1} · Réf. {v2}', {
+                                      'v1': _providerLabel(
+                                          r['provider']?.toString() ?? ''),
+                                      'v2': r['transaction_ref']
+                                    }),
                                     style: const TextStyle(
                                       fontWeight: FontWeight.w600,
                                       color: AppColors.ink,
@@ -994,8 +1016,8 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                           }),
                         ],
                         const SizedBox(height: 16),
-                        const Text(
-                          'Comparatif des offres',
+                        Text(
+                          tr('Comparatif des offres'),
                           style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w700,
@@ -1009,7 +1031,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                               hasAccessContext && pid == effectivePlanId;
                           final price = p['price_xaf_month'];
                           final priceText = (price is num && price > 0)
-                              ? '${formatXaf(price)} XAF / mois'
+                              ? tr('{v1} XAF / mois', {'v1': formatXaf(price)})
                               : 'Gratuit';
                           return Padding(
                             padding: const EdgeInsets.only(bottom: 10),
@@ -1030,8 +1052,8 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                                         ),
                                       ),
                                       if (isCurrent)
-                                        const FDBadge(
-                                          label: 'OFFRE ACTUELLE',
+                                        FDBadge(
+                                          label: tr('OFFRE ACTUELLE'),
                                           color: AppColors.greenDark,
                                           backgroundColor: AppColors.greenSoft,
                                         ),
@@ -1039,7 +1061,16 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                                   ),
                                   const SizedBox(height: 6),
                                   Text(
-                                    'Messages IA/jour : ${p['daily_chat_limit']} · PDF/mois : ${p['monthly_pdf_limit']} · Recherches RAG/jour : ${p['daily_rag_limit']} · Nouveaux documents/jour : ${p['daily_document_ingest_limit']} · Projets max : ${p['max_projects']}',
+                                    tr(
+                                        'Messages IA/jour : {v1} · PDF/mois : {v2} · Recherches RAG/jour : {v3} · Nouveaux documents/jour : {v4} · Projets max : {v5}',
+                                        {
+                                          'v1': p['daily_chat_limit'],
+                                          'v2': p['monthly_pdf_limit'],
+                                          'v3': p['daily_rag_limit'],
+                                          'v4':
+                                              p['daily_document_ingest_limit'],
+                                          'v5': p['max_projects']
+                                        }),
                                     style: const TextStyle(
                                       fontSize: 13,
                                       color: AppColors.muted,

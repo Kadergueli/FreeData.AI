@@ -1452,4 +1452,296 @@ const Map<String, String> enStrings = {
       'Search (Chad, private documents, formulas, FAQ)...',
   'Aucun article ne correspond à « {v1} ». ': 'No article matches “{v1}”.',
   'Aucun article ne correspond à « {v1} ».': 'No article matches “{v1}”.',
+  'Supprimer ce document ?': 'Delete this document?',
+  'Le document « {v1} » et ses segments d’indexation seront définitivement supprimés de votre compte.':
+      'The document “{v1}” and its indexing segments will be permanently deleted from your account.',
+  'Suppression impossible : {v1}': 'Deletion failed: {v1}',
+  'Modifier le nom': 'Edit name',
+  'Nom ou organisation affichée': 'Displayed name or organization',
+  'Minimum 2 caractères.': 'At least 2 characters.',
+  'Nom mis à jour.': 'Name updated.',
+  'Erreur : {v1}': 'Error: {v1}',
+  'Changer le mot de passe': 'Change password',
+  'Mot de passe actuel': 'Current password',
+  'Confirmer le nouveau mot de passe': 'Confirm new password',
+  'Mot de passe actuel requis et 8 caractères minimum.':
+      'Current password required and at least 8 characters.',
+  'Les nouveaux mots de passe diffèrent.': 'The new passwords do not match.',
+  'Mettre à jour': 'Update',
+  'Mot de passe modifié avec succès.': 'Password changed successfully.',
+  'Synchronisation terminée ({v1} conversation(s)).':
+      'Sync complete ({v1} conversation(s)).',
+  'Synchro impossible : {v1}': 'Sync failed: {v1}',
+  'Export RGPD téléchargé (freedata_rgpd_export.json) et copié.':
+      'GDPR export downloaded (freedata_rgpd_export.json) and copied.',
+  'Export impossible : {v1}': 'Export failed: {v1}',
+  'Supprimer définitivement mon compte ?': 'Permanently delete my account?',
+  'Cette action supprime définitivement votre compte, vos projets et vos conversations cloud.':
+      'This action permanently deletes your account, your projects and your cloud conversations.',
+  'Confirmez votre mot de passe': 'Confirm your password',
+  'Compte supprimé.': 'Account deleted.',
+  'VALIDÉ PAR L’ADMIN': 'APPROVED BY ADMIN',
+  'EN ATTENTE DE VALIDATION': 'PENDING APPROVAL',
+  'REFUSÉ': 'REJECTED',
+  'NON SOUMIS': 'NOT SUBMITTED',
+  'Profil officiel Agronome / Cabinet (PDF)':
+      'Official Agronomist / Firm profile (PDF)',
+  'Renseignez vos informations officielles et soumettez-les à l’administrateur. Une fois validées, elles seront automatiquement pré-remplies sur vos rapports PDF Agronome PRO.':
+      'Enter your official information and submit it to the administrator. Once approved, it will be automatically prefilled on your Agronomist PRO PDF reports.',
+  '{v1} · Agrément : {v2}': '{v1} · Accreditation: {v2}',
+  'Motif : {v1}': 'Reason: {v1}',
+  'Renseigner & soumettre mon profil officiel':
+      'Fill in & submit my official profile',
+  'Mettre à jour mes informations officielles':
+      'Update my official information',
+  'Informations officielles Agronome / Cabinet':
+      'Official Agronomist / Firm information',
+  'Raison sociale / Nom officiel *': 'Company name / Official name *',
+  'N° d’agrément / Ordre / RCCM *':
+      'Accreditation no. / Order / Trade register *',
+  'Adresse officielle / Ville': 'Official address / City',
+  'Téléphone & Email professionnel': 'Phone & Professional email',
+  'Nom officiel et numéro d’agrément requis (min. 2 caractères).':
+      'Official name and accreditation number required (min. 2 characters).',
+  'Soumettre à l’admin': 'Submit to admin',
+  'Profil officiel envoyé à l’administrateur pour validation.':
+      'Official profile sent to the administrator for approval.',
+  'Connectez-vous à votre espace FreeData.AI':
+      'Sign in to your FreeData.AI workspace',
+  'Créez un compte gratuit pour discuter avec l’assistant IA, synchroniser vos conversations entre mobile et ordinateur, et gérer votre abonnement PRO.':
+      'Create a free account to chat with the AI assistant, sync your conversations between mobile and computer, and manage your PRO subscription.',
+  'Créer un compte': 'Create an account',
+  'PARTENAIRE PRO': 'PRO PARTNER',
+  'PLAN GRATUIT': 'FREE PLAN',
+  'Messages IA : {v1} / {v2}': 'AI messages: {v1} / {v2}',
+  'Documents privés : {v1}': 'Private documents: {v1}',
+  'Gérer mon abonnement & quotas': 'Manage my subscription & quotas',
+  'Profil agronome indisponible : {v1}': 'Agronomist profile unavailable: {v1}',
+  'Informations personnelles': 'Personal information',
+  'Nom affiché': 'Display name',
+  'Non renseigné': 'Not provided',
+  'Modifier': 'Edit',
+  'Sécurité du compte': 'Account security',
+  'Mot de passe': 'Password',
+  'Mise à jour…': 'Updating…',
+  'Coffre-fort de documents privés': 'Private document vault',
+  'Vos documents (PDF, CSV, TXT, MD, JSON) joints depuis le chat sont indexés pour la recherche sémantique IA et restent strictement isolés sur votre compte.':
+      'Your documents (PDF, CSV, TXT, MD, JSON) attached from the chat are indexed for AI semantic search and remain strictly isolated in your account.',
+  'Impossible de charger les documents : {v1}':
+      'Unable to load documents: {v1}',
+  'Aucun document privé téléversé pour le moment.':
+      'No private document uploaded yet.',
+  'Document': 'Document',
+  'Complète': 'Complete',
+  'Partielle': 'Partial',
+  '{v1} segment(s) · Indexation : {v2}': '{v1} segment(s) · Indexing: {v2}',
+  'Supprimer ce document': 'Delete this document',
+  'Synchronisation & Données (RGPD)': 'Synchronization & Data (GDPR)',
+  'Informations de facturation non actualisées : {v1}':
+      'Billing information not updated: {v1}',
+  'Vos conversations, projets et préférences sont associés à votre compte sécurisé.':
+      'Your conversations, projects and preferences are tied to your secure account.',
+  'Synchro…': 'Syncing…',
+  'Synchroniser mes discussions': 'Sync my conversations',
+  'Exporter mes données (JSON)': 'Export my data (JSON)',
+  'Supprimer définitivement mon compte': 'Permanently delete my account',
+  'Saisissez une clé d’activation valide (ex. FDPRO-XXXX-XXXX-XXXX).':
+      'Enter a valid activation key (e.g. FDPRO-XXXX-XXXX-XXXX).',
+  'Abonnement PRO activé sur votre compte pour {v1} jours !':
+      'PRO subscription activated on your account for {v1} days!',
+  'Renseignez votre numéro/identifiant payeur et la référence de transaction (min. 3 car.).':
+      'Enter your payer number/ID and the transaction reference (min. 3 characters).',
+  'Demande d’activation PRO envoyée. Validation sous 24 h ouvrées.':
+      'PRO activation request sent. Approval within 24 business hours.',
+  'Envoi impossible : {v1}': 'Sending failed: {v1}',
+  'Messages IA / jour': 'AI messages / day',
+  'Rapports PDF / mois': 'PDF reports / month',
+  'Nouveaux documents indexés / jour': 'New indexed documents / day',
+  'Recherches documentaires / jour': 'Document searches / day',
+  'FreeData PRO': 'FreeData PRO',
+  'Essai PRO': 'PRO Trial',
+  'Standard (Gratuit)': 'Standard (Free)',
+  'Actif': 'Active',
+  'En essai': 'On trial',
+  'Expiré': 'Expired',
+  'Annulé': 'Cancelled',
+  'Virement / B2B': 'Bank transfer / B2B',
+  'Carte bancaire (Stripe)': 'Bank card (Stripe)',
+  'Approuvée': 'Approved',
+  'Refusée': 'Rejected',
+  'Impossible de charger votre abonnement et vos quotas : {v1}':
+      'Unable to load your subscription and quotas: {v1}',
+  'Passez à FreeData.AI PRO': 'Upgrade to FreeData.AI PRO',
+  'Connectez-vous ou créez un compte gratuit pour suivre vos quotas en temps réel, activer l’offre PRO (Mobile Money, virement ou carte) et retrouver votre abonnement sur tous vos appareils.':
+      'Sign in or create a free account to track your quotas in real time, activate the PRO plan (Mobile Money, bank transfer or card) and find your subscription on all your devices.',
+  'J’ai une clé partenaire': 'I have a partner key',
+  'Échéance : {v1}': 'Due: {v1}',
+  'Accès complet aux rapports PDF, études avancées et projets illimités.':
+      'Full access to PDF reports, advanced studies and unlimited projects.',
+  'Activez PRO par Mobile Money (Tchad), virement bancaire, carte ou clé partenaire.':
+      'Activate PRO via Mobile Money (Chad), bank transfer, card or partner key.',
+  'Clé partenaire': 'Partner key',
+  'Utilisation & quotas restants': 'Usage & remaining quotas',
+  'Activer une clé PRO unique': 'Activate a unique PRO key',
+  'Si vous avez reçu une clé d’activation unique (ex. FDPRO-XXXX-XXXX-XXXX), liez-la définitivement à votre compte personnel.':
+      'If you received a unique activation key (e.g. FDPRO-XXXX-XXXX-XXXX), link it permanently to your personal account.',
+  'Se connecter pour activer une clé': 'Sign in to activate a key',
+  'Clé d’activation PRO': 'PRO activation key',
+  'Activation…': 'Activating…',
+  'Activer la clé PRO': 'Activate PRO key',
+  'Comprendre nos Offres': 'Understanding our Plans',
+  '• Standard (Gratuit) — Explorer & Simuler':
+      '• Standard (Free) — Explore & Simulate',
+  'Interrogez l’IA sur 8 secteurs, consultez les prévisions de prix et simulez vos campagnes (Plan Campagne & Exploitation).':
+      'Ask the AI about 8 sectors, view price forecasts and simulate your campaigns (Campaign Plan & Operations).',
+  '• Essai PRO — Valider sur vos premiers dossiers':
+      '• PRO Trial — Validate on your first files',
+  'Testez la génération de vos 5 premiers rapports PDF et augmentez vos quotas d’analyse et de projets.':
+      'Try generating your first 5 PDF reports and increase your analysis and project quotas.',
+  '• FreeData PRO — Production, Certification & Alertes':
+      '• FreeData PRO — Production, Certification & Alerts',
+  'Exportez jusqu’à 50 bulletins PDF certifiés/mois (QR code), recevez les alertes Watchlist, auditez des parcelles (Agronome PRO) et débloquez l’analytique avancée.':
+      'Export up to 50 certified PDF bulletins/month (QR code), receive Watchlist alerts, audit plots (Agronomist PRO) and unlock advanced analytics.',
+  'Renouveler ou prolonger votre abonnement PRO':
+      'Renew or extend your PRO subscription',
+  'Activer PRO — Mobile Money (Tchad) / Virement / Carte':
+      'Activate PRO — Mobile Money (Chad) / Transfer / Card',
+  'Les moyens de paiement sont indisponibles : {v1}':
+      'Payment methods are unavailable: {v1}',
+  'Tarif mensuel PRO : {v1} XAF / mois': 'PRO monthly price: {v1} XAF / month',
+  'Connectez-vous à votre compte FreeData.AI pour soumettre votre preuve de paiement (Airtel Money, Moov Money ou virement) et activer votre abonnement en toute sécurité.':
+      'Sign in to your FreeData.AI account to submit your proof of payment (Airtel Money, Moov Money or transfer) and activate your subscription securely.',
+  'Se connecter pour activer PRO': 'Sign in to activate PRO',
+  'Moyen de paiement': 'Payment method',
+  'Airtel Money (Tchad)': 'Airtel Money (Chad)',
+  'Moov Money (Tchad)': 'Moov Money (Chad)',
+  'Virement bancaire / Facture B2B': 'Bank transfer / B2B invoice',
+  'Numéro payeur ou référence compte': 'Payer number or account reference',
+  'Référence de transaction (SMS / reçu)':
+      'Transaction reference (SMS / receipt)',
+  'Montant envoyé (XAF)': 'Amount sent (XAF)',
+  'Note / Organisation (optionnel)': 'Note / Organization (optional)',
+  'Envoi en cours…': 'Sending…',
+  'Soumettre la preuve de paiement': 'Submit proof of payment',
+  'Copier le lien carte (Stripe)': 'Copy card link (Stripe)',
+  'Lien de paiement carte copié.': 'Card payment link copied.',
+  'Mes demandes d’activation': 'My activation requests',
+  'Impossible de charger vos demandes : {v1}':
+      'Unable to load your requests: {v1}',
+  '{v1} · Réf. {v2}': '{v1} · Ref. {v2}',
+  'Comparatif des offres': 'Plan comparison',
+  '{v1} XAF / mois': '{v1} XAF / month',
+  'OFFRE ACTUELLE': 'CURRENT PLAN',
+  'Messages IA/jour : {v1} · PDF/mois : {v2} · Recherches RAG/jour : {v3} · Nouveaux documents/jour : {v4} · Projets max : {v5}':
+      'AI messages/day: {v1} · PDF/month: {v2} · RAG searches/day: {v3} · New documents/day: {v4} · Max projects: {v5}',
+  'Impossible de charger vos demandes ({v1}).':
+      'Unable to load your requests ({v1}).',
+  'Veuillez saisir un sujet (min. 3 car.) et une description (min. 5 car.).':
+      'Please enter a subject (min. 3 characters) and a description (min. 5 characters).',
+  'Votre demande a bien été envoyée.': 'Your request has been sent.',
+  'Merci pour votre avis !': 'Thank you for your feedback!',
+  'Problème technique': 'Technical issue',
+  'Réponse IA incorrecte': 'Incorrect AI response',
+  'Problème génération PDF': 'PDF generation issue',
+  'Assistance compte / abonnement': 'Account / subscription assistance',
+  'Suggestion de fonctionnalité': 'Feature suggestion',
+  'Urgente': 'Urgent',
+  'Haute': 'High',
+  'Normale': 'Normal',
+  'Ouverte': 'Open',
+  'En cours': 'In progress',
+  'Résolue': 'Resolved',
+  'Fermée': 'Closed',
+  'Besoin d’aide ou envie de partager un avis ?':
+      'Need help or want to share feedback?',
+  'Connectez-vous à votre compte FreeData.AI pour contacter le support technique, suivre le traitement de vos demandes et évaluer nos fonctionnalités.':
+      'Sign in to your FreeData.AI account to contact technical support, follow the handling of your requests and rate our features.',
+  'Signaler un problème ou proposer une amélioration':
+      'Report a problem or suggest an improvement',
+  'Catégorie': 'Category',
+  'Sujet': 'Subject',
+  'Description': 'Description',
+  'Envoyer la demande': 'Send request',
+  'Évaluer une fonctionnalité': 'Rate a feature',
+  'Fonctionnalité': 'Feature',
+  'Qualité des réponses IA': 'AI response quality',
+  'Pertinence des sources documentaires': 'Relevance of document sources',
+  'Prévisions des prix': 'Price forecasts',
+  'Qualité des rapports PDF': 'PDF report quality',
+  'Ergonomie générale': 'Overall usability',
+  'Note : ': 'Rating: ',
+  'Commentaire (optionnel)': 'Comment (optional)',
+  'Envoyer mon avis': 'Send my feedback',
+  'Mes demandes récentes': 'My recent requests',
+  'Aucune demande envoyée pour le moment.': 'No request sent yet.',
+  'Demande': 'Request',
+  '{v1} · Priorité : {v2}': '{v1} · Priority: {v2}',
+  'Détection automatique (Tchad)': 'Automatic detection (Chad)',
+  'Marchés et prix des produits (données actives)':
+      'Markets and product prices (active data)',
+  'Agriculture (données actives)': 'Agriculture (active data)',
+  'Économie (en préparation)': 'Economy (in preparation)',
+  'Santé (en préparation)': 'Health (in preparation)',
+  'Population (en préparation)': 'Population (in preparation)',
+  'Environnement (en préparation)': 'Environment (in preparation)',
+  'Infrastructures (en préparation)': 'Infrastructure (in preparation)',
+  'Transport (en préparation)': 'Transport (in preparation)',
+  'compte actif': 'active account',
+  'Préférences enregistrées.': 'Preferences saved.',
+  'Impossible d’enregistrer les préférences. Vos modifications ne sont pas confirmées.':
+      'Unable to save preferences. Your changes are not confirmed.',
+  'Compte FreeData.AI': 'FreeData.AI account',
+  'ABONNEMENT PRO': 'PRO SUBSCRIPTION',
+  'Compte actif': 'Active account',
+  'Votre espace, vos projets et vos avantages PRO sont synchronisés sur tous vos appareils.':
+      'Your workspace, projects and PRO benefits are synced across all your devices.',
+  'Votre espace, vos discussions et vos documents privés sont synchronisés sur tous vos appareils.':
+      'Your workspace, conversations and private documents are synced across all your devices.',
+  'Gérer mon compte': 'Manage my account',
+  'Déconnexion…': 'Signing out…',
+  'Connectez-vous ou créez un compte gratuit pour synchroniser vos discussions, vos projets, vos documents privés et votre abonnement PRO.':
+      'Sign in or create a free account to sync your conversations, projects, private documents and PRO subscription.',
+  'Assistant IA — Préférences d’analyse': 'AI Assistant — Analysis preferences',
+  'Choisissez le domaine prioritaire appliqué à l’ouverture d’une nouvelle discussion sur le Tchad.':
+      'Choose the priority domain applied when opening a new conversation about Chad.',
+  'Domaine par défaut du chat': 'Default chat domain',
+  'Recommandé : Détection automatique (Tchad).':
+      'Recommended: Automatic detection (Chad).',
+  'Pôle agro-climatique favori': 'Favorite agro-climatic hub',
+  'Utilisé par défaut pour vos pré-diagnostics et audits agricoles.':
+      'Used by default for your agricultural pre-diagnoses and audits.',
+  'Veuillez saisir votre mot de passe.': 'Please enter your password.',
+  'Le serveur n’a pas fourni de jeton de session. Veuillez réessayer.':
+      'The server did not provide a session token. Please try again.',
+  'Connexion non finalisée : impossible de sécuriser votre session sur cet appareil. Vérifiez le stockage sécurisé puis réessayez.':
+      'Sign-in not completed: unable to secure your session on this device. Check secure storage and try again.',
+  'Transformez vos données en décisions intelligentes.':
+      'Turn your data into smart decisions.',
+  'Exploitez les données sectorielles et vos propres documents grâce à l’intelligence artificielle et à l’analyse prédictive.':
+      'Leverage sector data and your own documents with artificial intelligence and predictive analytics.',
+  'IA & Analyse documentaire': 'AI & Document analysis',
+  'Interrogez vos données et vos fichiers PDF/CSV. Obtenez des synthèses structurées et sourcées.':
+      'Query your data and your PDF/CSV files. Get structured, sourced summaries.',
+  'Analyses prédictives & simulations': 'Predictive analyses & simulations',
+  'Explorez les tendances, estimez les risques et comparez des scénarios à partir des données disponibles.':
+      'Explore trends, estimate risks and compare scenarios from the available data.',
+  'Rapports & espaces de travail': 'Reports & workspaces',
+  'Organisez vos études, exportez des rapports PDF vérifiables et pilotez vos projets.':
+      'Organize your studies, export verifiable PDF reports and manage your projects.',
+  'FreeData.AI · Un produit de FreeData.td':
+      'FreeData.AI · A FreeData.td product',
+  'Moyen': 'Fair',
+  'Solide': 'Strong',
+  'Créer votre compte': 'Create your account',
+  'Connexion à votre espace': 'Sign in to your workspace',
+  'Créez votre espace pour retrouver vos données, analyses et projets.':
+      'Create your workspace to find your data, analyses and projects.',
+  'Retrouvez vos conversations, projets et analyses sauvegardés.':
+      'Find your saved conversations, projects and analyses.',
+  'Nom complet ou organisation (facultatif)':
+      'Full name or organization (optional)',
+  'Patientez…': 'Please wait…',
+  'Créer mon compte gratuit': 'Create my free account',
+  'Espace sécurisé · Accès Standard immédiat, évolutif vers PRO':
+      'Secure workspace · Immediate Standard access, upgradable to PRO',
 };
