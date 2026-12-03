@@ -3492,7 +3492,25 @@ _MODEL_ROUTER = ModelRouter()
 def rag_hybrid_search_endpoint(
     payload: RagSearchRequest,
     rag: HybridRAGEngine = Depends(get_hybrid_rag),
+    x_user_id: Optional[str] = Header(default=None),
+    x_premium_key: Optional[str] = Header(default=None),
+    authorization: Optional[str] = Header(default=None),
+    sub_store: SubscriptionStore = Depends(get_subscription_store),
 ):
+    # Les recherches RAG consomment le quota du compte ; les visiteurs anonymes
+    # restent accessibles via la limite IP de l'endpoint public.
+    owner_id = _resolve_owner_id_optional(
+        x_user_id=x_user_id,
+        x_premium_key=x_premium_key,
+        authorization=authorization,
+    )
+    _consume_user_quota(
+        owner_id,
+        x_premium_key,
+        "daily_rag",
+        sub_store,
+        "Quota journalier de recherches documentaires RAG atteint.",
+    )
     filters = {k: v for k, v in {"province": payload.province, "commodity": payload.commodity}.items() if v}
     ckey = f"{payload.query.strip().lower()}|{payload.top_k}|{sorted(filters.items())}"
     cached = _RAG_CACHE.get(ckey)
@@ -5118,7 +5136,7 @@ def upload_user_document_endpoint(
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
-    _consume_user_quota(owner_id, x_premium_key, "daily_rag", sub_store, "Quota journalier d'indexation documentaire RAG atteint.")
+    _consume_user_quota(owner_id, x_premium_key, "daily_document_ingest", sub_store, "Quota journalier d'indexation documentaire atteint.")
 
     try:
         return doc_store.ingest_document(
