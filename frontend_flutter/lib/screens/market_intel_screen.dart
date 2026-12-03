@@ -226,7 +226,7 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
   final _alertMarketCtrl = TextEditingController();
   String? _alertError;
 
-  bool get _isPro => widget.apiService.hasPremiumKey;
+  bool get _isPro => widget.apiService.can('market_intel');
 
   @override
   void initState() {

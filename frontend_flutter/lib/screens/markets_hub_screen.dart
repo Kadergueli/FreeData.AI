@@ -51,7 +51,7 @@ class _MarketsHubScreenState extends State<MarketsHubScreen>
 
   @override
   Widget build(BuildContext context) {
-    final isPro = widget.apiService.hasPremiumKey;
+    final hasAdvancedAnalytics = widget.apiService.can('advanced_analytics');
 
     return Container(
       color: AppColors.canvas,
@@ -110,7 +110,7 @@ class _MarketsHubScreenState extends State<MarketsHubScreen>
                             ],
                           ),
                         ),
-                        if (isPro)
+                        if (hasAdvancedAnalytics)
                           const FDBadge(
                             label: 'ANALYTICS PRO',
                             color: AppColors.blue,
@@ -164,12 +164,14 @@ class _MarketsHubScreenState extends State<MarketsHubScreen>
                         ),
                         Tab(
                           icon: Icon(
-                            isPro
+                            hasAdvancedAnalytics
                                 ? Icons.analytics_outlined
                                 : Icons.lock_outline_rounded,
                             size: 18,
                           ),
-                          text: isPro ? 'Analytics PRO' : 'Analytics (PRO)',
+                          text: hasAdvancedAnalytics
+                              ? 'Analytics PRO'
+                              : 'Analytics (PRO)',
                         ),
                       ],
                     ),
@@ -208,7 +210,7 @@ class _MarketsHubScreenState extends State<MarketsHubScreen>
                   apiService: widget.apiService,
                   onSelectPrompt: widget.onSelectPrompt,
                 ),
-                if (isPro)
+                if (hasAdvancedAnalytics)
                   AnalyticsScreen(apiService: widget.apiService)
                 else
                   _ProLockView(

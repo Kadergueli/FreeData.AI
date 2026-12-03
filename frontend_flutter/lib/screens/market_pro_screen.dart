@@ -78,11 +78,14 @@ class _MarketProScreenState extends State<MarketProScreen> {
       _error = null;
     });
     try {
+      final radarFuture = widget.apiService.can('agro_pro')
+          ? widget.apiService
+              .getAgroCampaignRadar()
+              .catchError((_) => const <String, dynamic>{})
+          : Future.value(const <String, dynamic>{});
       final results = await Future.wait([
         widget.apiService.getMarketProOverview(),
-        widget.apiService
-            .getAgroCampaignRadar()
-            .catchError((_) => const <String, dynamic>{}),
+        radarFuture,
       ]);
       if (!mounted) return;
       setState(() {
@@ -562,18 +565,20 @@ class _MarketProScreenState extends State<MarketProScreen> {
                             spacing: 8,
                             runSpacing: 8,
                             children: [
-                              FDSecondaryButton(
-                                label: _exportingCsv
-                                    ? 'Export…'
-                                    : 'Export CSV institutionnel',
-                                icon: Icons.download_outlined,
-                                onPressed: _exportingCsv ? null : _exportCsv,
-                              ),
-                              FDPrimaryButton(
-                                label: 'Générer Credit Passport Agro',
-                                icon: Icons.shield_outlined,
-                                onPressed: _openCreditPassportAgroDialog,
-                              ),
+                              if (widget.apiService.can('data_exports'))
+                                FDSecondaryButton(
+                                  label: _exportingCsv
+                                      ? 'Export…'
+                                      : 'Export CSV institutionnel',
+                                  icon: Icons.download_outlined,
+                                  onPressed: _exportingCsv ? null : _exportCsv,
+                                ),
+                              if (widget.apiService.can('credit_passport'))
+                                FDPrimaryButton(
+                                  label: 'Générer Credit Passport Agro',
+                                  icon: Icons.shield_outlined,
+                                  onPressed: _openCreditPassportAgroDialog,
+                                ),
                             ],
                           ),
                         ],
@@ -1043,7 +1048,8 @@ class _MarketProScreenState extends State<MarketProScreen> {
                           ],
                         ),
                       ),
-                      if (_radar != null &&
+                      if (widget.apiService.can('agro_pro') &&
+                          _radar != null &&
                           ((_radar!['hubs'] as List?) ?? const [])
                               .isNotEmpty) ...[
                         const SizedBox(height: 16),

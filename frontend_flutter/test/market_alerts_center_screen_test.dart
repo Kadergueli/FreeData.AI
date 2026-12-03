@@ -6,7 +6,8 @@ import 'package:freedata_ai/services/api_service.dart';
 
 class _AlertsCenterApi extends ApiService {
   @override
-  bool get hasPremiumKey => true;
+  bool can(String capability) =>
+      capability == 'market_intel' || capability == 'watchlists';
 
   @override
   Future<List<dynamic>> getAlerts({
@@ -57,6 +58,11 @@ class _AlertsCenterApi extends ApiService {
       };
 }
 
+class _MarketIntelOnlyAlertsApi extends _AlertsCenterApi {
+  @override
+  bool can(String capability) => capability == 'market_intel';
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -77,6 +83,25 @@ void main() {
     expect(find.textContaining('Moundou'), findsOneWidget);
     expect(find.text('Mil : seuil observé atteint'), findsOneWidget);
     expect(find.textContaining('315 XAF/kg'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('market intelligence and forecast watchlists use separate rights',
+      (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MarketAlertsCenterScreen(apiService: _MarketIntelOnlyAlertsApi()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Mil : seuil observé atteint'), findsOneWidget);
+    expect(find.text('Watchlists · prix prévisionnels'), findsOneWidget);
+    expect(
+      find.textContaining('Cette section fait partie de l’offre PRO'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('315 XAF/kg'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 }

@@ -857,7 +857,7 @@ class _ChatScreenState extends State<ChatScreen> {
       if (pid != null &&
           pid.isNotEmpty &&
           newCtx is Map &&
-          widget.apiService.hasPremiumKey) {
+          widget.apiService.can('projects')) {
         final ctxMap = Map<String, dynamic>.from(newCtx);
         widget.apiService
             .updateProject(pid, studyContext: ctxMap)
@@ -1020,8 +1020,7 @@ class _ChatScreenState extends State<ChatScreen> {
 
   Widget _buildEmptyState() {
     final activeProj = _effectiveProject();
-    final isPro = widget.apiService.hasPremiumKey;
-    final actions = isPro
+    final actions = widget.apiService.can('advanced_analytics')
         ? <_QuickAction>[..._quickActions.take(3), _proQuickAction]
         : _quickActions;
 
@@ -1067,7 +1066,8 @@ class _ChatScreenState extends State<ChatScreen> {
                   for (var i = 0; i < actions.length; i++)
                     _buildQuickActionButton(
                       actions[i],
-                      isPro: isPro && i == actions.length - 1,
+                      isPro: widget.apiService.can('advanced_analytics') &&
+                          i == actions.length - 1,
                     ),
                 ],
               ),
@@ -1270,7 +1270,7 @@ class _ChatScreenState extends State<ChatScreen> {
             .map((e) => e.toString())
             .toList()
         : <String>[];
-    final canExportPdf = widget.apiService.hasPremiumKey &&
+    final canExportPdf = widget.apiService.can('agro_pdf') &&
         kp['commodity'] != null &&
         kp['origin_province'] != null &&
         kp['capital_xaf'] != null;

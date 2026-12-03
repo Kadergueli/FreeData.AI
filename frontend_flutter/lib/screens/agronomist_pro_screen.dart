@@ -99,7 +99,7 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
   String? _historyError;
 
   bool get _hasAccess =>
-      widget.apiService.isAuthenticated && widget.apiService.hasPremiumKey;
+      widget.apiService.isAuthenticated && widget.apiService.can('agro_pro');
   bool get _isOfficialApproved => _officialProfile?['status'] == 'approved';
 
   @override
@@ -1218,7 +1218,7 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
           padding: const EdgeInsets.all(16),
           children: [
             if (!widget.apiService.isAuthenticated ||
-                !widget.apiService.hasPremiumKey) ...[
+                !widget.apiService.can('agro_pro')) ...[
               FDCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

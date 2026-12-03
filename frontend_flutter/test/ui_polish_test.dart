@@ -866,6 +866,8 @@ void main() {
       ..setRuntimePremiumKey('FD-RENDER-SECRET-2026');
     expect(unlockedForecastApi.activePremiumKey, 'FD-RENDER-SECRET-2026');
     expect(unlockedForecastApi.hasPremiumKey, isTrue);
+    expect(unlockedForecastApi.can('advanced_analytics'), isFalse);
+    unlockedForecastApi.allowAdvancedAnalytics = true;
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
@@ -1277,6 +1279,7 @@ void main() {
 
     // 2. En mode Partenaire / Pro, l'action rapide B2B « Saisonnalité & Stockage » apparaît
     proApi.setRuntimePremiumKey(_ReducedForecastFakeApi._expectedRenderKey);
+    proApi.allowAdvancedAnalytics = true;
     await tester.pumpWidget(
         MaterialApp(home: Scaffold(body: ChatScreen(apiService: proApi))));
     await tester.pumpAndSettle();
@@ -1506,6 +1509,12 @@ class _ExploreRetryFallbackApi extends ApiService {
 }
 
 class _ReducedForecastFakeApi extends ApiService {
+  bool allowAdvancedAnalytics = false;
+
+  @override
+  bool can(String capability) =>
+      capability == 'advanced_analytics' && allowAdvancedAnalytics;
+
   static const String _expectedRenderKey = 'FD-RENDER-SECRET-2026';
   String? requestedCommodity;
   double? requestedStorageCostPctMonth;
