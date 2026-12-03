@@ -2685,6 +2685,15 @@ def create_project_endpoint(
     store: ProjectStore = Depends(get_project_store),
     sub_store: SubscriptionStore = Depends(get_subscription_store),
 ):
+    # A retry with the same key must return the original project, not consume
+    # another slot. A fresh idempotency key must never bypass the plan limit.
+    if payload.idempotency_key:
+        existing = store.get_project_by_idempotency_key(
+            owner_id, payload.idempotency_key
+        )
+        if existing is not None:
+            return existing
+
     if isinstance(sub_store, SubscriptionStore):
         sub = sub_store.get_subscription(owner_id)
         limits = sub["limits"]
@@ -2692,7 +2701,7 @@ def create_project_endpoint(
             limits = DEFAULT_PLANS["premium"]
         max_proj = int(limits.get("max_projects", 5))
         existing_active = store.list_projects(owner_id, include_archived=False, limit=max_proj + 1, offset=0)
-        if not payload.idempotency_key and len(existing_active) >= max_proj:
+        if len(existing_active) >= max_proj:
             raise HTTPException(
                 status_code=429,
                 detail=f"Plafond de projets actifs atteint ({max_proj} max pour votre plan). Archivez un projet ou passez à PRO.",
