@@ -401,8 +401,6 @@ def test_rag_search_consumes_account_daily_rag_quota_even_on_cache_hits(tmp_path
 
     owner_id = "user:" + "u" + "r" * 32
     sub_store = SubscriptionStore(db_path=str(tmp_path / "billing.db"))
-    monkeypatch.setattr(server, "_resolve_owner_id_optional", lambda **kwargs: owner_id)
-
     class FakeRag:
         calls = 0
 
@@ -417,9 +415,8 @@ def test_rag_search_consumes_account_daily_rag_quota_even_on_cache_hits(tmp_path
         server.rag_hybrid_search_endpoint(
             payload,
             rag=rag,
-            x_user_id=None,
+            owner_id=owner_id,
             x_premium_key=None,
-            authorization=None,
             sub_store=sub_store,
         )
 
@@ -442,8 +439,6 @@ def test_rag_search_consumes_account_daily_rag_quota_even_on_cache_hits(tmp_path
 
 
 def test_anonymous_rag_search_keeps_public_access_without_account_quota(monkeypatch, tmp_path):
-    monkeypatch.setattr(server, "_resolve_owner_id_optional", lambda **kwargs: None)
-
     class FakeRag:
         def search(self, query, *, top_k, filters=None):
             return []
@@ -451,10 +446,9 @@ def test_anonymous_rag_search_keeps_public_access_without_account_quota(monkeypa
     result = server.rag_hybrid_search_endpoint(
         server.RagSearchRequest(query="anonymous-public-rag-quota-check", top_k=1),
         rag=FakeRag(),
-        x_user_id=None,
+        owner_id=None,
         x_premium_key=None,
-        authorization=None,
-        sub_store=SubscriptionStore(db_path=str(tmp_path / "billing.db")),
+        sub_store=None,
     )
     assert result["hits"] == []
     assert result["cached"] is False
