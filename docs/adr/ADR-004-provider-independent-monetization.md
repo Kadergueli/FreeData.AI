@@ -22,4 +22,4 @@ Enforce all quotas (`daily_chat_limit`, `monthly_pdf_limit`, `daily_rag_limit`, 
 
 
 
-RAG quota semantics: `daily_rag_limit` counts each authenticated `/api/v1/rag/search` request, including cache hits. Private document indexing uses the separate `daily_document_ingest_limit`. Anonymous RAG remains available under IP rate limiting. Developer ML API keys retain their independent per-key daily quota and are not treated as subscription ML usage.
+RAG quota semantics: `daily_rag_limit` counts each authenticated `/api/v1/rag/search` request, including cache hits. Each new private document upload uses the separate `daily_document_ingest_limit` once; continuation batches do not consume another unit. Anonymous RAG remains available under IP rate limiting. Developer ML API keys retain their independent per-key daily quota and are not treated as subscription ML usage.
