@@ -7,6 +7,9 @@ import 'package:freedata_ai/screens/campaign_plan_screen.dart';
 import 'package:freedata_ai/services/api_service.dart';
 
 class _MarketRadarApi extends ApiService {
+  @override
+  bool can(String capability) => capability == 'agro_pro';
+
   int arbitrageCalls = 0;
   int watchlistCreateCalls = 0;
 
