@@ -751,11 +751,14 @@ def manual_refresh(x_admin_token: Optional[str] = Header(default=None)):
     """Recharge la mémoire de l'API après une mise à jour mensuelle des tables Gold. Protégé par jeton."""
     _require_admin_token(x_admin_token, "manage_system")
     try:
+        # L'historique marché est chargé séparément et mis en cache : invalider après toute
+        # publication Gold pour éviter de servir un panneau antérieur au rafraîchissement.
+        market_data_provider.clear_cache()
         refresh_engines()
     except Exception:
         logger.exception("Rechargement impossible ; l'ancien état reste servi.")
         raise HTTPException(status_code=502, detail="Rechargement impossible ; l'ancien état reste servi.")
-    return {"status": "reloaded", "engine_mode": STATE.get("mode")}
+    return {"status": "reloaded", "engine_mode": STATE.get("mode"), "market_cache": "cleared"}
 
 
 @app.get("/api/v1/diag/client-ip", dependencies=[Depends(_admin_rate_limit_dependency)])

@@ -62,4 +62,6 @@ jobs:
           DATA_BACKEND: supabase_rest
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          API_BASE_URL: https://freedata-ai.onrender.com
+          ADMIN_TOKEN: ${{ secrets.ADMIN_TOKEN }}
         run: python scripts/update_predictions.py

@@ -138,6 +138,29 @@ def _purge_stale_rest(table_name: str, run_ts: str):
     resp.raise_for_status()
 
 
+def _refresh_market_panel():
+    """Actualise le panneau matérialisé après la publication des nouvelles observations."""
+    base = settings.supabase_url.rstrip("/")
+    endpoint = f"{base}/rest/v1/rpc/refresh_market_panel"
+    resp = requests.post(endpoint, headers=_headers({"Content-Type": "application/json"}), json={}, timeout=60)
+    resp.raise_for_status()
+
+
+def _refresh_api_if_configured():
+    """Recharge l'API après le panneau ; si les identifiants manquent, le TTL reste le filet de sécurité."""
+    api_url = os.getenv("API_BASE_URL", "").strip().rstrip("/")
+    admin_token = settings.admin_token
+    if not api_url or not admin_token:
+        print("[FreeData.AI] API refresh ignoré : API_BASE_URL ou ADMIN_TOKEN absent.")
+        return
+    resp = requests.post(
+        f"{api_url}/api/v1/refresh",
+        headers={"X-Admin-Token": admin_token},
+        timeout=30,
+    )
+    resp.raise_for_status()
+
+
 def main():
     # Fail closed : interdit le chemin PostgreSQL qui tronquait les tables Gold avant insertion,
     # et interdit tout repli d'écriture vers une clé anon/publique.
@@ -169,12 +192,18 @@ def main():
     _upsert_supabase_rest("table_ml_forecasts", fc_records, "source,province,market_name,commodity_std")
     _upsert_supabase_rest("table_ml_credit_passport", cp_records, "province,commodity_std")
 
-    # Purge uniquement après le succès des deux publications.
+    # Le panneau est rafraîchi avant la purge : si le RPC échoue, les anciennes lignes restent disponibles.
+    _refresh_market_panel()
+
+    # Purge uniquement après le succès des deux publications et du refresh du panneau.
     _purge_stale_rest("table_ml_forecasts", run_ts)
     _purge_stale_rest("table_ml_credit_passport", run_ts)
+
+    # Le endpoint invalide aussi le cache mémoire de l'historique marché.
+    _refresh_api_if_configured()
     print(
         "[FreeData.AI] Publication Gold terminée : "
-        f"{len(fc_records)} prévisions, {len(cp_records)} Credit Passports."
+        f"{len(fc_records)} prévisions, {len(cp_records)} Credit Passports ; panneau actualisé."
     )
 
 
