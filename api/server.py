@@ -3666,9 +3666,31 @@ def list_domains_endpoint(
     owner_id = _resolve_owner_id_optional(x_user_id=x_user_id, x_premium_key=x_premium_key, authorization=authorization)
     eff_tier = "premium" if _has_pro_access(owner_id, x_premium_key, sub_store) else "free"
     uid = (owner_id or x_user_id or "anonymous").strip()[:80]
+    entitlements = ent.get_entitlements(eff_tier, uid)
+    if owner_id and isinstance(sub_store, SubscriptionStore):
+        usage = sub_store.get_usage_summary(owner_id)
+        subscription = usage["subscription"]
+        effective_plan = subscription.get("effective_plan_id", "free")
+        limits = subscription["limits"]
+        if _premium_key_ok(x_premium_key) and effective_plan == "free":
+            effective_plan = "premium"
+            limits = DEFAULT_PLANS["premium"]
+        chat_usage = usage["quotas"]["daily_chat"]
+        chat_limit = int(limits["daily_chat_limit"])
+        entitlements.update(
+            {
+                "tier": eff_tier,
+                "plan_id": effective_plan,
+                "allowed_features": sorted(limits["features"]),
+                "daily_chat_quota": chat_limit,
+                "used_today": chat_usage["used"],
+                "remaining_today": max(0, chat_limit - chat_usage["used"]),
+                "max_active_projects": limits["max_projects"],
+            }
+        )
     return {
         "domains": DomainRegistry.list_domains(),
-        "entitlements": ent.get_entitlements(eff_tier, uid),
+        "entitlements": entitlements,
     }
 
 
