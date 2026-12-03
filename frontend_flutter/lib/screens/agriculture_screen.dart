@@ -639,7 +639,7 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
                     style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
                   subtitle: Text(
-                    'Prévu (${cp['forecast_month'] ?? 'mois non précisé'}) : ${cp['predicted_xaf_kg'] ?? 'indisponible'} XAF/kg · indicatif',
+                    'Prévu (${cp['forecast_month'] ?? 'mois non précisé'}) : ${cp['predicted_xaf_kg'] ?? tr('indisponible')} XAF/kg · indicatif',
                     style:
                         const TextStyle(fontSize: 12.5, color: AppColors.muted),
                   ),
