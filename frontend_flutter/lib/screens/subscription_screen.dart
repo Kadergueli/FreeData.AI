@@ -298,7 +298,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
       case 'monthly_pdf':
         return 'Rapports PDF / mois';
       case 'daily_document_ingest':
-        return 'Indexations documentaires / jour';
+        return 'Nouveaux documents indexés / jour';
       case 'daily_rag':
         return 'Recherches documentaires / jour';
       default:
@@ -1039,7 +1039,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                                   ),
                                   const SizedBox(height: 6),
                                   Text(
-                                    'Messages IA/jour : ${p['daily_chat_limit']} · PDF/mois : ${p['monthly_pdf_limit']} · Recherches RAG/jour : ${p['daily_rag_limit']} · Indexations/jour : ${p['daily_document_ingest_limit']} · Projets max : ${p['max_projects']}',
+                                    'Messages IA/jour : ${p['daily_chat_limit']} · PDF/mois : ${p['monthly_pdf_limit']} · Recherches RAG/jour : ${p['daily_rag_limit']} · Nouveaux documents/jour : ${p['daily_document_ingest_limit']} · Projets max : ${p['max_projects']}',
                                     style: const TextStyle(
                                       fontSize: 13,
                                       color: AppColors.muted,
