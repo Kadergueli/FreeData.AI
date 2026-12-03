@@ -92,38 +92,49 @@ class ApiService {
   }
 
   Future<Map<String, dynamic>> refreshFeatureEntitlements() async {
+    const baseline = {'chat', 'explore', 'markets', 'projects'};
     if (!isAuthenticated && !hasExplicitPremiumKey) {
-      _entitlements = const {'chat', 'explore', 'markets', 'projects'};
+      _entitlements = baseline;
       return const <String, dynamic>{};
     }
-    final uri = Uri.parse('$baseUrl/api/v1/domains');
-    final response = await _getWithRetry(uri, headers: _projectHeaders());
-    if (response.statusCode != 200) {
-      throw ApiHttpException(
-          response.statusCode, 'Erreur de synchronisation des droits');
-    }
-    final payload = Map<String, dynamic>.from(
-        jsonDecode(utf8.decode(response.bodyBytes)) as Map);
-    final envelope = payload['entitlements'];
-    if (envelope is Map && envelope['allowed_features'] is List) {
+    try {
+      final uri = Uri.parse('$baseUrl/api/v1/domains');
+      final response = await _getWithRetry(uri, headers: _projectHeaders());
+      if (response.statusCode != 200) {
+        throw ApiHttpException(
+            response.statusCode, 'Erreur de synchronisation des droits');
+      }
+      final payload = Map<String, dynamic>.from(
+          jsonDecode(utf8.decode(response.bodyBytes)) as Map);
+      final envelope = payload['entitlements'];
+      if (envelope is! Map || envelope['allowed_features'] is! List) {
+        throw const FormatException(
+            'Réponse serveur incomplète : droits non disponibles.');
+      }
       final features = (envelope['allowed_features'] as List)
           .map((value) => value.toString())
           .toSet();
       final mapped = <String>{'chat', 'explore', 'markets'};
       if (features.contains('project_workspace')) mapped.add('projects');
       if (features.contains('pro_pdf_reports')) mapped.add('agro_pdf');
-      if (features.contains('credit_passport_pro'))
+      if (features.contains('credit_passport_pro')) {
         mapped.add('credit_passport');
+      }
       if (features.contains('market_pro')) mapped.add('watchlists');
-      if (features.contains('advanced_analytics'))
+      if (features.contains('advanced_analytics')) {
         mapped.add('advanced_analytics');
+      }
       if (features.contains('agro_pro')) mapped.add('agro_pro');
       if (features.contains('market_intel_pro')) mapped.add('market_intel');
       if (features.contains('data_exports')) mapped.add('data_exports');
       if (features.contains('ml_batch_predict')) mapped.add('ml_studio');
       _entitlements = mapped;
+      return payload;
+    } catch (_) {
+      // Never retain privileged UI capabilities from a previous/stale response.
+      _entitlements = baseline;
+      rethrow;
     }
-    return payload;
   }
 
   String get userId => _userId;
@@ -2215,6 +2226,11 @@ class ApiService {
             ? (data['roles'] as List).map((e) => e.toString())
             : null,
       );
+      try {
+        await refreshFeatureEntitlements();
+      } catch (_) {
+        // Keep the fail-closed baseline until the authoritative rights endpoint is reachable.
+      }
       return data;
     }
     throw ApiHttpException(
