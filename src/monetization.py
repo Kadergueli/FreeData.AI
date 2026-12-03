@@ -74,6 +74,7 @@ DEFAULT_PLANS: dict[str, dict[str, Any]] = {
         "features": [
             "general_chat", "domain_chat", "rag_search", "analytics_read", "market_lookup",
             "project_workspace", "pro_pdf_reports", "ml_batch_predict", "llm_synthesis", "async_report_jobs",
+            "advanced_analytics", "agro_pro", "market_pro", "market_intel_pro", "credit_passport_pro", "data_exports",
         ],
     },
 }

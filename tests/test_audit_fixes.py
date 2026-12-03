@@ -273,3 +273,69 @@ def test_domains_endpoint_reads_authenticated_quota_from_subscription_store(tmp_
     assert response["entitlements"]["used_today"] == 2
     assert response["entitlements"]["remaining_today"] == 28
     assert response["entitlements"]["plan_id"] == "free"
+
+
+def test_trial_subscription_only_receives_declared_feature_access(tmp_path):
+    sub_store = SubscriptionStore(db_path=str(tmp_path / "billing.db"))
+    owner_id = "user:" + "u" + "t" * 32
+    sub_store.admin_update_subscription(
+        actor="test",
+        target_user_id=owner_id,
+        plan_id="trial",
+        period_days=30,
+    )
+
+    # Trial explicitly includes report generation and AI synthesis, not the full PRO workspaces.
+    server._require_pro_access(
+        owner_id, None, sub_store, "Rapport PDF", "pro_pdf_reports"
+    )
+    with pytest.raises(HTTPException) as denied:
+        server._require_pro_access(
+            owner_id, None, sub_store, "Espace Marché PRO", "market_pro"
+        )
+    assert denied.value.status_code == 403
+
+    with pytest.raises(HTTPException) as denied_agro:
+        server._require_pro_access(
+            owner_id, None, sub_store, "Agronome PRO", "agro_pro"
+        )
+    assert denied_agro.value.status_code == 403
+
+
+def test_premium_subscription_receives_domain_features(tmp_path):
+    sub_store = SubscriptionStore(db_path=str(tmp_path / "billing.db"))
+    owner_id = "user:" + "u" + "p" * 32
+    sub_store.admin_update_subscription(
+        actor="test",
+        target_user_id=owner_id,
+        plan_id="premium",
+        period_days=30,
+    )
+
+    for feature in (
+        "advanced_analytics",
+        "agro_pro",
+        "market_pro",
+        "market_intel_pro",
+        "credit_passport_pro",
+        "data_exports",
+        "pro_pdf_reports",
+    ):
+        server._require_pro_access(
+            owner_id, None, sub_store, feature, feature
+        )
+
+
+def test_partner_premium_key_bypasses_plan_feature_gate(monkeypatch):
+    monkeypatch.setattr(
+        server,
+        "settings",
+        replace(server.settings, premium_api_keys="pro-key-1234567890"),
+    )
+    server._require_pro_access(
+        None,
+        "pro-key-1234567890",
+        None,
+        "Espace Marché PRO",
+        "market_pro",
+    )
