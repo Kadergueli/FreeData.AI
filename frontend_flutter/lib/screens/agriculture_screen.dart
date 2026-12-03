@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/design_system/fd_design_system.dart';
 import '../core/theme/app_theme.dart';
+import '../l10n/app_locale.dart';
 import '../services/api_service.dart';
 import 'agronomist_pro_screen.dart';
 import '../core/utils/error_text.dart';
