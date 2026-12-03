@@ -1112,7 +1112,8 @@ class _MainShellState extends State<MainShell> {
         apiService: _apiService,
         conversationId: _activeConversationId,
         activeProject: _activeProject,
-        onOpenProjects: _apiService.hasPremiumKey ? () => _selectTab(3) : null,
+        onOpenProjects:
+            _apiService.can('projects') ? () => _selectTab(3) : null,
         onConversationUpdated: _reloadConversations,
         initialPrompt: _pendingPrompt,
         initialStudyContext: _pendingStudyContext,
@@ -1147,7 +1148,7 @@ class _MainShellState extends State<MainShell> {
         )
       else
         const SizedBox.shrink(),
-      if (_apiService.hasPremiumKey && _visitedTabs.contains(3))
+      if (_apiService.can('projects') && _visitedTabs.contains(3))
         ProjectsScreen(
           apiService: _apiService,
           refreshToken: _projectsRefreshToken,
@@ -1177,7 +1178,7 @@ class _MainShellState extends State<MainShell> {
         const SizedBox.shrink(),
     ];
 
-    final effectiveIndex = (!_apiService.hasPremiumKey && _selectedIndex == 3)
+    final effectiveIndex = (!_apiService.can('projects') && _selectedIndex == 3)
         ? 0
         : _selectedIndex;
 
@@ -1193,6 +1194,7 @@ class _MainShellState extends State<MainShell> {
                 activeConversationId: _activeConversationId,
                 conversations: _conversations,
                 hasPremiumKey: _apiService.hasPremiumKey,
+                canProjects: _apiService.can('projects'),
                 isAuthenticated: _apiService.isAuthenticated,
                 authUser: _apiService.authUser,
                 onConfigurePremiumKey: _openSubscriptionScreen,
@@ -1517,6 +1519,7 @@ class _MainShellState extends State<MainShell> {
             activeConversationId: _activeConversationId,
             conversations: _conversations,
             hasPremiumKey: _apiService.hasPremiumKey,
+            canProjects: _apiService.can('projects'),
             isAuthenticated: _apiService.isAuthenticated,
             authUser: _apiService.authUser,
             onConfigurePremiumKey: () {
@@ -1591,6 +1594,7 @@ class _SidebarContent extends StatefulWidget {
   final String? activeConversationId;
   final List<ConversationThread> conversations;
   final bool hasPremiumKey;
+  final bool canProjects;
   final bool isAuthenticated;
   final Map<String, dynamic>? authUser;
   final VoidCallback onConfigurePremiumKey;
@@ -1615,6 +1619,7 @@ class _SidebarContent extends StatefulWidget {
     required this.activeConversationId,
     required this.conversations,
     required this.hasPremiumKey,
+    required this.canProjects,
     required this.isAuthenticated,
     required this.authUser,
     required this.onConfigurePremiumKey,
@@ -1880,8 +1885,8 @@ class _SidebarContentState extends State<_SidebarContent> {
                   0, Icons.chat_bubble_outline_rounded, tr('Assistant IA')),
               _navItem(1, Icons.explore_outlined, tr('Explorer')),
               _navItem(2, Icons.bookmark_outline_rounded, tr('Bibliothèque')),
-              if (widget.hasPremiumKey)
-                _navItem(3, Icons.folder_special_outlined, tr('Projets PRO')),
+              if (widget.canProjects)
+                _navItem(3, Icons.folder_special_outlined, tr('Projets')),
               Padding(
                 padding: EdgeInsets.fromLTRB(20, 14, 20, 6),
                 child: Text(
