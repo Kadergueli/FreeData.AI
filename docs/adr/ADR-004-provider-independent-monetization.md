@@ -14,9 +14,12 @@ Hardcoding a single payment gateway creates vendor lock-in, and client-side tier
 2. Centralized backend `SubscriptionStore` + `entitlements.py` + `PaymentWebhookAdapter` (`HmacJsonWebhookAdapter`).
 
 ## Decision
-Enforce all quotas (`daily_chat_limit`, `monthly_pdf_limit`, `daily_ml_limit`, `daily_rag_limit`, `max_projects`, `max_file_mb`) and feature flags (`DEFAULT_PLANS`) on the backend with atomic SQLite/PostgreSQL usage metering, and abstract payment callbacks behind `PaymentWebhookAdapter` with HMAC-SHA256 signature verification.
+Enforce all quotas (`daily_chat_limit`, `monthly_pdf_limit`, `daily_rag_limit`, `daily_document_ingest_limit`, `max_projects`, `max_file_mb`) and feature flags (`DEFAULT_PLANS`) on the backend with atomic SQLite/PostgreSQL usage metering, and abstract payment callbacks behind `PaymentWebhookAdapter` with HMAC-SHA256 signature verification.
 
 ## Consequences
 - **Positive:** Any regional mobile-money or card provider can be plugged in later without rewriting entitlement logic; frontend cannot spoof `premium` access.
 - **Trade-off:** Requires configuring `PREMIUM_API_KEYS` / webhook secrets and running `sql/11_subscriptions_and_usage_metering.sql` in production.
 
+
+
+RAG quota semantics: `daily_rag_limit` counts each authenticated `/api/v1/rag/search` request, including cache hits. Private document indexing uses the separate `daily_document_ingest_limit`. Anonymous RAG remains available under IP rate limiting. Developer ML API keys retain their independent per-key daily quota and are not treated as subscription ML usage.
