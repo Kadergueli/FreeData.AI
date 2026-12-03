@@ -2966,8 +2966,12 @@ def create_report_job_endpoint(
     x_premium_key: Optional[str] = Header(default=None),
     store: ProjectStore = Depends(get_project_store),
     jobs: ReportJobManager = Depends(get_report_job_manager),
+    sub_store: SubscriptionStore = Depends(get_subscription_store),
 ):
-    _require_premium_key(x_premium_key, "Génération asynchrone de rapports PDF PRO")
+    _require_pro_access(
+        owner_id, x_premium_key, sub_store,
+        "Génération asynchrone de rapports PDF PRO", "async_report_jobs",
+    )
 
     def _task(progress_cb):
         progress_cb(30)
@@ -3377,7 +3381,20 @@ def analytics_anomalies_endpoint(
     offset: int = Query(0, ge=0),
     state: dict = Depends(get_state),
     svc: AnalyticsService = Depends(get_analytics_service),
+    x_premium_key: Optional[str] = Header(default=None),
+    x_user_id: Optional[str] = Header(default=None),
+    authorization: Optional[str] = Header(default=None),
+    sub_store: SubscriptionStore = Depends(get_subscription_store),
 ):
+    owner_id = _resolve_owner_id_optional(
+        x_user_id=x_user_id,
+        x_premium_key=x_premium_key,
+        authorization=authorization,
+    )
+    _require_pro_access(
+        owner_id, x_premium_key, sub_store,
+        "Analyse avancée des anomalies", "advanced_analytics",
+    )
     anom_df = state.get("anomalies")
     if anom_df is None or (isinstance(anom_df, pd.DataFrame) and anom_df.empty):
         anom_df = state.get("anomalies_df", pd.DataFrame())
