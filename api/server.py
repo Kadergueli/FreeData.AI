@@ -2852,6 +2852,10 @@ def create_project_study_version_endpoint(
         raise HTTPException(status_code=422, detail={"message": "Validation QA échouée.", "validation": validation})
 
     pdf_bytes = render_market_study_pdf(dossier)
+    _consume_user_quota(
+        owner_id, x_premium_key, "monthly_pdf", sub_store,
+        "Quota mensuel de PDF atteint.",
+    )
     try:
         created = store.create_study_version(
             owner_id,
@@ -2863,7 +2867,6 @@ def create_project_study_version_endpoint(
         )
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
-    _consume_user_quota(owner_id, x_premium_key, "monthly_pdf", sub_store, "Quota mensuel de PDF atteint.")
     return created
 
 
@@ -2979,6 +2982,10 @@ def create_report_job_endpoint(
         validation = dossier.get("validation") or {}
         if not validation.get("can_deliver_pdf", True):
             raise ValueError("Validation QA échouée : " + "; ".join(validation.get("required_corrections") or []))
+        _consume_user_quota(
+            owner_id, x_premium_key, "monthly_pdf", sub_store,
+            "Quota mensuel de PDF atteint.",
+        )
         progress_cb(70)
         pdf_bytes = render_market_study_pdf(dossier)
         ver_info = {}
