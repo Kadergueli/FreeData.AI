@@ -162,7 +162,8 @@ class _AccountScreenState extends State<AccountScreen> {
       builder: (ctx) => AlertDialog(
         title: Text(tr('Supprimer ce document ?')),
         content: Text(
-          tr('Le document « {v1} » et ses segments d’indexation seront définitivement supprimés de votre compte.', {'v1': filename}),
+          tr('Le document « {v1} » et ses segments d’indexation seront définitivement supprimés de votre compte.',
+              {'v1': filename}),
         ),
         actions: [
           TextButton(
@@ -236,7 +237,8 @@ class _AccountScreenState extends State<AccountScreen> {
                 onSubmitted: (_) {
                   final v = ctrl.text.trim();
                   if (v.length < 2) {
-                    setDialogState(() => errorText = tr('Minimum 2 caractères.'));
+                    setDialogState(
+                        () => errorText = tr('Minimum 2 caractères.'));
                     return;
                   }
                   Navigator.pop(ctx, v);
@@ -252,7 +254,8 @@ class _AccountScreenState extends State<AccountScreen> {
                 onPressed: () {
                   final v = ctrl.text.trim();
                   if (v.length < 2) {
-                    setDialogState(() => errorText = tr('Minimum 2 caractères.'));
+                    setDialogState(
+                        () => errorText = tr('Minimum 2 caractères.'));
                     return;
                   }
                   Navigator.pop(ctx, v);
@@ -277,8 +280,8 @@ class _AccountScreenState extends State<AccountScreen> {
         setState(() {});
       } catch (e) {
         if (!mounted) return;
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(tr('Erreur : {v1}', {'v1': errText(e)}))));
+        ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(tr('Erreur : {v1}', {'v1': errText(e)}))));
       } finally {
         if (mounted) setState(() => _savingProfile = false);
       }
@@ -344,13 +347,13 @@ class _AccountScreenState extends State<AccountScreen> {
                   final next = nextCtrl.text;
                   final conf = confirmCtrl.text;
                   if (cur.isEmpty || next.length < 8) {
-                    setDialogState(() => errorText =
-                        tr('Mot de passe actuel requis et 8 caractères minimum.'));
+                    setDialogState(() => errorText = tr(
+                        'Mot de passe actuel requis et 8 caractères minimum.'));
                     return;
                   }
                   if (next != conf) {
-                    setDialogState(() =>
-                        errorText = tr('Les nouveaux mots de passe diffèrent.'));
+                    setDialogState(() => errorText =
+                        tr('Les nouveaux mots de passe diffèrent.'));
                     return;
                   }
                   Navigator.pop(ctx, {'cur': cur, 'next': next});
@@ -399,8 +402,8 @@ class _AccountScreenState extends State<AccountScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-            content: Text(
-                tr('Synchronisation terminée ({v1} conversation(s)).', {'v1': list.length}))),
+            content: Text(tr('Synchronisation terminée ({v1} conversation(s)).',
+                {'v1': list.length}))),
       );
     } catch (e) {
       if (!mounted) return;
@@ -425,8 +428,8 @@ class _AccountScreenState extends State<AccountScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-            content: Text(
-                tr('Export RGPD téléchargé (freedata_rgpd_export.json) et copié.'))),
+            content: Text(tr(
+                'Export RGPD téléchargé (freedata_rgpd_export.json) et copié.'))),
       );
     } catch (e) {
       if (!mounted) return;
@@ -589,7 +592,8 @@ class _AccountScreenState extends State<AccountScreen> {
           if (prof != null) ...[
             const SizedBox(height: 10),
             Text(
-              tr('{v1} · Agrément : {v2}', {'v1': prof['firm_name'], 'v2': prof['license_number']}),
+              tr('{v1} · Agrément : {v2}',
+                  {'v1': prof['firm_name'], 'v2': prof['license_number']}),
               style: const TextStyle(
                 fontWeight: FontWeight.w700,
                 color: AppColors.ink,
@@ -698,8 +702,8 @@ class _AccountScreenState extends State<AccountScreen> {
                 onPressed: () {
                   if (firmCtrl.text.trim().length < 2 ||
                       licCtrl.text.trim().length < 2) {
-                    setDlg(() => err =
-                        tr('Nom officiel et numéro d’agrément requis (min. 2 caractères).'));
+                    setDlg(() => err = tr(
+                        'Nom officiel et numéro d’agrément requis (min. 2 caractères).'));
                     return;
                   }
                   Navigator.pop(ctx, true);
@@ -725,8 +729,8 @@ class _AccountScreenState extends State<AccountScreen> {
         setState(() => _agroProfile = updated);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(
-                tr('Profil officiel envoyé à l’administrateur pour validation.')),
+            content: Text(tr(
+                'Profil officiel envoyé à l’administrateur pour validation.')),
           ),
         );
       } catch (e) {
@@ -848,8 +852,9 @@ class _AccountScreenState extends State<AccountScreen> {
                                           color: AppColors.muted)),
                                 const SizedBox(height: 6),
                                 FDBadge(
-                                  label:
-                                      isPro ? tr('PARTENAIRE PRO') : tr('PLAN GRATUIT'),
+                                  label: isPro
+                                      ? tr('PARTENAIRE PRO')
+                                      : tr('PLAN GRATUIT'),
                                   color: isPro
                                       ? AppColors.greenDark
                                       : AppColors.blue,
@@ -874,12 +879,14 @@ class _AccountScreenState extends State<AccountScreen> {
                             runSpacing: 8,
                             children: [
                               FDBadge(
-                                label: tr('Messages IA : {v1} / {v2}', {'v1': chatUsed, 'v2': chatLimit}),
+                                label: tr('Messages IA : {v1} / {v2}',
+                                    {'v1': chatUsed, 'v2': chatLimit}),
                                 color: AppColors.ink,
                                 backgroundColor: AppColors.canvas,
                               ),
                               FDBadge(
-                                label: tr('Documents privés : {v1}', {'v1': _myDocs.length}),
+                                label: tr('Documents privés : {v1}',
+                                    {'v1': _myDocs.length}),
                                 color: AppColors.blue,
                                 backgroundColor: AppColors.blueSoft,
                               ),
@@ -908,8 +915,8 @@ class _AccountScreenState extends State<AccountScreen> {
                 const SizedBox(height: 14),
                 if (_agroProfileError != null)
                   _AccountLoadError(
-                    message:
-                        tr('Profil agronome indisponible : {v1}', {'v1': _agroProfileError}),
+                    message: tr('Profil agronome indisponible : {v1}',
+                        {'v1': _agroProfileError}),
                     onRetry: _loadBilling,
                   ),
                 _buildAgroOfficialProfileCard(),
@@ -944,8 +951,9 @@ class _AccountScreenState extends State<AccountScreen> {
                           key: const ValueKey('edit-name-btn'),
                           onPressed:
                               _savingProfile ? null : _openEditNameDialog,
-                          child: Text(
-                              _savingProfile ? 'Enregistrement…' : tr('Modifier')),
+                          child: Text(_savingProfile
+                              ? 'Enregistrement…'
+                              : tr('Modifier')),
                         ),
                       ),
                       const Divider(height: 12),
@@ -1005,8 +1013,9 @@ class _AccountScreenState extends State<AccountScreen> {
                           key: const ValueKey('edit-password-btn'),
                           onPressed:
                               _changingPass ? null : _openChangePasswordDialog,
-                          child:
-                              Text(_changingPass ? tr('Mise à jour…') : tr('Modifier')),
+                          child: Text(_changingPass
+                              ? tr('Mise à jour…')
+                              : tr('Modifier')),
                         ),
                       ),
                     ],
@@ -1033,8 +1042,9 @@ class _AccountScreenState extends State<AccountScreen> {
                       const SizedBox(height: 10),
                       if (_documentsError != null)
                         _AccountLoadError(
-                          message:
-                              tr('Impossible de charger les documents : {v1}', {'v1': _documentsError}),
+                          message: tr(
+                              'Impossible de charger les documents : {v1}',
+                              {'v1': _documentsError}),
                           onRetry: _loadBilling,
                         )
                       else if (_loadingBilling && _myDocs.isEmpty)
@@ -1051,7 +1061,8 @@ class _AccountScreenState extends State<AccountScreen> {
                       else
                         ..._myDocs.map((d) {
                           final docId = d['doc_id']?.toString() ?? '';
-                          final fname = d['filename']?.toString() ?? tr('Document');
+                          final fname =
+                              d['filename']?.toString() ?? tr('Document');
                           final chunks = d['chunks_count'] ?? 1;
                           final idxStatus =
                               d['indexing_status']?.toString() ?? 'complete';
@@ -1065,7 +1076,12 @@ class _AccountScreenState extends State<AccountScreen> {
                                     fontWeight: FontWeight.w600,
                                     color: AppColors.ink)),
                             subtitle: Text(
-                                tr('{v1} segment(s) · Indexation : {v2}', {'v1': chunks, 'v2': idxStatus == 'complete' ? tr('Complète') : tr('Partielle')}),
+                                tr('{v1} segment(s) · Indexation : {v2}', {
+                                  'v1': chunks,
+                                  'v2': idxStatus == 'complete'
+                                      ? tr('Complète')
+                                      : tr('Partielle')
+                                }),
                                 style: const TextStyle(
                                     fontSize: 12, color: AppColors.muted)),
                             trailing: IconButton(
@@ -1098,8 +1114,9 @@ class _AccountScreenState extends State<AccountScreen> {
                         ),
                       if (_billingError != null)
                         _AccountLoadError(
-                          message:
-                              tr('Informations de facturation non actualisées : {v1}', {'v1': _billingError}),
+                          message: tr(
+                              'Informations de facturation non actualisées : {v1}',
+                              {'v1': _billingError}),
                           onRetry: _loadBilling,
                         )
                       else

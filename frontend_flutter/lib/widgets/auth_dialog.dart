@@ -313,8 +313,10 @@ class _AuthDialogState extends State<AuthDialog> {
                       const SizedBox(height: 2),
                       Text(
                         _registerMode
-                            ? tr('Créez votre espace pour retrouver vos données, analyses et projets.')
-                            : tr('Retrouvez vos conversations, projets et analyses sauvegardés.'),
+                            ? tr(
+                                'Créez votre espace pour retrouver vos données, analyses et projets.')
+                            : tr(
+                                'Retrouvez vos conversations, projets et analyses sauvegardés.'),
                         style: const TextStyle(
                             fontSize: 12.5, color: AppColors.muted),
                       ),
@@ -412,7 +414,8 @@ class _AuthDialogState extends State<AuthDialog> {
                         autofillHints: const [AutofillHints.name],
                         textInputAction: TextInputAction.next,
                         decoration: InputDecoration(
-                          labelText: tr('Nom complet ou organisation (facultatif)'),
+                          labelText:
+                              tr('Nom complet ou organisation (facultatif)'),
                           prefixIcon:
                               Icon(Icons.person_outline_rounded, size: 19),
                         ),
