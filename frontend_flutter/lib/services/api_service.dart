@@ -206,7 +206,7 @@ class ApiService {
     if (entitlements != null) {
       _entitlements = entitlements.map((e) => e.toString()).toSet();
     } else if (nextTok == null) {
-      _entitlements = const {'chat', 'explore', 'markets'};
+      _entitlements = const {'chat', 'explore', 'markets', 'projects'};
     }
     if (roles != null) {
       _roles = roles.map((e) => e.toString()).toList();
@@ -221,7 +221,7 @@ class ApiService {
     _authToken = null;
     _authUser = null;
     _subscriptionIsPro = false;
-    _entitlements = const {'chat', 'explore', 'markets'};
+    _entitlements = const {'chat', 'explore', 'markets', 'projects'};
     _roles = const ['user'];
     invalidateUserBillingCache();
   }
