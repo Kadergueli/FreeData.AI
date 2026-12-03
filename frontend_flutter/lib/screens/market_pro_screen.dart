@@ -31,14 +31,14 @@ class MarketProScreen extends StatefulWidget {
 
 class _MarketProScreenState extends State<MarketProScreen> {
   static Map<String, String> get _cropLabels => {
-    'millet': 'Mil',
-    'sorghum': tr('Sorgho rouge'),
-    'maize': tr('Maïs blanc'),
-    'groundnut_raw': 'Arachide',
-    'rice_local': 'Riz local',
-    'sesame': 'Sésame',
-    'cowpeas': tr('Niébé (Haricot)'),
-  };
+        'millet': 'Mil',
+        'sorghum': tr('Sorgho rouge'),
+        'maize': tr('Maïs blanc'),
+        'groundnut_raw': 'Arachide',
+        'rice_local': 'Riz local',
+        'sesame': 'Sésame',
+        'cowpeas': tr('Niébé (Haricot)'),
+      };
 
   Map<String, dynamic>? _overview;
   Map<String, dynamic>? _radar;
@@ -204,23 +204,47 @@ class _MarketProScreenState extends State<MarketProScreen> {
       final totalLabel = total == 'N/D' ? tr('non calculé') : '$total';
       final roiLabel = roi == 'N/D' ? tr('non calculé') : '$roi %';
       final signal = route['commercial_signal'] ?? tr('non évalué');
-      return tr('- {v1} → {v2} : {v3} {v4} XAF/kg ; résultat total {v5} XAF ; ROI {v6} ; signal {v7}.', {'v1': routeOrigin, 'v2': routeDestination, 'v3': marginLabel, 'v4': margin, 'v5': totalLabel, 'v6': roiLabel, 'v7': signal});
+      return tr(
+          '- {v1} → {v2} : {v3} {v4} XAF/kg ; résultat total {v5} XAF ; ROI {v6} ; signal {v7}.',
+          {
+            'v1': routeOrigin,
+            'v2': routeDestination,
+            'v3': marginLabel,
+            'v4': margin,
+            'v5': totalLabel,
+            'v6': roiLabel,
+            'v7': signal
+          });
     }).join('\n');
 
     final transportInput = _arbTransportCtrl.text.trim();
     final tonnageInput = _arbTonnageCtrl.text.trim();
     final commonContext = <String>[
       'Culture : ${_cropLabels[_arbCrop] ?? _arbCrop}.',
-      tr('Coût de transport déclaré : {v1}.', {'v1': transportInput.isEmpty ? 'non renseigné' : '$transportInput XAF/kg'}),
-      tr('Tonnage déclaré : {v1}.', {'v1': tonnageInput.isEmpty ? 'non renseigné' : tr('{v1} tonne(s)', {'v1': tonnageInput})}),
-      tr('MAPE historique affichée : {v1} %.', {'v1': result['historical_mape_pct'] ?? 'N/D'}),
+      tr('Coût de transport déclaré : {v1}.', {
+        'v1':
+            transportInput.isEmpty ? 'non renseigné' : '$transportInput XAF/kg'
+      }),
+      tr('Tonnage déclaré : {v1}.', {
+        'v1': tonnageInput.isEmpty
+            ? 'non renseigné'
+            : tr('{v1} tonne(s)', {'v1': tonnageInput})
+      }),
+      tr('MAPE historique affichée : {v1} %.',
+          {'v1': result['historical_mape_pct'] ?? 'N/D'}),
       tr('Résultats du simulateur :'),
       routeSummary,
     ].join('\n');
 
     final prompt = createBusinessPlan
         ? <String>[
-            tr('Prépare un business plan agricole professionnel pour la commercialisation de {v1}, sur le corridor {v2} vers {v3}.', {'v1': _cropLabels[_arbCrop] ?? _arbCrop, 'v2': origin, 'v3': destination}),
+            tr(
+                'Prépare un business plan agricole professionnel pour la commercialisation de {v1}, sur le corridor {v2} vers {v3}.',
+                {
+                  'v1': _cropLabels[_arbCrop] ?? _arbCrop,
+                  'v2': origin,
+                  'v3': destination
+                }),
             commonContext,
             tr('Utilise ces paramètres comme contexte de la simulation affichée, puis recoupe les prix avec les données observées et les prévisions disponibles dans FreeData.AI. Distingue les données vérifiées des hypothèses.'),
             tr('Le capital initial ne m’a pas encore été fourni : demande-le avant de produire les projections financières. Ne suppose aucun capital, coût ou prix manquant.'),
@@ -257,7 +281,8 @@ class _MarketProScreenState extends State<MarketProScreen> {
       },
       'objectives': [
         createBusinessPlan
-            ? tr('Préparer un business plan de négoce agricole sur le corridor sélectionné')
+            ? tr(
+                'Préparer un business plan de négoce agricole sur le corridor sélectionné')
             : tr('Expliquer les résultats de l’arbitrage interprovincial'),
       ],
       'user_instructions': [
@@ -390,14 +415,20 @@ class _MarketProScreenState extends State<MarketProScreen> {
                   if (result != null) ...[
                     const Divider(height: 20),
                     Text(
-                      tr('Rendement réf. World Bank : {v1} kg/ha', {'v1': result!['cereal_yield_mean_2020_2024_kg_ha'] ?? '—'}),
+                      tr('Rendement réf. World Bank : {v1} kg/ha', {
+                        'v1':
+                            result!['cereal_yield_mean_2020_2024_kg_ha'] ?? '—'
+                      }),
                       style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
                     if (result!['dry_years_count'] != null)
                       Padding(
                         padding: const EdgeInsets.only(top: 4),
                         child: Text(
-                          tr('Années sèches historiques : {v1} ({v2})', {'v1': result!['dry_years_count'], 'v2': result!['dry_years_frequency'] ?? '—'}),
+                          tr('Années sèches historiques : {v1} ({v2})', {
+                            'v1': result!['dry_years_count'],
+                            'v2': result!['dry_years_frequency'] ?? '—'
+                          }),
                           style: const TextStyle(
                               fontSize: 12.5, color: AppColors.muted),
                         ),
@@ -408,7 +439,11 @@ class _MarketProScreenState extends State<MarketProScreen> {
                         .map((s) => Padding(
                               padding: const EdgeInsets.only(bottom: 4),
                               child: Text(
-                                tr('• {v1} : {v2} XAF/kg · DSCR {v3}', {'v1': s['description'], 'v2': s['price_xaf_kg'] ?? '—', 'v3': s['dscr'] ?? '—'}),
+                                tr('• {v1} : {v2} XAF/kg · DSCR {v3}', {
+                                  'v1': s['description'],
+                                  'v2': s['price_xaf_kg'] ?? '—',
+                                  'v3': s['dscr'] ?? '—'
+                                }),
                                 style: const TextStyle(fontSize: 12.5),
                               ),
                             ))),
@@ -432,18 +467,32 @@ class _MarketProScreenState extends State<MarketProScreen> {
                 icon: const Icon(Icons.copy_rounded, size: 17),
                 label: Text(tr('Copier le résumé')),
                 onPressed: () {
-                  final scenarios = ((result!['scenarios'] as List?) ??
-                          const [])
-                      .whereType<Map>()
-                      .map((s) =>
-                          tr('- {v1} : {v2} XAF/kg · DSCR {v3}', {'v1': s['description'], 'v2': s['price_xaf_kg'] ?? '—', 'v3': s['dscr'] ?? '—'}))
-                      .join('\n');
-                  final summary =
-                      tr('Credit Passport Agro — {v1} ({v2}, {v3} ha, prêt {v4} XAF)\nRendement réf. World Bank : {v5} kg/ha\n{v6}\n{v7}', {'v1': provCtrl.text.trim(), 'v2': cropId, 'v3': areaCtrl.text.trim(), 'v4': loanCtrl.text.trim(), 'v5': result!['cereal_yield_mean_2020_2024_kg_ha'] ?? '—', 'v6': scenarios, 'v7': result!['disclaimer'] ?? ''});
+                  final scenarios =
+                      ((result!['scenarios'] as List?) ?? const [])
+                          .whereType<Map>()
+                          .map((s) => tr('- {v1} : {v2} XAF/kg · DSCR {v3}', {
+                                'v1': s['description'],
+                                'v2': s['price_xaf_kg'] ?? '—',
+                                'v3': s['dscr'] ?? '—'
+                              }))
+                          .join('\n');
+                  final summary = tr(
+                      'Credit Passport Agro — {v1} ({v2}, {v3} ha, prêt {v4} XAF)\nRendement réf. World Bank : {v5} kg/ha\n{v6}\n{v7}',
+                      {
+                        'v1': provCtrl.text.trim(),
+                        'v2': cropId,
+                        'v3': areaCtrl.text.trim(),
+                        'v4': loanCtrl.text.trim(),
+                        'v5':
+                            result!['cereal_yield_mean_2020_2024_kg_ha'] ?? '—',
+                        'v6': scenarios,
+                        'v7': result!['disclaimer'] ?? ''
+                      });
                   Clipboard.setData(ClipboardData(text: summary));
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                        content: Text(tr('Résumé Credit Passport Agro copié.'))),
+                        content:
+                            Text(tr('Résumé Credit Passport Agro copié.'))),
                   );
                 },
               ),
@@ -533,8 +582,8 @@ class _MarketProScreenState extends State<MarketProScreen> {
                     children: [
                       FDSoftNotice(
                         key: ValueKey('indicative-banner'),
-                        message:
-                            tr('Prévisions et écarts indicatifs : ce ne sont pas des promesses de prix. Vérifiez sur le terrain avant de décider.'),
+                        message: tr(
+                            'Prévisions et écarts indicatifs : ce ne sont pas des promesses de prix. Vérifiez sur le terrain avant de décider.'),
                       ),
                       const SizedBox(height: 12),
                       Wrap(
@@ -602,7 +651,10 @@ class _MarketProScreenState extends State<MarketProScreen> {
                                       ),
                                       const SizedBox(height: 6),
                                       Text(
-                                        tr('{v1} XAF/kg (prévision)', {'v1': f['predicted_xaf_kg'] ?? tr('indisponible')}),
+                                        tr('{v1} XAF/kg (prévision)', {
+                                          'v1': f['predicted_xaf_kg'] ??
+                                              tr('indisponible')
+                                        }),
                                         style: const TextStyle(
                                           fontSize: 18,
                                           fontWeight: FontWeight.w800,
@@ -612,8 +664,13 @@ class _MarketProScreenState extends State<MarketProScreen> {
                                       const SizedBox(height: 4),
                                       Text(
                                         mape != null
-                                            ? tr('Écart moyen constaté par le passé : ± {v1} % (indicatif)', {'v1': mape})
-                                            : tr('Écart moyen passé : indisponible'),
+                                            ? tr(
+                                                'Écart moyen constaté par le passé : ± {v1} % (indicatif)',
+                                                {
+                                                    'v1': mape
+                                                  })
+                                            : tr(
+                                                'Écart moyen passé : indisponible'),
                                         style: const TextStyle(
                                           fontSize: 12,
                                           fontWeight: FontWeight.w600,
@@ -675,7 +732,8 @@ class _MarketProScreenState extends State<MarketProScreen> {
                                         const TextInputType.numberWithOptions(
                                             decimal: true),
                                     decoration: InputDecoration(
-                                        labelText: tr('Transport réel (XAF/kg)')),
+                                        labelText:
+                                            tr('Transport réel (XAF/kg)')),
                                   ),
                                 ),
                                 SizedBox(
@@ -714,7 +772,8 @@ class _MarketProScreenState extends State<MarketProScreen> {
                                     border: Border.all(color: AppColors.line),
                                   ),
                                   child: Text(
-                                    tr('Période commune de comparaison : {v1}', {'v1': _arbResult!['forecast_month']}),
+                                    tr('Période commune de comparaison : {v1}',
+                                        {'v1': _arbResult!['forecast_month']}),
                                     style: const TextStyle(
                                       fontSize: 12.5,
                                       fontWeight: FontWeight.w700,
@@ -745,7 +804,8 @@ class _MarketProScreenState extends State<MarketProScreen> {
                                                   true
                                               ? _arbResult!['status_message']
                                                   .toString()
-                                              : tr('Données insuffisantes pour établir une comparaison interprovinciale fiable sur une période commune. Aucune opportunité n’est affichée.'),
+                                              : tr(
+                                                  'Données insuffisantes pour établir une comparaison interprovinciale fiable sur une période commune. Aucune opportunité n’est affichée.'),
                                           style: const TextStyle(
                                             fontSize: 12.5,
                                             color: AppColors.muted,
@@ -758,7 +818,10 @@ class _MarketProScreenState extends State<MarketProScreen> {
                                 ),
                               ],
                               Text(
-                                tr('MAPE historique modèle : {v1} %', {'v1': _arbResult!['historical_mape_pct'] ?? 'N/D'}),
+                                tr('MAPE historique modèle : {v1} %', {
+                                  'v1': _arbResult!['historical_mape_pct'] ??
+                                      'N/D'
+                                }),
                                 style: const TextStyle(
                                     fontSize: 12.5,
                                     fontWeight: FontWeight.w600,
@@ -772,7 +835,27 @@ class _MarketProScreenState extends State<MarketProScreen> {
                                         padding:
                                             const EdgeInsets.only(bottom: 4),
                                         child: Text(
-                                          tr('• {v1} → {v2} : {v3} {v4} XAF/kg · Résultat total {v5} XAF · ROI {v6} · {v7}', {'v1': r['origin_province'], 'v2': r['dest_province'], 'v3': r['net_margin_xaf_kg'] == null ? tr('écart brut') : tr('marge après transport saisi'), 'v4': r['net_margin_xaf_kg'] ?? r['spread_xaf_kg'], 'v5': r['estimated_net_margin_xaf'] ?? tr('non calculé'), 'v6': r['roi_pct'] == null ? tr('non calculé') : '${r['roi_pct']} %', 'v7': r['commercial_signal'] ?? tr('signal non évalué')}),
+                                          tr(
+                                              '• {v1} → {v2} : {v3} {v4} XAF/kg · Résultat total {v5} XAF · ROI {v6} · {v7}',
+                                              {
+                                                'v1': r['origin_province'],
+                                                'v2': r['dest_province'],
+                                                'v3': r['net_margin_xaf_kg'] ==
+                                                        null
+                                                    ? tr('écart brut')
+                                                    : tr(
+                                                        'marge après transport saisi'),
+                                                'v4': r['net_margin_xaf_kg'] ??
+                                                    r['spread_xaf_kg'],
+                                                'v5':
+                                                    r['estimated_net_margin_xaf'] ??
+                                                        tr('non calculé'),
+                                                'v6': r['roi_pct'] == null
+                                                    ? tr('non calculé')
+                                                    : '${r['roi_pct']} %',
+                                                'v7': r['commercial_signal'] ??
+                                                    tr('signal non évalué')
+                                              }),
                                           style: const TextStyle(
                                               fontSize: 12.5,
                                               color: AppColors.ink),
@@ -874,7 +957,16 @@ class _MarketProScreenState extends State<MarketProScreen> {
                                           ),
                                           const SizedBox(height: 3),
                                           Text(
-                                            tr('Prix prévus {v1} : {v2} → {v3} XAF/kg (indicatif)', {'v1': a['forecast_month'] ?? '', 'v2': a['origin_predicted_xaf_kg'], 'v3': a['dest_predicted_xaf_kg']}),
+                                            tr(
+                                                'Prix prévus {v1} : {v2} → {v3} XAF/kg (indicatif)',
+                                                {
+                                                  'v1':
+                                                      a['forecast_month'] ?? '',
+                                                  'v2': a[
+                                                      'origin_predicted_xaf_kg'],
+                                                  'v3':
+                                                      a['dest_predicted_xaf_kg']
+                                                }),
                                             style: const TextStyle(
                                               fontSize: 12.5,
                                               color: AppColors.muted,
@@ -882,7 +974,12 @@ class _MarketProScreenState extends State<MarketProScreen> {
                                           ),
                                           const SizedBox(height: 3),
                                           Text(
-                                            tr('Prévisions comparées sur {v1} · écart brut, hors coûts logistiques', {'v1': a['forecast_month'] ?? tr('période non précisée')}),
+                                            tr(
+                                                'Prévisions comparées sur {v1} · écart brut, hors coûts logistiques',
+                                                {
+                                                  'v1': a['forecast_month'] ??
+                                                      tr('période non précisée')
+                                                }),
                                             style: const TextStyle(
                                               fontSize: 11.5,
                                               color: AppColors.muted,
@@ -892,8 +989,8 @@ class _MarketProScreenState extends State<MarketProScreen> {
                                       ),
                                     ),
                                     FDBadge(
-                                      label:
-                                          tr('Écart brut +{v1} XAF/kg', {'v1': a['spread_xaf_kg']}),
+                                      label: tr('Écart brut +{v1} XAF/kg',
+                                          {'v1': a['spread_xaf_kg']}),
                                       color: AppColors.blue,
                                       backgroundColor: AppColors.blueSoft,
                                     ),
@@ -1011,7 +1108,12 @@ class _MarketProScreenState extends State<MarketProScreen> {
                                         fontWeight: FontWeight.w600),
                                   ),
                                   subtitle: Text(
-                                    tr('Prévu : {v1} XAF/kg · {v2}', {'v1': w['predicted_xaf_kg'] ?? '—', 'v2': trig ? tr('ALERTE DÉCLENCHÉE') : 'Sous surveillance'}),
+                                    tr('Prévu : {v1} XAF/kg · {v2}', {
+                                      'v1': w['predicted_xaf_kg'] ?? '—',
+                                      'v2': trig
+                                          ? tr('ALERTE DÉCLENCHÉE')
+                                          : 'Sous surveillance'
+                                    }),
                                     style: TextStyle(
                                       fontSize: 12,
                                       color: trig
@@ -1109,14 +1211,14 @@ class _MarketProScreenState extends State<MarketProScreen> {
             runSpacing: 8,
             children: [
               FDBadge(
-                label:
-                    tr('Pôles analysés : {v1}', {'v1': summary['hubs_count'] ?? hubs.length}),
+                label: tr('Pôles analysés : {v1}',
+                    {'v1': summary['hubs_count'] ?? hubs.length}),
                 color: AppColors.blue,
                 backgroundColor: AppColors.blueSoft,
               ),
               FDBadge(
-                label:
-                    tr('Double vulnérabilité : {v1}', {'v1': summary['double_vulnerability_count'] ?? 0}),
+                label: tr('Double vulnérabilité : {v1}',
+                    {'v1': summary['double_vulnerability_count'] ?? 0}),
                 color:
                     ((summary['double_vulnerability_count'] as num?) ?? 0) > 0
                         ? AppColors.danger
@@ -1128,8 +1230,10 @@ class _MarketProScreenState extends State<MarketProScreen> {
               ),
               if (summary['top_opportunity_hub'] != null)
                 FDBadge(
-                  label:
-                      tr('Top opportunité : {v1} ({v2})', {'v1': summary['top_opportunity_hub'], 'v2': summary['top_opportunity_crop'] ?? ''}),
+                  label: tr('Top opportunité : {v1} ({v2})', {
+                    'v1': summary['top_opportunity_hub'],
+                    'v2': summary['top_opportunity_crop'] ?? ''
+                  }),
                   color: AppColors.greenDark,
                   backgroundColor: AppColors.greenSoft,
                 ),
@@ -1282,17 +1386,18 @@ class _MarketProScreenState extends State<MarketProScreen> {
               ),
               SizedBox(
                 width: 125,
-                child: metric(tr('Années sèches'), '$dryYears ($dryFrequency %)'),
-              ),
-              SizedBox(
-                width: 125,
                 child:
-                    metric(tr('Meilleure Culture'), '${best['label_fr'] ?? '—'}'),
+                    metric(tr('Années sèches'), '$dryYears ($dryFrequency %)'),
               ),
               SizedBox(
                 width: 125,
                 child: metric(
-                    tr('CA / ha (ML t+1)'), revenue != null ? '$revenue F' : '—'),
+                    tr('Meilleure Culture'), '${best['label_fr'] ?? '—'}'),
+              ),
+              SizedBox(
+                width: 125,
+                child: metric(tr('CA / ha (ML t+1)'),
+                    revenue != null ? '$revenue F' : '—'),
               ),
             ],
           ),

@@ -260,7 +260,8 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
       FDSoftNotice(
         message: retrying
             ? 'Nouvelle tentative…'
-            : tr('Ce bloc est momentanément indisponible. Le reste de la fiche reste consultable.'),
+            : tr(
+                'Ce bloc est momentanément indisponible. Le reste de la fiche reste consultable.'),
         onRetry: retrying ? null : () => _reloadBlock(block),
       ),
     ];
@@ -372,7 +373,8 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
       if (!mounted || token != _loadToken) return;
       // Jamais de détail d'infrastructure à l'écran : message calme pour une indisponibilité serveur.
       final message = (e is ApiHttpException && e.statusCode >= 500)
-          ? tr('Les prix ne sont pas disponibles pour le moment. Réessayez dans un instant.')
+          ? tr(
+              'Les prix ne sont pas disponibles pour le moment. Réessayez dans un instant.')
           : errText(e);
       setState(() {
         _error = message;
@@ -629,7 +631,8 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
     final vol = _asMap(b['volatility']);
     final range = _asMap(b['range_12m']);
     return [
-      _sectionTitle(tr('Fiche produit · {v1} ({v2})', {'v1': b['label_fr'], 'v2': b['as_of']})),
+      _sectionTitle(tr('Fiche produit · {v1} ({v2})',
+          {'v1': b['label_fr'], 'v2': b['as_of']})),
       FDCard(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -690,7 +693,8 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
     if (e['status'] != 'ok') {
       return [
         _sectionTitle(tr('Brief d’entrée marché')),
-        _note(tr('Données insuffisantes pour établir un brief sur ce produit.')),
+        _note(
+            tr('Données insuffisantes pour établir un brief sur ce produit.')),
       ];
     }
     final where = _asMap(e['where']);
@@ -723,7 +727,8 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
                 _xaf(m['price_xaf_kg']),
               ),
             if (spread.isNotEmpty) ...[
-              _row(tr('Écart brut entre marchés'), _pct(spread['gross_gap_pct'])),
+              _row(tr('Écart brut entre marchés'),
+                  _pct(spread['gross_gap_pct'])),
               _note('${spread['note']}'),
             ],
             const SizedBox(height: 10),
@@ -737,11 +742,16 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
               _row(tr('Mois plus chers'),
                   '${(when['sell_months'] as List).join(', ')}'),
               if (when['reliable'] != true)
-                _note(
-                    tr('Moins de 3 années observées : une tendance, pas une règle.')),
+                _note(tr(
+                    'Moins de 3 années observées : une tendance, pas une règle.')),
               if (when['backtest'] is Map)
                 _note(
-                  tr('Sur {v1} ans, {v2} % des cycles ont été gagnants (brut, avant coûts).', {'v1': _asMap(when['backtest'])['n_years'], 'v2': _asMap(when['backtest'])['hit_rate_pct']}),
+                  tr(
+                      'Sur {v1} ans, {v2} % des cycles ont été gagnants (brut, avant coûts).',
+                      {
+                        'v1': _asMap(when['backtest'])['n_years'],
+                        'v2': _asMap(when['backtest'])['hit_rate_pct']
+                      }),
                 ),
               _note('${when['details']}'),
             ] else
@@ -757,8 +767,8 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
                   '${a['origin_province']} → ${a['dest_province']}',
                   '${_pct(a['spread_pct'])}',
                 ),
-              _note(
-                  tr('Écart brut hors transport et pertes : voir Marché PRO pour la marge nette.')),
+              _note(tr(
+                  'Écart brut hors transport et pertes : voir Marché PRO pour la marge nette.')),
             ],
             const SizedBox(height: 10),
             Text(
@@ -871,7 +881,8 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
           child: FDSoftNotice(
             message: _retryingBlocks.contains('alerts')
                 ? 'Nouvelle tentative…'
-                : tr('Vos alertes ne peuvent pas être chargées pour le moment.'),
+                : tr(
+                    'Vos alertes ne peuvent pas être chargées pour le moment.'),
             onRetry: _retryingBlocks.contains('alerts')
                 ? null
                 : () => _reloadBlock('alerts'),
@@ -965,7 +976,8 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
                 DropdownMenuItem(value: 'threshold', child: Text(tr('Seuil'))),
                 DropdownMenuItem(
                     value: 'variation', child: Text(tr('Variation %'))),
-                DropdownMenuItem(value: 'gap', child: Text(tr('Écart médiane %'))),
+                DropdownMenuItem(
+                    value: 'gap', child: Text(tr('Écart médiane %'))),
                 DropdownMenuItem(
                     value: 'new_data', child: Text(tr('Nouveau mois'))),
               ],

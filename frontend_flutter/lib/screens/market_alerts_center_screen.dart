@@ -136,7 +136,8 @@ class _MarketAlertsCenterScreenState extends State<MarketAlertsCenterScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              tr('Action impossible pour le moment : {v1}', {'v1': errText(error)}),
+              tr('Action impossible pour le moment : {v1}',
+                  {'v1': errText(error)}),
             ),
           ),
         );
@@ -179,14 +180,14 @@ class _MarketAlertsCenterScreenState extends State<MarketAlertsCenterScreen> {
               const SizedBox(height: 10),
               FDSoftNotice(
                 icon: Icons.lock_outline_rounded,
-                message:
-                    tr('Cette section fait partie de l’offre PRO. Activez PRO depuis Compte pour surveiller vos prix.'),
+                message: tr(
+                    'Cette section fait partie de l’offre PRO. Activez PRO depuis Compte pour surveiller vos prix.'),
               ),
             ] else if (error != null && children.isEmpty) ...[
               const SizedBox(height: 10),
               FDSoftNotice(
-                message:
-                    tr('Cette section est momentanément indisponible. Vos autres informations restent consultables.'),
+                message: tr(
+                    'Cette section est momentanément indisponible. Vos autres informations restent consultables.'),
                 onRetry: _load,
               ),
             ] else if (children.isEmpty) ...[
@@ -204,8 +205,8 @@ class _MarketAlertsCenterScreenState extends State<MarketAlertsCenterScreen> {
               if (error != null) ...[
                 const SizedBox(height: 8),
                 FDSoftNotice(
-                  message:
-                      tr('Actualisation impossible pour le moment : les données ci-dessus peuvent ne pas être à jour.'),
+                  message: tr(
+                      'Actualisation impossible pour le moment : les données ci-dessus peuvent ne pas être à jour.'),
                   onRetry: _load,
                 ),
               ],
@@ -263,8 +264,8 @@ class _MarketAlertsCenterScreenState extends State<MarketAlertsCenterScreen> {
           const SizedBox(height: 14),
           _section(
             title: tr('Écarts de prix observés'),
-            description:
-                tr('Détection automatique des écarts supérieurs au seuil choisi par défaut (15 %) entre le prix observé et le prix attendu.'),
+            description: tr(
+                'Détection automatique des écarts supérieurs au seuil choisi par défaut (15 %) entre le prix observé et le prix attendu.'),
             error: _observedError,
             children: observedRows
                 .map((r) => ListTile(
@@ -276,7 +277,11 @@ class _MarketAlertsCenterScreenState extends State<MarketAlertsCenterScreen> {
                         '${r['market_name'] ?? tr('Marché')} · ${r['province'] ?? '—'}',
                       ),
                       subtitle: Text(
-                        tr('{v1} · observé {v2} XAF/kg · attendu {v3} XAF/kg', {'v1': r['commodity_std'] ?? tr('Produit'), 'v2': r['value'] ?? r['last_observed_price'] ?? '—', 'v3': r['predicted_price'] ?? '—'}),
+                        tr('{v1} · observé {v2} XAF/kg · attendu {v3} XAF/kg', {
+                          'v1': r['commodity_std'] ?? tr('Produit'),
+                          'v2': r['value'] ?? r['last_observed_price'] ?? '—',
+                          'v3': r['predicted_price'] ?? '—'
+                        }),
                       ),
                       trailing: Text(
                         '${r['deviation_pct'] ?? '—'}%',
@@ -288,8 +293,8 @@ class _MarketAlertsCenterScreenState extends State<MarketAlertsCenterScreen> {
           ),
           _section(
             title: tr('Règles personnalisées · prix observés'),
-            description:
-                tr('Règles créées dans Intelligence : seuil, variation, écart médian ou nouvelle donnée. Elles sont évaluées sur l’historique observé.'),
+            description: tr(
+                'Règles créées dans Intelligence : seuil, variation, écart médian ou nouvelle donnée. Elles sont évaluées sur l’historique observé.'),
             locked: !_hasMarketIntel,
             error: _hasMarketIntel ? _customError : null,
             children: customRows.map((r) {
@@ -309,7 +314,10 @@ class _MarketAlertsCenterScreenState extends State<MarketAlertsCenterScreen> {
                   r['message']?.toString() ?? tr('Règle de surveillance'),
                 ),
                 subtitle: Text(
-                  tr('Prix observé · {v1} · {v2}', {'v1': r['as_of'] ?? tr('date inconnue'), 'v2': triggered ? tr('Déclenchée') : tr('En attente')}),
+                  tr('Prix observé · {v1} · {v2}', {
+                    'v1': r['as_of'] ?? tr('date inconnue'),
+                    'v2': triggered ? tr('Déclenchée') : tr('En attente')
+                  }),
                 ),
                 trailing: Wrap(
                   spacing: 0,
@@ -337,8 +345,8 @@ class _MarketAlertsCenterScreenState extends State<MarketAlertsCenterScreen> {
                                   id,
                                 ),
                                 confirmTitle: tr('Supprimer cette règle ?'),
-                                confirmMessage:
-                                    tr('La règle ne sera plus évaluée. Vous pourrez en créer une nouvelle depuis Intelligence.'),
+                                confirmMessage: tr(
+                                    'La règle ne sera plus évaluée. Vous pourrez en créer une nouvelle depuis Intelligence.'),
                               ),
                       icon: const Icon(Icons.delete_outline_rounded),
                     ),
@@ -349,8 +357,8 @@ class _MarketAlertsCenterScreenState extends State<MarketAlertsCenterScreen> {
           ),
           _section(
             title: tr('Watchlists · prix prévisionnels'),
-            description:
-                tr('Seuils comparés au prix prévu ; si aucune prévision n’est disponible, le moteur utilise le dernier prix observé.'),
+            description: tr(
+                'Seuils comparés au prix prévu ; si aucune prévision n’est disponible, le moteur utilise le dernier prix observé.'),
             locked: !_hasWatchlists,
             error: _hasWatchlists ? _watchlistError : null,
             children: watchRows.map((r) {
@@ -371,7 +379,15 @@ class _MarketAlertsCenterScreenState extends State<MarketAlertsCenterScreen> {
                   '${r['threshold_xaf_kg'] ?? '—'} XAF/kg',
                 ),
                 subtitle: Text(
-                  tr('Prévision : {v1} XAF/kg · {v2} · {v3}', {'v1': r['predicted_xaf_kg'] ?? '—', 'v2': r['province']?.toString().isNotEmpty == true ? r['province'] : tr('Toutes provinces'), 'v3': triggered ? tr('Seuil atteint') : tr('Sous surveillance')}),
+                  tr('Prévision : {v1} XAF/kg · {v2} · {v3}', {
+                    'v1': r['predicted_xaf_kg'] ?? '—',
+                    'v2': r['province']?.toString().isNotEmpty == true
+                        ? r['province']
+                        : tr('Toutes provinces'),
+                    'v3': triggered
+                        ? tr('Seuil atteint')
+                        : tr('Sous surveillance')
+                  }),
                 ),
                 trailing: IconButton(
                   tooltip: tr('Supprimer la watchlist'),
@@ -381,8 +397,8 @@ class _MarketAlertsCenterScreenState extends State<MarketAlertsCenterScreen> {
                             id,
                             () => widget.apiService.deleteMarketWatchlist(id),
                             confirmTitle: tr('Supprimer cette watchlist ?'),
-                            confirmMessage:
-                                tr('Le seuil ne sera plus surveillé. Cette action est définitive.'),
+                            confirmMessage: tr(
+                                'Le seuil ne sera plus surveillé. Cette action est définitive.'),
                           ),
                   icon: const Icon(Icons.delete_outline_rounded),
                 ),
