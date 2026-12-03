@@ -169,7 +169,9 @@ class _MarketsHubScreenState extends State<MarketsHubScreen>
                                 : Icons.lock_outline_rounded,
                             size: 18,
                           ),
-                          text: hasAdvancedAnalytics ? 'Analytics PRO' : 'Analytics (PRO)',
+                          text: hasAdvancedAnalytics
+                              ? 'Analytics PRO'
+                              : 'Analytics (PRO)',
                         ),
                       ],
                     ),

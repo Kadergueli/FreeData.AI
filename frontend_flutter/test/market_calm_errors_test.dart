@@ -9,8 +9,8 @@ class _FailingAlertsApi extends ApiService {
   _FailingAlertsApi({required this.pro});
 
   @override
-  bool can(String capability) => pro &&
-      (capability == 'market_intel' || capability == 'watchlists');
+  bool can(String capability) =>
+      pro && (capability == 'market_intel' || capability == 'watchlists');
 
   @override
   Future<List<dynamic>> getAlerts({

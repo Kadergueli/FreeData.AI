@@ -303,7 +303,8 @@ class _ForecastScreenState extends State<ForecastScreen> {
             (_activeMode == 'seasonality' || _activeMode == 'anomalies'))
         ? 'forecasts'
         : _activeMode;
-    final trackRecord = hasAdvancedAnalytics ? _resolveTrackRecord(_selectedCommodity) : null;
+    final trackRecord =
+        hasAdvancedAnalytics ? _resolveTrackRecord(_selectedCommodity) : null;
 
     return SingleChildScrollView(
       padding: EdgeInsets.symmetric(
