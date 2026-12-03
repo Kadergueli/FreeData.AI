@@ -63,7 +63,7 @@ class _FarmOperatingAccountScreenState
     'Wadi Fira',
   ];
 
-  static get _crops => <({String id, String label})>[
+  static List<({String id, String label})> get _crops => <({String id, String label})>[
         (id: '', label: tr('Choisir une culture')),
         (id: 'millet', label: tr('Mil')),
         (id: 'sorghum', label: tr('Sorgho')),

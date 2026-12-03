@@ -26,7 +26,13 @@ class CampaignPlanScreen extends StatefulWidget {
 }
 
 class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
-  static get _profiles => <({
+  static List<
+          ({
+            String id,
+            String label,
+            int defaultMonths,
+            IconData icon,
+          })> get _profiles => <({
         String id,
         String label,
         int defaultMonths,
@@ -85,7 +91,7 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
     'Wadi Fira',
   ];
 
-  static get _crops => <({String id, String label})>[
+  static List<({String id, String label})> get _crops => <({String id, String label})>[
         (id: '', label: tr('Choisir une culture ou Auto')),
         (id: 'auto', label: tr('Auto (meilleure opportunité)')),
         (id: 'millet', label: tr('Mil')),
