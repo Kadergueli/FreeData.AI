@@ -3488,11 +3488,42 @@ _AI_MONITOR = AIQualityMonitor()
 _MODEL_ROUTER = ModelRouter()
 
 
+def _optional_rag_owner_id(
+    x_user_id: Optional[str] = Header(default=None),
+    x_premium_key: Optional[str] = Header(default=None),
+    authorization: Optional[str] = Header(default=None),
+) -> Optional[str]:
+    return _resolve_owner_id_optional(
+        x_user_id=x_user_id,
+        x_premium_key=x_premium_key,
+        authorization=authorization,
+    )
+
+
+def _optional_rag_subscription_store(
+    owner_id: Optional[str] = Depends(_optional_rag_owner_id),
+) -> Optional[SubscriptionStore]:
+    # Ne pas rendre la recherche publique dépendante de la disponibilité de la base abonnements.
+    return get_subscription_store() if owner_id else None
+
+
 @app.post("/api/v1/rag/search", dependencies=[Depends(_data_rate_limit_dependency)])
 def rag_hybrid_search_endpoint(
     payload: RagSearchRequest,
     rag: HybridRAGEngine = Depends(get_hybrid_rag),
+    owner_id: Optional[str] = Depends(_optional_rag_owner_id),
+    x_premium_key: Optional[str] = Header(default=None),
+    sub_store: Optional[SubscriptionStore] = Depends(_optional_rag_subscription_store),
 ):
+    # Les recherches RAG consomment le quota du compte ; les visiteurs anonymes
+    # restent accessibles via la limite IP de l'endpoint public.
+    _consume_user_quota(
+        owner_id,
+        x_premium_key,
+        "daily_rag",
+        sub_store,
+        "Quota journalier de recherches documentaires RAG atteint.",
+    )
     filters = {k: v for k, v in {"province": payload.province, "commodity": payload.commodity}.items() if v}
     ckey = f"{payload.query.strip().lower()}|{payload.top_k}|{sorted(filters.items())}"
     cached = _RAG_CACHE.get(ckey)
@@ -5110,7 +5141,7 @@ def upload_user_document_endpoint(
     except Exception as exc:
         raise HTTPException(status_code=400, detail="Encodage base64 invalide.") from exc
 
-    # Pré-validation gratuite (nom, type, taille, contenu) : un fichier refusé ne doit pas consommer le quota RAG.
+    # Pré-validation gratuite (nom, type, taille, contenu) : un fichier refusé ne doit pas consommer le quota d'indexation.
     try:
         validate_uploaded_document(
             payload.filename, raw_bytes, mime_type=payload.mime_type, max_bytes=max_bytes
@@ -5118,7 +5149,16 @@ def upload_user_document_endpoint(
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
-    _consume_user_quota(owner_id, x_premium_key, "daily_rag", sub_store, "Quota journalier d'indexation documentaire RAG atteint.")
+    # Un nouveau document consomme une unité ; les lots de reprise du même document
+    # (chunk_offset > 0) ne doivent pas facturer plusieurs fois la même indexation.
+    if payload.chunk_offset == 0:
+        _consume_user_quota(
+            owner_id,
+            x_premium_key,
+            "daily_document_ingest",
+            sub_store,
+            "Quota journalier de nouveaux documents indexés atteint.",
+        )
 
     try:
         return doc_store.ingest_document(

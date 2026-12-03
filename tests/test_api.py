@@ -344,3 +344,28 @@ def test_studies_disabled_when_only_admin_token_is_set(client, monkeypatch):
     monkeypatch.setattr(server, "settings", dataclasses.replace(server.settings, premium_api_keys="", admin_token="a" * 20))
     r = client.get("/api/v1/studies/seasonality", params={"commodity": "Millet"}, headers={"X-Premium-Key": "a" * 20})
     assert r.status_code == 503
+
+def test_anonymous_rag_search_does_not_require_subscription_database(monkeypatch):
+    class FakeRag:
+        def search(self, query, *, top_k, filters=None):
+            return []
+
+    original_get_hybrid_rag = server.get_hybrid_rag
+    server.app.dependency_overrides[original_get_hybrid_rag] = lambda: FakeRag()
+
+    def unavailable_subscription_store():
+        raise RuntimeError("subscription database unavailable")
+
+    monkeypatch.setattr(server, "get_subscription_store", unavailable_subscription_store)
+    server._RATE_LIMIT_BUCKET.clear()
+    try:
+        client = TestClient(server.app)
+        response = client.post(
+            "/api/v1/rag/search",
+            json={"query": "anonymous public RAG fallback", "top_k": 1},
+        )
+        assert response.status_code == 200
+        assert response.json()["hits"] == []
+    finally:
+        server.app.dependency_overrides.pop(original_get_hybrid_rag, None)
+        server._RATE_LIMIT_BUCKET.clear()

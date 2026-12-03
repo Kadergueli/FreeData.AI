@@ -1,4 +1,4 @@
-"""Upload de documents depuis un téléphone : MIME vide/générique, quota non consommé sur refus."""
+"""Upload mobile : MIME générique accepté et quota d’indexation non consommé sur refus."""
 import base64
 
 import pytest
@@ -29,7 +29,7 @@ def test_octet_stream_does_not_bypass_magic_bytes():
         validate_uploaded_document("x.pdf", b"MZ\x90\x00fake", mime_type="application/octet-stream")
 
 
-def test_rejected_upload_does_not_consume_rag_quota(tmp_path):
+def test_rejected_upload_does_not_consume_indexing_quota(tmp_path):
     from api import server
     from src.monetization import SubscriptionStore
     from src.projects import ProjectStore
@@ -54,3 +54,70 @@ def test_rejected_upload_does_not_consume_rag_quota(tmp_path):
         assert calls == []
     finally:
         server._consume_user_quota = orig
+
+def test_successful_document_upload_uses_its_own_quota_not_rag_search_quota(tmp_path):
+    from api import server
+    from src.monetization import SubscriptionStore
+    from src.projects import ProjectStore
+
+    subs = SubscriptionStore(db_path=str(tmp_path / "billing.db"))
+    proj = ProjectStore(db_path=str(tmp_path / "projects.db"), artifacts_dir=str(tmp_path / "artifacts"))
+
+    class FakeDocumentStore:
+        def ingest_document(self, owner_id, **kwargs):
+            return {"owner_id": owner_id, "doc_id": "DOC-1", "indexed": True}
+
+    owner = "user:" + "d" * 40
+    payload = server.DocumentValidateRequest(
+        filename="research.pdf",
+        content_base64=base64.b64encode(PDF).decode(),
+        mime_type="application/pdf",
+    )
+
+    result = server.upload_user_document_endpoint(
+        payload,
+        owner_id=owner,
+        x_premium_key=None,
+        sub_store=subs,
+        doc_store=FakeDocumentStore(),
+        project_store=proj,
+    )
+
+    assert result["indexed"] is True
+    quotas = subs.get_usage_summary(owner)["quotas"]
+    assert quotas["daily_document_ingest"]["used"] == 1
+    assert quotas["daily_rag"]["used"] == 0
+
+def test_document_resume_batches_do_not_consume_an_additional_ingest_unit(tmp_path):
+    from api import server
+    from src.monetization import SubscriptionStore
+    from src.projects import ProjectStore
+
+    subs = SubscriptionStore(db_path=str(tmp_path / "billing.db"))
+    proj = ProjectStore(db_path=str(tmp_path / "projects.db"), artifacts_dir=str(tmp_path / "artifacts"))
+
+    class FakeDocumentStore:
+        def ingest_document(self, owner_id, **kwargs):
+            return {"owner_id": owner_id, "doc_id": kwargs["doc_id"], "indexed": True}
+
+    owner = "user:" + "r" * 40
+    payload = server.DocumentValidateRequest(
+        filename="research.pdf",
+        content_base64=base64.b64encode(PDF).decode(),
+        mime_type="application/pdf",
+        chunk_offset=1,
+        doc_id="DOC-RESUME",
+    )
+
+    server.upload_user_document_endpoint(
+        payload,
+        owner_id=owner,
+        x_premium_key=None,
+        sub_store=subs,
+        doc_store=FakeDocumentStore(),
+        project_store=proj,
+    )
+
+    quotas = subs.get_usage_summary(owner)["quotas"]
+    assert quotas["daily_document_ingest"]["used"] == 0
+

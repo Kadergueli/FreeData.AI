@@ -14,7 +14,7 @@ This document describes the technical data processing, storage, and external AI 
   - Only extracted text chunks (overlapping segments, capped per batch with explicit partial-indexing notice for long documents), compacted embedding vectors (4-decimal float precision), SHA-256 content hashes (for duplicate prevention), and metadata (`filename`, `size_bytes`, `chunks_count`, `project_id`) are persisted under the user's `owner_id`.
 - **Generated PRO Market Study PDFs**:
   - On cloud PostgreSQL (Supabase), raw PDF binaries are **not** stored as `BLOB`/`BYTEA` in `study_artifacts`. PDFs are streamed directly to the user's device and regenerated on demand from the lightweight `dossier_json` snapshot when re-downloaded.
-- **Usage Metering & Support (`SubscriptionStore`, `SupportFeedbackStore`)**: Operation counters (`daily_chat`, `daily_rag`, `monthly_pdf`, `daily_ml`), subscription/payment request references, support tickets, and feature ratings.
+- **Usage Metering & Support (`SubscriptionStore`, `SupportFeedbackStore`)**: Operation counters (`daily_chat`, `daily_rag`, `daily_document_ingest` per new document, `monthly_pdf`), subscription/payment request references, support tickets, and feature ratings.
 
 ## 2. External Service Providers & Data Shared
 

@@ -1,7 +1,7 @@
 # FreeData.AI — Monetization & Usage-Management Architecture
 
 ## 1. Centralized Entitlements & Atomic Usage Metering (`src/monetization.py`, `sql/11`)
-- **Plans (`DEFAULT_PLANS`)**: `free`, `trial`, `premium` with backend-enforced limits (`daily_chat_limit`, `monthly_pdf_limit`, `daily_ml_limit`, `daily_rag_limit`, `max_projects`, `max_file_mb`, `history_limit`). No plan claims "unlimited" usage.
+- **Plans (`DEFAULT_PLANS`)**: `free`, `trial`, `premium` with backend-enforced limits (`daily_chat_limit`, `monthly_pdf_limit`, `daily_rag_limit`, `daily_document_ingest_limit`, `max_projects`, `max_file_mb`, `history_limit`). `daily_rag_limit` meters RAG search requests; `daily_document_ingest_limit` meters each new private document once; continuation batches do not consume another unit. ML developer API keys keep their own per-key daily quota and are not represented as a user subscription quota.
 - **Atomic Quota Consumption**: `SubscriptionStore.consume_usage_atomic()` executes inside SQLite `BEGIN IMMEDIATE` transactions to prevent concurrent overuse.
 - **Privacy-Conscious Metering**: `usage_events` logs `user_id`, `request_id`, `operation`, `model_name`, `tokens_in`, `tokens_out`, `latency_ms`, and `success` — never private prompts or document contents.
 
