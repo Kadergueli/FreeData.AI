@@ -14,7 +14,8 @@ class _AnalyticsStub:
 
 class _JobsStub:
     def submit(self, owner_id, task):
-        return {"job_id": "job-test", "owner_id": owner_id}
+        result = task(lambda _progress: None)
+        return {"job_id": "job-test", "owner_id": owner_id, "result": result}
 
 
 def _activate(store, owner_id, plan_id):
@@ -60,8 +61,14 @@ def test_analytics_anomalies_endpoint_requires_advanced_analytics(tmp_path):
     assert result == {"count": 0, "items": []}
 
 
-def test_async_report_jobs_require_premium_async_entitlement(tmp_path):
+def test_async_report_jobs_require_premium_async_entitlement(tmp_path, monkeypatch):
     store = SubscriptionStore(db_path=str(tmp_path / "billing.db"))
+    monkeypatch.setattr(
+        server,
+        "_build_study_dossier_or_404",
+        lambda payload, state: {"validation": {"can_deliver_pdf": True}},
+    )
+    monkeypatch.setattr(server, "render_market_study_pdf", lambda dossier: b"%PDF-test")
     trial_owner = "user:trial_async"
     premium_owner = "user:premium_async"
     _activate(store, trial_owner, "trial")
@@ -90,3 +97,5 @@ def test_async_report_jobs_require_premium_async_entitlement(tmp_path):
 
     result = server.create_report_job_endpoint(owner_id=premium_owner, **common)
     assert result["job_id"] == "job-test"
+    assert result["result"]["pdf_bytes"] == b"%PDF-test"
+    assert store.get_usage_summary(premium_owner)["quotas"]["monthly_pdf"]["used"] == 1
