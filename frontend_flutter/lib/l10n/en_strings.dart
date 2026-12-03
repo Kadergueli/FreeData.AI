@@ -1209,4 +1209,362 @@ const Map<String, String> enStrings = {
   'Créer l’alerte': 'Create alert',
   'en dessous': 'below',
   'les deux': 'both',
+  'Pré-diagnostic agro-climatique de zone':
+      'Zone agro-climatic pre-diagnosis',
+  'Satellite modélisé (régional)':
+      'Modeled satellite (regional)',
+  'Statistiques officielles (national)':
+      'Official statistics (national)',
+  'Pôle régional (ville)':
+      'Regional hub (city)',
+  'Rendement céréalier':
+      'Cereal yield',
+  'Production céréalière':
+      'Cereal production',
+  'Indice de production agricole':
+      'Agricultural production index',
+  'Indice de production alimentaire':
+      'Food production index',
+  'Terres arables':
+      'Arable land',
+  'Terres agricoles':
+      'Agricultural land',
+  'Superficie agricole':
+      'Agricultural area',
+  'Couvert forestier':
+      'Forest cover',
+  'Consommation d’engrais':
+      'Fertilizer consumption',
+  'Valeur ajoutée agricole (PIB)':
+      'Agricultural value added (GDP)',
+  'Emploi agricole':
+      'Agricultural employment',
+  '% du territoire':
+      '% of land area',
+  '% du PIB':
+      '% of GDP',
+  '% de l’emploi':
+      '% of employment',
+  'indice (2014-2016 = 100)':
+      'index (2014-2016 = 100)',
+  'indice (0-1)':
+      'index (0-1)',
+  'cette zone':
+      'this zone',
+  'Donne-moi le pré-diagnostic agro-climatique de la zone de {v1} (humidité des sols, précipitations moyennes quotidiennes, températures mensuelles, rayonnement PAR et anomalies par rapport à la normale 2020–2023). Distingue les données régionales modélisées des mesures parcellaires et cite les sources.':
+      'Give me the agro-climatic pre-diagnosis of the {v1} zone (soil moisture, average daily rainfall, monthly temperatures, PAR radiation and anomalies relative to the 2020–2023 normal). Distinguish modeled regional data from plot-level measurements and cite the sources.',
+  'Chargement des zones agricoles…':
+      'Loading agricultural zones…',
+  'Données agro-climatiques en cours de chargement':
+      'Agro-climatic data loading',
+  'Le pré-diagnostic de zone sera disponible dès que les indicateurs auront été publiés.':
+      'The zone pre-diagnosis will be available as soon as the indicators have been published.',
+  'Humidité des sols, pluie et températures mensuelles issues de données satellitaires modélisées aux pôles régionaux. Ce n’est pas une analyse de parcelle.':
+      'Soil moisture, rain and monthly temperatures from satellite data modeled at regional hubs. This is not a plot analysis.',
+  'Chargement du profil de zone…':
+      'Loading the zone profile…',
+  'Zone (pôle)':
+      'Zone (hub)',
+  'Analyser cette zone avec l’assistant':
+      'Analyze this zone with the assistant',
+  'Diagnostic de terrain (Agronome PRO)':
+      'Field diagnosis (Agronomist PRO)',
+  'Les derniers relevés de cette zone datent de plus de 3 mois : interprétez les valeurs avec prudence.':
+      'The latest readings for this zone are more than 3 months old: interpret the values with caution.',
+  'Alerte fenêtre de semis : l’humidité de surface est en hausse alors que l’humidité racinaire reste sous la normale (risque de faux démarrage).':
+      'Sowing window alert: surface moisture is rising while root-zone moisture remains below normal (risk of a false start).',
+  'Évolution mensuelle':
+      'Monthly trend',
+  'Aucune donnée pour cet indicateur.':
+      'No data for this indicator.',
+  'Valeur observée':
+      'Observed value',
+  'Normale 2020–2023 du même mois':
+      '2020–2023 normal for the same month',
+  'Normale 2020–2023 indisponible pour cette source/période.':
+      '2020–2023 normal unavailable for this source/period.',
+  'Prévisions de prix — 4 cultures validées':
+      'Price forecasts — 4 validated crops',
+  'mois non précisé':
+      'month not specified',
+  'Prévu ({v1}) : {v2} XAF/kg · indicatif':
+      'Forecast ({v1}): {v2} XAF/kg · indicative',
+  'Écart passé ± {v1} %':
+      'Past error ± {v1} %',
+  'Écart passé indisponible':
+      'Past error unavailable',
+  'Déficit hydrique sévère':
+      'Severe water deficit',
+  'Déficit hydrique modéré':
+      'Moderate water deficit',
+  ' Relevé ancien.':
+      ' Old reading.',
+  '{v1} ({v2}) — {v3}{v4}\nRepère indicatif, à confirmer sur le terrain.':
+      '{v1} ({v2}) — {v3}{v4}\nIndicative benchmark, to be confirmed in the field.',
+  'Indicateurs agricoles nationaux (World Bank)':
+      'National agricultural indicators (World Bank)',
+  'Dernière année disponible, valeurs annuelles pour l’ensemble du Tchad.':
+      'Latest available year, annual values for the whole of Chad.',
+  'Sources, licences et limites':
+      'Sources, licenses and limits',
+  'Source zone':
+      'Zone source',
+  'Licence':
+      'License',
+  'Période':
+      'Period',
+  'Résolution':
+      'Resolution',
+  'Confiance':
+      'Confidence',
+  'Source nationale':
+      'National source',
+  'Licence nationale':
+      'National license',
+  'Limites méthodologiques & portée d’utilisation':
+      'Methodological limits & scope of use',
+  'Zones, diagnostic terrain, arbitrage & crédit · {v1}':
+      'Zones, field diagnosis, arbitrage & credit · {v1}',
+  'Pré-diagnostic agro-climatique (12 pôles), terrain & crédit agricole':
+      'Agro-climatic pre-diagnosis (12 hubs), field & agricultural credit',
+  'AGRO PRO ACTIF':
+      'AGRO PRO ACTIVE',
+  'DONNÉES OUVERTES + PRO':
+      'OPEN DATA + PRO',
+  'Zones & climat':
+      'Zones & climate',
+  'Diagnostic terrain':
+      'Field diagnosis',
+  'Diagnostic (PRO)':
+      'Diagnosis (PRO)',
+  'Marchés & crédit':
+      'Markets & credit',
+  'Marchés & crédit (PRO)':
+      'Markets & credit (PRO)',
+  'Arbitrage Spatial, Watchlists & Credit Passport Agro':
+      'Spatial Arbitrage, Watchlists & Agro Credit Passport',
+  'Accédez aux prévisions ML sur les 4 cultures validées (avec MAPE), au simulateur d’arbitrage inter-provinces, aux 3 scénarios DSCR du Credit Passport Agro et à l’export CSV institutionnel.':
+      'Access ML forecasts for the 4 validated crops (with MAPE), the inter-province arbitrage simulator, the 3 DSCR scenarios of the Agro Credit Passport and the institutional CSV export.',
+  'Passer à Agro PRO':
+      'Upgrade to Agro PRO',
+  'Les métadonnées ne sont pas accessibles pour le moment.':
+      'Metadata is not available at the moment.',
+  'Sélection : {v1}. Ouvrez l’Assistant IA pour analyser.':
+      'Selection: {v1}. Open the AI Assistant to analyze.',
+  'Quelle est la prévision du prix et la tendance pour le produit {v1} au Tchad ?':
+      'What are the price forecast and trend for {v1} in Chad?',
+  'Quelle est la situation des marchés et des prix dans la province de {v1} ?':
+      'What is the market and price situation in the province of {v1}?',
+  'Quelle est la situation des prix et la prévision sur le marché de {v1} ?':
+      'What is the price situation and forecast in the {v1} market?',
+  'Indices des prix, inflation et commerce transfrontalier':
+      'Price indices, inflation and cross-border trade',
+  'Centres de santé, accès aux soins et nutrition':
+      'Health centers, access to care and nutrition',
+  'Démographie, mouvements et sécurité alimentaire':
+      'Demographics, movements and food security',
+  'Réseaux routiers, marchés physiques et stockage':
+      'Road networks, physical markets and storage',
+  'Corridors logistiques et coûts d’acheminement':
+      'Logistics corridors and transport costs',
+  'Explorer les données':
+      'Explore the data',
+  'Catalogue multidomaine des sources et indicateurs authentiques de FreeData.AI.':
+      'Multi-domain catalog of FreeData.AI\'s authentic sources and indicators.',
+  'Chargement du catalogue…':
+      'Loading the catalog…',
+  'Marchés et prix des produits':
+      'Markets and product prices',
+  'OPÉRATIONNEL':
+      'OPERATIONAL',
+  'AUCUNE DONNÉE':
+      'NO DATA',
+  'Premier domaine exploitable de FreeData.AI : marchés, produits alimentaires, provinces et sources suivies en temps réel.':
+      'First usable FreeData.AI domain: markets, food products, provinces and sources tracked in real time.',
+  'Céréales':
+      'Cereals',
+  'Marchés':
+      'Markets',
+  'Sources':
+      'Sources',
+  'Aucune donnée de marché exploitable n’est actuellement renvoyée par le catalogue. Réessayez plus tard.':
+      'No usable market data is currently returned by the catalog. Please try again later.',
+  'Périmètre : séries actives des 3 derniers mois (prévisions temps réel) · L’onglet Credit Passport couvre l’historique multi-annuel complet.':
+      'Scope: active series from the last 3 months (real-time forecasts) · The Credit Passport tab covers the full multi-year history.',
+  'Aucun marché référencé':
+      'No market listed',
+  '{v1} marchés disponibles':
+      '{v1} markets available',
+  'Aucune province référencée':
+      'No province listed',
+  '{v1} provinces couvertes':
+      '{v1} provinces covered',
+  'Aucune source disponible':
+      'No source available',
+  '{v1} source(s) active(s)':
+      '{v1} active source(s)',
+  'Périodes couvertes':
+      'Periods covered',
+  'Aucune période disponible':
+      'No period available',
+  ' (Prévision : {v1})':
+      ' (Forecast: {v1})',
+  'Début : {v1}':
+      'Start: {v1}',
+  'Fin : {v1}':
+      'End: {v1}',
+  'Horizon prévisionnel : {v1}':
+      'Forecast horizon: {v1}',
+  'Dates de mise à jour':
+      'Update dates',
+  '  ·  Prochaine échéance : {v1}':
+      '  ·  Next due: {v1}',
+  'Dernier relevé actif : {v1}{v2}':
+      'Latest active reading: {v1}{v2}',
+  'Aucune date de mise à jour fournie par le backend.':
+      'No update date provided by the backend.',
+  'Domaines actifs':
+      'Active domains',
+  'Pré-diagnostic agro-climatique : humidité des sols, rayonnement, précipitations et températures mensuelles NASA POWER/Copernicus sur 23 pôles et régions, plus indicateurs agricoles nationaux.':
+      'Agro-climatic pre-diagnosis: soil moisture, radiation, rainfall and monthly temperatures from NASA POWER/Copernicus across 23 hubs and regions, plus national agricultural indicators.',
+  'Architecture Multidomaine Extensible':
+      'Extensible Multi-Domain Architecture',
+  'Les domaines ci-dessous constituent la feuille de route d’extension de FreeData.AI. Le raccordement de chaque pipeline est documenté de manière transparente.':
+      'The domains below form the FreeData.AI expansion roadmap. The connection of each pipeline is transparently documented.',
+  'Le domaine « {v1} » est en cours d’intégration pour le Tchad. Vous pouvez déjà analyser vos propres documents privés dans ce domaine depuis le chat.':
+      'The “{v1}” domain is being integrated for Chad. You can already analyze your own private documents in this domain from the chat.',
+  'Compris':
+      'Got it',
+  'Réduire':
+      'Collapse',
+  '+{v1} autres · Voir tout':
+      '+{v1} more · See all',
+  'Aucune valeur disponible dans les métadonnées backend.':
+      'No value available in the backend metadata.',
+  'Aucune donnée liée à ce critère.':
+      'No data linked to this criterion.',
+  'En préparation':
+      'In preparation',
+  'Statut de sauvegarde mis à jour dans la Bibliothèque':
+      'Save status updated in the Library',
+  'Conversation déplacée vers la Corbeille':
+      'Conversation moved to Trash',
+  'Conversation restaurée avec succès':
+      'Conversation restored successfully',
+  'Supprimer définitivement ?':
+      'Delete permanently?',
+  'Cette conversation sera définitivement effacée du stockage local et ne pourra plus être restaurée.':
+      'This conversation will be permanently erased from local storage and cannot be restored.',
+  'Conversation définitivement supprimée':
+      'Conversation permanently deleted',
+  'Date : {v1}':
+      'Date: {v1}',
+  '### Utilisateur':
+      '### User',
+  '### Assistant FreeData.AI':
+      '### FreeData.AI Assistant',
+  'Export Markdown copié dans le presse-papiers pour "{v1}" (.md)':
+      'Markdown export copied to the clipboard for "{v1}" (.md)',
+  'Rafraîchir':
+      'Refresh',
+  'Retrouvez vos conversations, vos favoris et les éléments placés dans la corbeille.':
+      'Find your conversations, your favorites and the items placed in the trash.',
+  'Rechercher dans les conversations et analyses…':
+      'Search conversations and analyses…',
+  'Effacer la recherche':
+      'Clear search',
+  'Toutes ({v1})':
+      'All ({v1})',
+  'Favoris ({v1})':
+      'Favorites ({v1})',
+  'Corbeille ({v1})':
+      'Trash ({v1})',
+  'Chargement de la bibliothèque…':
+      'Loading the library…',
+  'Corbeille vide':
+      'Trash is empty',
+  'Aucune conversation pour le moment':
+      'No conversation yet',
+  'Les conversations mises à la corbeille peuvent être restaurées ici.':
+      'Conversations moved to the trash can be restored here.',
+  'Vos échanges apparaîtront ici après votre première conversation avec l’IA.':
+      'Your exchanges will appear here after your first conversation with the AI.',
+  'Retirer des favoris':
+      'Remove from favorites',
+  'Enregistrer dans la Bibliothèque':
+      'Save to the Library',
+  'Exporter (.md)':
+      'Export (.md)',
+  'Mettre à la corbeille':
+      'Move to trash',
+  'Supprimer définitivement':
+      'Delete permanently',
+  '{v1} message(s) · Modifié le {v2}/{v3}/{v4}':
+      '{v1} message(s) · Edited on {v2}/{v3}/{v4}',
+  'Ouvrir l’échange':
+      'Open the exchange',
+  'Analyses':
+      'Analyses',
+  'Synthèses et comparaisons de prix extraites de vos échanges.':
+      'Price summaries and comparisons extracted from your exchanges.',
+  'DISPONIBLE EN LOCAL':
+      'AVAILABLE LOCALLY',
+  'Stockage & Synchro Cloud':
+      'Storage & Cloud Sync',
+  'Stockage local':
+      'Local storage',
+  'Vos conversations sont sauvegardées sur cet appareil et synchronisées automatiquement avec votre compte FreeData.AI.':
+      'Your conversations are saved on this device and automatically synchronized with your FreeData.AI account.',
+  'Vos conversations sont enregistrées uniquement sur cet appareil. Connectez-vous pour activer la synchronisation cloud multi-appareils.':
+      'Your conversations are saved only on this device. Sign in to enable multi-device cloud sync.',
+  'STOCKÉ LOCALEMENT':
+      'STORED LOCALLY',
+  'SYNCHRONISATION CLOUD ACTIVE':
+      'CLOUD SYNC ACTIVE',
+  'SYNCHRONISATION INDISPONIBLE':
+      'SYNC UNAVAILABLE',
+  'Toutes':
+      'All',
+  'Catalogue des données':
+      'Data catalog',
+  'Documents privés':
+      'Private documents',
+  'Méthodologie':
+      'Methodology',
+  'Les 8 domaines d’analyse dédiés au Tchad':
+      'The 8 analysis domains dedicated to Chad',
+  'FreeData.AI est conçu pour le contexte tchadien autour de 8 domaines : Marchés et prix des produits (données actives et prévisions mensuelles) ainsi que 7 domaines en cours de préparation (Agriculture, Économie, Santé, Population, Environnement, Infrastructures et Transport).':
+      'FreeData.AI is designed for the Chadian context around 8 domains: Markets and product prices (active data and monthly forecasts) plus 7 domains in preparation (Agriculture, Economy, Health, Population, Environment, Infrastructure and Transport).',
+  'Sources primaires, normalisation et prévisions':
+      'Primary sources, normalization and forecasts',
+  'Les relevés de prix proviennent des marchés tchadiens (FreeData.td / PAM-WFP), normalisés en XAF/kg. Les indicateurs de tendance, les prévisions mensuelles, le Credit Passport et la détection d’anomalies sont calculés automatiquement à partir de ces séries vérifiées.':
+      'Price readings come from Chadian markets (FreeData.td / WFP), normalized in XAF/kg. Trend indicators, monthly forecasts, the Credit Passport and anomaly detection are computed automatically from these verified series.',
+  'Analyser vos propres fichiers (PDF, CSV, TXT)':
+      'Analyze your own files (PDF, CSV, TXT)',
+  'Depuis le chat, vous pouvez joindre vos rapports, tableaux ou notes. Chaque document est découpé et indexé pour la recherche sémantique IA, tout en restant strictement privé et isolé sur votre compte. Vous pouvez consulter ou supprimer vos documents à tout moment dans Mon compte.':
+      'From the chat, you can attach your reports, tables or notes. Each document is split and indexed for AI semantic search, while remaining strictly private and isolated in your account. You can view or delete your documents at any time in My account.',
+  'Moteur financier déterministe (80/8/12 & 88/0/12)':
+      'Deterministic financial engine (80/8/12 & 88/0/12)',
+  'Allocation par défaut d’un capital commercial : 80 % fonds de roulement (BFR), 8 % investissement matériel (CAPEX), 12 % réserve de sécurité (ou 88/0/12 si CAPEX = 0). Le point mort est calculé de façon transparente hors charges locales non mesurées.':
+      'Default allocation of trading capital: 80 % working capital (WCR), 8 % equipment investment (CAPEX), 12 % safety reserve (or 88/0/12 if CAPEX = 0). The break-even is computed transparently excluding unmeasured local costs.',
+  'Contrôle Qualité (QA) des rapports PDF PRO':
+      'Quality Assurance (QA) of PRO PDF reports',
+  'Chaque étude de marché PRO est contrôlée automatiquement sur 6 critères (conformité, qualité des données, cohérence financière, traçabilité des sources, complétude et transparence). Si un critère critique échoue, la génération est bloquée et les corrections nécessaires sont indiquées.':
+      'Each PRO market study is automatically checked against 6 criteria (compliance, data quality, financial consistency, source traceability, completeness and transparency). If a critical criterion fails, generation is blocked and the necessary corrections are indicated.',
+  'Pourquoi certaines sections (concurrence, demande) sont indiquées non mesurées ?':
+      'Why are some sections (competition, demand) marked as not measured?',
+  'FreeData.AI mesure les prix de marché et leur volatilité, mais ne dispose pas des volumes de demande des ménages ni des parts de marché des concurrents. Par exigence de fiabilité, aucun chiffre n’est jamais inventé.':
+      'FreeData.AI measures market prices and their volatility, but does not have household demand volumes or competitors\' market shares. For reliability, no figure is ever invented.',
+  'Comment ajuster un budget ou exclure une section en cours de discussion ?':
+      'How do I adjust a budget or exclude a section during the discussion?',
+  'Écrivez simplement « Finalement budget 1 200 000 XAF », « BFR constant » ou « Exclure projection 6 mois ». Le contexte de votre étude est mis à jour immédiatement sans avoir à tout ressaisir.':
+      'Simply write “Finally budget 1,200,000 XAF”, “Constant WCR” or “Exclude 6-month projection”. Your study\'s context is updated immediately without having to re-enter everything.',
+  'Documentation & Méthodologie':
+      'Documentation & Methodology',
+  'Rechercher (Tchad, documents privés, formules, FAQ)...':
+      'Search (Chad, private documents, formulas, FAQ)...',
+  'Aucun article ne correspond à « {v1} ». ':
+      'No article matches “{v1}”.',
+  'Aucun article ne correspond à « {v1} ».':
+      'No article matches “{v1}”.',
 };
