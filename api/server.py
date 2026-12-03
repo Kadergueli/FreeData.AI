@@ -5141,7 +5141,7 @@ def upload_user_document_endpoint(
     except Exception as exc:
         raise HTTPException(status_code=400, detail="Encodage base64 invalide.") from exc
 
-    # Pré-validation gratuite (nom, type, taille, contenu) : un fichier refusé ne doit pas consommer le quota RAG.
+    # Pré-validation gratuite (nom, type, taille, contenu) : un fichier refusé ne doit pas consommer le quota d'indexation.
     try:
         validate_uploaded_document(
             payload.filename, raw_bytes, mime_type=payload.mime_type, max_bytes=max_bytes
