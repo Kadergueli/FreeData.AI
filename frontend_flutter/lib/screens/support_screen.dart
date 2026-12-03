@@ -77,7 +77,8 @@ class _SupportScreenState extends State<SupportScreen> {
     } catch (e) {
       if (mounted) {
         setState(() {
-          _loadError = tr('Impossible de charger vos demandes ({v1}).', {'v1': errText(e)});
+          _loadError = tr(
+              'Impossible de charger vos demandes ({v1}).', {'v1': errText(e)});
           _loading = false;
         });
       }
@@ -119,7 +120,8 @@ class _SupportScreenState extends State<SupportScreen> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(tr('Envoi impossible : {v1}', {'v1': errText(e)}))),
+        SnackBar(
+            content: Text(tr('Envoi impossible : {v1}', {'v1': errText(e)}))),
       );
     } finally {
       if (mounted) setState(() => _submittingTicket = false);
@@ -147,7 +149,8 @@ class _SupportScreenState extends State<SupportScreen> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(tr('Envoi impossible : {v1}', {'v1': errText(e)}))),
+        SnackBar(
+            content: Text(tr('Envoi impossible : {v1}', {'v1': errText(e)}))),
       );
     } finally {
       if (mounted) setState(() => _submittingFeedback = false);
@@ -313,8 +316,7 @@ class _SupportScreenState extends State<SupportScreen> {
                       DropdownButtonFormField<String>(
                         initialValue: _category,
                         isExpanded: true,
-                        decoration:
-                            InputDecoration(labelText: tr('Catégorie')),
+                        decoration: InputDecoration(labelText: tr('Catégorie')),
                         items: [
                           DropdownMenuItem(
                             value: 'technical_bug',
@@ -389,7 +391,8 @@ class _SupportScreenState extends State<SupportScreen> {
                           ),
                           DropdownMenuItem(
                             value: 'rag_relevance',
-                            child: Text(tr('Pertinence des sources documentaires')),
+                            child: Text(
+                                tr('Pertinence des sources documentaires')),
                           ),
                           DropdownMenuItem(
                             value: 'ml_prediction',
@@ -505,7 +508,8 @@ class _SupportScreenState extends State<SupportScreen> {
                                         CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        t['subject']?.toString() ?? tr('Demande'),
+                                        t['subject']?.toString() ??
+                                            tr('Demande'),
                                         style: const TextStyle(
                                           fontWeight: FontWeight.w600,
                                           color: AppColors.ink,
@@ -513,7 +517,10 @@ class _SupportScreenState extends State<SupportScreen> {
                                       ),
                                       const SizedBox(height: 2),
                                       Text(
-                                        tr('{v1} · Priorité : {v2}', {'v1': _categoryLabel(rawCategory), 'v2': _priorityLabel(rawPriority)}),
+                                        tr('{v1} · Priorité : {v2}', {
+                                          'v1': _categoryLabel(rawCategory),
+                                          'v2': _priorityLabel(rawPriority)
+                                        }),
                                         style: const TextStyle(
                                           fontSize: 12.5,
                                           color: AppColors.muted,

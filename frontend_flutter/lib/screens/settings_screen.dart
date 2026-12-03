@@ -30,19 +30,22 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   static List<Map<String, String>> get _domainOptions => [
-    {'id': 'auto', 'label': tr('Détection automatique (Tchad)')},
-    {
-      'id': 'markets_and_prices',
-      'label': tr('Marchés et prix des produits (données actives)')
-    },
-    {'id': 'agriculture', 'label': tr('Agriculture (données actives)')},
-    {'id': 'economy', 'label': tr('Économie (en préparation)')},
-    {'id': 'health', 'label': tr('Santé (en préparation)')},
-    {'id': 'population', 'label': tr('Population (en préparation)')},
-    {'id': 'environment', 'label': tr('Environnement (en préparation)')},
-    {'id': 'infrastructure', 'label': tr('Infrastructures (en préparation)')},
-    {'id': 'transport', 'label': tr('Transport (en préparation)')},
-  ];
+        {'id': 'auto', 'label': tr('Détection automatique (Tchad)')},
+        {
+          'id': 'markets_and_prices',
+          'label': tr('Marchés et prix des produits (données actives)')
+        },
+        {'id': 'agriculture', 'label': tr('Agriculture (données actives)')},
+        {'id': 'economy', 'label': tr('Économie (en préparation)')},
+        {'id': 'health', 'label': tr('Santé (en préparation)')},
+        {'id': 'population', 'label': tr('Population (en préparation)')},
+        {'id': 'environment', 'label': tr('Environnement (en préparation)')},
+        {
+          'id': 'infrastructure',
+          'label': tr('Infrastructures (en préparation)')
+        },
+        {'id': 'transport', 'label': tr('Transport (en préparation)')},
+      ];
 
   static const List<String> _agroHubOptions = [
     "N'Djamena",
@@ -218,7 +221,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ),
                         if (loggedIn)
                           FDBadge(
-                            label: isPro ? tr('ABONNEMENT PRO') : tr('PLAN GRATUIT'),
+                            label: isPro
+                                ? tr('ABONNEMENT PRO')
+                                : tr('PLAN GRATUIT'),
                             color: isPro ? AppColors.greenDark : AppColors.blue,
                             backgroundColor: isPro
                                 ? AppColors.greenSoft
@@ -240,8 +245,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       const SizedBox(height: 4),
                       Text(
                         isPro
-                            ? tr('Votre espace, vos projets et vos avantages PRO sont synchronisés sur tous vos appareils.')
-                            : tr('Votre espace, vos discussions et vos documents privés sont synchronisés sur tous vos appareils.'),
+                            ? tr(
+                                'Votre espace, vos projets et vos avantages PRO sont synchronisés sur tous vos appareils.')
+                            : tr(
+                                'Votre espace, vos discussions et vos documents privés sont synchronisés sur tous vos appareils.'),
                         style: const TextStyle(
                           fontSize: 13,
                           color: AppColors.muted,
@@ -276,8 +283,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             },
                           ),
                           FDSecondaryButton(
-                            label:
-                                _loggingOut ? tr('Déconnexion…') : 'Se déconnecter',
+                            label: _loggingOut
+                                ? tr('Déconnexion…')
+                                : 'Se déconnecter',
                             icon: Icons.logout_rounded,
                             onPressed: _loggingOut ? null : _logout,
                           ),
@@ -363,8 +371,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       isExpanded: true,
                       decoration: InputDecoration(
                         labelText: tr('Pôle agro-climatique favori'),
-                        helperText:
-                            tr('Utilisé par défaut pour vos pré-diagnostics et audits agricoles.'),
+                        helperText: tr(
+                            'Utilisé par défaut pour vos pré-diagnostics et audits agricoles.'),
                       ),
                       items: _agroHubOptions
                           .map(
