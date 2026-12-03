@@ -184,11 +184,14 @@ class _AgroProScreenState extends State<AgroProScreen>
                   onAskAssistant: widget.onAskAssistant,
                   embedded: true,
                 ),
-                AgronomistProScreen(
-                  apiService: widget.apiService,
-                  onAskAssistant: widget.onAskAssistant,
-                  embedded: true,
-                ),
+                if (hasAgroPro)
+                  AgronomistProScreen(
+                    apiService: widget.apiService,
+                    onAskAssistant: widget.onAskAssistant,
+                    embedded: true,
+                  )
+                else
+                  _AgroProLockCard(onUnlock: widget.onRequestPro),
                 if (hasMarketPro)
                   MarketProScreen(
                     apiService: widget.apiService,
