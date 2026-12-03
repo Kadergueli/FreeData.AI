@@ -1133,9 +1133,21 @@ def _require_pro_access(
     x_premium_key: Optional[str],
     sub_store: Any,
     feature_label: str,
+    feature_key: str = "pro_pdf_reports",
 ) -> None:
-    if _has_pro_access(owner_id, x_premium_key, sub_store):
+    """Enforce the exact plan feature; a Trial is not implicitly a full Premium plan.
+
+    The default preserves compatibility for internal callers and legacy tests;
+    route handlers should always pass their explicit feature key.
+    """
+    if _premium_key_ok(x_premium_key if isinstance(x_premium_key, str) else None):
         return
+    if owner_id and isinstance(sub_store, SubscriptionStore):
+        try:
+            sub_store.check_feature_access(owner_id, feature_key)
+            return
+        except PermissionError as exc:
+            raise HTTPException(status_code=403, detail=f"{feature_label} n'est pas inclus dans votre abonnement actuel.") from exc
     _require_premium_key(x_premium_key, feature_label)
 
 
@@ -1477,7 +1489,7 @@ def get_anomalies(
 ):
     """Signaux à vérifier (offre premium) : sauts, divergences entre marchés, séries figées ou arrêtées."""
     owner_id = _resolve_owner_id_optional(x_user_id=x_user_id, x_premium_key=x_premium_key, authorization=authorization)
-    _require_pro_access(owner_id, x_premium_key, sub_store, "Analyse d'anomalies")
+    _require_pro_access(owner_id, x_premium_key, sub_store, "Analyse d'anomalies", "advanced_analytics")
     df = state.get("anomalies")
     if df is None or df.empty:
         return {"count": 0, "items": []}
@@ -1544,7 +1556,7 @@ def seasonality_study(
 ):
     """Étude saisonnière avancée (offre premium) : calendrier, comparaison de provinces, stratégie de stockage rejouée."""
     owner_id = _resolve_owner_id_optional(x_user_id=x_user_id, x_premium_key=x_premium_key, authorization=authorization)
-    _require_pro_access(owner_id, x_premium_key, sub_store, "Études avancées")
+    _require_pro_access(owner_id, x_premium_key, sub_store, "Études avancées", "advanced_analytics")
     book: StudyBook | None = state.get("studies")
     fc = state["forecast_df"]
     by_lower = {str(c).lower(): str(c) for c in fc["commodity_std"].dropna().unique()}
@@ -1639,7 +1651,7 @@ def generate_market_study_json(
 ):
     """Génère le dossier structuré d'étude de marché PRO (100 % données réelles, zéro hallucination)."""
     owner_id = _resolve_owner_id_optional(x_user_id=x_user_id, x_premium_key=x_premium_key, authorization=authorization)
-    _require_pro_access(owner_id, x_premium_key, sub_store, "Rapports d'étude de marché PRO")
+    _require_pro_access(owner_id, x_premium_key, sub_store, "Rapports d'étude de marché PRO", "pro_pdf_reports")
     return _build_study_dossier_or_404(payload, state)
 
 
@@ -1657,7 +1669,7 @@ def generate_market_study_pdf(
 ):
     """Génère et retourne le rapport PDF professionnel d'étude de marché PRO."""
     owner_id = _resolve_owner_id_optional(x_user_id=x_user_id, x_premium_key=x_premium_key, authorization=authorization)
-    _require_pro_access(owner_id, x_premium_key, sub_store, "Rapports d'étude de marché PDF PRO")
+    _require_pro_access(owner_id, x_premium_key, sub_store, "Rapports d'étude de marché PDF PRO", "pro_pdf_reports")
     dossier = _build_study_dossier_or_404(payload, state)
     validation = dossier.get("validation") or {}
     if not validation.get("can_deliver_pdf", True):
@@ -1837,7 +1849,7 @@ def create_agro_field_assessment_endpoint(
     sub_store: SubscriptionStore = Depends(get_subscription_store),
 ):
     """Enregistre les mesures terrain/labo de l'Agronome PRO, calcule l'audit GPS/économique et le payload du rapport."""
-    _require_pro_access(owner_id, x_premium_key, sub_store, "Diagnostic de terrain Agronome PRO")
+    _require_pro_access(owner_id, x_premium_key, sub_store, "Diagnostic de terrain Agronome PRO", "agro_pro")
     if payload.area_hectares is None:
         raise HTTPException(status_code=422, detail="La superficie réelle de la parcelle (en hectares) est obligatoire pour calculer la production et les projections économiques.")
     if (payload.gps_lat is None) != (payload.gps_lon is None):
@@ -1897,7 +1909,7 @@ def list_agro_field_assessments_endpoint(
     project_store: ProjectStore = Depends(get_project_store),
     sub_store: SubscriptionStore = Depends(get_subscription_store),
 ):
-    _require_pro_access(owner_id, x_premium_key, sub_store, "Historique Agronome PRO")
+    _require_pro_access(owner_id, x_premium_key, sub_store, "Historique Agronome PRO", "agro_pro")
     verified_pid = _assert_project_owned(owner_id, project_id, project_store)
     items = assess_store.list_assessments(owner_id, project_id=verified_pid)
     return {"count": len(items), "assessments": items}
@@ -1911,7 +1923,7 @@ def delete_agro_field_assessment_endpoint(
     assess_store: AgroFieldAssessmentStore = Depends(get_agro_assessment_store),
     sub_store: SubscriptionStore = Depends(get_subscription_store),
 ):
-    _require_pro_access(owner_id, x_premium_key, sub_store, "Suppression diagnostic Agronome PRO")
+    _require_pro_access(owner_id, x_premium_key, sub_store, "Suppression diagnostic Agronome PRO", "agro_pro")
     try:
         assess_store.delete_assessment(owner_id, assessment_id)
     except KeyError as exc:
@@ -1930,7 +1942,7 @@ def agro_field_assessment_pdf_endpoint(
     sub_store: SubscriptionStore = Depends(get_subscription_store),
 ):
     """Génère le PDF co-brandé Agronome PRO après validation admin du profil officiel et passage porte QA."""
-    _require_pro_access(owner_id, x_premium_key, sub_store, "Rapport PDF Agronome PRO")
+    _require_pro_access(owner_id, x_premium_key, sub_store, "Rapport PDF Agronome PRO", "agro_pro")
     official = profile_store.get_profile(owner_id)
     if not official or official.get("status") != "approved":
         raise HTTPException(
@@ -1994,7 +2006,7 @@ def agro_assessment_to_credit_passport_endpoint(
     sub_store: SubscriptionStore = Depends(get_subscription_store),
 ):
     """Liaison directe Audit Agronome -> Credit Passport bancaire (DSCR + échéancier saisonnier)."""
-    _require_pro_access(owner_id, x_premium_key, sub_store, "Credit Passport depuis Audit Agronome")
+    _require_pro_access(owner_id, x_premium_key, sub_store, "Credit Passport depuis Audit Agronome", "credit_passport_pro")
     try:
         saved = assess_store.get_assessment(owner_id, assessment_id)
     except KeyError as exc:
@@ -2091,7 +2103,7 @@ def compare_agro_assessments_endpoint(
     sub_store: SubscriptionStore = Depends(get_subscription_store),
 ):
     """Compare 2 à 4 terrains candidats (par IDs enregistrés ou coordonnées GPS) et les classe par score /100."""
-    _require_pro_access(owner_id, x_premium_key, sub_store, "Comparaison Multi-Terrains Agronome PRO")
+    _require_pro_access(owner_id, x_premium_key, sub_store, "Comparaison Multi-Terrains Agronome PRO", "agro_pro")
     comparison, _ = _evaluate_compare_payload(payload, owner_id, store, assess_store)
     return comparison
 
@@ -2107,7 +2119,7 @@ def compare_agro_assessments_pdf_endpoint(
     sub_store: SubscriptionStore = Depends(get_subscription_store),
 ):
     """Génère le dossier PDF exécutif comparatif multi-terrains (5 blocs + formules vérifiables)."""
-    _require_pro_access(owner_id, x_premium_key, sub_store, "PDF Comparatif Multi-Terrains Agronome PRO")
+    _require_pro_access(owner_id, x_premium_key, sub_store, "PDF Comparatif Multi-Terrains Agronome PRO", "agro_pro")
     official = profile_store.get_profile(owner_id)
     if not official or official.get("status") != "approved":
         raise HTTPException(
@@ -2166,7 +2178,7 @@ def agro_campaign_radar_endpoint(
     sub_store: SubscriptionStore = Depends(get_subscription_store),
 ):
     """Radar National Agro-Marché (PRO) : double vulnérabilité, meilleure culture/pôle et risque crédit."""
-    _require_pro_access(owner_id, x_premium_key, sub_store, "Radar National Agro-Marché")
+    _require_pro_access(owner_id, x_premium_key, sub_store, "Radar National Agro-Marché", "agro_pro")
     return build_campaign_radar(
         store.rows(),
         forecast_df=state.get("forecast_df"),
@@ -2185,7 +2197,7 @@ def market_pro_overview_endpoint(
     sub_store: SubscriptionStore = Depends(get_subscription_store),
 ):
     """Marché PRO : prévisions 4 cultures avec MAPE, arbitrage inter-provinces et watchlists évaluées."""
-    _require_pro_access(owner_id, x_premium_key, sub_store, "Espace Marché PRO")
+    _require_pro_access(owner_id, x_premium_key, sub_store, "Espace Marché PRO", "market_pro")
     fc_df = state.get("forecast_df")
     tr = state.get("track_record") or {}
     watches = evaluate_watchlists(watch_store.list_watches(owner_id), fc_df)
@@ -2208,7 +2220,7 @@ def create_market_watchlist_endpoint(
     watch_store: MarketWatchlistStore = Depends(get_market_watch_store),
     sub_store: SubscriptionStore = Depends(get_subscription_store),
 ):
-    _require_pro_access(owner_id, x_premium_key, sub_store, "Watchlists Marché PRO")
+    _require_pro_access(owner_id, x_premium_key, sub_store, "Watchlists Marché PRO", "market_pro")
     try:
         return watch_store.create_watch(
             owner_id,
@@ -2231,7 +2243,7 @@ def delete_market_watchlist_endpoint(
     watch_store: MarketWatchlistStore = Depends(get_market_watch_store),
     sub_store: SubscriptionStore = Depends(get_subscription_store),
 ):
-    _require_pro_access(owner_id, x_premium_key, sub_store, "Watchlists Marché PRO")
+    _require_pro_access(owner_id, x_premium_key, sub_store, "Watchlists Marché PRO", "market_pro")
     if not watch_store.delete_watch(owner_id, watch_id):
         raise HTTPException(status_code=404, detail="Alerte introuvable.")
     return {"deleted": True, "watch_id": watch_id}
@@ -2319,7 +2331,7 @@ def market_intel_basket_endpoint(
     x_premium_key: Optional[str] = Header(default=None),
     sub_store: SubscriptionStore = Depends(get_subscription_store),
 ):
-    _require_pro_access(owner_id, x_premium_key, sub_store, "Panier de matières premières PRO")
+    _require_pro_access(owner_id, x_premium_key, sub_store, "Panier de matières premières PRO", "market_intel_pro")
     try:
         return market_intel.commodity_basket(_intel_history_or_503(history), payload.weights)
     except ValueError as exc:
@@ -2335,7 +2347,7 @@ def market_intel_world_context_endpoint(
     x_premium_key: Optional[str] = Header(default=None),
     sub_store: SubscriptionStore = Depends(get_subscription_store),
 ):
-    _require_pro_access(owner_id, x_premium_key, sub_store, "Contexte mondial PRO")
+    _require_pro_access(owner_id, x_premium_key, sub_store, "Contexte mondial PRO", "market_intel_pro")
     try:
         return market_intel.world_context(world, history, product_id)
     except ValueError as exc:
@@ -2354,7 +2366,7 @@ def market_intel_entry_brief_endpoint(
     sub_store: SubscriptionStore = Depends(get_subscription_store),
 ):
     """Brief d'entrée marché : réutilise l'étude saisonnière et l'arbitrage existants (pas de second calcul)."""
-    _require_pro_access(owner_id, x_premium_key, sub_store, "Brief d'entrée marché PRO")
+    _require_pro_access(owner_id, x_premium_key, sub_store, "Brief d'entrée marché PRO", "market_intel_pro")
     try:
         pid = market_intel.normalize_product(product_id)
         study = None
@@ -2386,7 +2398,7 @@ def market_intel_alerts_endpoint(
     sub_store: SubscriptionStore = Depends(get_subscription_store),
 ):
     """Fil d'alertes évaluées (dans l'application ; aucun envoi externe)."""
-    _require_pro_access(owner_id, x_premium_key, sub_store, "Alertes marché PRO")
+    _require_pro_access(owner_id, x_premium_key, sub_store, "Alertes marché PRO", "market_intel_pro")
     rules = alert_store.list_rules(owner_id)
     evaluated = evaluate_market_alert_rules(rules, history) if rules else []
     return {"rules": evaluated, "triggered": [r for r in evaluated if r["triggered"]]}
@@ -2400,7 +2412,7 @@ def market_intel_create_alert_endpoint(
     alert_store: MarketAlertStore = Depends(get_market_alert_store),
     sub_store: SubscriptionStore = Depends(get_subscription_store),
 ):
-    _require_pro_access(owner_id, x_premium_key, sub_store, "Alertes marché PRO")
+    _require_pro_access(owner_id, x_premium_key, sub_store, "Alertes marché PRO", "market_intel_pro")
     try:
         return alert_store.create_rule(
             owner_id, kind=payload.kind, product_id=payload.product_id, value=payload.value,
@@ -2419,7 +2431,7 @@ def market_intel_delete_alert_endpoint(
     alert_store: MarketAlertStore = Depends(get_market_alert_store),
     sub_store: SubscriptionStore = Depends(get_subscription_store),
 ):
-    _require_pro_access(owner_id, x_premium_key, sub_store, "Alertes marché PRO")
+    _require_pro_access(owner_id, x_premium_key, sub_store, "Alertes marché PRO", "market_intel_pro")
     if not alert_store.delete_rule(owner_id, rule_id):
         raise HTTPException(status_code=404, detail="Alerte introuvable.")
     return {"deleted": True, "rule_id": rule_id}
@@ -2435,7 +2447,7 @@ def market_intel_ack_alert_endpoint(
     sub_store: SubscriptionStore = Depends(get_subscription_store),
 ):
     """Marque une alerte « nouvelles données » comme lue (jusqu'au prochain mois publié)."""
-    _require_pro_access(owner_id, x_premium_key, sub_store, "Alertes marché PRO")
+    _require_pro_access(owner_id, x_premium_key, sub_store, "Alertes marché PRO", "market_intel_pro")
     rule = next((r for r in alert_store.list_rules(owner_id) if r["rule_id"] == rule_id), None)
     if rule is None:
         raise HTTPException(status_code=404, detail="Alerte introuvable.")
@@ -2454,7 +2466,7 @@ def market_pro_export_csv_endpoint(
     sub_store: SubscriptionStore = Depends(get_subscription_store),
 ):
     """Export CSV institutionnel des prévisions validées avec provenance, licence et MAPE."""
-    _require_pro_access(owner_id, x_premium_key, sub_store, "Export CSV Marché PRO")
+    _require_pro_access(owner_id, x_premium_key, sub_store, "Export CSV Marché PRO", "data_exports")
     try:
         csv_text = export_validated_forecasts_csv(
             state.get("forecast_df"),
@@ -2583,7 +2595,7 @@ def markets_spatial_arbitrage_endpoint(
     sub_store: SubscriptionStore = Depends(get_subscription_store),
 ):
     """Arbitrage spatial entre pôles provinciaux avec marge nette, ROI et MAPE hors-temps (PRO)."""
-    _require_pro_access(owner_id, x_premium_key, sub_store, "Arbitrage spatial Marché PRO")
+    _require_pro_access(owner_id, x_premium_key, sub_store, "Arbitrage spatial Marché PRO", "market_pro")
     try:
         return compute_spatial_arbitrage_detailed(
             state.get("forecast_df"),
@@ -2613,7 +2625,7 @@ def credit_passport_agro_endpoint(
     sub_store: SubscriptionStore = Depends(get_subscription_store),
 ):
     """Profil Credit Passport Agro : rendement World Bank 2020-2024, DSCR sous 3 scénarios et années sèches."""
-    _require_pro_access(owner_id, x_premium_key, sub_store, "Credit Passport Agro PRO")
+    _require_pro_access(owner_id, x_premium_key, sub_store, "Credit Passport Agro PRO", "credit_passport_pro")
     hub = canonical_region(payload.province)
     if not hub or hub == AGRO_NATIONAL:
         from src.agro_indicators import HUB_PROVINCE
@@ -2815,7 +2827,7 @@ def create_project_study_version_endpoint(
     store: ProjectStore = Depends(get_project_store),
     sub_store: SubscriptionStore = Depends(get_subscription_store),
 ):
-    _require_pro_access(owner_id, x_premium_key, sub_store, "Génération d'études PDF dans un projet PRO")
+    _require_pro_access(owner_id, x_premium_key, sub_store, "Génération d'études PDF dans un projet PRO", "pro_pdf_reports")
     try:
         proj = store.get_project(owner_id, project_id)
     except KeyError as exc:
