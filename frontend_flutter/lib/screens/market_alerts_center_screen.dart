@@ -29,7 +29,8 @@ class _MarketAlertsCenterScreenState extends State<MarketAlertsCenterScreen> {
   String? _watchlistError;
   final Set<String> _pendingActions = {};
 
-  bool get _isPro => widget.apiService.hasPremiumKey;
+  bool get _hasMarketIntel => widget.apiService.can('market_intel');
+  bool get _hasWatchlists => widget.apiService.can('watchlists');
 
   @override
   void initState() {
@@ -58,28 +59,32 @@ class _MarketAlertsCenterScreenState extends State<MarketAlertsCenterScreen> {
 
     final futures = <Future<Map<String, dynamic>>>[
       _safe(() => widget.apiService.getAlerts()),
-      if (_isPro) _safe(() => widget.apiService.getMarketIntelAlerts()),
-      if (_isPro) _safe(() => widget.apiService.getMarketProOverview()),
+      _hasMarketIntel
+          ? _safe(() => widget.apiService.getMarketIntelAlerts())
+          : Future.value(<String, dynamic>{'locked': true}),
+      _hasWatchlists
+          ? _safe(() => widget.apiService.getMarketProOverview())
+          : Future.value(<String, dynamic>{'locked': true}),
     ];
     final results = await Future.wait(futures);
     if (!mounted) return;
 
     final observed = results[0];
-    final custom = _isPro ? results[1] : <String, dynamic>{};
-    final watchlists = _isPro ? results[2] : <String, dynamic>{};
+    final custom = results[1];
+    final watchlists = results[2];
     setState(() {
       // En cas d'échec d'une section, on garde les données déjà affichées.
       _observedError = observed['error']?.toString();
       if (_observedError == null) {
         _observedAlerts = (observed['data'] as List?) ?? const [];
       }
-      _customError = custom['error']?.toString();
-      if (_customError == null && _isPro) {
+      _customError = _hasMarketIntel ? custom['error']?.toString() : null;
+      if (_customError == null && _hasMarketIntel) {
         _customRules =
             ((custom['data'] as Map?)?['rules'] as List?) ?? const [];
       }
-      _watchlistError = watchlists['error']?.toString();
-      if (_watchlistError == null && _isPro) {
+      _watchlistError = _hasWatchlists ? watchlists['error']?.toString() : null;
+      if (_watchlistError == null && _hasWatchlists) {
         _forecastWatchlists =
             (((watchlists['data'] as Map?)?['watchlists']) as List?) ??
                 const [];
@@ -284,8 +289,8 @@ class _MarketAlertsCenterScreenState extends State<MarketAlertsCenterScreen> {
             title: 'Règles personnalisées · prix observés',
             description:
                 'Règles créées dans Intelligence : seuil, variation, écart médian ou nouvelle donnée. Elles sont évaluées sur l’historique observé.',
-            locked: !_isPro,
-            error: _isPro ? _customError : null,
+            locked: !_hasMarketIntel,
+            error: _hasMarketIntel ? _customError : null,
             children: customRows.map((r) {
               final id = r['rule_id']?.toString() ?? '';
               final isNewData = r['kind'] == 'new_data';
@@ -345,8 +350,8 @@ class _MarketAlertsCenterScreenState extends State<MarketAlertsCenterScreen> {
             title: 'Watchlists · prix prévisionnels',
             description:
                 'Seuils comparés au prix prévu ; si aucune prévision n’est disponible, le moteur utilise le dernier prix observé.',
-            locked: !_isPro,
-            error: _isPro ? _watchlistError : null,
+            locked: !_hasWatchlists,
+            error: _hasWatchlists ? _watchlistError : null,
             children: watchRows.map((r) {
               final id = r['watch_id']?.toString() ?? '';
               final triggered = r['triggered'] == true;
