@@ -107,7 +107,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
   @override
   void didUpdateWidget(covariant ForecastScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (!widget.apiService.hasPremiumKey &&
+    if (!widget.apiService.can('advanced_analytics') &&
         (_activeMode == 'seasonality' || _activeMode == 'anomalies')) {
       setState(() => _activeMode = 'forecasts');
       _loadForecasts();
@@ -298,12 +298,12 @@ class _ForecastScreenState extends State<ForecastScreen> {
   @override
   Widget build(BuildContext context) {
     final compact = MediaQuery.sizeOf(context).width < 640;
-    final hasPro = widget.apiService.hasPremiumKey;
-    final effectiveMode = (!hasPro &&
+    final hasAdvancedAnalytics = widget.apiService.can('advanced_analytics');
+    final effectiveMode = (!hasAdvancedAnalytics &&
             (_activeMode == 'seasonality' || _activeMode == 'anomalies'))
         ? 'forecasts'
         : _activeMode;
-    final trackRecord = hasPro ? _resolveTrackRecord(_selectedCommodity) : null;
+    final trackRecord = hasAdvancedAnalytics ? _resolveTrackRecord(_selectedCommodity) : null;
 
     return SingleChildScrollView(
       padding: EdgeInsets.symmetric(
@@ -431,7 +431,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
                         _loadCurrentMode();
                       },
                     ),
-                    if (hasPro) ...[
+                    if (hasAdvancedAnalytics) ...[
                       const SizedBox(width: 8),
                       ChoiceChip(
                         avatar: Icon(
