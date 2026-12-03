@@ -1,0 +1,65 @@
+name: Automated Gold Forecast Refresh
+
+on:
+  schedule:
+    # Weekly refresh: every Monday at 03:00 UTC
+    - cron: "0 3 * * 1"
+    # Monthly refresh: first day of each month at 00:30 UTC
+    - cron: "30 0 1 * *"
+  workflow_dispatch:
+    inputs:
+      confirm_production:
+        description: "Authorize a production Gold refresh (writes forecast and Credit Passport tables)"
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gold-forecast-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    # Scheduled runs stay disabled until GOLD_REFRESH_ENABLED=true is set in repository Actions variables.
+    # Manual production runs require an explicit confirmation.
+    if: (github.event_name == 'schedule' && vars.GOLD_REFRESH_ENABLED == 'true') || (github.event_name == 'workflow_dispatch' && inputs.confirm_production == true)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install dependencies
+        run: python -m pip install --upgrade pip && pip install -r requirements.txt
+
+      - name: Validate required production secrets
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        shell: bash
+        run: |
+          if [[ -z "$SUPABASE_URL" ]]; then
+            echo "::error::Repository secret SUPABASE_URL is missing."
+            exit 1
+          fi
+          if [[ -z "$SUPABASE_SERVICE_ROLE_KEY" ]]; then
+            echo "::error::Repository secret SUPABASE_SERVICE_ROLE_KEY is missing."
+            exit 1
+          fi
+
+      - name: Refresh and publish Gold forecasts and Credit Passports
+        env:
+          DATA_BACKEND: supabase_rest
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: python scripts/update_predictions.py

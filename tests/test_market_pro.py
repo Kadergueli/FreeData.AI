@@ -4,7 +4,11 @@ import pytest
 from fastapi import HTTPException
 
 from api import server
-from src.market_pro import MarketWatchlistStore, compute_campaign_investment_plan
+from src.market_pro import (
+    MarketWatchlistStore,
+    compute_campaign_investment_plan,
+    compute_farm_operating_account,
+)
 from src.monetization import SubscriptionStore
 
 
@@ -217,6 +221,9 @@ def test_campaign_plan_uses_observation_month_and_exposes_data_scope():
     assert item["data_scope"] == "province"
     assert item["used_national_fallback"] is False
     assert item["history_year_count"] == 3
+    assert item["history_source_provinces"] == ["Salamat"]
+    assert item["forecast_source_provinces"] == ["Salamat"]
+    assert item["forecast_observations"] == 1
 
 
 def test_campaign_plan_flags_nonlocal_history_and_forecast_fallbacks():
@@ -237,7 +244,33 @@ def test_campaign_plan_flags_nonlocal_history_and_forecast_fallbacks():
     assert item["used_national_fallback"] is True
     assert item["history_data_scope"] == "commodity_fallback"
     assert item["forecast_data_scope"] == "commodity_fallback"
+    assert item["history_source_provinces"] == ["Mandoul"]
+    assert item["forecast_source_provinces"] == ["Mandoul"]
 
+
+def test_campaign_plan_handles_observed_price_without_observation_month():
+    forecast = pd.DataFrame([{
+        "commodity_std": "Millet",
+        "province": "Salamat",
+        "last_observed_price": 225.0,
+        "forecast_t1": 250.0,
+    }])
+    result = compute_campaign_investment_plan(
+        hist_df=pd.DataFrame(),
+        forecast_df=forecast,
+        capital_xaf=500000.0,
+        origin_province="Salamat",
+        crop_id="millet",
+        holding_months=2,
+    )
+
+    item = result["all_opportunities"][0]
+    assert item["buy_price_xaf_kg"] == 225.0
+    assert item["last_observed_month"] is None
+    assert item["forecast_month"] is None
+    assert item["forecast_source_provinces"] == ["Salamat"]
+    assert item["forecast_observations"] == 1
+    assert item["target_exit_month"] == ""
 
 
 def test_spatial_arbitrage_requires_declared_costs_for_net_profit_and_roi():
@@ -342,4 +375,148 @@ def test_legacy_market_overview_arbitrage_uses_latest_shared_month():
     assert result[0]["origin_province"] == "Salamat"
     assert result[0]["dest_province"] == "N'Djamena"
     assert result[0]["spread_xaf_kg"] == 90.0
+
+
+
+
+def test_farm_account_flags_missing_opex_and_does_not_invent_dscr():
+    hist = pd.DataFrame([
+        {
+            "province": "Lac",
+            "commodity_std": "Millet",
+            "value": 250.0,
+            "year_month": "2025-10",
+        }
+    ])
+    forecast = pd.DataFrame([
+        {
+            "province": "Lac",
+            "commodity_std": "Millet",
+            "forecast_t1": 270.0,
+        }
+    ])
+
+    result = compute_farm_operating_account(
+        province="Lac",
+        crop_id="millet",
+        area_hectares=1.0,
+        hist_df=hist,
+        forecast_df=forecast,
+        national_agro_rows=[],
+        target_yield_kg_ha=1000.0,
+        seed_cost_per_ha_xaf=0.0,
+        fertilizer_cost_per_ha_xaf=0.0,
+        labor_cost_per_ha_xaf=0.0,
+        land_prep_irrigation_per_ha_xaf=0.0,
+        harvest_postharvest_per_ha_xaf=0.0,
+        other_opex_per_ha_xaf=0.0,
+        capex_total_xaf=200_000.0,
+        loan_amount_xaf=50_000.0,
+        interest_rate_pct=12.0,
+    )
+
+    notes = " ".join(result["investor_readiness_notes"])
+    assert "Aucune charge OPEX" in notes
+    assert "DSCR non calculé" in notes
+    assert result["debt_service_xaf"] is None
+    assert result["debt_service_status"] == "unavailable_missing_repayment_schedule"
+    assert all(scenario["dscr"] is None for scenario in result["scenarios"])
+    assert result["history_data_scope"] == "province"
+    assert result["forecast_data_scope"] == "province"
+    assert result["used_nonlocal_fallback"] is False
+    assert result["history_source_provinces"] == ["Lac"]
+    assert result["forecast_source_provinces"] == ["Lac"]
+
+
+def test_farm_account_flags_nonlocal_price_fallback():
+    hist = pd.DataFrame([
+        {
+            "province": "Mandoul",
+            "commodity_std": "Millet",
+            "value": 250.0,
+            "year_month": "2025-10",
+        }
+    ])
+    forecast = pd.DataFrame([
+        {
+            "province": "Mandoul",
+            "commodity_std": "Millet",
+            "forecast_t1": 270.0,
+        }
+    ])
+
+    result = compute_farm_operating_account(
+        province="Salamat",
+        crop_id="millet",
+        area_hectares=1.0,
+        hist_df=hist,
+        forecast_df=forecast,
+        national_agro_rows=[],
+        target_yield_kg_ha=1000.0,
+        seed_cost_per_ha_xaf=10000.0,
+        fertilizer_cost_per_ha_xaf=10000.0,
+        labor_cost_per_ha_xaf=10000.0,
+        land_prep_irrigation_per_ha_xaf=10000.0,
+        harvest_postharvest_per_ha_xaf=10000.0,
+        other_opex_per_ha_xaf=10000.0,
+    )
+
+    assert result["province"] == "Salamat"
+    assert result["history_data_scope"] == "commodity_fallback"
+    assert result["forecast_data_scope"] == "commodity_fallback"
+    assert result["used_nonlocal_fallback"] is True
+    assert result["history_source_provinces"] == ["Mandoul"]
+    assert result["forecast_source_provinces"] == ["Mandoul"]
+    assert result["scenarios"][0]["data_scope"] == "commodity_fallback"
+    assert result["scenarios"][1]["source_provinces"] == ["Mandoul"]
+    notes = " ".join(result["investor_readiness_notes"]).lower()
+    assert "ne pas interpréter" in notes
+    assert "salamat" in notes and "mandoul" in notes
+
+def test_farm_account_tracks_forecast_source_when_it_caps_stress_price():
+    hist = pd.DataFrame([
+        {
+            "province": "Salamat",
+            "commodity_std": "Millet",
+            "value": 300.0,
+            "year_month": "2025-10",
+        }
+    ])
+    forecast = pd.DataFrame([
+        {
+            "province": "Mandoul",
+            "commodity_std": "Millet",
+            "forecast_t1": 200.0,
+        }
+    ])
+
+    result = compute_farm_operating_account(
+        province="Salamat",
+        crop_id="millet",
+        area_hectares=1.0,
+        hist_df=hist,
+        forecast_df=forecast,
+        national_agro_rows=[],
+        target_yield_kg_ha=1000.0,
+        seed_cost_per_ha_xaf=10000.0,
+        fertilizer_cost_per_ha_xaf=10000.0,
+        labor_cost_per_ha_xaf=10000.0,
+        land_prep_irrigation_per_ha_xaf=10000.0,
+        harvest_postharvest_per_ha_xaf=10000.0,
+        other_opex_per_ha_xaf=10000.0,
+    )
+
+    stress, central, storage = result["scenarios"]
+    assert result["history_data_scope"] == "province"
+    assert result["forecast_data_scope"] == "commodity_fallback"
+    assert stress["market_price_xaf_kg"] == 200.0
+    assert stress["data_scope"] == "commodity_fallback"
+    assert stress["source_provinces"] == ["Mandoul"]
+    assert stress["source_observations"] == 1
+    assert central["data_scope"] == "commodity_fallback"
+    assert central["source_observations"] == 1
+    assert storage["data_scope"] == "province"
+    assert storage["source_observations"] == 1
+    assert stress["label"] == "Scénario prudent (prix bas historique ou ML)"
+    assert storage["source_provinces"] == ["Salamat"]
 

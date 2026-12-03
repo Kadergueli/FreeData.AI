@@ -28,7 +28,7 @@ from src.forecasting import run_forecasting_pipeline
 from src.credit_passport import INDEX_NAME, PASSPORT_METHODOLOGY, compute_credit_passport, compute_recommended_max_loan
 from src.ai_agent import FreeDataAIAgent
 from src.disclaimers import CREDIT_PASSPORT_DISCLAIMER
-from src.freshness import assess_dataset_freshness, filter_fresh
+from src.freshness import assess_dataset_freshness, build_series_freshness_report, filter_fresh
 from src.reports import build_market_study_dossier, render_market_study_pdf
 from src.reports.jobs import ReportJobManager, ReportJobQueueFull
 from src.anomalies import detect_anomalies, recent_anomalies
@@ -269,32 +269,54 @@ def _fetch_gold_table(table_name: str, privileged: bool = False) -> pd.DataFrame
 def _finalize_state(hist_df, forecast_df, passport_df, mode: str, alerts_source: str,
                     studies: StudyBook | None = None, track_record: dict | None = None,
                     anomalies: pd.DataFrame | None = None) -> dict:
-    """Applique le filtre de fraîcheur (couche API, le modèle n'est pas touché) et construit l'agent."""
+    """Applique le filtre de fraîcheur et conserve un diagnostic par série sans toucher au modèle."""
     now_utc = datetime.now(timezone.utc)
-    pub_dt = now_utc
-    if not forecast_df.empty and "generated_at" in forecast_df.columns:
-        parsed_pub = pd.to_datetime(forecast_df["generated_at"], utc=True, errors="coerce").dropna()
-        if not parsed_pub.empty:
-            pub_dt = parsed_pub.max().to_pydatetime()
 
-    hist_df, _ = filter_fresh(hist_df, "year_month", settings.max_staleness_months)
-    forecast_df, stale_excluded = filter_fresh(forecast_df, "last_observed_month", settings.max_staleness_months)
+    # En mode Gold, date_calcul est l'horodatage persistant du run de calcul.
+    # Ne jamais remplacer une date absente/ancienne par l'heure du démarrage de l'API.
+    computation_dt = now_utc if mode == "full_compute" else None
+    publication_dt = None
+    if not forecast_df.empty:
+        for col in ("date_calcul", "generated_at"):
+            if col in forecast_df.columns:
+                parsed = pd.to_datetime(forecast_df[col], utc=True, errors="coerce").dropna()
+                if not parsed.empty:
+                    computation_dt = parsed.max().to_pydatetime()
+                    break
+        if "published_at" in forecast_df.columns:
+            parsed_pub = pd.to_datetime(forecast_df["published_at"], utc=True, errors="coerce").dropna()
+            if not parsed_pub.empty:
+                publication_dt = parsed_pub.max().to_pydatetime()
+
+    # Rapport calculé AVANT le filtre : les séries anciennes restent visibles au diagnostic.
+    current_month = pd.Period(f"{now_utc.year:04d}-{now_utc.month:02d}", freq="M")
+    series_freshness = build_series_freshness_report(
+        forecast_df,
+        max_staleness_months=settings.max_staleness_months,
+        now_utc=now_utc,
+    )
+    hist_df, _ = filter_fresh(
+        hist_df, "year_month", settings.max_staleness_months, reference_month=current_month
+    )
+    forecast_df, stale_excluded = filter_fresh(
+        forecast_df, "last_observed_month", settings.max_staleness_months, reference_month=current_month
+    )
     freshness = {
         "forecasts": assess_dataset_freshness(
             forecast_df,
             "last_observed_month",
             settings.max_staleness_months,
             now_utc=now_utc,
-            last_successful_computation_at=now_utc,
-            last_publication_at=pub_dt,
+            last_successful_computation_at=computation_dt,
+            last_publication_at=publication_dt,
         ),
         "historical": assess_dataset_freshness(
             hist_df,
             "year_month",
             settings.max_staleness_months,
             now_utc=now_utc,
-            last_successful_computation_at=now_utc,
-            last_publication_at=pub_dt,
+            last_successful_computation_at=computation_dt,
+            last_publication_at=publication_dt,
         ),
     }
     return {
@@ -310,6 +332,7 @@ def _finalize_state(hist_df, forecast_df, passport_df, mode: str, alerts_source:
         "alerts_source": alerts_source,
         "stale_excluded": stale_excluded,
         "freshness": freshness,
+        "series_freshness": series_freshness,
     }
 
 
@@ -1279,6 +1302,40 @@ def get_forecasts(
     return {"count": len(out), "items": out.to_dict(orient="records")}
 
 
+@app.get("/api/v1/market-data/freshness", dependencies=[Depends(_data_rate_limit_dependency)])
+def market_data_freshness_endpoint(
+    commodity: Optional[str] = Query(None, max_length=120),
+    province: Optional[str] = Query(None, max_length=120),
+    market: Optional[str] = Query(None, max_length=160),
+    source: Optional[str] = Query(None, max_length=40),
+    status: Optional[str] = Query(None, pattern="^(fresh|aging|stale|unavailable)$"),
+    limit: int = Query(200, ge=1, le=2000),
+    state: dict = Depends(get_state),
+):
+    """Expose la fraîcheur par produit/province/marché, y compris les séries exclues des prévisions."""
+    df = state.get("series_freshness", pd.DataFrame()).copy()
+    if df.empty:
+        return {"count": 0, "summary": {}, "items": []}
+
+    summary = {str(key): int(value) for key, value in df["freshness_status"].value_counts(dropna=False).items()}
+    for col, value in (
+        ("commodity_std", commodity), ("province", province),
+        ("market_name", market), ("source", source),
+        ("freshness_status", status),
+    ):
+        if value:
+            df = df[df[col].astype(str).str.casefold() == value.strip().casefold()]
+    df = df.sort_values(["data_age_months", "commodity_std", "province", "market_name"],
+                        ascending=[False, True, True, True], na_position="last")
+    out = df.head(limit)
+    return {
+        "count": len(out),
+        "total_matching": len(df),
+        "summary": summary,
+        "items": out.astype(object).where(pd.notna(out), None).to_dict(orient="records"),
+    }
+
+
 @app.get("/api/v1/alerts", dependencies=[Depends(_data_rate_limit_dependency)])
 def get_alerts(
     threshold_pct: float = Query(15.0, ge=0.0, le=500.0),
@@ -2113,7 +2170,14 @@ def get_world_prices() -> Any:
 
 def _intel_history_or_503(df: Any) -> Any:
     if df is None or getattr(df, "empty", True):
-        raise HTTPException(status_code=503, detail="Historique des prix momentanément indisponible. Réessayez plus tard.")
+        st = market_data_provider.history_status()
+        if st["state"] == "loading":
+            detail = "Historique des prix en cours de chargement : réessayez dans quelques secondes."
+        elif st.get("error"):
+            detail = f"Historique des prix momentanément indisponible ({st['error']})."
+        else:
+            detail = "Historique des prix momentanément indisponible. Réessayez plus tard."
+        raise HTTPException(status_code=503, detail=detail, headers={"Retry-After": "10"})
     return df
 
 
@@ -2135,6 +2199,12 @@ class MarketBasketRequest(BaseModel):
     weights: dict[str, float] = Field(..., min_length=2, max_length=8)
 
 
+@app.get("/api/v1/market-intel/status", dependencies=[Depends(_data_rate_limit_dependency)])
+def market_intel_status_endpoint():
+    """État du chargement de l'historique (idle/loading/loaded/error), sans donnée sensible."""
+    return market_data_provider.history_status()
+
+
 @app.get("/api/v1/market-intel/products", dependencies=[Depends(_data_rate_limit_dependency)])
 def market_intel_products_endpoint():
     return {"products": market_intel.list_products()}
@@ -2148,38 +2218,6 @@ def market_intel_product_endpoint(product_id: str, history: Any = Depends(get_ma
         return market_intel.product_brief(_intel_history_or_503(history), product_id)
     except ValueError as exc:
         raise _intel_value_error(exc) from exc
-
-
-@app.get("/api/v1/market-intel/compare/{product_id}", dependencies=[Depends(_data_rate_limit_dependency)])
-def market_intel_compare_endpoint(
-    product_id: str,
-    storage_cost_pct_month: float = Query(0.0, ge=0.0, le=20.0),
-    loss_pct: float = Query(0.0, ge=0.0, le=100.0),
-    history: Any = Depends(get_market_history),
-    owner_id: str = Depends(_require_project_owner),
-    x_premium_key: Optional[str] = Header(default=None),
-    sub_store: SubscriptionStore = Depends(get_subscription_store),
-):
-    _require_pro_access(owner_id, x_premium_key, sub_store, "Comparateur de marchés PRO")
-    try:
-        market_intel.normalize_product(product_id)
-        return market_intel.market_comparison(
-            _intel_history_or_503(history), product_id,
-            storage_cost_pct_month=storage_cost_pct_month, loss_pct=loss_pct,
-        )
-    except ValueError as exc:
-        raise _intel_value_error(exc) from exc
-
-
-@app.get("/api/v1/market-intel/pulse", dependencies=[Depends(_data_rate_limit_dependency)])
-def market_intel_pulse_endpoint(
-    history: Any = Depends(get_market_history),
-    owner_id: str = Depends(_require_project_owner),
-    x_premium_key: Optional[str] = Header(default=None),
-    sub_store: SubscriptionStore = Depends(get_subscription_store),
-):
-    _require_pro_access(owner_id, x_premium_key, sub_store, "Pouls du marché PRO")
-    return market_intel.market_pulse(_intel_history_or_503(history))
 
 
 @app.post("/api/v1/market-intel/basket", dependencies=[Depends(_data_rate_limit_dependency)])
@@ -2217,17 +2255,33 @@ def market_intel_world_context_endpoint(
 def market_intel_entry_brief_endpoint(
     product_id: str,
     province: Optional[str] = Query(None, max_length=80),
+    state: dict = Depends(get_state),
     history: Any = Depends(get_market_history),
     world: Any = Depends(get_world_prices),
     owner_id: str = Depends(_require_project_owner),
     x_premium_key: Optional[str] = Header(default=None),
     sub_store: SubscriptionStore = Depends(get_subscription_store),
 ):
-    """Brief d'entrée marché : comprendre un marché avant de s'y engager."""
+    """Brief d'entrée marché : réutilise l'étude saisonnière et l'arbitrage existants (pas de second calcul)."""
     _require_pro_access(owner_id, x_premium_key, sub_store, "Brief d'entrée marché PRO")
     try:
-        market_intel.normalize_product(product_id)
-        return market_intel.entry_brief(_intel_history_or_503(history), product_id, province=province, world=world)
+        pid = market_intel.normalize_product(product_id)
+        study = None
+        book: Optional[StudyBook] = state.get("studies")
+        fc = state.get("forecast_df")
+        if book is not None and fc is not None and not getattr(fc, "empty", True):
+            names = {str(c).lower(): str(c) for c in fc["commodity_std"].dropna().unique()}
+            comm = next((names[n] for n in market_intel.PRODUCTS[pid]["names"] if n in names), None)
+            if comm:
+                study = book.get(comm, province.strip() if province else None)
+        arbitrage: list = []
+        crop_id = {"groundnut": "groundnut_raw", "cowpea": "cowpeas"}.get(pid, pid)
+        try:  # produit absent des 4 cultures validées de Marché PRO : pas d'arbitrage, sans erreur
+            arbitrage = compute_inter_province_arbitrage(fc, crop_id=crop_id)
+        except ValueError:
+            arbitrage = []
+        return market_intel.entry_brief(
+            _intel_history_or_503(history), pid, province=province, world=world, study=study, arbitrage=arbitrage)
     except ValueError as exc:
         raise _intel_value_error(exc) from exc
 
@@ -3158,13 +3212,13 @@ def analytics_trends_endpoint(
     state: dict = Depends(get_state),
     svc: AnalyticsService = Depends(get_analytics_service),
 ):
-    return svc.get_trends(
-        state.get("hist_df", pd.DataFrame()),
-        commodity=commodity,
-        province=province,
-        limit=limit,
-        offset=offset,
-    )
+    hist = state.get("hist_df", pd.DataFrame())
+    if hist is None or getattr(hist, "empty", True) or "date" not in hist.columns:
+        # En production l'état ne garde qu'une ligne par série : l'historique mensuel vient du panneau pré-agrégé.
+        panel = market_data_provider.load_price_history()
+        if panel is not None and not panel.empty:
+            hist = panel.assign(date=panel["year_month"].dt.to_timestamp())
+    return svc.get_trends(hist, commodity=commodity, province=province, limit=limit, offset=offset)
 
 
 @app.get("/api/v1/analytics/regional-comparison", dependencies=[Depends(_data_rate_limit_dependency)])
@@ -4448,6 +4502,7 @@ class PaymentRequestReview(BaseModel):
     decision: Literal["approved", "rejected"]
     period_days: int = Field(30, ge=1, le=365)
     note: str = Field("", max_length=400)
+    confirm_amount_mismatch: bool = False
 
 
 @app.post("/api/v1/billing/payment-requests", dependencies=[Depends(_chat_rate_limit_dependency)])
@@ -4506,6 +4561,7 @@ def admin_review_payment_request_endpoint(
             decision=payload.decision,
             period_days=payload.period_days,
             note=payload.note,
+            confirm_amount_mismatch=payload.confirm_amount_mismatch,
         )
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
@@ -4731,6 +4787,7 @@ class DocumentValidateRequest(BaseModel):
     mime_type: Optional[str] = Field(None, max_length=100)
     project_id: Optional[str] = Field(None, max_length=80)
     chunk_offset: int = Field(0, ge=0, le=5000)
+    doc_id: Optional[str] = Field(None, min_length=1, max_length=40)
 
 
 @app.post("/api/v1/documents/validate", dependencies=[Depends(_data_rate_limit_dependency)])
@@ -4803,6 +4860,7 @@ def upload_user_document_endpoint(
             max_bytes=max_bytes,
             max_docs=max_docs,
             chunk_offset=payload.chunk_offset,
+            doc_id=payload.doc_id,
         )
     except OverflowError as exc:
         raise HTTPException(status_code=429, detail=str(exc)) from exc

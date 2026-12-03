@@ -36,6 +36,12 @@ def test_api_contracts_match_flutter_requirements(gold_tables):
         for k in ("province", "market_name", "commodity_std", "forecast_t1", "ci_low_80", "ci_high_80", "interval_status"):
             assert k in fc_items[0]
 
+        r_freshness = c.get("/api/v1/market-data/freshness", params={"province": "Lac"})
+        assert r_freshness.status_code == 200
+        freshness_payload = r_freshness.json()
+        assert freshness_payload["summary"].get("stale", 0) >= 1
+        assert any(item["commodity_std"] == "Maize (white)" for item in freshness_payload["items"])
+
         r_cp = c.get("/api/v1/credit-passport", params={"collateral_value_xaf": 1_000_000})
         assert r_cp.status_code == 200
         cp = r_cp.json()

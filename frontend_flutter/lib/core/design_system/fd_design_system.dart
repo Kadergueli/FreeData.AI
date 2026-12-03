@@ -343,15 +343,16 @@ class FDErrorState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Ton neutre : une erreur de chargement ne doit pas ressembler à une alarme.
     return FDCard(
-      color: const Color(0xFFFFF7F5),
-      border: Border.all(color: const Color(0xFFF1D4D3)),
+      color: AppColors.canvas,
+      border: Border.all(color: AppColors.line),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.error_outline_rounded, color: AppColors.danger),
+              const Icon(Icons.info_outline_rounded, color: AppColors.subtle),
               const SizedBox(width: 10),
               const Text(
                 'Une erreur est survenue',
@@ -371,6 +372,61 @@ class FDErrorState extends StatelessWidget {
               label: const Text('Réessayer'),
             ),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Bloc discret pour une section momentanément indisponible ou réservée PRO.
+/// Neutre (jamais rouge), avec « Réessayer » seulement si [onRetry] est fourni.
+class FDSoftNotice extends StatelessWidget {
+  final String message;
+  final VoidCallback? onRetry;
+  final IconData icon;
+
+  const FDSoftNotice({
+    super.key,
+    required this.message,
+    this.onRetry,
+    this.icon = Icons.info_outline_rounded,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: AppColors.canvas,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: AppColors.line),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Icon(icon, size: 18, color: AppColors.subtle),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              message,
+              style: const TextStyle(
+                fontSize: 12.5,
+                height: 1.4,
+                color: AppColors.muted,
+              ),
+            ),
+          ),
+          if (onRetry != null)
+            TextButton(
+              onPressed: onRetry,
+              style: TextButton.styleFrom(
+                minimumSize: const Size(0, 36),
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              child: const Text('Réessayer'),
+            ),
         ],
       ),
     );

@@ -36,7 +36,7 @@ class _MarketsHubScreenState extends State<MarketsHubScreen>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 7, vsync: this);
+    _tabController = TabController(length: 8, vsync: this);
   }
 
   @override
@@ -97,7 +97,7 @@ class _MarketsHubScreenState extends State<MarketsHubScreen>
                                 ),
                               ),
                               Text(
-                                'Prévisions de prix, scoring risque crédit et analytique avancée',
+                                'Prévisions de prix, investissement, exploitation et financement agricole',
                                 style: TextStyle(
                                   fontSize: 12,
                                   color: AppColors.muted,
@@ -128,6 +128,10 @@ class _MarketsHubScreenState extends State<MarketsHubScreen>
                       ),
                       tabs: [
                         const Tab(
+                          icon: Icon(Icons.dashboard_outlined, size: 18),
+                          text: 'Vue d’ensemble',
+                        ),
+                        const Tab(
                           icon: Icon(Icons.show_chart_rounded, size: 18),
                           text: 'Prévisions',
                         ),
@@ -144,7 +148,7 @@ class _MarketsHubScreenState extends State<MarketsHubScreen>
                         ),
                         const Tab(
                           icon: Icon(Icons.calculate_outlined, size: 18),
-                          text: 'Plan Campagne',
+                          text: 'Investissement',
                         ),
                         const Tab(
                           icon: Icon(Icons.assessment_outlined, size: 18),
@@ -152,7 +156,7 @@ class _MarketsHubScreenState extends State<MarketsHubScreen>
                         ),
                         const Tab(
                           icon: Icon(Icons.shield_outlined, size: 18),
-                          text: 'Credit Passport',
+                          text: 'Crédit',
                         ),
                         Tab(
                           icon: Icon(
@@ -174,6 +178,9 @@ class _MarketsHubScreenState extends State<MarketsHubScreen>
             child: TabBarView(
               controller: _tabController,
               children: [
+                _MarketWorkflowOverview(
+                  onOpenTab: _tabController.animateTo,
+                ),
                 ForecastScreen(
                   apiService: widget.apiService,
                   onSelectPrompt: widget.onSelectPrompt,
@@ -271,6 +278,268 @@ class _ProLockView extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Point d'entrée guidé reliant les outils sans mélanger leurs modèles financiers.
+class _MarketWorkflowOverview extends StatelessWidget {
+  final ValueChanged<int> onOpenTab;
+
+  const _MarketWorkflowOverview({required this.onOpenTab});
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 960),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              FDCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Votre parcours de décision agricole',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.ink,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    const Text(
+                      'Partez des marchés et des prix, simulez votre besoin de financement, puis vérifiez la rentabilité de votre activité. Chaque résultat dépend des données disponibles et des hypothèses que vous renseignez.',
+                      style: TextStyle(
+                        fontSize: 13,
+                        height: 1.45,
+                        color: AppColors.muted,
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    const _WorkflowStep(
+                      number: '1',
+                      title: 'Observer le marché',
+                      description:
+                          'Consultez les prix, les tendances, les prévisions et la couverture géographique avant de choisir une culture ou un marché.',
+                    ),
+                    const _WorkflowStep(
+                      number: '2',
+                      title: 'Simuler un investissement commercial',
+                      description:
+                          'Évaluez un cycle d’achat, de stockage et de revente : capital mobilisable, transport, stockage, pertes et prix de sortie.',
+                    ),
+                    const _WorkflowStep(
+                      number: '3',
+                      title: 'Calculer l’exploitation agricole',
+                      description:
+                          'Évaluez une parcelle et une campagne de production : superficie, rendement, intrants, main-d’œuvre, récolte et investissement initial.',
+                    ),
+                    const _WorkflowStep(
+                      number: '4',
+                      title: 'Préparer le dossier de financement',
+                      description:
+                          'Examinez les besoins et les risques. Un prêt demandé n’est pas un prêt accordé ; les conditions de remboursement doivent être confirmées.',
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final compact = constraints.maxWidth < 620;
+                  final cards = <Widget>[
+                    _WorkflowActionCard(
+                      icon: Icons.query_stats_outlined,
+                      title: 'Marchés & prévisions',
+                      description:
+                          'Comparer les prix observés, les tendances et les prévisions disponibles.',
+                      actionLabel: 'Explorer les marchés',
+                      onPressed: () => onOpenTab(1),
+                    ),
+                    _WorkflowActionCard(
+                      icon: Icons.inventory_2_outlined,
+                      title: 'Investissement commercial',
+                      description:
+                          'Calculer la rentabilité d’un cycle d’achat, stockage et revente.',
+                      actionLabel: 'Ouvrir le simulateur',
+                      onPressed: () => onOpenTab(4),
+                    ),
+                    _WorkflowActionCard(
+                      icon: Icons.agriculture_outlined,
+                      title: 'Compte d’exploitation',
+                      description:
+                          'Évaluer les charges et les résultats d’une production agricole.',
+                      actionLabel: 'Calculer l’exploitation',
+                      onPressed: () => onOpenTab(5),
+                    ),
+                    _WorkflowActionCard(
+                      icon: Icons.account_balance_outlined,
+                      title: 'Crédit agricole',
+                      description:
+                          'Examiner les indicateurs de risque et les éléments du dossier.',
+                      actionLabel: 'Consulter le crédit',
+                      onPressed: () => onOpenTab(6),
+                    ),
+                  ];
+                  if (compact) {
+                    return Column(
+                      children: [
+                        for (final card in cards) ...[
+                          SizedBox(height: 154, child: card),
+                          const SizedBox(height: 10),
+                        ],
+                      ],
+                    );
+                  }
+                  return GridView.count(
+                    crossAxisCount: 2,
+                    crossAxisSpacing: 10,
+                    mainAxisSpacing: 10,
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    childAspectRatio: 2.25,
+                    children: cards,
+                  );
+                },
+              ),
+              const SizedBox(height: 4),
+              const Text(
+                'Important : investissement commercial et compte d’exploitation agricole sont complémentaires, mais leurs coûts, revenus et indicateurs ne doivent pas être additionnés sans un plan de trésorerie consolidé.',
+                style: TextStyle(
+                  fontSize: 12,
+                  height: 1.4,
+                  color: AppColors.muted,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _WorkflowStep extends StatelessWidget {
+  final String number;
+  final String title;
+  final String description;
+
+  const _WorkflowStep({
+    required this.number,
+    required this.title,
+    required this.description,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 26,
+            height: 26,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: AppColors.blueSoft,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Text(
+              number,
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w800,
+                color: AppColors.blue,
+              ),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.ink,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  description,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    height: 1.35,
+                    color: AppColors.muted,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _WorkflowActionCard extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String description;
+  final String actionLabel;
+  final VoidCallback onPressed;
+
+  const _WorkflowActionCard({
+    required this.icon,
+    required this.title,
+    required this.description,
+    required this.actionLabel,
+    required this.onPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return FDCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 20, color: AppColors.blue),
+          const SizedBox(height: 6),
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w800,
+              color: AppColors.ink,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Expanded(
+            child: Text(
+              description,
+              style: const TextStyle(
+                fontSize: 11.5,
+                height: 1.35,
+                color: AppColors.muted,
+              ),
+            ),
+          ),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton(
+              onPressed: onPressed,
+              child: Text(actionLabel),
+            ),
+          ),
+        ],
       ),
     );
   }

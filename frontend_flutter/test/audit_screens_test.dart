@@ -49,6 +49,9 @@ class _AuditFakeApiService extends ApiService {
   List<String> adminPerms = const ['read_overview'];
   String? lastReviewedRequestId;
   String? lastReviewedDecision;
+  bool rejectUnderTariff = false;
+  bool lastConfirmedMismatch = false;
+  int reviewCalls = 0;
   Map<String, dynamic>? lastCreatedPayment;
   Map<String, dynamic>? lastCreatedTicket;
 
@@ -137,7 +140,14 @@ class _AuditFakeApiService extends ApiService {
     required String decision,
     int periodDays = 30,
     String note = '',
+    bool confirmAmountMismatch = false,
   }) async {
+    reviewCalls++;
+    lastConfirmedMismatch = confirmAmountMismatch;
+    if (rejectUnderTariff && !confirmAmountMismatch) {
+      throw const ApiHttpException(
+          409, 'Montant déclaré (0 FCFA) inférieur au tarif (15000 FCFA).');
+    }
     lastReviewedRequestId = requestId;
     lastReviewedDecision = decision;
     return {
@@ -270,9 +280,10 @@ class _AuditFakeApiService extends ApiService {
     String? mimeType,
     String? projectId,
     int chunkOffset = 0,
+    String? docId,
   }) async {
     final doc = {
-      'doc_id': 'doc-${uploadedDocs.length + 1}',
+      'doc_id': docId ?? 'doc-${uploadedDocs.length + 1}',
       'project_id': projectId,
       'filename': filename,
       'mime_type': mimeType ?? 'application/octet-stream',
@@ -369,6 +380,22 @@ class _AuditFakeApiService extends ApiService {
       };
 }
 
+class _ShareCountingApiService extends _AuditFakeApiService {
+  int shareCalls = 0;
+
+  @override
+  Future<Map<String, dynamic>> createProjectShareLink(
+    String projectId, {
+    int ttlHours = 72,
+  }) async {
+    shareCalls++;
+    return {
+      'share_path': '/api/v1/shared/projects/tok',
+      'expires_at_utc': '2026-12-03T00:00:00+00:00',
+    };
+  }
+}
+
 class _DelayedProjectsApiService extends _AuditFakeApiService {
   final firstProjectsResponse = Completer<List<Map<String, dynamic>>>();
   int projectRequests = 0;
@@ -445,6 +472,72 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Approuver'));
     await tester.pumpAndSettle();
+    // Action financière : une confirmation est demandée, rien n'est appliqué avant.
+    expect(find.text('Approuver ce paiement ?'), findsOneWidget);
+    expect(api.lastReviewedRequestId, isNull);
+    await tester.tap(find.text('Annuler'));
+    await tester.pumpAndSettle();
+    expect(api.lastReviewedRequestId, isNull);
+
+    await tester.ensureVisible(find.text('Approuver'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Approuver'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Approuver (30 j)'));
+    await tester.pumpAndSettle();
+    expect(api.lastReviewedRequestId, 'PAY-001');
+    expect(api.lastReviewedDecision, 'approved');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+      'AdminScreen demande une seconde confirmation si le montant est inférieur au tarif',
+      (tester) async {
+    final api = _AuditFakeApiService()
+      ..adminRole = 'super_admin'
+      ..adminPerms = const [
+        'read_overview',
+        'manage_system',
+        'manage_models',
+        'manage_subscriptions',
+        'manage_users'
+      ]
+      ..rejectUnderTariff = true;
+    await tester.pumpWidget(MaterialApp(home: AdminScreen(apiService: api)));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+        find.byType(TextField).first, 'admin-token-1234567890');
+    await tester.tap(find.text('Charger'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Paiements (1)'));
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView).first, const Offset(0, -420));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Approuver'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Approuver (30 j)'));
+    await tester.pumpAndSettle();
+
+    // Le serveur signale l'écart : une confirmation dédiée apparaît, rien n'est appliqué.
+    expect(find.text('Montant inférieur au tarif'), findsOneWidget);
+    expect(
+        find.textContaining('inférieur au tarif (15000 FCFA)'), findsOneWidget);
+    expect(api.lastReviewedRequestId, isNull);
+
+    await tester.tap(find.text('Annuler'));
+    await tester.pumpAndSettle();
+    expect(api.lastReviewedRequestId, isNull);
+
+    await tester.ensureVisible(find.text('Approuver'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Approuver'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Approuver (30 j)'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Approuver malgré l’écart'));
+    await tester.pumpAndSettle();
+    expect(api.lastConfirmedMismatch, isTrue);
     expect(api.lastReviewedRequestId, 'PAY-001');
     expect(api.lastReviewedDecision, 'approved');
     expect(tester.takeException(), isNull);
@@ -617,6 +710,37 @@ void main() {
 
     expect(find.text('Projet compte B'), findsOneWidget);
     expect(find.text('Projet compte A'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('ProjectsScreen asks before creating a share link',
+      (tester) async {
+    final api = _ShareCountingApiService()
+      ..setAuthSession(
+          token: 'test-bearer-token', user: const {'email': 'u@test.td'});
+    await tester.pumpWidget(
+        MaterialApp(home: Scaffold(body: ProjectsScreen(apiService: api))));
+    await tester.pumpAndSettle();
+
+    Future<void> openShareDialog() async {
+      await tester.tap(find.byType(PopupMenuButton<String>).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Partager (lecture seule)'));
+      await tester.pumpAndSettle();
+    }
+
+    await openShareDialog();
+    expect(find.text('Créer un lien de partage ?'), findsOneWidget);
+    expect(find.textContaining('ne peut pas être désactivé'), findsOneWidget);
+    await tester.tap(find.text('Annuler'));
+    await tester.pumpAndSettle();
+    expect(api.shareCalls, 0);
+
+    await openShareDialog();
+    await tester.tap(find.byKey(const ValueKey('share-confirm')));
+    await tester.pumpAndSettle();
+    expect(api.shareCalls, 1);
+    expect(find.text('Lien de partage (lecture seule)'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

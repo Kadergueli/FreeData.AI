@@ -1,0 +1,68 @@
+name: Read-only Market Forecast Backtest
+
+on:
+  workflow_dispatch:
+    inputs:
+      origins:
+        description: "Nombre d'origines mensuelles à évaluer"
+        required: true
+        default: "12"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: market-forecast-backtest
+  cancel-in-progress: false
+
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install dependencies
+        run: python -m pip install --upgrade pip && pip install -r requirements.txt
+
+      - name: Validate read-only Supabase credentials
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        shell: bash
+        run: |
+          test -n "$SUPABASE_URL" || { echo "::error::Secret SUPABASE_URL missing"; exit 1; }
+          test -n "$SUPABASE_SERVICE_ROLE_KEY" || { echo "::error::Secret SUPABASE_SERVICE_ROLE_KEY missing"; exit 1; }
+
+      - name: Run rolling-origin backtest (read-only)
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          EXCLUDE_FLAGGED_OUTLIERS: "1"
+          ORIGINS: ${{ inputs.origins }}
+        shell: bash
+        run: |
+          if ! [[ "$ORIGINS" =~ ^[1-9][0-9]*$ ]]; then
+            echo "::error::origins must be a positive whole number"
+            exit 1
+          fi
+          mkdir -p artifacts
+          python -m scripts.run_backtest --origins "$ORIGINS" --out artifacts/backtest_family_a.md
+          cat artifacts/backtest_family_a.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish report artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: freedata-ai-market-backtest
+          path: artifacts/backtest_family_a.md
+          if-no-files-found: error
+          retention-days: 14

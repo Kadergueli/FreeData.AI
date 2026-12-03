@@ -1,9 +1,42 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../core/fd_theme.dart';
+import '../core/utils/error_text.dart';
 import '../core/utils/formatters.dart';
 import '../services/api_service.dart';
 import '../widgets/chat/data_cards.dart';
+
+/// Libellé honnête du niveau de calibration d'un intervalle de prévision.
+String forecastIntervalLabelForStatus(String status) {
+  switch (status) {
+    case 'calibrated_80':
+      return 'Intervalle prévisionnel 80 % (calibré)';
+    case 'wide_reduced':
+      return 'Intervalle élargi (série lacunaire)';
+    case 'insufficient_history':
+      return 'Fourchette indicative (historique insuffisant)';
+    default:
+      return 'Intervalle indicatif (calibration non confirmée)';
+  }
+}
+
+/// Explique ce que le statut permet réellement d'affirmer.
+String forecastIntervalEvidenceForStatus(String status) {
+  switch (status) {
+    case 'calibrated_80':
+      return 'Calibration estimée hors échantillon (split chronologique 70/30). '
+          'La couverture réelle reste à contrôler sur le backtest.';
+    case 'wide_reduced':
+      return 'Calibration hors échantillon disponible ; intervalle élargi '
+          'pour tenir compte d’une série lacunaire.';
+    case 'insufficient_history':
+      return 'Échantillon de calibration insuffisant : cette fourchette est '
+          'indicative et ne constitue pas un intervalle calibré à 80 %.';
+    default:
+      return 'Calibration non confirmée : la couverture statistique de cette '
+          'fourchette n’est pas établie.';
+  }
+}
 
 class ForecastScreen extends StatefulWidget {
   final ApiService apiService;
@@ -235,7 +268,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
                 '${e.message}\nPassez à l’abonnement PRO depuis « Abonnement » pour débloquer cette étude, ou utilisez l’Assistant IA.',
           );
         } else {
-          setState(() => _error = e.message);
+          setState(() => _error = errText(e));
         }
       }
     } catch (_) {
@@ -570,23 +603,35 @@ class _ForecastScreenState extends State<ForecastScreen> {
                 const SizedBox(height: 10),
                 ..._items.map((raw) {
                   final r = Map<String, dynamic>.from(raw as Map);
-                  final last = parseNum(r['last_observed_price']) ?? 0;
-                  final forecast = parseNum(r['forecast_t1']) ?? 0;
-                  final pct =
-                      last == 0 ? 0.0 : ((forecast - last) / last) * 100;
+                  final lastRaw = parseNum(r['last_observed_price']);
+                  final forecastRaw = parseNum(r['forecast_t1']);
+                  if (lastRaw == null || forecastRaw == null || lastRaw <= 0) {
+                    // Donnée absente : on le dit, on n'affiche ni 0 XAF/kg ni -100 %.
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: FDCard(
+                        padding: const EdgeInsets.all(16),
+                        child: Text(
+                          '${r['market_name'] ?? 'Marché non précisé'} : prix observé ou prévision indisponible pour cette série.',
+                          style: const TextStyle(
+                            color: FDTheme.muted,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ),
+                    );
+                  }
+                  final last = lastRaw;
+                  final forecast = forecastRaw;
+                  final pct = ((forecast - last) / last) * 100;
                   final up = pct >= 0;
                   final ciLow = parseNum(r['ci_low_80']);
                   final ciHigh = parseNum(r['ci_high_80']);
                   final quality =
                       r['forecast_quality']?.toString() ?? 'standard';
                   final intervalStatus = r['interval_status']?.toString() ?? '';
-                  final intervalLabel = intervalStatus == 'calibrated_80'
-                      ? 'Intervalle prévisionnel 80 % (calibré)'
-                      : (intervalStatus == 'wide_reduced'
-                          ? 'Intervalle élargi (historique lacunaire)'
-                          : (intervalStatus == 'insufficient_history'
-                              ? 'Fourchette indicative (historique court)'
-                              : 'Intervalle indicatif 80 %'));
+                  final intervalLabel =
+                      forecastIntervalLabelForStatus(intervalStatus);
 
                   // Hors du builder du StatefulBuilder : sinon il est réinitialisé à chaque rebuild et ne se déplie jamais.
                   bool expanded = false;
@@ -656,21 +701,31 @@ class _ForecastScreenState extends State<ForecastScreen> {
                               ),
                             ],
                           ),
+                          const SizedBox(height: 10),
+                          Text(
+                            'Source : ${r['source'] ?? 'Non précisée'}  •  Dernière observation : ${r['last_observed_month'] ?? 'indisponible'}  •  Mois prévu : ${r['forecast_month'] ?? 'indisponible'}',
+                            style: const TextStyle(
+                                color: FDTheme.muted, fontSize: 11.5),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            ciLow != null && ciHigh != null
+                                ? '$intervalLabel : ${formatXaf(ciLow)} – ${formatXaf(ciHigh)} XAF/kg'
+                                : 'Intervalle de prévision : indisponible',
+                            key: const ValueKey('forecast-interval'),
+                            style: const TextStyle(
+                                color: FDTheme.muted, fontSize: 11.5),
+                          ),
+                          const SizedBox(height: 3),
+                          const Text(
+                            'Estimation indicative, pas une promesse de prix.',
+                            key: ValueKey('forecast-indicative'),
+                            style: TextStyle(
+                                color: FDTheme.muted,
+                                fontSize: 11.5,
+                                fontStyle: FontStyle.italic),
+                          ),
                           if (_showTechnicalDetails) ...[
-                            const SizedBox(height: 10),
-                            Text(
-                              'Source : ${r['source'] ?? 'Non précisée'}  •  Dernière observation : ${r['last_observed_month'] ?? '—'}',
-                              style: const TextStyle(
-                                  color: FDTheme.muted, fontSize: 11.5),
-                            ),
-                            if (ciLow != null && ciHigh != null) ...[
-                              const SizedBox(height: 3),
-                              Text(
-                                '$intervalLabel : ${formatXaf(ciLow)} – ${formatXaf(ciHigh)} XAF/kg',
-                                style: const TextStyle(
-                                    color: FDTheme.muted, fontSize: 11.5),
-                              ),
-                            ],
                             const SizedBox(height: 6),
                             StatefulBuilder(
                               builder: (ctx, setLocal) {
@@ -715,8 +770,8 @@ class _ForecastScreenState extends State<ForecastScreen> {
                                         padding: const EdgeInsets.only(top: 4),
                                         child: Text(
                                           'Série normalisée en XAF/kg (source : ${r['source'] ?? '—'}, dernier relevé : ${r['last_observed_month'] ?? '—'}). '
-                                          'Statut intervalle 80 % : ${intervalStatus.isEmpty ? 'indicatif' : intervalStatus} '
-                                          '(calibration conforme hors-échantillon 70/30).',
+                                          'Statut de l’intervalle : ${intervalStatus.isEmpty ? 'absent' : intervalStatus}. '
+                                          '${forecastIntervalEvidenceForStatus(intervalStatus)}',
                                           style: const TextStyle(
                                               fontSize: 11.5,
                                               height: 1.45,
@@ -832,7 +887,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
                         borderRadius: BorderRadius.circular(30),
                       ),
                       child: Text(
-                        '+${dev.toStringAsFixed(1)}%',
+                        '${dev >= 0 ? '+' : ''}${dev.toStringAsFixed(1)}%',
                         style: const TextStyle(
                           color: FDTheme.danger,
                           fontWeight: FontWeight.w800,

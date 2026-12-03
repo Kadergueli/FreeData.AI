@@ -27,6 +27,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
   Map<String, dynamic>? _latestForecast;
   bool _benchmarkUnavailable = false;
   bool _forecastUnavailable = false;
+  bool _forecastNeedsScope = false;
   List<String> _commodities = const [
     'Millet',
     'Sorghum (red)',
@@ -125,22 +126,32 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
         benchmarkUnavailable = true;
         return null;
       });
+      // La prévision n'est superposée à l'historique que si elle correspond exactement
+      // à la sélection (produit ET province) ; jamais une prévision d'une autre zone.
+      final selCommodity = _selectedCommodity;
+      final selProvince = _selectedProvince;
+      final forecastScoped = selCommodity != null && selProvince != null;
       final forecastFuture = () async {
+        if (!forecastScoped) return null;
         try {
           final fcList = await widget.apiService.getForecasts(
-            commodity: benchComm,
-            province: _selectedProvince ?? benchProv,
+            commodity: selCommodity,
+            province: selProvince,
           );
           final maps = fcList
               .whereType<Map>()
               .map((m) => Map<String, dynamic>.from(m))
               .toList();
-          final wantedProv = (_selectedProvince ?? benchProv).toLowerCase();
-          final sample = maps.firstWhere(
-            (m) => (m['province'] ?? '').toString().toLowerCase() == wantedProv,
-            orElse: () => maps.isNotEmpty ? maps.first : <String, dynamic>{},
-          );
-          return sample.isEmpty ? null : sample;
+          final wantedProv = selProvince.toLowerCase();
+          final wantedComm = selCommodity.toLowerCase();
+          for (final m in maps) {
+            final prov = (m['province'] ?? '').toString().toLowerCase();
+            final comm = (m['commodity_std'] ?? m['commodity'] ?? selCommodity)
+                .toString()
+                .toLowerCase();
+            if (prov == wantedProv && comm == wantedComm) return m;
+          }
+          return null;
         } catch (_) {
           forecastUnavailable = true;
           return null;
@@ -166,6 +177,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
         _latestForecast = optional[1];
         _benchmarkUnavailable = benchmarkUnavailable;
         _forecastUnavailable = forecastUnavailable;
+        _forecastNeedsScope = !forecastScoped;
       });
     } catch (e) {
       if (!mounted || seq != _loadSeq) return;
@@ -426,11 +438,15 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                 ),
                               )
                             else if (_latestForecast == null)
-                              const Padding(
-                                padding: EdgeInsets.only(top: 8),
+                              Padding(
+                                padding: const EdgeInsets.only(top: 8),
                                 child: Text(
-                                  'Aucune prévision disponible pour cette sélection.',
-                                  style: TextStyle(
+                                  _forecastNeedsScope
+                                      ? 'Choisissez un produit et une province pour afficher la prévision correspondante.'
+                                      : 'Aucune prévision disponible pour cette sélection.',
+                                  key:
+                                      const ValueKey('analytics-forecast-note'),
+                                  style: const TextStyle(
                                       fontSize: 12, color: AppColors.muted),
                                 ),
                               ),

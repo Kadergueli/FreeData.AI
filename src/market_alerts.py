@@ -14,7 +14,7 @@ import pandas as pd
 
 from src import db as _db
 from src.market_intel import (
-    PRODUCTS, _national, _product_frame, _wide, _like_for_like, market_comparison, normalize_product,
+    PRODUCTS, _national, _product_frame, _wide, _like_for_like, market_spread, normalize_product,
 )
 from src.market_pro import _utc_now_iso
 
@@ -177,7 +177,7 @@ def evaluate_rules(rules: list[dict[str, Any]], df: Optional[pd.DataFrame]) -> l
             item["message"] = (f"{label} : variation mensuelle {mom:+.1f} % (seuil {thr:.0f} %)."
                                if mom is not None else "Variation mensuelle indisponible.")
         elif kind == "gap":
-            comp = market_comparison(df, r["product_id"])
+            comp = market_spread(df, r["product_id"])
             row = next((m for m in comp.get("markets", [])
                         if m["market"].lower() == r["market_name"].lower()
                         and (not r["province"] or m["province"].lower() == r["province"].lower())), None)

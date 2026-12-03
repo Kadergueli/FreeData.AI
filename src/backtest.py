@@ -81,8 +81,15 @@ def run_backtest(
             if model_fn is not None:
                 r = model_fc.get(key)
                 if r is not None and str(r["forecast_month"]) == str(target):
-                    records.append({**base, "method": "model", "forecast": float(r["forecast_t1"]),
-                                    "ci_low": float(r["ci_low_80"]), "ci_high": float(r["ci_high_80"])})
+                    records.append({
+                        **base,
+                        "method": "model",
+                        "forecast": float(r["forecast_t1"]),
+                        "ci_low": float(r["ci_low_80"]),
+                        "ci_high": float(r["ci_high_80"]),
+                        "forecast_quality": str(r.get("forecast_quality", "standard")),
+                        "interval_status": str(r.get("interval_status", "uncalibrated")),
+                    })
                 else:  # le modèle n'a pas produit de prévision pour ce mois (ex. trou dans la série)
                     records.append({**base, "method": "model_missing", "forecast": np.nan, "ci_low": np.nan,
                                     "ci_high": np.nan})
@@ -119,7 +126,7 @@ def summarize(res: pd.DataFrame) -> dict:
                 "verdict": "Pas assez de données pour un backtest."}
     ok = res[res["method"].isin(METHODS)].dropna(subset=["forecast"])
     keys = SERIES_KEYS + ["origin"]
-    wanted = [m for m in ("naive", "ma3", "seasonal_drift", "model") if m in set(ok["method"])]
+    wanted = [m for m in METHODS if m in set(ok["method"])]
     common = None
     for m in wanted:
         k = ok.loc[ok["method"] == m, keys].drop_duplicates()
@@ -129,13 +136,13 @@ def summarize(res: pd.DataFrame) -> dict:
     naive_mae = common_ok.loc[common_ok["method"] == "naive", "abs_err"].mean()
     rows = []
     for m in [x for x in METHODS if x in set(ok["method"])]:
-        sub = common_ok[common_ok["method"] == m] if m != "seasonal_naive" else ok[ok["method"] == m]
+        sub = common_ok[common_ok["method"] == m]
         rows.append({
             "method": m, "label": LABELS[m], "n": len(sub),
             "MAE_xaf_kg": sub["abs_err"].mean(),
             "RMSE_xaf_kg": float(np.sqrt(np.mean(sub["abs_err"] ** 2))) if len(sub) > 0 else np.nan,
             "MAPE_pct": sub["pct_err"].mean(),
-            "vs_naive_pct": (sub["abs_err"].mean() / naive_mae - 1.0) * 100.0 if m != "seasonal_naive" else np.nan,
+            "vs_naive_pct": (sub["abs_err"].mean() / naive_mae - 1.0) * 100.0 if pd.notna(naive_mae) and naive_mae > 0 else np.nan,
             "direction_acc_pct": sub["direction_ok"].mean() * 100.0,
             "ic80_coverage_pct": sub["in_ci"].mean() * 100.0 if m == "model" else np.nan,
         })
@@ -156,9 +163,17 @@ def summarize(res: pd.DataFrame) -> dict:
 
     tests = {}
     cmp_naive = common_ok[common_ok["method"] == "naive"]
-    for m in ("model", "seasonal_drift", "ma3"):
+    for m in ("model", "seasonal_drift", "ma3", "seasonal_naive"):
         if m in wanted:
             tests[m] = _cluster_bootstrap_diff(common_ok[common_ok["method"] == m], cmp_naive)
+
+    # Paired comparison on the exact same common sample: MAE(MA3) - MAE(model).
+    # Positive values mean the FreeData model is better.
+    if "model" in wanted and "ma3" in wanted:
+        tests["model_vs_ma3"] = _cluster_bootstrap_diff(
+            common_ok[common_ok["method"] == "model"],
+            common_ok[common_ok["method"] == "ma3"],
+        )
 
     verdict = _verdict(methods, tests, coverage)
     return {"n_points": int(len(cmp_naive)), "methods": methods, "by_commodity": by_comm,
@@ -167,7 +182,7 @@ def summarize(res: pd.DataFrame) -> dict:
 
 def _verdict(methods: pd.DataFrame, tests: dict, coverage: float) -> str:
     lines = []
-    for m in ("model", "seasonal_drift", "ma3"):
+    for m in ("model", "seasonal_drift", "ma3", "seasonal_naive"):
         t = tests.get(m)
         if not t:
             continue
@@ -179,10 +194,19 @@ def _verdict(methods: pd.DataFrame, tests: dict, coverage: float) -> str:
             lines.append(f"❌ {name} est PIRE que le naïf de façon claire (perte moyenne {-mean_d:.1f} XAF/kg, IC95 [{lo:.1f} ; {hi:.1f}]).")
         else:
             lines.append(f"➖ {name} n'est pas distinguable du naïf (écart {mean_d:+.1f} XAF/kg, IC95 [{lo:.1f} ; {hi:.1f}]).")
+    pair = tests.get("model_vs_ma3")
+    if pair:
+        mean_d, lo, hi, _ = pair  # MAE(MA3) - MAE(model): positive => model wins
+        if lo > 0:
+            lines.append(f"✅ Le modèle FreeData bat la moyenne mobile 3 mois de façon statistiquement claire (gain moyen {mean_d:.1f} XAF/kg, IC95 [{lo:.1f} ; {hi:.1f}]).")
+        elif hi < 0:
+            lines.append(f"❌ Le modèle FreeData est statistiquement moins bon que MA3 (perte moyenne {-mean_d:.1f} XAF/kg, IC95 [{lo:.1f} ; {hi:.1f}]).")
+        else:
+            lines.append(f"➖ Le modèle FreeData n'est pas statistiquement distinguable de MA3 (écart {mean_d:+.1f} XAF/kg, IC95 [{lo:.1f} ; {hi:.1f}]).")
     if coverage == coverage and coverage < 0.95:
         lines.append(f"⚠️ Le modèle actuel ne produit une prévision pour le bon mois que dans {coverage*100:.0f} % des cas "
                      f"(trous dans les séries) : le reste n'est pas évalué ici.")
-    best = methods[methods["method"] != "seasonal_naive"].sort_values("MAE_xaf_kg").head(1)
+    best = methods[methods["method"] != "naive"].sort_values("MAE_xaf_kg").head(1)
     if not best.empty:
         lines.append(f"Meilleure méthode sur le jeu commun : {best.iloc[0]['label']}.")
     return "\n".join(lines)
@@ -208,7 +232,7 @@ def report_markdown(summary: dict, n_origins: int, title: str = "Backtest — Fa
             "Couverture IC80 : devrait être proche de 80 %.*", ""]
     bc = summary["by_commodity"]
     if not bc.empty:
-        cols = [c for c in ("ma3", "seasonal_drift", "model") if c in bc.columns]
+        cols = [c for c in ("seasonal_naive", "ma3", "seasonal_drift", "model") if c in bc.columns]
         out += ["## Par produit — écart de MAE vs naïf (négatif = meilleur)", "",
                 "| Produit | " + " | ".join(LABELS[c] for c in cols) + " | Comparaisons |",
                 "| :--- | " + " | ".join("---:" for _ in cols) + " | ---: |"]

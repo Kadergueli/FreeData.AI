@@ -31,22 +31,35 @@ class FarmOperatingAccountScreen extends StatefulWidget {
 
 class _FarmOperatingAccountScreenState
     extends State<FarmOperatingAccountScreen> {
+  // Provinces réellement présentes dans l'historique des prix du Tchad.
   static const _provinces = <String>[
-    "N'Djamena",
+    'Barh el Gazel',
+    'Batha',
+    'Borkou',
+    'Chari-Baguirmi',
+    'Ennedi Est',
+    'Ennedi Ouest',
+    'Guera',
+    'Hadjer-Lamis',
+    'Kanem',
+    'Lac',
     'Logone Occidental',
     'Logone Oriental',
-    'Moyen-Chari',
     'Mandoul',
     'Mayo-Kebbi Est',
     'Mayo-Kebbi Ouest',
-    'Guera',
+    'Moyen-Chari',
+    "N'Djamena",
     'Ouaddai',
-    'Batha',
-    'Kanem',
-    'Lac',
+    'Salamat',
+    'Sila',
+    'Tandjile',
+    'Tibesti',
+    'Wadi Fira',
   ];
 
   static const _crops = <({String id, String label})>[
+    (id: '', label: 'Choisir une culture'),
     (id: 'millet', label: 'Mil'),
     (id: 'sorghum', label: 'Sorgho'),
     (id: 'maize', label: 'Maïs'),
@@ -63,39 +76,40 @@ class _FarmOperatingAccountScreenState
   late final TextEditingController _discCtrl;
 
   // OPEX / ha (FCFA)
-  final _seedCtrl = TextEditingController(text: '25000');
-  final _fertCtrl = TextEditingController(text: '45000');
-  final _laborCtrl = TextEditingController(text: '60000');
-  final _prepCtrl = TextEditingController(text: '35000');
-  final _harvestCtrl = TextEditingController(text: '25000');
-  final _otherCtrl = TextEditingController(text: '10000');
+  final _seedCtrl = TextEditingController();
+  final _fertCtrl = TextEditingController();
+  final _laborCtrl = TextEditingController();
+  final _prepCtrl = TextEditingController();
+  final _harvestCtrl = TextEditingController();
+  final _otherCtrl = TextEditingController();
 
   // CAPEX & Financement
-  final _capexCtrl = TextEditingController(text: '0');
-  final _loanCtrl = TextEditingController(text: '0');
-  final _rateCtrl = TextEditingController(text: '12');
+  final _capexCtrl = TextEditingController();
+  final _loanCtrl = TextEditingController();
+  final _rateCtrl = TextEditingController();
 
   bool _loading = false;
   String? _error;
   Map<String, dynamic>? _result;
-
   @override
   void initState() {
     super.initState();
     _province = _provinces.contains(widget.initialProvince)
         ? widget.initialProvince!
-        : "N'Djamena";
-    _cropId = _crops.any((c) => c.id == widget.initialCropId)
+        : '';
+    _cropId = _crops.any((c) => c.id == widget.initialCropId && c.id.isNotEmpty)
         ? widget.initialCropId!
-        : 'millet';
+        : '';
     _areaCtrl = TextEditingController(
       text: (widget.initialAreaHectares != null &&
               widget.initialAreaHectares! > 0)
           ? widget.initialAreaHectares!.toString()
-          : '2.0',
+          : '',
     );
     _discCtrl = TextEditingController(
-      text: (widget.initialDiscountPct ?? 8.0).toStringAsFixed(0),
+      text: widget.initialDiscountPct != null
+          ? widget.initialDiscountPct!.toStringAsFixed(0)
+          : '',
     );
   }
 
@@ -145,6 +159,21 @@ class _FarmOperatingAccountScreenState
   }
 
   Future<void> _compute() async {
+    if (_province.isEmpty) {
+      setState(() {
+        _error = 'Sélectionnez la province de votre exploitation.';
+        _result = null;
+      });
+      return;
+    }
+    if (_cropId.isEmpty) {
+      setState(() {
+        _error = 'Sélectionnez la culture de votre exploitation.';
+        _result = null;
+      });
+      return;
+    }
+
     final validationErrors = <String?>[
       _validateNumericField(_areaCtrl, 'Superficie (ha)',
           min: 0, max: 100000, exclusiveMin: true),
@@ -160,7 +189,12 @@ class _FarmOperatingAccountScreenState
       _validateNumericField(_otherCtrl, 'Autres charges / ha (FCFA)'),
       _validateNumericField(_capexCtrl, 'CAPEX initial total (FCFA)'),
       _validateNumericField(_loanCtrl, 'Montant prêt demandé (FCFA)'),
-      _validateNumericField(_rateCtrl, 'Taux intérêt (%)', max: 100),
+      _validateNumericField(
+        _rateCtrl,
+        'Taux intérêt (%)',
+        required: _num(_loanCtrl) > 0,
+        max: 100,
+      ),
     ];
     String? validationError;
     for (final error in validationErrors) {
@@ -192,7 +226,7 @@ class _FarmOperatingAccountScreenState
         cropId: _cropId,
         areaHectares: area,
         targetYieldKgHa: (yRaw != null && yRaw > 0) ? yRaw : null,
-        farmgateDiscountPct: _num(_discCtrl, 8.0),
+        farmgateDiscountPct: _num(_discCtrl),
         seedCostPerHaXaf: _num(_seedCtrl),
         fertilizerCostPerHaXaf: _num(_fertCtrl),
         laborCostPerHaXaf: _num(_laborCtrl),
@@ -201,7 +235,7 @@ class _FarmOperatingAccountScreenState
         otherOpexPerHaXaf: _num(_otherCtrl),
         capexTotalXaf: _num(_capexCtrl),
         loanAmountXaf: _num(_loanCtrl),
-        interestRatePct: _num(_rateCtrl, 12),
+        interestRatePct: _num(_rateCtrl),
       );
       if (!mounted) return;
       setState(() {
@@ -231,9 +265,17 @@ class _FarmOperatingAccountScreenState
       final net = scenario['net_profit_after_capex_xaf'] ?? 'N/D';
       final roi = scenario['roi_on_opex_pct'] ?? 'N/D';
       final dscr = scenario['dscr'] ?? 'N/D';
-      return '- $label : prix bord-champ $price XAF/kg ; CA $revenue XAF ; '
-          'marge EBITDA $ebitda XAF ; résultat net $net XAF ; ROI OPEX $roi % ; DSCR $dscr.';
+      final priceScope = scenario['data_scope'] ?? 'non renseigné';
+      final sourceProvinces =
+          (scenario['source_provinces'] as List? ?? const []).join(', ');
+      return '- $label : prix bord-champ $price XAF/kg ; périmètre prix $priceScope '
+          '($sourceProvinces) ; CA $revenue XAF ; marge EBITDA $ebitda XAF ; '
+          'résultat net $net XAF ; ROI OPEX $roi % ; DSCR $dscr.';
     }).join('\n');
+
+    final interestRateContext = _rateCtrl.text.trim().isEmpty
+        ? 'non applicable'
+        : '${_num(_rateCtrl)} %';
 
     final commonContext = <String>[
       'Province : ${result['province'] ?? _province}.',
@@ -244,7 +286,9 @@ class _FarmOperatingAccountScreenState
       'OPEX total : ${result['opex_total_xaf'] ?? 'N/D'} XAF.',
       'CAPEX initial saisi : ${result['capex_total_xaf'] ?? 'N/D'} XAF.',
       'Investissement total : ${result['total_investment_xaf'] ?? 'N/D'} XAF.',
-      'Prêt demandé : ${_num(_loanCtrl)} XAF ; taux saisi : ${_num(_rateCtrl, 12)} %. ',
+      'Périmètre historique des prix : ${result['history_data_scope'] ?? 'non renseigné'} ; provinces sources : ${(result['history_source_provinces'] as List? ?? const []).join(', ')}.',
+      'Périmètre de la prévision ML : ${result['forecast_data_scope'] ?? 'non renseigné'} ; provinces sources : ${(result['forecast_source_provinces'] as List? ?? const []).join(', ')}.',
+      'Prêt demandé (accord non vérifié) : ${_num(_loanCtrl)} XAF ; taux saisi : $interestRateContext. ',
       'Seuil de rentabilité OPEX : ${result['breakeven_price_opex_xaf_kg'] ?? 'N/D'} XAF/kg.',
       'Rendement au point mort : ${result['breakeven_yield_kg_ha'] ?? 'N/D'} kg/ha.',
       'Scénarios calculés :',
@@ -256,8 +300,10 @@ class _FarmOperatingAccountScreenState
         ? <String>[
             'Prépare un business plan agricole et un dossier de financement pour cette exploitation.',
             commonContext,
-            if ((_num(_capexCtrl) <= 0) && (_num(_loanCtrl) <= 0))
-              'Le capital initial et le financement ne sont pas renseignés : demande le capital réellement disponible et les besoins de financement avant toute projection financière.',
+            'Le CAPEX saisi et le montant de prêt demandé ne prouvent ni le capital propre réellement disponible ni l’accord du prêteur. Avant toute projection financière ou conclusion de financement, demande de confirmer le capital initial et les fonds propres réellement mobilisables, le statut du prêt (accordé ou simplement demandé), sa durée, sa fréquence et son échéancier de remboursement, ainsi que les devis CAPEX. Ne présente jamais un prêt demandé comme un financement acquis.',
+            'Le DSCR ne doit pas être calculé ni présenté comme un ratio bancaire tant que la durée et l’échéancier du prêt ne sont pas confirmés.',
+            if ((result['opex_total_xaf'] as num? ?? 0) <= 0)
+              'Aucune charge OPEX n’a été renseignée : bloque toute conclusion de rentabilité opérationnelle et demande les coûts réels avant de finaliser le business plan.',
             'Utilise les résultats du compte d’exploitation comme données de départ, pas comme preuves indépendantes. '
                 'Distingue les coûts déclarés, les données de marché observées, les prévisions et les hypothèses.',
             'Ne fabrique aucun prix, rendement, coût, taux, calendrier ou source. Signale les informations manquantes et les risques agronomiques, commerciaux et financiers.',
@@ -265,7 +311,7 @@ class _FarmOperatingAccountScreenState
         : <String>[
             'Explique le compte d’exploitation agricole et la rentabilité de cette parcelle.',
             commonContext,
-            'Explique la différence entre chiffre d’affaires, OPEX, marge EBITDA, résultat net après CAPEX, ROI, DSCR et seuil de rentabilité.',
+            'Explique la différence entre chiffre d’affaires, OPEX, marge EBITDA, résultat net après CAPEX, ROI et seuil de rentabilité. Précise que le DSCR n’est pas calculé faute d’échéancier de remboursement.',
             'Analyse les écarts entre scénarios, les postes de coûts qui pèsent le plus et la sensibilité au prix bord-champ et au rendement.',
             'Ne modifie pas les chiffres du simulateur. Sépare clairement les valeurs saisies, les références de marché, les prévisions et les limites de calcul.',
           ].join('\n');
@@ -306,6 +352,37 @@ class _FarmOperatingAccountScreenState
     final scenarios = (res?['scenarios'] as List?) ?? const [];
     final notes = (res?['investor_readiness_notes'] as List?) ?? const [];
     final opexTotal = (res?['opex_total_xaf'] as num?)?.toDouble() ?? 0.0;
+    final historyScope =
+        res?['history_data_scope']?.toString() ?? 'unavailable';
+    final forecastScope =
+        res?['forecast_data_scope']?.toString() ?? 'unavailable';
+    final historySources =
+        (res?['history_source_provinces'] as List? ?? const []);
+    final forecastSources =
+        (res?['forecast_source_provinces'] as List? ?? const []);
+    final historyObservations = res?['history_observations'] ?? 0;
+    final forecastObservations = res?['forecast_observations'] ?? 0;
+
+    String scopeLabel(String scope, List sources, dynamic observations) {
+      final count = ' · $observations observation(s)';
+      if (scope == 'province') return 'Province sélectionnée$count';
+      if (scope == 'commodity_fallback') {
+        final names = sources.map((value) => value.toString()).toList();
+        final visibleNames = names.take(5).join(', ');
+        final remaining = names.length - 5;
+        final suffix = remaining > 0 ? ' et $remaining autre(s)' : '';
+        return names.isEmpty
+            ? 'Repli multi-provinces$count'
+            : 'Repli multi-provinces : $visibleNames$suffix$count';
+      }
+      if (scope == 'unknown_scope') {
+        return 'Périmètre géographique non identifié$count';
+      }
+      return 'Données indisponibles';
+    }
+
+    final hasUnverifiedPriceScope =
+        historyScope != 'province' || forecastScope != 'province';
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
@@ -315,6 +392,12 @@ class _FarmOperatingAccountScreenState
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              const FDSoftNotice(
+                key: ValueKey('indicative-banner'),
+                message:
+                    'Estimation indicative, pas une promesse de résultat ni un conseil financier. Le rendement réel dépend de votre parcelle et de la saison.',
+              ),
+              const SizedBox(height: 12),
               FDCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -331,6 +414,18 @@ class _FarmOperatingAccountScreenState
                     const Text(
                       'Estimez la rentabilité de votre parcelle avant d’engager vos dépenses. Renseignez vos coûts réels ; les références de marché et les rendements indicatifs sont signalés séparément.',
                       style: TextStyle(fontSize: 12.5, color: AppColors.muted),
+                    ),
+                    const SizedBox(height: 10),
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: AppColors.blueSoft,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: const Text(
+                        'Aucun coût n’est prérempli. Renseignez chaque poste avec vos dépenses réelles par hectare ; saisissez 0 uniquement si la dépense est réellement nulle. Le calcul est bloqué tant que les postes obligatoires sont vides.',
+                        style: TextStyle(fontSize: 12.5, color: AppColors.body),
+                      ),
                     ),
                     const SizedBox(height: 14),
                     const Text(
@@ -349,19 +444,24 @@ class _FarmOperatingAccountScreenState
                         SizedBox(
                           width: 195,
                           child: DropdownButtonFormField<String>(
+                            key: const ValueKey('farm-province-dropdown'),
                             isExpanded: true,
                             initialValue: _province,
                             decoration: const InputDecoration(
                               labelText: 'Province',
                               isDense: true,
                             ),
-                            items: _provinces
-                                .map((p) => DropdownMenuItem(
-                                      value: p,
-                                      child: Text(p,
-                                          overflow: TextOverflow.ellipsis),
-                                    ))
-                                .toList(),
+                            items: [
+                              const DropdownMenuItem(
+                                value: '',
+                                child: Text('Choisir une province'),
+                              ),
+                              ..._provinces.map((p) => DropdownMenuItem(
+                                    value: p,
+                                    child: Text(p,
+                                        overflow: TextOverflow.ellipsis),
+                                  )),
+                            ],
                             onChanged: (v) {
                               if (v != null) setState(() => _province = v);
                             },
@@ -370,6 +470,7 @@ class _FarmOperatingAccountScreenState
                         SizedBox(
                           width: 165,
                           child: DropdownButtonFormField<String>(
+                            key: const ValueKey('farm-crop-dropdown'),
                             isExpanded: true,
                             initialValue: _cropId,
                             decoration: const InputDecoration(
@@ -405,7 +506,7 @@ class _FarmOperatingAccountScreenState
                     ),
                     const SizedBox(height: 4),
                     const Text(
-                      'Les montants sont des estimations à saisir par hectare. Toute charge laissée à 0 est considérée comme non déclarée et peut surestimer la marge.',
+                      'Renseignez vos montants réels par hectare. Un champ vide bloque le calcul ; saisissez 0 uniquement si ce poste ne vous coûte réellement rien.',
                       style: TextStyle(fontSize: 11.5, color: AppColors.muted),
                     ),
                     const SizedBox(height: 8),
@@ -423,23 +524,29 @@ class _FarmOperatingAccountScreenState
                     ),
                     const SizedBox(height: 14),
                     const Text(
-                      '3. Investissement CAPEX & Financement (optionnel)',
+                      '3. Investissement et financement (si applicable)',
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
                         color: AppColors.blue,
                       ),
                     ),
+                    const SizedBox(height: 4),
+                    const Text(
+                      'Indiquez 0 si vous ne prévoyez ni investissement initial ni emprunt. Le taux devient obligatoire uniquement si un prêt est demandé.',
+                      style: TextStyle(fontSize: 11.5, color: AppColors.muted),
+                    ),
                     const SizedBox(height: 8),
                     Wrap(
                       spacing: 10,
                       runSpacing: 10,
                       children: [
-                        _numField(_capexCtrl, 'CAPEX initial total (FCFA)',
+                        _numField(
+                            _capexCtrl, 'CAPEX initial (FCFA, 0 si aucun)',
                             w: 210),
-                        _numField(_loanCtrl, 'Montant prêt demandé (FCFA)',
+                        _numField(_loanCtrl, 'Prêt demandé (FCFA, 0 si aucun)',
                             w: 210),
-                        _numField(_rateCtrl, 'Taux intérêt (%)', w: 140),
+                        _numField(_rateCtrl, 'Taux du prêt (%)', w: 140),
                       ],
                     ),
                     const SizedBox(height: 14),
@@ -465,6 +572,72 @@ class _FarmOperatingAccountScreenState
               ),
               if (res != null) ...[
                 const SizedBox(height: 14),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.blueSoft,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    'Estimation indicative : ni offre, ni décision de crédit, ni promesse de financement.',
+                    style: const TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.body,
+                    ),
+                  ),
+                ),
+                if (hasUnverifiedPriceScope) ...[
+                  const SizedBox(height: 10),
+                  Container(
+                    key: const ValueKey('farm-price-provenance-notice'),
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: AppColors.warning.withValues(alpha: 0.10),
+                      border: Border.all(
+                        color: AppColors.warning.withValues(alpha: 0.35),
+                      ),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Attention : les références de prix ne sont pas toutes locales ou disponibles.',
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.warningDark,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          'Historique : ${scopeLabel(historyScope, historySources, historyObservations)}.',
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            color: AppColors.body,
+                          ),
+                        ),
+                        Text(
+                          'Prévision ML : ${scopeLabel(forecastScope, forecastSources, forecastObservations)}.',
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            color: AppColors.body,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        const Text(
+                          'Un repli multi-provinces ne constitue pas un prix local pour la parcelle. Vérifiez les prix auprès du marché avant toute décision.',
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            color: AppColors.body,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 10),
                 FDCard(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -588,16 +761,18 @@ class _FarmOperatingAccountScreenState
                                     ),
                                   ),
                                   Text(
-                                    'Net : ${_fmtXaf(sc['net_profit_after_capex_xaf'])}',
+                                    '${opexTotal > 0 ? 'Net' : 'Net indicatif (OPEX incomplet)'} : ${_fmtXaf(sc['net_profit_after_capex_xaf'])}',
                                     style: TextStyle(
                                       fontSize: 12.5,
                                       fontWeight: FontWeight.w800,
-                                      color: (sc['net_profit_after_capex_xaf']
-                                                      as num? ??
-                                                  0) >=
-                                              0
-                                          ? AppColors.greenDark
-                                          : AppColors.danger,
+                                      color: opexTotal <= 0
+                                          ? AppColors.muted
+                                          : ((sc['net_profit_after_capex_xaf']
+                                                          as num? ??
+                                                      0) >=
+                                                  0
+                                              ? AppColors.greenDark
+                                              : AppColors.danger),
                                     ),
                                   ),
                                 ],
@@ -608,6 +783,21 @@ class _FarmOperatingAccountScreenState
                                 style: const TextStyle(
                                   fontSize: 12,
                                   color: AppColors.muted,
+                                ),
+                              ),
+                              const SizedBox(height: 3),
+                              Text(
+                                'Périmètre du prix : ${scopeLabel(
+                                  sc['data_scope']?.toString() ?? 'unavailable',
+                                  (sc['source_provinces'] as List? ?? const []),
+                                  sc['source_observations'] ??
+                                      (sc['id'] == 'central_ml'
+                                          ? forecastObservations
+                                          : historyObservations),
+                                )}',
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  color: AppColors.subtle,
                                 ),
                               ),
                             ],
@@ -662,11 +852,12 @@ class _FarmOperatingAccountScreenState
                                       ? scenarios[1] as Map
                                       : const {};
                               final summary =
+                                  'ESTIMATION INDICATIVE — pas une promesse de financement. Les coûts OPEX proviennent des montants saisis par l’utilisateur.\n'
                                   'Compte d’Exploitation FreeData.td — ${res['label_fr']} (${res['province']}, ${res['area_hectares']} ha)\n'
                                   '• Production : ${res['production_kg']} kg (${res['yield_kg_ha']} kg/ha)\n'
                                   '• OPEX Total : ${_fmtXaf(res['opex_total_xaf'])} | CAPEX : ${_fmtXaf(res['capex_total_xaf'])}\n'
                                   '• Point Mort OPEX : ${res['breakeven_price_opex_xaf_kg'] ?? '—'} F/kg\n'
-                                  '• Scénario Central ML : CA ${_fmtXaf(cScen['gross_revenue_xaf'])} | Net ${_fmtXaf(cScen['net_profit_after_capex_xaf'])} (ROI ${cScen['roi_on_opex_pct'] ?? '—'}%)';
+                                  '• Scénario Central ML : CA ${_fmtXaf(cScen['gross_revenue_xaf'])} | ${opexTotal > 0 ? 'Net' : 'Net indicatif (OPEX incomplet)'} ${_fmtXaf(cScen['net_profit_after_capex_xaf'])} (ROI ${cScen['roi_on_opex_pct'] ?? '—'}%)';
                               await Clipboard.setData(
                                   ClipboardData(text: summary));
                               if (!context.mounted) return;

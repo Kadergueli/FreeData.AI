@@ -135,6 +135,8 @@ def test_chat_passes_jina_retrieved_chunks_to_groq_for_interpretation(tmp_path, 
     assert "18 XAF/kg" in ans["reply"]
     assert groq_captured["chunks"][0]["filename"] == "contrat_transport.txt"
     assert ans["sources"][0]["title"] == "contrat_transport.txt (Document privé)"
+    assert "p.1" not in ans["sources"][0]["details"]
+    assert "(page non disponible)" in groq_captured["facts"]
 
 
 def test_out_of_domain_and_malicious_documents_are_rejected(tmp_path):
@@ -349,3 +351,96 @@ def test_private_jina_embedding_rejects_wrong_dimension_and_falls_back(monkeypat
     monkeypatch.setattr(user_documents.requests, "post", lambda *args, **kwargs: FakeResponse())
 
     assert user_documents.compute_jina_embeddings(["question"]) is None
+
+
+def test_progressive_indexing_reuses_one_document_and_rejects_invalid_resume(tmp_path, monkeypatch):
+    store = UserDocumentStore(db_path=str(tmp_path / "docs.db"))
+    monkeypatch.setattr("src.user_documents.compute_jina_embeddings", lambda texts: None)
+    owner = "user:" + "u" + "p" * 32
+    body = ("Rapport marché du mil au Salamat : prix, stock, transport, capital et marge. " * 180).encode()
+    first = store.ingest_document(
+        owner, filename="rapport_mil.txt", content_bytes=body,
+        mime_type="text/plain", max_chunks=2,
+    )
+    assert first["truncated"] is True
+    assert store.list_documents(owner)[0]["doc_id"] == first["doc_id"]
+    with pytest.raises(ValueError, match="Identifiant du document"):
+        store.ingest_document(
+            owner, filename="rapport_mil.txt", content_bytes=body,
+            mime_type="text/plain", max_chunks=2, chunk_offset=2,
+        )
+    with pytest.raises(ValueError, match="Offset de reprise"):
+        store.ingest_document(
+            owner, filename="rapport_mil.txt", content_bytes=body,
+            mime_type="text/plain", max_chunks=2, chunk_offset=4, doc_id=first["doc_id"],
+        )
+    second = store.ingest_document(
+        owner, filename="rapport_mil.txt", content_bytes=body,
+        mime_type="text/plain", max_chunks=2, chunk_offset=2, doc_id=first["doc_id"],
+    )
+    assert second["doc_id"] == first["doc_id"]
+    replay = store.ingest_document(
+        owner, filename="rapport_mil.txt", content_bytes=body,
+        mime_type="text/plain", max_chunks=2, chunk_offset=2, doc_id=first["doc_id"],
+    )
+    assert replay["duplicate"] is True
+    assert replay["doc_id"] == first["doc_id"]
+    docs = store.list_documents(owner)
+    assert len(docs) == 1
+    assert docs[0]["chunks_count"] == 4
+    assert docs[0]["indexing_status"] == "partial"
+    retrieved = store.retrieve_for_owner(owner, "résume le rapport marché mil Salamat prix stock transport", top_k=2)
+    assert retrieved
+    assert all(hit["indexing_status"] == "partial" for hit in retrieved)
+    assert all(hit["indexed_chunks"] == 4 for hit in retrieved)
+    assert all(hit["total_chunks"] > hit["indexed_chunks"] for hit in retrieved)
+    assert all(hit["coverage_pct"] < 100 for hit in retrieved)
+
+
+def test_partial_private_document_notice_is_explicit_and_reports_coverage():
+    from src.ai_agent import FreeDataAIAgent
+
+    docs, notice = FreeDataAIAgent._partial_private_document_notice([
+        {
+            "doc_id": "DOC-PARTIAL",
+            "filename": "rapport_mil.pdf",
+            "indexing_status": "partial",
+            "indexed_chunks": 8,
+            "total_chunks": 20,
+            "coverage_pct": 40.0,
+        }
+    ])
+    assert len(docs) == 1
+    assert docs[0]["coverage_pct"] == 40.0
+    assert "INDEXATION INCOMPLÈTE" in notice
+    assert "8/20 segments" in notice
+    assert "résumé exhaustif" in notice
+    agent = FreeDataAIAgent.__new__(FreeDataAIAgent)
+    answer = agent._rag_evidence_response(
+        "Résume ce rapport",
+        [{
+            "doc_id": "DOC-PARTIAL",
+            "filename": "rapport_mil.pdf",
+            "titre": "rapport_mil.pdf (Document privé)",
+            "editeur": "Espace personnel",
+            "content": "Le rapport décrit le marché du mil.",
+            "similarity": 0.8,
+            "indexing_status": "partial",
+            "indexed_chunks": 8,
+            "total_chunks": 20,
+            "coverage_pct": 40.0,
+        }],
+        tier="free",
+    )
+    assert answer is not None
+    assert "réponse non exhaustive" in answer["reply"]
+    assert answer["document_coverage"][0]["coverage_pct"] == 40.0
+    assert answer["document_indexing_warning"] == notice
+
+def test_pdf_chunk_page_provenance_uses_actual_page_markers():
+    from src.user_documents import _page_number_for_chunk
+
+    text = "[Page 2] " + ("contenu du rapport marché mil " * 40) + " [Page 7] " + ("suite du rapport prix transport " * 60)
+    assert _page_number_for_chunk(text, 0) == 2
+    assert _page_number_for_chunk(text, 3) == 7
+    assert _page_number_for_chunk("texte sans marqueur PDF", 0) is None

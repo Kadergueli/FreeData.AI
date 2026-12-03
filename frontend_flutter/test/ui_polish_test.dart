@@ -299,10 +299,23 @@ void main() {
     expect(find.text('1 320 XAF/kg'), findsWidgets);
     expect(find.text('132 000 XAF'), findsWidgets);
     expect(find.text('Copier CSV'), findsOneWidget);
+    // Transparence : intervalle, mois prévu et mention « indicatif » visibles d'emblée.
+    expect(
+      find.text(
+        'Intervalle indicatif (calibration non confirmée) : 233 – 311 XAF/kg',
+      ),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey('forecast-indicative')), findsWidgets);
+    expect(find.textContaining('Mois prévu :'), findsWidgets);
     await tester.tap(find.text('Détails'));
     await tester.pumpAndSettle();
-    expect(find.text('Intervalle indicatif 80 % : 233 – 311 XAF/kg'),
-        findsOneWidget);
+    expect(
+      find.text(
+        'Intervalle indicatif (calibration non confirmée) : 233 – 311 XAF/kg',
+      ),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 
@@ -328,6 +341,8 @@ void main() {
     expect(find.text('Credit Passport'), findsNothing);
     expect(find.text('650 000 XAF'), findsWidgets);
     expect(find.text('Copier CSV'), findsOneWidget);
+    expect(find.text('Repère indicatif de garantie (max)'), findsOneWidget);
+    expect(find.textContaining('Plafond LTV'), findsNothing);
     expect(find.text('CV : 21.7%'), findsOneWidget);
     expect(find.text('Baisse max : -33.1%'), findsOneWidget);
     expect(find.text('32 mois'), findsOneWidget);

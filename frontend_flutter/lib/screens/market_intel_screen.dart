@@ -35,6 +35,14 @@ List<Map<String, dynamic>> _asList(dynamic value) {
   return out;
 }
 
+/// Texte sûr : une valeur absente s'affiche « — », jamais « null ».
+String _txt(dynamic value, [String suffix = '']) {
+  if (value == null) return '—';
+  final text = value.toString().trim();
+  if (text.isEmpty || text == 'null') return '—';
+  return '$text$suffix';
+}
+
 String _pct(dynamic value) {
   if (value is! num) return '—';
   final sign = value > 0 ? '+' : '';
@@ -202,12 +210,12 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
   String _product = 'millet';
   bool _loading = true;
   bool _loadingProSections = false;
+  final Set<String> _retryingBlocks = {};
+  bool _alertBusy = false;
   int _loadToken = 0;
   String? _error;
   Map<String, dynamic>? _brief;
   Map<String, dynamic>? _entry;
-  Map<String, dynamic>? _compare;
-  Map<String, dynamic>? _pulse;
   Map<String, dynamic>? _basket;
   Map<String, dynamic>? _world;
   Map<String, dynamic>? _alerts;
@@ -243,16 +251,68 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
     }
   }
 
+  /// Bloc PRO indisponible ou en cours de nouvelle tentative : message discret + « Réessayer ».
+  List<Widget> _unavailableBlock(String title, String block) {
+    final retrying = _retryingBlocks.contains(block);
+    return [
+      _sectionTitle(title),
+      FDSoftNotice(
+        message: retrying
+            ? 'Nouvelle tentative…'
+            : 'Ce bloc est momentanément indisponible. Le reste de la fiche reste consultable.',
+        onRetry: retrying ? null : () => _reloadBlock(block),
+      ),
+    ];
+  }
+
+  Future<void> _reloadBlock(String block) async {
+    final token = _loadToken;
+    final api = widget.apiService;
+    setState(() => _retryingBlocks.add(block));
+    Map<String, dynamic>? value;
+    switch (block) {
+      case 'entry':
+        value = await _safe(api.getMarketIntelEntryBrief(_product));
+        break;
+      case 'basket':
+        value = await _safe(api.getMarketIntelBasket());
+        break;
+      case 'world':
+        value = await _safe(api.getMarketIntelWorld(_product));
+        break;
+      case 'alerts':
+        value = await _safe(api.getMarketIntelAlerts());
+        break;
+    }
+    if (!mounted || token != _loadToken) return;
+    setState(() {
+      _retryingBlocks.remove(block);
+      switch (block) {
+        case 'entry':
+          _entry = value;
+          break;
+        case 'basket':
+          _basket = value;
+          break;
+        case 'world':
+          _world = value;
+          break;
+        case 'alerts':
+          _alerts = value;
+          break;
+      }
+    });
+  }
+
   Future<void> _load() async {
     final token = ++_loadToken;
     final keepVisibleData = _brief != null;
     setState(() {
       _loading = !keepVisibleData;
       _loadingProSections = _isPro;
+      _retryingBlocks.clear();
       _error = null;
       _entry = null;
-      _compare = null;
-      _pulse = null;
       _basket = null;
       _world = null;
       _alerts = null;
@@ -274,7 +334,7 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
         return;
       }
 
-      // Les six blocs complémentaires sont indépendants : les charger en parallèle
+      // Les quatre blocs complémentaires sont indépendants : les charger en parallèle
       // réduit le temps total sans retarder l'affichage de la fiche produit.
       Future<Map<String, dynamic>?> publish(
         Future<Map<String, dynamic>?> request,
@@ -293,14 +353,6 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
           (value) => _entry = value,
         ),
         publish(
-          _safe(api.getMarketIntelCompare(_product)),
-          (value) => _compare = value,
-        ),
-        publish(
-          _safe(api.getMarketIntelPulse()),
-          (value) => _pulse = value,
-        ),
-        publish(
           _safe(api.getMarketIntelBasket()),
           (value) => _basket = value,
         ),
@@ -317,7 +369,10 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
       setState(() => _loadingProSections = false);
     } catch (e) {
       if (!mounted || token != _loadToken) return;
-      final message = errText(e);
+      // Jamais de détail d'infrastructure à l'écran : message calme pour une indisponibilité serveur.
+      final message = (e is ApiHttpException && e.statusCode >= 500)
+          ? 'Les prix ne sont pas disponibles pour le moment. Réessayez dans un instant.'
+          : errText(e);
       setState(() {
         _error = message;
         _loading = false;
@@ -327,13 +382,17 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
   }
 
   Future<void> _createAlert() async {
+    if (_alertBusy) return;
     final value = double.tryParse(_alertValueCtrl.text.replaceAll(',', '.'));
     final needsValue = _alertKind != 'new_data';
     if (needsValue && (value == null || value <= 0)) {
       setState(() => _alertError = 'Saisissez une valeur positive.');
       return;
     }
-    setState(() => _alertError = null);
+    setState(() {
+      _alertError = null;
+      _alertBusy = true;
+    });
     try {
       await widget.apiService.createMarketIntelAlert(
         kind: _alertKind,
@@ -345,24 +404,61 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
       _alertValueCtrl.clear();
       final alerts = await widget.apiService.getMarketIntelAlerts();
       if (!mounted) return;
-      setState(() => _alerts = alerts);
+      setState(() {
+        _alerts = alerts;
+        _alertBusy = false;
+      });
     } catch (e) {
       if (!mounted) return;
       final message = errText(e);
-      setState(() => _alertError = message);
+      setState(() {
+        _alertError = message;
+        _alertBusy = false;
+      });
     }
   }
 
+  Future<bool> _confirmDeleteAlert() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Supprimer cette alerte ?'),
+        content: const Text(
+          'Elle ne sera plus évaluée. Vous pourrez en créer une nouvelle à tout moment.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Annuler'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Supprimer'),
+          ),
+        ],
+      ),
+    );
+    return ok == true && mounted;
+  }
+
   Future<void> _alertAction(Future<void> Function() action) async {
+    if (_alertBusy) return;
+    setState(() => _alertBusy = true);
     try {
       await action();
       final alerts = await widget.apiService.getMarketIntelAlerts();
       if (!mounted) return;
-      setState(() => _alerts = alerts);
+      setState(() {
+        _alerts = alerts;
+        _alertBusy = false;
+      });
     } catch (e) {
       if (!mounted) return;
       final message = errText(e);
-      setState(() => _alertError = message);
+      setState(() {
+        _alertError = message;
+        _alertBusy = false;
+      });
     }
   }
 
@@ -461,9 +557,22 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              message,
-              style: const TextStyle(color: AppColors.dangerDark),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(Icons.info_outline_rounded,
+                    size: 18, color: AppColors.subtle),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    message,
+                    style: const TextStyle(
+                      color: AppColors.muted,
+                      height: 1.45,
+                    ),
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: 12),
             FDPrimaryButton(
@@ -491,8 +600,8 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
             ),
             const SizedBox(height: 10),
             const Text(
-              'Brief d’entrée marché, comparateur de marchés, fenêtre de '
-              'stockage, pouls du marché, panier, contexte mondial et alertes.',
+              'Brief d’entrée marché (où, quand, risques), panier, '
+              'contexte mondial et alertes.',
               style: TextStyle(fontSize: 13.5, color: AppColors.body),
             ),
             if (widget.onRequestPro != null) ...[
@@ -520,7 +629,6 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
     }
     final vol = _asMap(b['volatility']);
     final range = _asMap(b['range_12m']);
-    final seas = _asMap(b['seasonality']);
     return [
       _sectionTitle('Fiche produit · ${b['label_fr']} (${b['as_of']})'),
       FDCard(
@@ -535,16 +643,18 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
                 _statTile('Sur 1 mois', _pct(b['mom_pct'])),
                 _statTile('Sur 3 mois', _pct(b['three_month_pct'])),
                 _statTile('Sur 1 an', _pct(b['yoy_pct'])),
-                _statTile('Marchés observés', '${b['n_markets']}'),
+                _statTile('Marchés observés', _txt(b['n_markets'])),
               ],
             ),
             const SizedBox(height: 12),
             _spark(_asList(b['series'])),
-            _row('Tendance', '${b['direction']}'),
-            _row('Mouvement du mois', '${vol['label']}'),
+            _row('Tendance', _txt(b['direction'])),
+            _row('Mouvement du mois', _txt(vol['label'])),
             _row(
               'Variation mensuelle typique',
-              '± ${vol['typical_monthly_move_pct']} %',
+              vol['typical_monthly_move_pct'] == null
+                  ? '—'
+                  : '± ${vol['typical_monthly_move_pct']} %',
             ),
             _row(
               'Fourchette 12 mois',
@@ -552,21 +662,8 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
             ),
             _row(
               'Position dans l’historique',
-              '${b['percentile_vs_history']} %',
+              _txt(b['percentile_vs_history'], ' %'),
             ),
-            if (seas['status'] == 'ok') ...[
-              _row(
-                'Aperçu indicatif · mois moins chers',
-                '${seas['buy_months']}',
-              ),
-              _row(
-                'Aperçu indicatif · mois plus chers',
-                '${seas['sell_months']}',
-              ),
-              _note(
-                'Aperçu saisonnier indicatif de la fiche produit. Pour l’étude détaillée, les profils historiques et la stratégie de stockage, consultez Prévisions → Étude saisonnière détaillée.',
-              ),
-            ],
             const SizedBox(height: 8),
             _bullets(b['limits'] is List ? b['limits'] as List : const []),
           ],
@@ -578,8 +675,6 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
   List<Widget> _proSections() {
     return [
       ..._entrySection(),
-      ..._compareSection(),
-      ..._pulseSection(),
       ..._basketSection(),
       ..._worldSection(),
       ..._alertsSection(),
@@ -588,9 +683,21 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
 
   List<Widget> _entrySection() {
     final e = _entry;
-    if (e == null || e['status'] != 'ok') return const [];
+    if (e == null) {
+      return _loadingProSections
+          ? const []
+          : _unavailableBlock('Brief d’entrée marché', 'entry');
+    }
+    if (e['status'] != 'ok') {
+      return [
+        _sectionTitle('Brief d’entrée marché'),
+        _note('Données insuffisantes pour établir un brief sur ce produit.'),
+      ];
+    }
     final where = _asMap(e['where']);
-    final storage = _asMap(e['storage_window']);
+    final when = _asMap(e['when']);
+    final spread = _asMap(where['spread']);
+    final arbitrage = _asList(e['arbitrage']);
     return [
       _sectionTitle('Brief d’entrée marché'),
       FDCard(
@@ -616,18 +723,45 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
                 '${m['market']} (${m['province']})',
                 _xaf(m['price_xaf_kg']),
               ),
-            if (storage['status'] == 'ok') ...[
+            if (spread.isNotEmpty) ...[
+              _row('Écart brut entre marchés', _pct(spread['gross_gap_pct'])),
+              _note('${spread['note']}'),
+            ],
+            const SizedBox(height: 10),
+            const Text(
+              'Quand (étude saisonnière)',
+              style: TextStyle(fontWeight: FontWeight.w700),
+            ),
+            if (when['status'] == 'ok') ...[
+              _row('Mois moins chers',
+                  '${(when['buy_months'] as List).join(', ')}'),
+              _row('Mois plus chers',
+                  '${(when['sell_months'] as List).join(', ')}'),
+              if (when['reliable'] != true)
+                _note(
+                    'Moins de 3 années observées : une tendance, pas une règle.'),
+              if (when['backtest'] is Map)
+                _note(
+                  'Sur ${_asMap(when['backtest'])['n_years']} ans, '
+                  '${_asMap(when['backtest'])['hit_rate_pct']} % des cycles '
+                  'ont été gagnants (brut, avant coûts).',
+                ),
+              _note('${when['details']}'),
+            ] else
+              _note('${when['message']}'),
+            if (arbitrage.isNotEmpty) ...[
               const SizedBox(height: 10),
               const Text(
-                'Fenêtre de stockage',
+                'Écarts entre provinces (prévus, bruts)',
                 style: TextStyle(fontWeight: FontWeight.w700),
               ),
-              _row(
-                'Acheter en ${storage['buy_month']}, '
-                'vendre en ${storage['sell_month']}',
-                _pct(storage['gross_gain_pct']),
-              ),
-              _note('${storage['note']}'),
+              for (final a in arbitrage)
+                _row(
+                  '${a['origin_province']} → ${a['dest_province']}',
+                  '${_pct(a['spread_pct'])}',
+                ),
+              _note(
+                  'Écart brut hors transport et pertes : voir Marché PRO pour la marge nette.'),
             ],
             const SizedBox(height: 10),
             const Text(
@@ -651,63 +785,19 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
     ];
   }
 
-  List<Widget> _compareSection() {
-    final c = _compare;
-    if (c == null || c['status'] != 'ok') return const [];
-    final markets = _asList(c['markets']);
-    final spread = _asMap(c['spread']);
-    return [
-      _sectionTitle('Comparateur de marchés'),
-      FDCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _row('Médiane nationale', _xaf(c['national_median_xaf_kg'])),
-            if (spread.isNotEmpty) ...[
-              _row('Écart brut entre marchés', _pct(spread['gross_gap_pct'])),
-              _note('${spread['note']}'),
-            ],
-            const SizedBox(height: 8),
-            for (final m in markets.take(15))
-              _row(
-                '${m['market']} (${m['province']})',
-                '${_xaf(m['price_xaf_kg'])}  ${_pct(m['gap_vs_median_pct'])}',
-              ),
-          ],
-        ),
-      ),
-    ];
-  }
-
-  List<Widget> _pulseSection() {
-    final p = _pulse;
-    if (p == null || p['status'] != 'ok') return const [];
-    final summary = _asMap(p['summary']);
-    return [
-      _sectionTitle('Pouls du marché'),
-      FDCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _note(
-              '${summary['rising']} en hausse · ${summary['falling']} en '
-              'baisse · ${summary['stable']} stables',
-            ),
-            const SizedBox(height: 6),
-            for (final i in _asList(p['items']))
-              _row(
-                '${i['label_fr']} · ${i['volatility_label']}',
-                '${_pct(i['mom_pct'])} / mois',
-              ),
-          ],
-        ),
-      ),
-    ];
-  }
-
   List<Widget> _basketSection() {
     final b = _basket;
-    if (b == null || b['status'] != 'ok') return const [];
+    if (b == null) {
+      return _loadingProSections
+          ? const []
+          : _unavailableBlock('Panier de matières premières', 'basket');
+    }
+    if (b['status'] != 'ok') {
+      return [
+        _sectionTitle('Panier de matières premières'),
+        _note('Données insuffisantes pour calculer le panier.'),
+      ];
+    }
     return [
       _sectionTitle('Panier de matières premières'),
       FDCard(
@@ -732,7 +822,11 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
 
   List<Widget> _worldSection() {
     final w = _world;
-    if (w == null) return const [];
+    if (w == null) {
+      return _loadingProSections
+          ? const []
+          : _unavailableBlock('Contexte mondial et intrants', 'world');
+    }
     if (w['status'] != 'ok') {
       return [
         _sectionTitle('Contexte mondial et intrants'),
@@ -751,7 +845,7 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
             if (world.isNotEmpty)
               _row(
                 'Prix mondial du produit',
-                '${world['value']} ${world['unit']} (${_pct(world['yoy_pct'])})',
+                '${_txt(world['value'])} ${_txt(world['unit'], '')} (${_pct(world['yoy_pct'])})',
               ),
             if (product['message'] != null) _note('${product['message']}'),
             for (final key in inputs.keys)
@@ -759,7 +853,7 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
                 key == 'dap'
                     ? 'Engrais DAP'
                     : (key == 'urea' ? 'Engrais urée' : 'Pétrole brut'),
-                '${_asMap(inputs[key])['value']} '
+                '${_txt(_asMap(inputs[key])['value'])} '
                 '(${_pct(_asMap(inputs[key])['yoy_pct'])})',
               ),
             _note('${w['note']}'),
@@ -774,6 +868,18 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
     final rules = a == null ? <Map<String, dynamic>>[] : _asList(a['rules']);
     return [
       _sectionTitle('Alertes personnalisées · prix observés'),
+      if (a == null && !_loadingProSections)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: FDSoftNotice(
+            message: _retryingBlocks.contains('alerts')
+                ? 'Nouvelle tentative…'
+                : 'Vos alertes ne peuvent pas être chargées pour le moment.',
+            onRetry: _retryingBlocks.contains('alerts')
+                ? null
+                : () => _reloadBlock('alerts'),
+          ),
+        ),
       FDCard(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -824,8 +930,11 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
           IconButton(
             tooltip: 'Supprimer',
             icon: const Icon(Icons.delete_outline_rounded, size: 18),
-            onPressed: () {
-              _alertAction(() => widget.apiService.deleteMarketIntelAlert(id));
+            onPressed: () async {
+              if (!await _confirmDeleteAlert()) return;
+              await _alertAction(
+                () => widget.apiService.deleteMarketIntelAlert(id),
+              );
             },
           ),
         ],
@@ -911,7 +1020,7 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
         FDPrimaryButton(
           label: 'Créer l’alerte',
           icon: Icons.add_alert_outlined,
-          onPressed: _createAlert,
+          onPressed: _alertBusy ? null : _createAlert,
         ),
       ],
     );

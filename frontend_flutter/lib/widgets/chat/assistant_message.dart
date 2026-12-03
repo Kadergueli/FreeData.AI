@@ -15,6 +15,12 @@ class AssistantMessage extends StatelessWidget {
   final bool isSavedInLibrary;
   final bool showSaveButton;
 
+  /// Relance la dernière question (uniquement sur la dernière réponse).
+  final Future<void> Function()? onRegenerate;
+
+  /// Envoie un avis sur la réponse : 5 = utile, 1 = à améliorer.
+  final Future<void> Function(int rating)? onFeedback;
+
   const AssistantMessage({
     super.key,
     required this.message,
@@ -22,6 +28,8 @@ class AssistantMessage extends StatelessWidget {
     this.onSaveToLibrary,
     this.isSavedInLibrary = false,
     this.showSaveButton = true,
+    this.onRegenerate,
+    this.onFeedback,
   });
 
   static final RegExp _trailingDisclaimerRegex = RegExp(
@@ -55,6 +63,9 @@ class AssistantMessage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bool hasError = message.metadata['error'] == true;
+    final bool isStreaming = message.metadata['streaming'] == true;
+    final bool wasInterrupted = message.metadata['interrupted'] == true;
+    final bool stoppedByUser = message.metadata['interrupted_by_user'] == true;
     final List<Map<String, dynamic>> sources =
         (message.sources).cast<Map<String, dynamic>>();
     final dynamic tableData = message.metadata['table'] ??
@@ -129,73 +140,203 @@ class AssistantMessage extends StatelessWidget {
                   ),
                 ),
               ),
-            const SizedBox(height: 8),
-            Wrap(
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: 8,
-              children: [
-                IconButton(
-                  icon: const Icon(Icons.copy_rounded,
-                      size: 18, color: FDTheme.subtle),
-                  tooltip: 'Copier la réponse',
-                  padding: const EdgeInsets.all(10),
-                  constraints:
-                      const BoxConstraints(minWidth: 44, minHeight: 44),
-                  onPressed: () {
-                    Clipboard.setData(ClipboardData(
-                        text: cleanMarkdownForClipboard(message.text)));
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Réponse copiée dans le presse-papiers'),
-                        duration: Duration(seconds: 2),
+            if (wasInterrupted)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Row(
+                  children: [
+                    const Icon(Icons.pause_circle_outline_rounded,
+                        size: 16, color: FDTheme.subtle),
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        stoppedByUser
+                            ? 'Réponse arrêtée'
+                            : 'Réponse interrompue : le texte ci-dessus est incomplet.',
+                        style: const TextStyle(
+                          fontSize: 12.5,
+                          color: FDTheme.subtle,
+                        ),
                       ),
-                    );
-                  },
+                    ),
+                    if (onRetry != null && !stoppedByUser)
+                      TextButton(
+                        onPressed: () => onRetry!(),
+                        style: TextButton.styleFrom(
+                          minimumSize: const Size(0, 32),
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                        child: const Text('Réessayer',
+                            style: TextStyle(fontSize: 12.5)),
+                      ),
+                  ],
                 ),
-                if (showSaveButton)
-                  TextButton.icon(
-                    icon: Icon(
-                      isSavedInLibrary
-                          ? Icons.bookmark_rounded
-                          : Icons.bookmark_border_rounded,
-                      size: 18,
-                      color: isSavedInLibrary ? FDTheme.blue : FDTheme.subtle,
-                    ),
-                    label: Text(
-                      isSavedInLibrary
-                          ? 'Enregistrée dans Library'
-                          : 'Sauvegarder dans Library',
-                      style: TextStyle(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w500,
-                        color: isSavedInLibrary ? FDTheme.blue : FDTheme.subtle,
-                      ),
-                    ),
-                    style: TextButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 10),
-                      minimumSize: const Size(0, 44),
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    ),
+              ),
+            if (!isStreaming) ...[
+              const SizedBox(height: 8),
+              Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 8,
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.copy_rounded,
+                        size: 18, color: FDTheme.subtle),
+                    tooltip: 'Copier la réponse',
+                    padding: const EdgeInsets.all(10),
+                    constraints:
+                        const BoxConstraints(minWidth: 44, minHeight: 44),
                     onPressed: () {
-                      if (onSaveToLibrary != null) {
-                        onSaveToLibrary!();
-                      } else {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text(
-                                'Analyse enregistrée dans la Bibliothèque locale'),
-                            duration: Duration(seconds: 2),
-                          ),
-                        );
-                      }
+                      Clipboard.setData(ClipboardData(
+                          text: cleanMarkdownForClipboard(message.text)));
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content:
+                              Text('Réponse copiée dans le presse-papiers'),
+                          duration: Duration(seconds: 2),
+                        ),
+                      );
                     },
                   ),
-              ],
-            ),
+                  if (onFeedback != null)
+                    AnswerFeedbackButtons(onFeedback: onFeedback!),
+                  if (onRegenerate != null)
+                    TextButton.icon(
+                      key: const ValueKey('regenerate-answer'),
+                      icon: const Icon(Icons.refresh_rounded,
+                          size: 18, color: FDTheme.subtle),
+                      label: const Text(
+                        'Régénérer',
+                        style: TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w500,
+                          color: FDTheme.subtle,
+                        ),
+                      ),
+                      style: TextButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 10),
+                        minimumSize: const Size(0, 44),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      onPressed: () => onRegenerate!(),
+                    ),
+                  if (showSaveButton)
+                    TextButton.icon(
+                      icon: Icon(
+                        isSavedInLibrary
+                            ? Icons.bookmark_rounded
+                            : Icons.bookmark_border_rounded,
+                        size: 18,
+                        color: isSavedInLibrary ? FDTheme.blue : FDTheme.subtle,
+                      ),
+                      label: Text(
+                        isSavedInLibrary
+                            ? 'Enregistrée dans Library'
+                            : 'Sauvegarder dans Library',
+                        style: TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w500,
+                          color:
+                              isSavedInLibrary ? FDTheme.blue : FDTheme.subtle,
+                        ),
+                      ),
+                      style: TextButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 10),
+                        minimumSize: const Size(0, 44),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      onPressed: () {
+                        if (onSaveToLibrary != null) {
+                          onSaveToLibrary!();
+                        } else {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                  'Analyse enregistrée dans la Bibliothèque locale'),
+                              duration: Duration(seconds: 2),
+                            ),
+                          );
+                        }
+                      },
+                    ),
+                ],
+              ),
+            ],
           ],
         ],
       ),
+    );
+  }
+}
+
+/// Pouces « utile / à améliorer » : un seul avis par réponse, erreurs silencieuses
+/// et calmes (le message de remerciement n'apparaît que si l'envoi a réussi).
+class AnswerFeedbackButtons extends StatefulWidget {
+  final Future<void> Function(int rating) onFeedback;
+
+  const AnswerFeedbackButtons({super.key, required this.onFeedback});
+
+  @override
+  State<AnswerFeedbackButtons> createState() => _AnswerFeedbackButtonsState();
+}
+
+class _AnswerFeedbackButtonsState extends State<AnswerFeedbackButtons> {
+  int? _sent;
+  bool _busy = false;
+
+  Future<void> _send(int rating) async {
+    if (_busy || _sent != null) return;
+    setState(() => _busy = true);
+    try {
+      await widget.onFeedback(rating);
+      if (!mounted) return;
+      setState(() => _sent = rating);
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        const SnackBar(
+          content: Text('Merci pour votre retour.'),
+          duration: Duration(seconds: 2),
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        const SnackBar(
+          content:
+              Text('Votre avis n’a pas pu être envoyé. Réessayez plus tard.'),
+          duration: Duration(seconds: 3),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    Widget button(
+        int rating, IconData icon, IconData doneIcon, String tip, Key key) {
+      final selected = _sent == rating;
+      return IconButton(
+        key: key,
+        icon: Icon(selected ? doneIcon : icon,
+            size: 18, color: selected ? FDTheme.blue : FDTheme.subtle),
+        tooltip: tip,
+        padding: const EdgeInsets.all(10),
+        constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+        onPressed: _sent == null && !_busy ? () => _send(rating) : null,
+      );
+    }
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        button(5, Icons.thumb_up_alt_outlined, Icons.thumb_up_alt_rounded,
+            'Réponse utile', const ValueKey('feedback-up')),
+        button(1, Icons.thumb_down_alt_outlined, Icons.thumb_down_alt_rounded,
+            'Réponse à améliorer', const ValueKey('feedback-down')),
+      ],
     );
   }
 }

@@ -64,9 +64,19 @@ class _MarketRadarApi extends ApiService {
         'breakeven_yield_kg_ha': 500,
         'opex_breakdown': const [],
         'investor_readiness_notes': const ['Prix de vente à confirmer.'],
+        'history_data_scope': 'commodity_fallback',
+        'forecast_data_scope': 'province',
+        'used_nonlocal_fallback': true,
+        'history_source_provinces': const ['Mandoul'],
+        'forecast_source_provinces': const ['Salamat'],
+        'history_observations': 8,
+        'forecast_observations': 1,
         'scenarios': [
           {
+            'id': 'central_ml',
             'label': 'Central',
+            'data_scope': 'province',
+            'source_provinces': const ['Salamat'],
             'farmgate_price_xaf_kg': 180,
             'gross_revenue_xaf': 360000,
             'ebitda_margin_xaf': 160000,
@@ -193,6 +203,45 @@ class _CampaignNoRecommendationApi extends _MarketRadarApi {
   }
 }
 
+Future<void> _selectCampaignContext(
+  WidgetTester tester, {
+  String province = 'Salamat',
+}) async {
+  await tester.tap(find.text('Petit commerçant'));
+  await tester.pumpAndSettle();
+
+  await tester.tap(find.byKey(const ValueKey('campaign-province-dropdown')));
+  await tester.pumpAndSettle();
+  final provinceOption = find.text(province).last;
+  await tester.ensureVisible(provinceOption);
+  await tester.tap(provinceOption);
+  await tester.pumpAndSettle();
+
+  await tester.tap(find.byKey(const ValueKey('campaign-crop-dropdown')));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Auto (meilleure opportunité)').last);
+  await tester.pumpAndSettle();
+
+  await tester.enterText(
+    find.widgetWithText(TextField, 'Poids du coro (kg)'),
+    '2.5',
+  );
+}
+
+Future<void> _selectFarmContext(WidgetTester tester) async {
+  await tester.tap(find.byKey(const ValueKey('farm-province-dropdown')));
+  await tester.pumpAndSettle();
+  final salamat = find.text('Salamat').last;
+  await tester.ensureVisible(salamat);
+  await tester.tap(salamat);
+  await tester.pumpAndSettle();
+
+  await tester.tap(find.byKey(const ValueKey('farm-crop-dropdown')));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Mil').last);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -211,7 +260,19 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    await _selectCampaignContext(tester);
+
     await tester.enterText(find.byType(TextField).first, '1000000');
+    for (final label in [
+      'Transport / sac (XAF)',
+      'Stockage / sac / mois (XAF)',
+      'Pertes (%)',
+    ]) {
+      await tester.enterText(
+        find.widgetWithText(TextField, label),
+        '0',
+      );
+    }
     final simulate = find.text('Simuler mon Plan de Campagne');
     await tester.ensureVisible(simulate);
     await tester.tap(simulate);
@@ -242,6 +303,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    await _selectCampaignContext(tester, province: 'Batha');
+
     final simulate = find.text('Simuler mon Plan de Campagne');
     await tester.ensureVisible(simulate);
     await tester.tap(simulate);
@@ -267,6 +330,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    expect(find.byKey(const ValueKey('indicative-banner')), findsOneWidget);
     final radarHub = find.text('Moundou');
     await tester.scrollUntilVisible(
       radarHub,
@@ -379,6 +443,40 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    await _selectFarmContext(tester);
+
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Superficie (ha)'),
+      '2',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Décote bord-champ (%)'),
+      '8',
+    );
+
+    for (final label in [
+      'Semences / ha (FCFA)',
+      'Engrais & phyto / ha (FCFA)',
+      'Main-d’œuvre / ha (FCFA)',
+      'Labour & irrigation / ha (FCFA)',
+      'Récolte & sacs / ha (FCFA)',
+      'Autres charges / ha (FCFA)',
+    ]) {
+      await tester.enterText(
+        find.widgetWithText(TextField, label),
+        '0',
+      );
+    }
+
+    await tester.enterText(
+      find.widgetWithText(TextField, 'CAPEX initial (FCFA, 0 si aucun)'),
+      '0',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Prêt demandé (FCFA, 0 si aucun)'),
+      '0',
+    );
+
     final calculate = find.text('Calculer le Compte d’Exploitation');
     await tester.scrollUntilVisible(
       calculate,
@@ -387,6 +485,15 @@ void main() {
     );
     await tester.tap(calculate);
     await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('farm-price-provenance-notice')),
+        findsOneWidget);
+    expect(
+        find.textContaining('Repli multi-provinces : Mandoul'), findsOneWidget);
+    expect(
+      find.textContaining('Périmètre du prix : Province sélectionnée'),
+      findsOneWidget,
+    );
 
     final explain = find.text('Expliquer avec l’IA');
     await tester.scrollUntilVisible(
@@ -399,6 +506,9 @@ void main() {
         capturedPrompt, contains('Explique le compte d’exploitation agricole'));
     expect(capturedPrompt, contains('marge EBITDA'));
     expect(capturedPrompt, contains('Seuil de rentabilité'));
+    expect(capturedPrompt, contains('Périmètre historique des prix'));
+    expect(capturedPrompt, contains('Mandoul'));
+    expect(capturedPrompt, contains('taux saisi : non applicable'));
 
     await tester.tap(find.text('Créer un business plan'));
     expect(capturedPrompt, contains('business plan agricole'));
@@ -426,9 +536,21 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    await _selectCampaignContext(tester);
+
     final capitalField = find.byType(TextField).first;
     expect(tester.widget<TextField>(capitalField).controller!.text, isEmpty);
     await tester.enterText(capitalField, '500000');
+    for (final label in [
+      'Transport / sac (XAF)',
+      'Stockage / sac / mois (XAF)',
+      'Pertes (%)',
+    ]) {
+      await tester.enterText(
+        find.widgetWithText(TextField, label),
+        '0',
+      );
+    }
 
     final simulate = find.text('Simuler mon Plan de Campagne');
     await tester.scrollUntilVisible(

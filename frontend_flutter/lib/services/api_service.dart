@@ -1033,14 +1033,6 @@ class ApiService {
     return _marketIntelGet('entry-brief/$id', 'Brief d’entrée indisponible');
   }
 
-  Future<Map<String, dynamic>> getMarketIntelCompare(String id) {
-    return _marketIntelGet('compare/$id', 'Comparateur indisponible');
-  }
-
-  Future<Map<String, dynamic>> getMarketIntelPulse() {
-    return _marketIntelGet('pulse', 'Pouls du marché indisponible');
-  }
-
   Future<Map<String, dynamic>> getMarketIntelWorld(String id) {
     return _marketIntelGet(
       'world-context?product_id=$id',
@@ -2105,14 +2097,19 @@ class ApiService {
     required String feature,
     required int rating,
     String comment = '',
+    String category = 'general',
   }) async {
     final uri = Uri.parse('$baseUrl/api/v1/feedback');
     final resp = await _client
         .post(
           uri,
           headers: _projectHeaders(includeJson: true),
-          body: jsonEncode(
-              {'feature': feature, 'rating': rating, 'comment': comment}),
+          body: jsonEncode({
+            'feature': feature,
+            'rating': rating,
+            'comment': comment,
+            'category': category,
+          }),
         )
         .timeout(const Duration(seconds: 20));
     if (resp.statusCode != 200) {
@@ -2509,6 +2506,7 @@ class ApiService {
     required String decision,
     int periodDays = 30,
     String note = '',
+    bool confirmAmountMismatch = false,
   }) async {
     final uri = Uri.parse(
         '$baseUrl/api/v1/admin/billing/payment-requests/$requestId/review');
@@ -2523,6 +2521,7 @@ class ApiService {
             'decision': decision,
             'period_days': periodDays,
             'note': note.trim(),
+            if (confirmAmountMismatch) 'confirm_amount_mismatch': true,
           }),
         )
         .timeout(const Duration(seconds: 20));
@@ -2633,6 +2632,7 @@ class ApiService {
     String? mimeType,
     String? projectId,
     int chunkOffset = 0,
+    String? docId,
   }) async {
     final uri = Uri.parse('$baseUrl/api/v1/documents/upload');
     final resp = await _client
@@ -2647,6 +2647,8 @@ class ApiService {
             if (projectId != null && projectId.trim().isNotEmpty)
               'project_id': projectId.trim(),
             if (chunkOffset > 0) 'chunk_offset': chunkOffset,
+            if (docId != null && docId.trim().isNotEmpty)
+              'doc_id': docId.trim(),
           }),
         )
         .timeout(const Duration(seconds: 120));
