@@ -2982,12 +2982,12 @@ def create_report_job_endpoint(
         validation = dossier.get("validation") or {}
         if not validation.get("can_deliver_pdf", True):
             raise ValueError("Validation QA échouée : " + "; ".join(validation.get("required_corrections") or []))
+        progress_cb(70)
+        pdf_bytes = render_market_study_pdf(dossier)
         _consume_user_quota(
             owner_id, x_premium_key, "monthly_pdf", sub_store,
             "Quota mensuel de PDF atteint.",
         )
-        progress_cb(70)
-        pdf_bytes = render_market_study_pdf(dossier)
         ver_info = {}
         if payload.project_id:
             ver_info = store.create_study_version(
