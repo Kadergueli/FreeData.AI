@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/app_locale.dart';
 
 import '../core/fd_theme.dart';
 import '../core/utils/formatters.dart';
@@ -76,7 +77,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = 'Les métadonnées ne sont pas accessibles pour le moment.';
+        _error = tr('Les métadonnées ne sont pas accessibles pour le moment.');
       });
     }
   }
@@ -104,8 +105,9 @@ class _ExploreScreenState extends State<ExploreScreen> {
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-              'Sélection : $fallbackLabel. Ouvrez l’Assistant IA pour analyser.'),
+          content: Text(tr(
+              'Sélection : {v1}. Ouvrez l’Assistant IA pour analyser.',
+              {'v1': fallbackLabel})),
           duration: const Duration(seconds: 2),
         ),
       );
@@ -114,14 +116,21 @@ class _ExploreScreenState extends State<ExploreScreen> {
 
   void _triggerPrompt(String entity, bool isProduct) {
     final prompt = isProduct
-        ? 'Quelle est la prévision du prix et la tendance pour le produit $entity au Tchad ?'
-        : 'Quelle est la situation des marchés et des prix dans la province de $entity ?';
+        ? tr(
+            'Quelle est la prévision du prix et la tendance pour le produit {v1} au Tchad ?',
+            {
+                'v1': entity
+              })
+        : tr(
+            'Quelle est la situation des marchés et des prix dans la province de {v1} ?',
+            {'v1': entity});
     _sendPromptOrNotice(prompt, entity);
   }
 
   void _triggerMarketPrompt(String market) {
     _sendPromptOrNotice(
-      'Quelle est la situation des prix et la prévision sur le marché de $market ?',
+      tr('Quelle est la situation des prix et la prévision sur le marché de {v1} ?',
+          {'v1': market}),
       market,
     );
   }
@@ -203,27 +212,27 @@ class _ExploreScreenState extends State<ExploreScreen> {
       {
         'slug': 'economy',
         'label': 'Économie',
-        'desc': 'Indices des prix, inflation et commerce transfrontalier'
+        'desc': tr('Indices des prix, inflation et commerce transfrontalier')
       },
       {
         'slug': 'health',
         'label': 'Santé',
-        'desc': 'Centres de santé, accès aux soins et nutrition'
+        'desc': tr('Centres de santé, accès aux soins et nutrition')
       },
       {
         'slug': 'population',
         'label': 'Population',
-        'desc': 'Démographie, mouvements et sécurité alimentaire'
+        'desc': tr('Démographie, mouvements et sécurité alimentaire')
       },
       {
         'slug': 'infrastructure',
         'label': 'Infrastructures',
-        'desc': 'Réseaux routiers, marchés physiques et stockage'
+        'desc': tr('Réseaux routiers, marchés physiques et stockage')
       },
       {
         'slug': 'transport',
         'label': 'Transport',
-        'desc': 'Corridors logistiques et coûts d’acheminement'
+        'desc': tr('Corridors logistiques et coûts d’acheminement')
       },
     ];
 
@@ -239,7 +248,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Explorer les données',
+                  tr('Explorer les données'),
                   style: TextStyle(
                     fontSize: compact ? 23 : 27,
                     fontWeight: FontWeight.w800,
@@ -247,13 +256,13 @@ class _ExploreScreenState extends State<ExploreScreen> {
                   ),
                 ),
                 const SizedBox(height: 6),
-                const Text(
-                  'Catalogue multidomaine des sources et indicateurs authentiques de FreeData.AI.',
+                Text(
+                  tr('Catalogue multidomaine des sources et indicateurs authentiques de FreeData.AI.'),
                   style: TextStyle(color: FDTheme.muted, height: 1.45),
                 ),
                 const SizedBox(height: 18),
                 if (_loading)
-                  const FDLoadingState(message: 'Chargement du catalogue…')
+                  FDLoadingState(message: tr('Chargement du catalogue…'))
                 else if (_error != null)
                   FDErrorState(
                     message: _error!,
@@ -272,7 +281,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                             Expanded(
                               child: Text(
                                 domain['label']?.toString() ??
-                                    'Marchés et prix des produits',
+                                    tr('Marchés et prix des produits'),
                                 style: const TextStyle(
                                   fontWeight: FontWeight.w800,
                                   fontSize: 19,
@@ -282,8 +291,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
                             ),
                             FDBadge(
                               label: products.isNotEmpty || markets.isNotEmpty
-                                  ? 'OPÉRATIONNEL'
-                                  : 'AUCUNE DONNÉE',
+                                  ? tr('OPÉRATIONNEL')
+                                  : tr('AUCUNE DONNÉE'),
                               color: products.isNotEmpty || markets.isNotEmpty
                                   ? FDTheme.green
                                   : FDTheme.subtle,
@@ -297,7 +306,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                         const SizedBox(height: 8),
                         Text(
                           domain['description']?.toString() ??
-                              'Premier domaine exploitable de FreeData.AI : marchés, produits alimentaires, provinces et sources suivies en temps réel.',
+                              tr('Premier domaine exploitable de FreeData.AI : marchés, produits alimentaires, provinces et sources suivies en temps réel.'),
                           style: const TextStyle(
                               color: FDTheme.muted, height: 1.45),
                         ),
@@ -311,11 +320,11 @@ class _ExploreScreenState extends State<ExploreScreen> {
                                 value: '${products.length}',
                                 icon: Icons.inventory_2_outlined),
                             FDMetricCard(
-                                label: 'Céréales',
+                                label: tr('Céréales'),
                                 value: '${cereals.length}',
                                 icon: Icons.grass_outlined),
                             FDMetricCard(
-                                label: 'Marchés',
+                                label: tr('Marchés'),
                                 value: '${markets.length}',
                                 icon: Icons.storefront_rounded),
                             FDMetricCard(
@@ -323,15 +332,15 @@ class _ExploreScreenState extends State<ExploreScreen> {
                                 value: '${provinces.length}',
                                 icon: Icons.location_on_outlined),
                             FDMetricCard(
-                                label: 'Sources',
+                                label: tr('Sources'),
                                 value: '${sources.length}',
                                 icon: Icons.source_outlined),
                           ],
                         ),
                         if (products.isEmpty && markets.isEmpty) ...[
                           const SizedBox(height: 8),
-                          const Text(
-                            'Aucune donnée de marché exploitable n’est actuellement renvoyée par le catalogue. Réessayez plus tard.',
+                          Text(
+                            tr('Aucune donnée de marché exploitable n’est actuellement renvoyée par le catalogue. Réessayez plus tard.'),
                             style: TextStyle(
                               fontSize: 12.5,
                               color: FDTheme.muted,
@@ -340,8 +349,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
                           ),
                         ],
                         const SizedBox(height: 12),
-                        const Text(
-                          'Périmètre : séries actives des 3 derniers mois (prévisions temps réel) · L’onglet Credit Passport couvre l’historique multi-annuel complet.',
+                        Text(
+                          tr('Périmètre : séries actives des 3 derniers mois (prévisions temps réel) · L’onglet Credit Passport couvre l’historique multi-annuel complet.'),
                           style: TextStyle(
                               fontSize: 12, color: FDTheme.subtle, height: 1.4),
                         ),
@@ -374,7 +383,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                           SizedBox(
                             width: itemWidth,
                             child: _MetadataSection(
-                              title: 'Céréales',
+                              title: tr('Céréales'),
                               values: cereals,
                               color: FDTheme.green,
                               initialLimit: _defaultVisiblePills,
@@ -386,10 +395,11 @@ class _ExploreScreenState extends State<ExploreScreen> {
                           SizedBox(
                             width: itemWidth,
                             child: _InfoPanelCard(
-                              title: 'Marchés',
+                              title: tr('Marchés'),
                               subtitle: markets.isEmpty
-                                  ? 'Aucun marché référencé'
-                                  : '${markets.length} marchés disponibles',
+                                  ? tr('Aucun marché référencé')
+                                  : tr('{v1} marchés disponibles',
+                                      {'v1': markets.length}),
                               values: markets,
                               initialLimit: _defaultVisiblePills,
                               onTapItem: _triggerMarketPrompt,
@@ -400,8 +410,9 @@ class _ExploreScreenState extends State<ExploreScreen> {
                             child: _InfoPanelCard(
                               title: 'Provinces',
                               subtitle: provinces.isEmpty
-                                  ? 'Aucune province référencée'
-                                  : '${provinces.length} provinces couvertes',
+                                  ? tr('Aucune province référencée')
+                                  : tr('{v1} provinces couvertes',
+                                      {'v1': provinces.length}),
                               values: provinces,
                               initialLimit: _defaultVisiblePills,
                               onTapItem: (item) => _triggerPrompt(item, false),
@@ -410,10 +421,11 @@ class _ExploreScreenState extends State<ExploreScreen> {
                           SizedBox(
                             width: itemWidth,
                             child: _InfoPanelCard(
-                              title: 'Sources',
+                              title: tr('Sources'),
                               subtitle: sources.isEmpty
-                                  ? 'Aucune source disponible'
-                                  : '${sources.length} source(s) active(s)',
+                                  ? tr('Aucune source disponible')
+                                  : tr('{v1} source(s) active(s)',
+                                      {'v1': sources.length}),
                               values: sources,
                               initialLimit: _defaultVisiblePills,
                             ),
@@ -421,15 +433,20 @@ class _ExploreScreenState extends State<ExploreScreen> {
                           SizedBox(
                             width: itemWidth,
                             child: _InfoPanelCard(
-                              title: 'Périodes couvertes',
+                              title: tr('Périodes couvertes'),
                               subtitle: startPeriod == null || endPeriod == null
-                                  ? 'Aucune période disponible'
-                                  : '$startPeriod → $endPeriod${forecastMonth != null ? ' (Prévision : $forecastMonth)' : ''}',
+                                  ? tr('Aucune période disponible')
+                                  : '$startPeriod → $endPeriod${forecastMonth != null ? tr(' (Prévision : {v1})', {
+                                          'v1': forecastMonth
+                                        }) : ''}',
                               values: [
-                                if (startPeriod != null) 'Début : $startPeriod',
-                                if (endPeriod != null) 'Fin : $endPeriod',
+                                if (startPeriod != null)
+                                  tr('Début : {v1}', {'v1': startPeriod}),
+                                if (endPeriod != null)
+                                  tr('Fin : {v1}', {'v1': endPeriod}),
                                 if (forecastMonth != null)
-                                  'Horizon prévisionnel : $forecastMonth',
+                                  tr('Horizon prévisionnel : {v1}',
+                                      {'v1': forecastMonth}),
                               ],
                               initialLimit: _defaultVisiblePills,
                             ),
@@ -452,8 +469,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text(
-                                'Dates de mise à jour',
+                              Text(
+                                tr('Dates de mise à jour'),
                                 style: TextStyle(
                                     fontWeight: FontWeight.w800,
                                     color: FDTheme.ink,
@@ -462,8 +479,16 @@ class _ExploreScreenState extends State<ExploreScreen> {
                               const SizedBox(height: 3),
                               Text(
                                 lastUpdated != null
-                                    ? 'Dernier relevé actif : $lastUpdated${forecastMonth != null ? '  ·  Prochaine échéance : $forecastMonth' : ''}'
-                                    : 'Aucune date de mise à jour fournie par le backend.',
+                                    ? tr('Dernier relevé actif : {v1}{v2}', {
+                                        'v1': lastUpdated,
+                                        'v2': forecastMonth != null
+                                            ? tr(
+                                                '  ·  Prochaine échéance : {v1}',
+                                                {'v1': forecastMonth})
+                                            : ''
+                                      })
+                                    : tr(
+                                        'Aucune date de mise à jour fournie par le backend.'),
                                 style: const TextStyle(
                                     color: FDTheme.muted,
                                     fontSize: 13,
@@ -476,8 +501,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
                     ),
                   ),
                   const SizedBox(height: 24),
-                  const Text(
-                    'Domaines actifs',
+                  Text(
+                    tr('Domaines actifs'),
                     style: TextStyle(
                         fontSize: 18.5,
                         fontWeight: FontWeight.w800,
@@ -503,7 +528,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                                 color: FDTheme.blue, size: 22),
                           ),
                           const SizedBox(width: 14),
-                          const Expanded(
+                          Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -516,7 +541,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                                 ),
                                 SizedBox(height: 3),
                                 Text(
-                                  'Pré-diagnostic agro-climatique : humidité des sols, rayonnement, précipitations et températures mensuelles NASA POWER/Copernicus sur 23 pôles et régions, plus indicateurs agricoles nationaux.',
+                                  tr('Pré-diagnostic agro-climatique : humidité des sols, rayonnement, précipitations et températures mensuelles NASA POWER/Copernicus sur 23 pôles et régions, plus indicateurs agricoles nationaux.'),
                                   style: TextStyle(
                                       fontSize: 13,
                                       color: FDTheme.muted,
@@ -532,16 +557,16 @@ class _ExploreScreenState extends State<ExploreScreen> {
                     ),
                   ),
                   const SizedBox(height: 24),
-                  const Text(
-                    'Architecture Multidomaine Extensible',
+                  Text(
+                    tr('Architecture Multidomaine Extensible'),
                     style: TextStyle(
                         fontSize: 18.5,
                         fontWeight: FontWeight.w800,
                         color: FDTheme.ink),
                   ),
                   const SizedBox(height: 6),
-                  const Text(
-                    'Les domaines ci-dessous constituent la feuille de route d’extension de FreeData.AI. Le raccordement de chaque pipeline est documenté de manière transparente.',
+                  Text(
+                    tr('Les domaines ci-dessous constituent la feuille de route d’extension de FreeData.AI. Le raccordement de chaque pipeline est documenté de manière transparente.'),
                     style: TextStyle(
                         color: FDTheme.muted, fontSize: 13, height: 1.45),
                   ),
@@ -576,13 +601,14 @@ class _ExploreScreenState extends State<ExploreScreen> {
                                       ],
                                     ),
                                     content: Text(
-                                      'Le domaine « ${entry['label']} » est en cours d’intégration pour le Tchad. Vous pouvez déjà analyser vos propres documents privés dans ce domaine depuis le chat.',
+                                      tr('Le domaine « {v1} » est en cours d’intégration pour le Tchad. Vous pouvez déjà analyser vos propres documents privés dans ce domaine depuis le chat.',
+                                          {'v1': entry['label']}),
                                       style: const TextStyle(height: 1.5),
                                     ),
                                     actions: [
                                       TextButton(
                                         onPressed: () => Navigator.pop(ctx),
-                                        child: const Text('Compris'),
+                                        child: Text(tr('Compris')),
                                       ),
                                     ],
                                   ),
@@ -689,7 +715,9 @@ class _ExpandablePillListState extends State<_ExpandablePillList> {
         ),
         if (hasOverflow)
           _TogglePill(
-            label: _expanded ? 'Réduire' : '+$remaining autres · Voir tout',
+            label: _expanded
+                ? tr('Réduire')
+                : tr('+{v1} autres · Voir tout', {'v1': remaining}),
             onTap: () => setState(() => _expanded = !_expanded),
           ),
       ],
@@ -741,7 +769,7 @@ class _MetadataSection extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           if (values.isEmpty)
-            const Text('Aucune valeur disponible dans les métadonnées backend.',
+            Text(tr('Aucune valeur disponible dans les métadonnées backend.'),
                 style: TextStyle(color: FDTheme.muted))
           else
             _ExpandablePillList(
@@ -788,7 +816,7 @@ class _InfoPanelCard extends StatelessWidget {
               style: const TextStyle(color: FDTheme.muted, fontSize: 12)),
           const SizedBox(height: 12),
           if (values.isEmpty)
-            const Text('Aucune donnée liée à ce critère.',
+            Text(tr('Aucune donnée liée à ce critère.'),
                 style: TextStyle(color: FDTheme.muted, fontSize: 12))
           else
             _ExpandablePillList(
@@ -913,7 +941,7 @@ class _ComingCard extends StatelessWidget {
               Icon(icon, color: FDTheme.muted, size: 20),
               const Spacer(),
               FDBadge(
-                label: 'En préparation',
+                label: tr('En préparation'),
                 color: const Color(0xFF64748B),
                 backgroundColor: const Color(0xFFF1F5F9),
               ),

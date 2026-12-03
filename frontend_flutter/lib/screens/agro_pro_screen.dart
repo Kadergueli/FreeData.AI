@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/app_locale.dart';
 
 import '../core/design_system/fd_design_system.dart';
 import '../core/theme/app_theme.dart';
@@ -110,8 +111,13 @@ class _AgroProScreenState extends State<AgroProScreen>
                                 ),
                                 Text(
                                   hasAgroPro && displayName.isNotEmpty
-                                      ? 'Zones, diagnostic terrain, arbitrage & crédit · $displayName'
-                                      : 'Pré-diagnostic agro-climatique (12 pôles), terrain & crédit agricole',
+                                      ? tr(
+                                          'Zones, diagnostic terrain, arbitrage & crédit · {v1}',
+                                          {
+                                              'v1': displayName
+                                            })
+                                      : tr(
+                                          'Pré-diagnostic agro-climatique (12 pôles), terrain & crédit agricole'),
                                   style: const TextStyle(
                                     fontSize: 12,
                                     color: AppColors.muted,
@@ -123,8 +129,8 @@ class _AgroProScreenState extends State<AgroProScreen>
                         ),
                         FDBadge(
                           label: hasAgroPro
-                              ? 'AGRO PRO ACTIF'
-                              : 'DONNÉES OUVERTES + PRO',
+                              ? tr('AGRO PRO ACTIF')
+                              : tr('DONNÉES OUVERTES + PRO'),
                           color: AppColors.greenDark,
                           backgroundColor: AppColors.greenSoft,
                         ),
@@ -143,9 +149,9 @@ class _AgroProScreenState extends State<AgroProScreen>
                         fontSize: 13.5,
                       ),
                       tabs: [
-                        const Tab(
+                        Tab(
                           icon: Icon(Icons.water_drop_outlined, size: 18),
-                          text: 'Zones & climat',
+                          text: tr('Zones & climat'),
                         ),
                         Tab(
                           icon: Icon(
@@ -155,8 +161,8 @@ class _AgroProScreenState extends State<AgroProScreen>
                             size: 18,
                           ),
                           text: hasAgroPro
-                              ? 'Diagnostic terrain'
-                              : 'Diagnostic (PRO)',
+                              ? tr('Diagnostic terrain')
+                              : tr('Diagnostic (PRO)'),
                         ),
                         Tab(
                           icon: Icon(
@@ -166,8 +172,8 @@ class _AgroProScreenState extends State<AgroProScreen>
                             size: 18,
                           ),
                           text: hasMarketPro
-                              ? 'Marchés & crédit'
-                              : 'Marchés & crédit (PRO)',
+                              ? tr('Marchés & crédit')
+                              : tr('Marchés & crédit (PRO)'),
                         ),
                       ],
                     ),
@@ -234,8 +240,8 @@ class _AgroProLockCard extends StatelessWidget {
                   backgroundColor: AppColors.greenSoft,
                 ),
                 const SizedBox(height: 12),
-                const Text(
-                  'Arbitrage Spatial, Watchlists & Credit Passport Agro',
+                Text(
+                  tr('Arbitrage Spatial, Watchlists & Credit Passport Agro'),
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w800,
@@ -243,8 +249,8 @@ class _AgroProLockCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 8),
-                const Text(
-                  'Accédez aux prévisions ML sur les 4 cultures validées (avec MAPE), au simulateur d’arbitrage inter-provinces, aux 3 scénarios DSCR du Credit Passport Agro et à l’export CSV institutionnel.',
+                Text(
+                  tr('Accédez aux prévisions ML sur les 4 cultures validées (avec MAPE), au simulateur d’arbitrage inter-provinces, aux 3 scénarios DSCR du Credit Passport Agro et à l’export CSV institutionnel.'),
                   style: TextStyle(
                     fontSize: 13.5,
                     color: AppColors.muted,
@@ -254,7 +260,7 @@ class _AgroProLockCard extends StatelessWidget {
                 if (onUnlock != null) ...[
                   const SizedBox(height: 16),
                   FDPrimaryButton(
-                    label: 'Passer à Agro PRO',
+                    label: tr('Passer à Agro PRO'),
                     icon: Icons.workspace_premium_outlined,
                     onPressed: onUnlock,
                   ),

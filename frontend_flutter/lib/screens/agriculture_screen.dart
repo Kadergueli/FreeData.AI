@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../l10n/app_locale.dart';
 
 import '../core/design_system/fd_design_system.dart';
 import '../core/theme/app_theme.dart';
-import '../l10n/app_locale.dart';
 import '../services/api_service.dart';
 import 'agronomist_pro_screen.dart';
 import '../core/utils/error_text.dart';
@@ -30,39 +30,40 @@ class AgricultureScreen extends StatefulWidget {
 }
 
 class _AgricultureScreenState extends State<AgricultureScreen> {
-  static const String _screenTitle = 'Pré-diagnostic agro-climatique de zone';
+  static String get _screenTitle =>
+      tr('Pré-diagnostic agro-climatique de zone');
 
-  static const Map<String, String> _confidenceFr = {
-    'Satellite_Modeled_Regional': 'Satellite modélisé (régional)',
-    'Official_Macro_National': 'Statistiques officielles (national)',
-  };
-  static const Map<String, String> _spatialFr = {
-    'regional_city_hub': 'Pôle régional (ville)',
-    'national': 'National',
-  };
-  static const Map<String, String> _nationalLabelsFr = {
-    'cereal_yield': 'Rendement céréalier',
-    'cereal_production': 'Production céréalière',
-    'crop_production_index': 'Indice de production agricole',
-    'food_production_index': 'Indice de production alimentaire',
-    'arable_land_share': 'Terres arables',
-    'agricultural_land_share': 'Terres agricoles',
-    'agricultural_land_area': 'Superficie agricole',
-    'forest_area_share': 'Couvert forestier',
-    'fertilizer_consumption': 'Consommation d’engrais',
-    'agriculture_forestry_and_fishing_value_added':
-        'Valeur ajoutée agricole (PIB)',
-    'employment_in_agriculture_ilo_modeled': 'Emploi agricole',
-  };
-  static const Map<String, String> _unitsFr = {
-    'metric tons': 'tonnes',
-    'sq. km': 'km²',
-    '% of land area': '% du territoire',
-    '% of GDP': '% du PIB',
-    '% of total employment': '% de l’emploi',
-    'index (2014-2016=100)': 'indice (2014-2016 = 100)',
-    'ratio (0-1)': 'indice (0-1)',
-  };
+  static Map<String, String> get _confidenceFr => {
+        'Satellite_Modeled_Regional': tr('Satellite modélisé (régional)'),
+        'Official_Macro_National': tr('Statistiques officielles (national)'),
+      };
+  static Map<String, String> get _spatialFr => {
+        'regional_city_hub': tr('Pôle régional (ville)'),
+        'national': 'National',
+      };
+  static Map<String, String> get _nationalLabelsFr => {
+        'cereal_yield': tr('Rendement céréalier'),
+        'cereal_production': tr('Production céréalière'),
+        'crop_production_index': tr('Indice de production agricole'),
+        'food_production_index': tr('Indice de production alimentaire'),
+        'arable_land_share': tr('Terres arables'),
+        'agricultural_land_share': tr('Terres agricoles'),
+        'agricultural_land_area': tr('Superficie agricole'),
+        'forest_area_share': tr('Couvert forestier'),
+        'fertilizer_consumption': tr('Consommation d’engrais'),
+        'agriculture_forestry_and_fishing_value_added':
+            tr('Valeur ajoutée agricole (PIB)'),
+        'employment_in_agriculture_ilo_modeled': tr('Emploi agricole'),
+      };
+  static Map<String, String> get _unitsFr => {
+        'metric tons': 'tonnes',
+        'sq. km': 'km²',
+        '% of land area': tr('% du territoire'),
+        '% of GDP': tr('% du PIB'),
+        '% of total employment': tr('% de l’emploi'),
+        'index (2014-2016=100)': tr('indice (2014-2016 = 100)'),
+        'ratio (0-1)': tr('indice (0-1)'),
+      };
 
   List<Map<String, dynamic>> _zones = const [];
   String? _selectedRegion;
@@ -227,8 +228,10 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
   }
 
   String _askPrompt() {
-    final region = _selectedRegion ?? 'cette zone';
-    return 'Donne-moi le pré-diagnostic agro-climatique de la zone de $region (humidité des sols, précipitations moyennes quotidiennes, températures mensuelles, rayonnement PAR et anomalies par rapport à la normale 2020–2023). Distingue les données régionales modélisées des mesures parcellaires et cite les sources.';
+    final region = _selectedRegion ?? tr('cette zone');
+    return tr(
+        'Donne-moi le pré-diagnostic agro-climatique de la zone de {v1} (humidité des sols, précipitations moyennes quotidiennes, températures mensuelles, rayonnement PAR et anomalies par rapport à la normale 2020–2023). Distingue les données régionales modélisées des mesures parcellaires et cite les sources.',
+        {'v1': region});
   }
 
   @override
@@ -258,7 +261,7 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
 
   Widget _buildBody() {
     if (_loadingZones) {
-      return const FDLoadingState(message: 'Chargement des zones agricoles…');
+      return FDLoadingState(message: tr('Chargement des zones agricoles…'));
     }
     if (_error != null && _profile == null) {
       return Center(
@@ -283,11 +286,11 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
             child: FDCard(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
-                children: const [
+                children: [
                   Icon(Icons.eco_outlined, size: 34, color: AppColors.blue),
                   SizedBox(height: 10),
                   Text(
-                    'Données agro-climatiques en cours de chargement',
+                    tr('Données agro-climatiques en cours de chargement'),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                         fontSize: 15.5,
@@ -296,7 +299,7 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
                   ),
                   SizedBox(height: 6),
                   Text(
-                    'Le pré-diagnostic de zone sera disponible dès que les indicateurs auront été publiés.',
+                    tr('Le pré-diagnostic de zone sera disponible dès que les indicateurs auront été publiés.'),
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 13, color: AppColors.muted),
                   ),
@@ -314,17 +317,17 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            const Text(
+            Text(
               _screenTitle,
-              style: TextStyle(
+              style: const TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.w800,
                   letterSpacing: -0.2,
                   color: AppColors.ink),
             ),
             const SizedBox(height: 4),
-            const Text(
-              'Humidité des sols, pluie et températures mensuelles issues de données satellitaires modélisées aux pôles régionaux. Ce n’est pas une analyse de parcelle.',
+            Text(
+              tr('Humidité des sols, pluie et températures mensuelles issues de données satellitaires modélisées aux pôles régionaux. Ce n’est pas une analyse de parcelle.'),
               style:
                   TextStyle(fontSize: 13, color: AppColors.muted, height: 1.4),
             ),
@@ -343,9 +346,10 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
                 ),
               ),
             if (_loadingProfile && profile == null)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.symmetric(vertical: 40),
-                child: FDLoadingState(message: 'Chargement du profil de zone…'),
+                child: FDLoadingState(
+                    message: tr('Chargement du profil de zone…')),
               )
             else if (profile != null) ...[
               if (_loadingProfile)
@@ -370,7 +374,7 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
             key: ValueKey(_selectedRegion),
             initialValue: _selectedRegion,
             isExpanded: true,
-            decoration: const InputDecoration(labelText: 'Zone (pôle)'),
+            decoration: InputDecoration(labelText: tr('Zone (pôle)')),
             items: _zones.map((z) {
               final region = z['region']?.toString() ?? '';
               final province = z['province']?.toString();
@@ -392,12 +396,12 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
               runSpacing: 8,
               children: [
                 FDSecondaryButton(
-                  label: 'Analyser cette zone avec l’assistant',
+                  label: tr('Analyser cette zone avec l’assistant'),
                   icon: Icons.auto_awesome_outlined,
                   onPressed: () => widget.onAskAssistant!(_askPrompt()),
                 ),
                 FDPrimaryButton(
-                  label: 'Diagnostic de terrain (Agronome PRO)',
+                  label: tr('Diagnostic de terrain (Agronome PRO)'),
                   icon: Icons.science_outlined,
                   onPressed: () {
                     Navigator.of(context).push(
@@ -415,7 +419,7 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
           ] else ...[
             const SizedBox(height: 12),
             FDPrimaryButton(
-              label: 'Diagnostic de terrain (Agronome PRO)',
+              label: tr('Diagnostic de terrain (Agronome PRO)'),
               icon: Icons.science_outlined,
               onPressed: () {
                 Navigator.of(context).push(
@@ -470,7 +474,7 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
           padding: const EdgeInsets.only(bottom: 12),
           child: _notice(
             Icons.schedule_rounded,
-            'Les derniers relevés de cette zone datent de plus de 3 mois : interprétez les valeurs avec prudence.',
+            tr('Les derniers relevés de cette zone datent de plus de 3 mois : interprétez les valeurs avec prudence.'),
             AppColors.warning,
           ),
         ),
@@ -479,7 +483,7 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
           padding: const EdgeInsets.only(bottom: 12),
           child: _notice(
             Icons.warning_amber_rounded,
-            'Alerte fenêtre de semis : l’humidité de surface est en hausse alors que l’humidité racinaire reste sous la normale (risque de faux démarrage).',
+            tr('Alerte fenêtre de semis : l’humidité de surface est en hausse alors que l’humidité racinaire reste sous la normale (risque de faux démarrage).'),
             AppColors.warning,
           ),
         ),
@@ -540,8 +544,8 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Évolution mensuelle',
+            Text(
+              tr('Évolution mensuelle'),
               style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
@@ -561,7 +565,7 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
             ),
             const SizedBox(height: 14),
             if (points.isEmpty)
-              const Text('Aucune donnée pour cet indicateur.',
+              Text(tr('Aucune donnée pour cet indicateur.'),
                   style: TextStyle(color: AppColors.muted))
             else ...[
               SizedBox(
@@ -591,17 +595,17 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
               const SizedBox(height: 10),
               Row(
                 children: [
-                  _legendDot(AppColors.blue, 'Valeur observée'),
+                  _legendDot(AppColors.blue, tr('Valeur observée')),
                   const SizedBox(width: 16),
                   if (points.any((p) => p['baseline_mean'] is num))
                     _legendDot(
                       AppColors.subtle,
-                      'Normale 2020–2023 du même mois',
+                      tr('Normale 2020–2023 du même mois'),
                     )
                   else
-                    const Expanded(
+                    Expanded(
                       child: Text(
-                        'Normale 2020–2023 indisponible pour cette source/période.',
+                        tr('Normale 2020–2023 indisponible pour cette source/période.'),
                         style: TextStyle(
                           fontSize: 11.5,
                           color: AppColors.muted,
@@ -620,8 +624,8 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Prévisions de prix — 4 cultures validées',
+              Text(
+                tr('Prévisions de prix — 4 cultures validées'),
                 style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
@@ -640,14 +644,17 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
                     style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
                   subtitle: Text(
-                    'Prévu (${cp['forecast_month'] ?? 'mois non précisé'}) : ${cp['predicted_xaf_kg'] ?? tr('indisponible')} XAF/kg · indicatif',
+                    tr('Prévu ({v1}) : {v2} XAF/kg · indicatif', {
+                      'v1': cp['forecast_month'] ?? tr('mois non précisé'),
+                      'v2': cp['predicted_xaf_kg'] ?? tr('indisponible')
+                    }),
                     style:
                         const TextStyle(fontSize: 12.5, color: AppColors.muted),
                   ),
                   trailing: FDBadge(
                     label: mape != null
-                        ? 'Écart passé ± $mape %'
-                        : 'Écart passé indisponible',
+                        ? tr('Écart passé ± {v1} %', {'v1': mape})
+                        : tr('Écart passé indisponible'),
                     color: AppColors.blue,
                     backgroundColor: AppColors.blueSoft,
                   ),
@@ -712,14 +719,20 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
     final severe = alert['level'] == 'severe';
     final color = severe ? AppColors.danger : AppColors.warning;
     final label =
-        severe ? 'Déficit hydrique sévère' : 'Déficit hydrique modéré';
+        severe ? tr('Déficit hydrique sévère') : tr('Déficit hydrique modéré');
     final stale = alert['stale'] == true;
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: _notice(
         Icons.water_drop_outlined,
-        '$label (${_monthYear(alert['reference_date']?.toString())}) — ${alert['message'] ?? ''}'
-        '${stale ? ' Relevé ancien.' : ''}\nRepère indicatif, à confirmer sur le terrain.',
+        tr(
+            '{v1} ({v2}) — {v3}{v4}\nRepère indicatif, à confirmer sur le terrain.',
+            {
+              'v1': label,
+              'v2': _monthYear(alert['reference_date']?.toString()),
+              'v3': alert['message'] ?? '',
+              'v4': stale ? tr(' Relevé ancien.') : ''
+            }),
         color,
       ),
     );
@@ -735,14 +748,14 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
         .toList();
     if (indicators.isEmpty) return const [];
     return [
-      const Text(
-        'Indicateurs agricoles nationaux (World Bank)',
+      Text(
+        tr('Indicateurs agricoles nationaux (World Bank)'),
         style: TextStyle(
             fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.ink),
       ),
       const SizedBox(height: 4),
-      const Text(
-        'Dernière année disponible, valeurs annuelles pour l’ensemble du Tchad.',
+      Text(
+        tr('Dernière année disponible, valeurs annuelles pour l’ensemble du Tchad.'),
         style: TextStyle(fontSize: 12.5, color: AppColors.muted),
       ),
       const SizedBox(height: 10),
@@ -847,31 +860,32 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Sources, licences et limites',
+          Text(
+            tr('Sources, licences et limites'),
             style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
                 color: AppColors.ink),
           ),
           const SizedBox(height: 10),
-          row('Source zone', _joinMapped(prov['sources'], const {})),
-          row('Licence', _joinMapped(prov['licenses'], const {})),
-          row('Période',
+          row(tr('Source zone'), _joinMapped(prov['sources'], const {})),
+          row(tr('Licence'), _joinMapped(prov['licenses'], const {})),
+          row(tr('Période'),
               '${_monthYear(period['first']?.toString())} → ${_monthYear(period['last']?.toString())}'),
-          row('Résolution',
+          row(tr('Résolution'),
               _joinMapped(prov['spatial_resolution'], _spatialFr)),
-          row('Confiance',
+          row(tr('Confiance'),
               _joinMapped(prov['confidence_level'], _confidenceFr)),
           if (natProv.isNotEmpty) ...[
             const SizedBox(height: 6),
-            row('Source nationale', _joinMapped(natProv['sources'], const {})),
-            row('Licence nationale',
+            row(tr('Source nationale'),
+                _joinMapped(natProv['sources'], const {})),
+            row(tr('Licence nationale'),
                 _joinMapped(natProv['licenses'], const {})),
           ],
           if (limitations.isNotEmpty) ...[
             const SizedBox(height: 10),
-            const Text('Limites méthodologiques & portée d’utilisation',
+            Text(tr('Limites méthodologiques & portée d’utilisation'),
                 style: TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w700,

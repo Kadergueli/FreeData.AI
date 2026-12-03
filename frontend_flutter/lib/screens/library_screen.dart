@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../l10n/app_locale.dart';
 
 import '../core/fd_theme.dart';
 import '../services/api_service.dart';
@@ -75,8 +76,9 @@ class _LibraryScreenState extends State<LibraryScreen> {
     widget.onConversationsUpdated?.call();
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Statut de sauvegarde mis à jour dans la Bibliothèque'),
+      SnackBar(
+        content:
+            Text(tr('Statut de sauvegarde mis à jour dans la Bibliothèque')),
         duration: Duration(seconds: 2),
       ),
     );
@@ -88,8 +90,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
     widget.onConversationsUpdated?.call();
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Conversation déplacée vers la Corbeille'),
+      SnackBar(
+        content: Text(tr('Conversation déplacée vers la Corbeille')),
         duration: Duration(seconds: 2),
       ),
     );
@@ -101,8 +103,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
     widget.onConversationsUpdated?.call();
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Conversation restaurée avec succès'),
+      SnackBar(
+        content: Text(tr('Conversation restaurée avec succès')),
         duration: Duration(seconds: 2),
       ),
     );
@@ -112,9 +114,9 @@ class _LibraryScreenState extends State<LibraryScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Supprimer définitivement ?'),
-        content: const Text(
-          'Cette conversation sera définitivement effacée du stockage local et ne pourra plus être restaurée.',
+        title: Text(tr('Supprimer définitivement ?')),
+        content: Text(
+          tr('Cette conversation sera définitivement effacée du stockage local et ne pourra plus être restaurée.'),
         ),
         actions: [
           TextButton(
@@ -137,8 +139,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
     widget.onConversationsUpdated?.call();
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Conversation définitivement supprimée'),
+      SnackBar(
+        content: Text(tr('Conversation définitivement supprimée')),
         duration: Duration(seconds: 2),
       ),
     );
@@ -147,15 +149,15 @@ class _LibraryScreenState extends State<LibraryScreen> {
   void _exportMarkdown(ConversationThread conv) {
     final buffer = StringBuffer();
     buffer.writeln('# ${conv.title}');
-    buffer.writeln('Date : ${conv.updatedAt.toIso8601String()}');
+    buffer.writeln(tr('Date : {v1}', {'v1': conv.updatedAt.toIso8601String()}));
     buffer.writeln('');
     for (final msg in conv.messages) {
       if (msg.role == 'user') {
-        buffer.writeln('### Utilisateur');
+        buffer.writeln(tr('### Utilisateur'));
         buffer.writeln(msg.text);
         buffer.writeln('');
       } else {
-        buffer.writeln('### Assistant FreeData.AI');
+        buffer.writeln(tr('### Assistant FreeData.AI'));
         buffer.writeln(msg.text);
         buffer.writeln('');
       }
@@ -164,8 +166,9 @@ class _LibraryScreenState extends State<LibraryScreen> {
     Clipboard.setData(ClipboardData(text: buffer.toString()));
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(
-            'Export Markdown copié dans le presse-papiers pour "${conv.title}" (.md)'),
+        content: Text(tr(
+            'Export Markdown copié dans le presse-papiers pour "{v1}" (.md)',
+            {'v1': conv.title})),
         duration: const Duration(seconds: 2),
       ),
     );
@@ -239,7 +242,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                             size: 22,
                             color: Color(0xFF64748B),
                           ),
-                          tooltip: 'Rafraîchir',
+                          tooltip: tr('Rafraîchir'),
                           onPressed: () {
                             _load();
                             widget.onConversationsUpdated?.call();
@@ -249,8 +252,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
                     ],
                   ),
                   const SizedBox(height: 6),
-                  const Text(
-                    'Retrouvez vos conversations, vos favoris et les éléments placés dans la corbeille.',
+                  Text(
+                    tr('Retrouvez vos conversations, vos favoris et les éléments placés dans la corbeille.'),
                     style: TextStyle(
                       color: FDTheme.muted,
                       fontSize: 15,
@@ -266,7 +269,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                         fontSize: 15.5, color: Color(0xFF0F172A)),
                     decoration: InputDecoration(
                       hintText:
-                          'Rechercher dans les conversations et analyses…',
+                          tr('Rechercher dans les conversations et analyses…'),
                       hintStyle: const TextStyle(
                           fontSize: 15, color: Color(0xFF94A3B8)),
                       prefixIcon: const Icon(Icons.search_rounded,
@@ -276,7 +279,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                           : IconButton(
                               icon: const Icon(Icons.close_rounded,
                                   size: 20, color: Color(0xFF64748B)),
-                              tooltip: 'Effacer la recherche',
+                              tooltip: tr('Effacer la recherche'),
                               onPressed: () {
                                 _searchController.clear();
                                 setState(() => _searchQuery = '');
@@ -310,7 +313,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
                                 ? const Color(0xFF1D4ED8)
                                 : const Color(0xFF64748B),
                           ),
-                          label: Text('Toutes (${activeConversations.length})'),
+                          label: Text(tr('Toutes ({v1})',
+                              {'v1': activeConversations.length})),
                           selected: !_showTrash && !_filterSavedOnly,
                           selectedColor: const Color(0xFFEFF6FF),
                           labelStyle: TextStyle(
@@ -338,7 +342,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
                                 ? const Color(0xFF1D4ED8)
                                 : const Color(0xFF64748B),
                           ),
-                          label: Text('Favoris (${savedConversations.length})'),
+                          label: Text(tr('Favoris ({v1})',
+                              {'v1': savedConversations.length})),
                           selected: !_showTrash && _filterSavedOnly,
                           selectedColor: const Color(0xFFEFF6FF),
                           labelStyle: TextStyle(
@@ -366,8 +371,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
                                 ? const Color(0xFFDC2626)
                                 : const Color(0xFF64748B),
                           ),
-                          label: Text(
-                              'Corbeille (${deletedConversations.length})'),
+                          label: Text(tr('Corbeille ({v1})',
+                              {'v1': deletedConversations.length})),
                           selected: _showTrash,
                           selectedColor: const Color(0xFFFEF2F2),
                           labelStyle: TextStyle(
@@ -391,18 +396,20 @@ class _LibraryScreenState extends State<LibraryScreen> {
                   ),
                   const SizedBox(height: 20),
                   if (_loading)
-                    const FDLoadingState(
-                        message: 'Chargement de la bibliothèque…')
+                    FDLoadingState(
+                        message: tr('Chargement de la bibliothèque…'))
                   else if (displayedList.isEmpty)
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 24),
                       child: FDEmptyState(
                         title: _showTrash
-                            ? 'Corbeille vide'
-                            : 'Aucune conversation pour le moment',
+                            ? tr('Corbeille vide')
+                            : tr('Aucune conversation pour le moment'),
                         subtitle: _showTrash
-                            ? 'Les conversations mises à la corbeille peuvent être restaurées ici.'
-                            : 'Vos échanges apparaîtront ici après votre première conversation avec l’IA.',
+                            ? tr(
+                                'Les conversations mises à la corbeille peuvent être restaurées ici.')
+                            : tr(
+                                'Vos échanges apparaîtront ici après votre première conversation avec l’IA.'),
                         icon: _showTrash
                             ? Icons.delete_outline_rounded
                             : Icons.history_rounded,
@@ -450,8 +457,9 @@ class _LibraryScreenState extends State<LibraryScreen> {
                                                 : FDTheme.subtle),
                                       ),
                                       tooltip: conv.isSavedInLibrary
-                                          ? 'Retirer des favoris'
-                                          : 'Enregistrer dans la Bibliothèque',
+                                          ? tr('Retirer des favoris')
+                                          : tr(
+                                              'Enregistrer dans la Bibliothèque'),
                                       padding: const EdgeInsets.all(10),
                                       constraints: const BoxConstraints(
                                           minWidth: 44, minHeight: 44),
@@ -475,7 +483,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                                       IconButton(
                                         icon: const Icon(Icons.download_rounded,
                                             size: 20, color: FDTheme.subtle),
-                                        tooltip: 'Exporter (.md)',
+                                        tooltip: tr('Exporter (.md)'),
                                         padding: const EdgeInsets.all(10),
                                         constraints: const BoxConstraints(
                                             minWidth: 44, minHeight: 44),
@@ -486,7 +494,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                                             Icons.delete_outline_rounded,
                                             size: 20,
                                             color: FDTheme.danger),
-                                        tooltip: 'Mettre à la corbeille',
+                                        tooltip: tr('Mettre à la corbeille'),
                                         padding: const EdgeInsets.all(10),
                                         constraints: const BoxConstraints(
                                             minWidth: 44, minHeight: 44),
@@ -508,7 +516,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                                             Icons.delete_forever_rounded,
                                             size: 20,
                                             color: FDTheme.danger),
-                                        tooltip: 'Supprimer définitivement',
+                                        tooltip: tr('Supprimer définitivement'),
                                         padding: const EdgeInsets.all(10),
                                         constraints: const BoxConstraints(
                                             minWidth: 44, minHeight: 44),
@@ -534,7 +542,18 @@ class _LibraryScreenState extends State<LibraryScreen> {
                                   children: [
                                     Expanded(
                                       child: Text(
-                                        '${conv.messages.length} message(s) · Modifié le ${conv.updatedAt.day.toString().padLeft(2, '0')}/${conv.updatedAt.month.toString().padLeft(2, '0')}/${conv.updatedAt.year}',
+                                        tr(
+                                            '{v1} message(s) · Modifié le {v2}/{v3}/{v4}',
+                                            {
+                                              'v1': conv.messages.length,
+                                              'v2': conv.updatedAt.day
+                                                  .toString()
+                                                  .padLeft(2, '0'),
+                                              'v3': conv.updatedAt.month
+                                                  .toString()
+                                                  .padLeft(2, '0'),
+                                              'v4': conv.updatedAt.year
+                                            }),
                                         style: const TextStyle(
                                             fontSize: 13,
                                             color: Color(0xFF94A3B8)),
@@ -549,7 +568,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                                         icon: const Icon(
                                             Icons.arrow_forward_rounded,
                                             size: 16),
-                                        label: const Text('Ouvrir l’échange',
+                                        label: Text(tr('Ouvrir l’échange'),
                                             style: TextStyle(
                                                 fontSize: 13.5,
                                                 fontWeight: FontWeight.w600)),
@@ -586,14 +605,14 @@ class _LibraryScreenState extends State<LibraryScreen> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  const Row(
+                                  Row(
                                     children: [
                                       Icon(Icons.insights_rounded,
                                           color: FDTheme.blue, size: 22),
                                       SizedBox(width: 8),
                                       Expanded(
                                         child: Text(
-                                          'Analyses',
+                                          tr('Analyses'),
                                           style: TextStyle(
                                               fontWeight: FontWeight.w700,
                                               color: FDTheme.ink,
@@ -604,8 +623,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
                                     ],
                                   ),
                                   const SizedBox(height: 8),
-                                  const Text(
-                                    'Synthèses et comparaisons de prix extraites de vos échanges.',
+                                  Text(
+                                    tr('Synthèses et comparaisons de prix extraites de vos échanges.'),
                                     style: TextStyle(
                                         fontSize: 14,
                                         color: FDTheme.muted,
@@ -613,7 +632,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                                   ),
                                   const SizedBox(height: 12),
                                   FDBadge(
-                                    label: 'DISPONIBLE EN LOCAL',
+                                    label: tr('DISPONIBLE EN LOCAL'),
                                     color: FDTheme.green,
                                     backgroundColor:
                                         FDTheme.green.withValues(alpha: 0.10),
@@ -643,8 +662,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
                                       Expanded(
                                         child: Text(
                                           widget.apiService.isAuthenticated
-                                              ? 'Stockage & Synchro Cloud'
-                                              : 'Stockage local',
+                                              ? tr('Stockage & Synchro Cloud')
+                                              : tr('Stockage local'),
                                           style: const TextStyle(
                                               fontWeight: FontWeight.w700,
                                               color: FDTheme.ink,
@@ -657,8 +676,10 @@ class _LibraryScreenState extends State<LibraryScreen> {
                                   const SizedBox(height: 8),
                                   Text(
                                     widget.apiService.isAuthenticated
-                                        ? 'Vos conversations sont sauvegardées sur cet appareil et synchronisées automatiquement avec votre compte FreeData.AI.'
-                                        : 'Vos conversations sont enregistrées uniquement sur cet appareil. Connectez-vous pour activer la synchronisation cloud multi-appareils.',
+                                        ? tr(
+                                            'Vos conversations sont sauvegardées sur cet appareil et synchronisées automatiquement avec votre compte FreeData.AI.')
+                                        : tr(
+                                            'Vos conversations sont enregistrées uniquement sur cet appareil. Connectez-vous pour activer la synchronisation cloud multi-appareils.'),
                                     style: const TextStyle(
                                         fontSize: 14,
                                         color: FDTheme.muted,
@@ -670,15 +691,16 @@ class _LibraryScreenState extends State<LibraryScreen> {
                                     runSpacing: 6,
                                     children: [
                                       FDBadge(
-                                        label: 'STOCKÉ LOCALEMENT',
+                                        label: tr('STOCKÉ LOCALEMENT'),
                                         color: FDTheme.blue,
                                         backgroundColor: FDTheme.blue
                                             .withValues(alpha: 0.10),
                                       ),
                                       FDBadge(
                                         label: widget.apiService.isAuthenticated
-                                            ? 'SYNCHRONISATION CLOUD ACTIVE'
-                                            : 'SYNCHRONISATION INDISPONIBLE',
+                                            ? tr('SYNCHRONISATION CLOUD ACTIVE')
+                                            : tr(
+                                                'SYNCHRONISATION INDISPONIBLE'),
                                         color: widget.apiService.isAuthenticated
                                             ? FDTheme.greenDark
                                             : FDTheme.muted,
