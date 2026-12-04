@@ -113,4 +113,23 @@ def translate(message: str, lang: str) -> str:
         m = pattern.match(message)
         if m:
             return template.format(**m.groupdict())
-    return message
+    from .i18n_agro import translate_agro
+
+    return translate_agro(message) or message
+
+
+def translate_tree(value, lang: str):
+    """Traduit récursivement les chaînes d'une structure JSON (textes générés par le moteur).
+
+    Seules les chaînes entières connues sont remplacées : les données saisies par
+    l'utilisateur (noms de projet, notes) restent inchangées.
+    """
+    if lang != "en":
+        return value
+    if isinstance(value, str):
+        return translate(value, "en")
+    if isinstance(value, list):
+        return [translate_tree(v, "en") for v in value]
+    if isinstance(value, dict):
+        return {k: translate_tree(v, "en") for k, v in value.items()}
+    return value
