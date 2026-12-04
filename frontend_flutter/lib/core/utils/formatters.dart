@@ -1,3 +1,5 @@
+import '../../l10n/app_locale.dart';
+
 /// Formate un montant numérique XAF avec un séparateur de milliers par espace.
 /// Exemple : `650000` -> `'650 000'`, `232.57` -> `'233'`.
 String formatXaf(num value) {
@@ -122,5 +124,6 @@ const Map<String, String> commodityNamesFr = {
 
 /// Traduit un code produit backend (`commodity_std`) en libellé français lisible.
 String commodityLabelFr(String commodityStd) {
+  if (AppLocale.isEnglish) return commodityStd;
   return commodityNamesFr[commodityStd] ?? commodityStd;
 }
