@@ -11,7 +11,9 @@ from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import cm
-from reportlab.platypus import Image, KeepTogether, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+from reportlab.platypus import Image, KeepTogether, SimpleDocTemplate, Spacer, Table, TableStyle
+
+from src.reports.pdf_i18n import LocalizedParagraph as Paragraph, pdf_language
 
 from src.reports.orchestrator import ReportDocument, ReportOrchestrator
 
@@ -26,12 +28,15 @@ def _resolve_logo_path() -> Path | None:
     return None
 
 
+from src.reports.pdf_i18n import localize  # noqa: E402
+
+
 def _clean_pdf_text(val: object) -> str:
     txt = str(val if val is not None else "")
     txt = txt.replace("\u03a7", "X").replace("\u03c7", "x")
     for bad in ("FreeData. Al", "FreeData.Al", "FreeData. al", "FreeData.al", "FreeData. AI"):
         txt = txt.replace(bad, "FreeData.AI")
-    return txt
+    return localize(txt)
 
 
 def _styled_table(rows: list[list[str]], col_widths: list[float] | None = None) -> Table:
@@ -77,7 +82,7 @@ def _styled_table(rows: list[list[str]], col_widths: list[float] | None = None) 
 
 def _build_cashflow_chart(projection: list[dict[str, Any]]) -> Drawing:
     drawing = Drawing(17 * cm, 4.6 * cm)
-    drawing.add(String(0, 4.2 * cm, "Evolution BFR vs Tresorerie cumulee (M1-M6, XAF)", fontName="Helvetica-Bold", fontSize=8.5, fillColor=colors.HexColor("#1E3A8A")))
+    drawing.add(String(0, 4.2 * cm, _clean_pdf_text("Évolution BFR vs Trésorerie cumulée (M1-M6, XAF)"), fontName="Helvetica-Bold", fontSize=8.5, fillColor=colors.HexColor("#1E3A8A")))
     if not projection:
         return drawing
 
@@ -148,7 +153,7 @@ class PDFRenderer:
             story.append(title_para)
 
         story.append(Paragraph(_clean_pdf_text(f"<b>{doc_model.subtitle}</b>"), h2))
-        story.append(KeepTogether(_styled_table([["Champ", "Valeur verifiee"], *doc_model.metadata_rows], col_widths=[6 * cm, 11 * cm])))
+        story.append(KeepTogether(_styled_table([["Champ", "Valeur vérifiée"], *doc_model.metadata_rows], col_widths=[6 * cm, 11 * cm])))
         story.append(Spacer(1, 0.25 * cm))
 
         # Executive Verdict Box
@@ -180,14 +185,14 @@ class PDFRenderer:
         if ctx.get("target_customers"):
             story.append(Paragraph(_clean_pdf_text("<b>Clientele cible :</b> " + ", ".join(ctx["target_customers"])), body))
         if ctx.get("operational_constraints"):
-            story.append(Paragraph(_clean_pdf_text("<b>Contraintes operationnelles :</b> " + " ; ".join(ctx["operational_constraints"])), body))
+            story.append(Paragraph(_clean_pdf_text("<b>Contraintes opérationnelles :</b> " + " ; ".join(ctx["operational_constraints"])), body))
 
         # Dynamic Table of Contents
         if doc_model.sections:
             story.append(Paragraph("Sommaire du Dossier", h2))
-            toc_rows = [["N°", "Section", "Statut donnees"]]
+            toc_rows = [["N°", "Section", "Statut données"]]
             for idx, sec in enumerate(doc_model.sections, 1):
-                toc_rows.append([str(idx), sec.title, "Disponible" if sec.is_available else "Non mesure (lacune explicite)"])
+                toc_rows.append([str(idx), sec.title, "Disponible" if sec.is_available else "Non mesuré (lacune explicite)"])
             story.append(KeepTogether(_styled_table(toc_rows, col_widths=[1.0 * cm, 11.5 * cm, 4.5 * cm])))
 
         # Dynamic Numbered Sections
@@ -220,7 +225,7 @@ class PDFRenderer:
                 text_x = 2.5 * cm
             canvas.setFont("Helvetica", 7.5)
             canvas.setFillColor(colors.HexColor("#64748B"))
-            canvas.drawString(text_x, 1.1 * cm, f"FreeData.AI Market Intelligence | {doc_model.study_id} | Donnees verifiees uniquement")
+            canvas.drawString(text_x, 1.1 * cm, _clean_pdf_text(f"FreeData.AI Market Intelligence | {doc_model.study_id} | Données vérifiées uniquement"))
             canvas.drawRightString(A4[0] - 1.8 * cm, 1.1 * cm, f"Page {doc_obj.page}")
             canvas.restoreState()
 
@@ -286,8 +291,15 @@ def validate_rendered_pdf(pdf_bytes: bytes, doc_model: ReportDocument) -> dict[s
     }
 
 
-def render_market_study_pdf(dossier: dict, *, return_validation: bool = False) -> bytes | tuple[bytes, dict[str, Any]]:
+def render_market_study_pdf(
+    dossier: dict, *, return_validation: bool = False, lang: str = "fr"
+) -> bytes | tuple[bytes, dict[str, Any]]:
     """Assemble le dossier vérifié en un document PDF binaire téléchargeable avec validation post-rendu."""
+    with pdf_language(lang):
+        return _render_market_study_pdf(dossier, return_validation=return_validation)
+
+
+def _render_market_study_pdf(dossier: dict, *, return_validation: bool = False) -> bytes | tuple[bytes, dict[str, Any]]:
     doc_model = ReportOrchestrator().build_document(dossier)
     pdf_bytes = PDFRenderer().render(doc_model)
     post_val = validate_rendered_pdf(pdf_bytes, doc_model)

@@ -68,7 +68,7 @@ def test_async_report_jobs_require_premium_async_entitlement(tmp_path, monkeypat
         "_build_study_dossier_or_404",
         lambda payload, state: {"validation": {"can_deliver_pdf": True}},
     )
-    monkeypatch.setattr(server, "render_market_study_pdf", lambda dossier: b"%PDF-test")
+    monkeypatch.setattr(server, "render_market_study_pdf", lambda dossier, **_kw: b"%PDF-test")
     trial_owner = "user:trial_async"
     premium_owner = "user:premium_async"
     _activate(store, trial_owner, "trial")
@@ -110,7 +110,7 @@ def test_async_report_render_failure_does_not_consume_pdf_quota(tmp_path, monkey
         lambda payload, state: {"validation": {"can_deliver_pdf": True}},
     )
 
-    def fail_render(_dossier):
+    def fail_render(_dossier, **_kw):
         raise RuntimeError("PDF renderer unavailable")
 
     monkeypatch.setattr(server, "render_market_study_pdf", fail_render)

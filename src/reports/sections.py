@@ -100,7 +100,7 @@ class SectionGenerator:
         study_context: dict[str, Any],
     ) -> ReportSection:
         if section_id == "market_prices":
-            rows = [["Marche", "Province", "Observe (XAF/kg)", "Prevu t+1 (XAF/kg)", "Intervalle 80 %"]]
+            rows = [["Marché", "Province", "Observé (XAF/kg)", "Prévu t+1 (XAF/kg)", "Intervalle 80 %"]]
             for r in market["forecasts"]:
                 rows.append([
                     str(r.get("market_name", "-")),
@@ -115,12 +115,12 @@ class SectionGenerator:
                 if market.get("price_spread_xaf_kg") is not None:
                     blocks.append({
                         "type": "paragraph",
-                        "text": f"<b>Ecart observe / retenu :</b> {_fmt_num(market['price_spread_xaf_kg'], ' XAF/kg')} | "
+                        "text": f"<b>Écart observé / retenu :</b> {_fmt_num(market['price_spread_xaf_kg'], ' XAF/kg')} | "
                                 f"<b>Tendance t+1 :</b> {market['trend_direction']}.",
                     })
             else:
                 blocks.append({"type": "paragraph", "text": "Aucune serie detaillee disponible pour ce filtre."})
-            return ReportSection("market_prices", "Analyse des prix observes et previsions t+1", blocks, is_available=len(rows) > 1)
+            return ReportSection("market_prices", "Analyse des prix observés et prévisions t+1", blocks, is_available=len(rows) > 1)
 
         if section_id == "market_stability":
             stab = risk["market_stability"]
@@ -129,16 +129,16 @@ class SectionGenerator:
                 blocks.append({
                     "type": "paragraph",
                     "text": (
-                        f"Score stabilite : <b>{_fmt_num(stab.get('credit_score'), '/100')}</b> (Classe {stab.get('grade', '-')}) | "
-                        f"Volatilite CV : {_fmt_num(stab.get('cv_pct'), ' %')} | "
+                        f"Score stabilité : <b>{_fmt_num(stab.get('credit_score'), '/100')}</b> (Classe {stab.get('grade', '-')}) | "
+                        f"Volatilité CV : {_fmt_num(stab.get('cv_pct'), ' %')} | "
                         f"LTV indicatif : {_fmt_num(float(stab.get('ltv_ratio', 0)) * 100, ' %')}"
                     ),
                 })
             else:
-                blocks.append({"type": "paragraph", "text": "Indice de stabilite non disponible pour ce couple province/produit."})
+                blocks.append({"type": "paragraph", "text": "Indice de stabilité non disponible pour ce couple province/produit."})
             if risk.get("stability_disclaimer"):
                 blocks.append({"type": "small", "text": f"<i>{risk['stability_disclaimer']}</i>"})
-            return ReportSection("market_stability", "Indice de Stabilite Marche", blocks, is_available=bool(stab))
+            return ReportSection("market_stability", "Indice de Stabilité Marché", blocks, is_available=bool(stab))
 
         if section_id == "capital_and_scenarios":
             ca = financial["capital_allocation"]
@@ -147,11 +147,11 @@ class SectionGenerator:
             res_pct = f"{ca.get('safety_share_pct', 12.0):.0f} %"
             alloc_rows = [
                 ["Poste", "Montant", "Part", "Usage & Statut"],
-                ["BFR operationnel", _fmt_xaf(ca.get("working_capital_xaf")), wc_pct, "Achat stock + transport + sacherie (calcule)"],
-                ["CAPEX equipement", _fmt_xaf(ca.get("capex_equipment_xaf")), capex_pct, "Balance, baches, palettes (0 % si sans equipement)"],
-                ["Reserve d'urgence", _fmt_xaf(ca.get("safety_cash_reserve_xaf")), res_pct, "Liquidites de securite (non engagees en stock)"],
+                ["BFR opérationnel", _fmt_xaf(ca.get("working_capital_xaf")), wc_pct, "Achat stock + transport + sacherie (calculé)"],
+                ["CAPEX équipement", _fmt_xaf(ca.get("capex_equipment_xaf")), capex_pct, "Balance, bâches, palettes (0 % si sans équipement)"],
+                ["Réserve d'urgence", _fmt_xaf(ca.get("safety_cash_reserve_xaf")), res_pct, "Liquidités de sécurité (non engagées en stock)"],
             ]
-            scen_rows = [["Scenario", "Achat (XAF/kg)", "Vente (XAF/kg)", "Fret (XAF/kg)", "Pertes (%)", "Resultat Cycle 1 & ROI"]]
+            scen_rows = [["Scénario", "Achat (XAF/kg)", "Vente (XAF/kg)", "Fret (XAF/kg)", "Pertes (%)", "Résultat Cycle 1 & ROI"]]
             for sc in financial["scenarios"]:
                 scen_rows.append([
                     sc["name"],
@@ -168,17 +168,17 @@ class SectionGenerator:
             ]
             return ReportSection(
                 "capital_and_scenarios",
-                f"Allocation du capital ({wc_pct}/{capex_pct}/{res_pct}) & Scenarios financiers",
+                f"Allocation du capital ({wc_pct}/{capex_pct}/{res_pct}) & Scénarios financiers",
                 blocks,
             )
 
         if section_id == "six_month_projection":
             reinv_mode = (
-                f"Reinvestissement {financial['reinvest_rate_pct']:.0f} % du resultat net dans le BFR"
+                f"Réinvestissement {financial['reinvest_rate_pct']:.0f} % du résultat net dans le BFR"
                 if financial["reinvest_enabled"]
-                else "BFR constant M1-M6 (sans reinvestissement)"
+                else "BFR constant M1-M6 (sans réinvestissement)"
             )
-            proj_rows = [["Mois", "BFR", "Chiffre d'affaires", "Couts totaux", "Resultat net", "Tresorerie cumulee"]]
+            proj_rows = [["Mois", "BFR", "Chiffre d'affaires", "Coûts totaux", "Résultat net", "Trésorerie cumulée"]]
             for p in financial["projection_6_months"]:
                 proj_rows.append([
                     f"M{p['month']}",
@@ -195,12 +195,12 @@ class SectionGenerator:
             ]
             return ReportSection(
                 "six_month_projection",
-                f"Compte d'exploitation previsionnel sur 6 mois ({reinv_mode})",
+                f"Compte d'exploitation prévisionnel sur 6 mois ({reinv_mode})",
                 blocks,
             )
 
         if section_id == "risk_and_sensitivity":
-            st_rows = [["Scenario de resistance (Cycle 1)", "Hypothese", "Resultat net (XAF)", "ROI"]]
+            st_rows = [["Scénario de résistance (Cycle 1)", "Hypothèse", "Résultat net (XAF)", "ROI"]]
             for st in risk["stress_tests"]:
                 st_rows.append([
                     st["scenario"],
@@ -209,45 +209,45 @@ class SectionGenerator:
                     _fmt_num(st["roi_pct"], " %"),
                 ])
             blocks = [{"type": "table", "rows": st_rows, "col_widths_cm": [5.2, 5.5, 3.8, 2.5]}]
-            return ReportSection("risk_and_sensitivity", "Analyse des risques & Tests de sensibilite", blocks)
+            return ReportSection("risk_and_sensitivity", "Analyse des risques & Tests de sensibilité", blocks)
 
         if section_id == "SWOT":
             stab = risk["market_stability"]
             obs_count = (dossier.get("data_traceability") or {}).get("observation_count", 0)
             ue = financial["unit_economics"]
             swot_rows = [
-                ["Forces (donnees verifiees)", "Faiblesses & limites"],
+                ["Forces (données vérifiées)", "Faiblesses & limites"],
                 [
                     f"Corridor suivi ({obs_count} obs.). "
                     + (f"Marge Cycle 1 positive ({_fmt_xaf(ue.get('net_profit_cycle1_xaf'))})." if not financial["is_non_rentable"] else "Echelle actuelle non rentable."),
                     f"Point mort a {_fmt_num(ue.get('break_even_price_per_kg'), ' XAF/kg')}. Demande locale et taxes communales non mesurees.",
                 ],
-                ["Opportunites (tendance t+1)", "Menaces & risques"],
+                ["Opportunités (tendance t+1)", "Menaces & risques"],
                 [
-                    rec["flow_strategy"] or "Arbitrage selon ecart de prix observe.",
-                    f"Volatilite CV : {_fmt_num(stab.get('cv_pct'), ' %') if stab else 'non mesuree'} | "
-                    f"Stabilite : {_fmt_num(stab.get('credit_score'), '/100') if stab else 'indisponible'}.",
+                    rec["flow_strategy"] or "Arbitrage selon écart de prix observé.",
+                    f"Volatilité CV : {_fmt_num(stab.get('cv_pct'), ' %') if stab else 'non mesuree'} | "
+                    f"Stabilité : {_fmt_num(stab.get('credit_score'), '/100') if stab else 'indisponible'}.",
                 ],
             ]
-            return ReportSection("SWOT", "Analyse SWOT (ancree sur les indicateurs FreeData.AI)", [{"type": "table", "rows": swot_rows, "col_widths_cm": [8.5, 8.5]}])
+            return ReportSection("SWOT", "Analyse SWOT (ancrée sur les indicateurs FreeData.AI)", [{"type": "table", "rows": swot_rows, "col_widths_cm": [8.5, 8.5]}])
 
         if section_id == "PESTEL":
             ca = financial["capital_allocation"]
             ue = financial["unit_economics"]
             pestel_rows = [
-                ["Dimension", "Elements verifies / Points a valider sur le terrain"],
-                ["Politique & Legal", "Taxes communales, tickets de place et reglementation de transport non mesures en base (a verifier en 24h-48h)."],
-                ["Economique", f"Capital engage {_fmt_xaf(ca.get('total_capital_xaf'))}, fret indicatif {_fmt_num(ue.get('transport_cost_per_kg'), ' XAF/kg')}, pertes {_fmt_num(ue.get('loss_rate_pct'), ' %')}."],
-                ["Socioculturel", f"Clientele cible : {', '.join(market.get('target_customers') or ['acteurs locaux a confirmer'])}. Volumes de consommation non mesures."],
-                ["Technologique & Logistique", "Suivi des prix FreeData.AI ; conservation depend des baches, palettes et magasinage local."],
-                ["Environnemental", "Risque de pertes post-recolte (5 % par defaut) et saisonnalite agricole tchadienne."],
+                ["Dimension", "Éléments vérifiés / Points à valider sur le terrain"],
+                ["Politique & Légal", "Taxes communales, tickets de place et réglementation de transport non mesurés en base (a vérifier en 24h-48h)."],
+                ["Economique", f"Capital engagé {_fmt_xaf(ca.get('total_capital_xaf'))}, fret indicatif {_fmt_num(ue.get('transport_cost_per_kg'), ' XAF/kg')}, pertes {_fmt_num(ue.get('loss_rate_pct'), ' %')}."],
+                ["Socioculturel", f"Clientèle cible : {', '.join(market.get('target_customers') or ['acteurs locaux a confirmer'])}. Volumes de consommation non mesurés."],
+                ["Technologique & Logistique", "Suivi des prix FreeData.AI ; conservation dépend des bâches, palettes et magasinage local."],
+                ["Environnemental", "Risque de pertes post-récolte (5 % par défaut) et saisonnalité agricole tchadienne."],
             ]
-            return ReportSection("PESTEL", "Analyse PESTEL (perimetre factuel & lacunes)", [{"type": "table", "rows": pestel_rows, "col_widths_cm": [4.2, 12.8]}])
+            return ReportSection("PESTEL", "Analyse PESTEL (périmètre factuel & lacunes)", [{"type": "table", "rows": pestel_rows, "col_widths_cm": [4.2, 12.8]}])
 
         if section_id == "competitor_analysis":
             return ReportSection(
                 "competitor_analysis",
-                "Analyse Concurrentielle (Statut des donnees)",
+                "Analyse Concurrentielle (Statut des données)",
                 [{"type": "paragraph", "text": market["competitors_note"]}],
                 is_available=False,
                 provenance_tag="unavailable",
@@ -256,7 +256,7 @@ class SectionGenerator:
         if section_id == "supply_demand":
             return ReportSection(
                 "supply_demand",
-                "Analyse Offre & Demande (Statut des donnees)",
+                "Analyse Offre & Demande (Statut des données)",
                 [{"type": "paragraph", "text": market["supply_demand_note"]}],
                 is_available=False,
                 provenance_tag="unavailable",
@@ -265,32 +265,32 @@ class SectionGenerator:
         if section_id == "operational_recommendations":
             items = [
                 f"- <b>Discipline de prix :</b> Prix plafond d'achat terrain pour ~20 % de marge brute : {_fmt_num(rec.get('max_buy_price_20pct_per_kg'), ' XAF/kg')}.",
-                f"- <b>Canal prioritaire :</b> {rec.get('distribution_channel') or 'Valider les debouches locaux avant decaissement.'}",
-                "- <b>Validation pre-decaissement :</b> Completer les 5 parametres de la checklist terrain avant tout achat ferme.",
+                f"- <b>Canal prioritaire :</b> {rec.get('distribution_channel') or 'Valider les débouchés locaux avant décaissement.'}",
+                "- <b>Validation pré-décaissement :</b> Compléter les 5 paramètres de la checklist terrain avant tout achat ferme.",
             ]
             return ReportSection(
                 "operational_recommendations",
-                "Recommandations Operationnelles & Plan d'Action",
+                "Recommandations Opérationnelles & Plan d'Action",
                 [{"type": "paragraph", "text": txt} for txt in items],
             )
 
         if section_id == "commercial_and_validation":
             blocks = []
             if rec.get("flow_strategy"):
-                blocks.append({"type": "paragraph", "text": f"<b>Ecoulement recommande (tendance t+1) :</b> {rec['flow_strategy']}"})
+                blocks.append({"type": "paragraph", "text": f"<b>Écoulement recommande (tendance t+1) :</b> {rec['flow_strategy']}"})
             if rec.get("distribution_channel"):
-                blocks.append({"type": "paragraph", "text": f"<b>Canal de distribution adapte au capital :</b> {rec['distribution_channel']}"})
+                blocks.append({"type": "paragraph", "text": f"<b>Canal de distribution adapté au capital :</b> {rec['distribution_channel']}"})
             if rec.get("long_distance_freight_warning"):
-                blocks.append({"type": "paragraph", "text": "<b>Alerte fret longue distance :</b> Le tarif par defaut de 25 XAF/kg doit etre reevalue selon un devis transporteur reel."})
-            checklist_rows = [["Parametre terrain (24h-48h)", "Objectif de verification", "Valeur verifiee (a remplir)"]]
+                blocks.append({"type": "paragraph", "text": "<b>Alerte fret longue distance :</b> Le tarif par défaut de 25 XAF/kg doit être réévalué selon un devis transporteur réel."})
+            checklist_rows = [["Paramètre terrain (24h-48h)", "Objectif de verification", "Valeur vérifiée (à remplir)"]]
             for param, obj, blank in rec["checklist"]:
                 checklist_rows.append([param, obj, blank])
             blocks.append({"type": "spacer", "cm": 0.15})
             blocks.append({"type": "table", "rows": checklist_rows, "col_widths_cm": [4.4, 7.8, 4.8]})
-            return ReportSection("commercial_and_validation", "Strategie Commerciale & Plan de Validation Terrain", blocks)
+            return ReportSection("commercial_and_validation", "Stratégie Commerciale & Plan de Validation Terrain", blocks)
 
         # Default: sources_and_limitations
-        prov_rows = [["Composant", "Source", "Periode", "Couverture", "Obs.", "Statut"]]
+        prov_rows = [["Composant", "Source", "Période", "Couverture", "Obs.", "Statut"]]
         for it in provenance["items"]:
             prov_rows.append([
                 it["component"],
@@ -302,15 +302,15 @@ class SectionGenerator:
             ])
         blocks = [{"type": "table", "rows": prov_rows, "col_widths_cm": [3.2, 3.8, 2.0, 3.0, 1.2, 3.8]}]
         blocks.append({"type": "spacer", "cm": 0.15})
-        blocks.append({"type": "paragraph", "text": "<b>Limites methodologiques verifiees :</b>"})
+        blocks.append({"type": "paragraph", "text": "<b>Limites méthodologiques vérifiées :</b>"})
         for gap in provenance["data_gaps"]:
             blocks.append({"type": "small", "text": f"- {gap}"})
         if provenance["rag_sources"]:
             blocks.append({"type": "spacer", "cm": 0.1})
-            blocks.append({"type": "paragraph", "text": "<b>Sources documentaires RAG associees :</b>"})
+            blocks.append({"type": "paragraph", "text": "<b>Sources documentaires RAG associées :</b>"})
             for src in provenance["rag_sources"]:
                 blocks.append({"type": "small", "text": f"- {src.get('editeur', 'Source')} - {src.get('titre', 'Document')} (p.{src.get('page', '?')})"})
-        return ReportSection("sources_and_limitations", "Tracabilite des Sources, Methodologie & Limites", blocks)
+        return ReportSection("sources_and_limitations", "Traçabilité des Sources, Méthodologie & Limites", blocks)
 
 
 def _fmt_num(val: Any, suffix: str = "") -> str:

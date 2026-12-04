@@ -1679,6 +1679,7 @@ def generate_market_study_pdf(
     x_user_id: Optional[str] = Header(default=None),
     authorization: Optional[str] = Header(default=None),
     sub_store: SubscriptionStore = Depends(get_subscription_store),
+    accept_language: Optional[str] = Header(default=None),
 ):
     """Génère et retourne le rapport PDF professionnel d'étude de marché PRO."""
     owner_id = _resolve_owner_id_optional(x_user_id=x_user_id, x_premium_key=x_premium_key, authorization=authorization)
@@ -1693,7 +1694,7 @@ def generate_market_study_pdf(
                 "validation": validation,
             },
         )
-    pdf_bytes = render_market_study_pdf(dossier)
+    pdf_bytes = render_market_study_pdf(dossier, lang=pick_language(accept_language))
     _consume_user_quota(owner_id, x_premium_key, "monthly_pdf", sub_store, "Quota mensuel de PDF atteint.")
     safe_slug = "".join(c if c.isalnum() else "_" for c in dossier["commodity"].lower()).strip("_") or "marche"
     return Response(
@@ -1953,6 +1954,7 @@ def agro_field_assessment_pdf_endpoint(
     assess_store: AgroFieldAssessmentStore = Depends(get_agro_assessment_store),
     profile_store: AgronomistProfileStore = Depends(get_agro_profile_store),
     sub_store: SubscriptionStore = Depends(get_subscription_store),
+    accept_language: Optional[str] = Header(default=None),
 ):
     """Génère le PDF co-brandé Agronome PRO après validation admin du profil officiel et passage porte QA."""
     _require_pro_access(owner_id, x_premium_key, sub_store, "Rapport PDF Agronome PRO", "agro_pro")
@@ -1994,6 +1996,7 @@ def agro_field_assessment_pdf_endpoint(
         agronomist_address=official.get("address") or "",
         agronomist_contact=official.get("contact") or "",
         comparison=comparison_block,
+        lang=pick_language(accept_language),
     )
     code = saved.get("report_verification_code") or assessment_id
     return Response(
@@ -2130,6 +2133,7 @@ def compare_agro_assessments_pdf_endpoint(
     assess_store: AgroFieldAssessmentStore = Depends(get_agro_assessment_store),
     profile_store: AgronomistProfileStore = Depends(get_agro_profile_store),
     sub_store: SubscriptionStore = Depends(get_subscription_store),
+    accept_language: Optional[str] = Header(default=None),
 ):
     """Génère le dossier PDF exécutif comparatif multi-terrains (5 blocs + formules vérifiables)."""
     _require_pro_access(owner_id, x_premium_key, sub_store, "PDF Comparatif Multi-Terrains Agronome PRO", "agro_pro")
@@ -2154,6 +2158,7 @@ def compare_agro_assessments_pdf_endpoint(
         agronomist_address=official.get("address") or "",
         agronomist_contact=official.get("contact") or "",
         comparison=comparison,
+        lang=pick_language(accept_language),
     )
     code = lead.get("report_verification_code") or "COMPARE"
     return Response(
@@ -2848,6 +2853,7 @@ def create_project_study_version_endpoint(
     x_premium_key: Optional[str] = Header(default=None),
     store: ProjectStore = Depends(get_project_store),
     sub_store: SubscriptionStore = Depends(get_subscription_store),
+    accept_language: Optional[str] = Header(default=None),
 ):
     _require_pro_access(owner_id, x_premium_key, sub_store, "Génération d'études PDF dans un projet PRO", "pro_pdf_reports")
     try:
@@ -2873,7 +2879,7 @@ def create_project_study_version_endpoint(
     if not validation.get("can_deliver_pdf", True):
         raise HTTPException(status_code=422, detail={"message": "Validation QA échouée.", "validation": validation})
 
-    pdf_bytes = render_market_study_pdf(dossier)
+    pdf_bytes = render_market_study_pdf(dossier, lang=pick_language(accept_language))
     _consume_user_quota(
         owner_id, x_premium_key, "monthly_pdf", sub_store,
         "Quota mensuel de PDF atteint.",
@@ -2992,6 +2998,7 @@ def create_report_job_endpoint(
     store: ProjectStore = Depends(get_project_store),
     jobs: ReportJobManager = Depends(get_report_job_manager),
     sub_store: SubscriptionStore = Depends(get_subscription_store),
+    accept_language: Optional[str] = Header(default=None),
 ):
     _require_pro_access(
         owner_id, x_premium_key, sub_store,
@@ -3005,7 +3012,7 @@ def create_report_job_endpoint(
         if not validation.get("can_deliver_pdf", True):
             raise ValueError("Validation QA échouée : " + "; ".join(validation.get("required_corrections") or []))
         progress_cb(70)
-        pdf_bytes = render_market_study_pdf(dossier)
+        pdf_bytes = render_market_study_pdf(dossier, lang=pick_language(accept_language))
         _consume_user_quota(
             owner_id, x_premium_key, "monthly_pdf", sub_store,
             "Quota mensuel de PDF atteint.",

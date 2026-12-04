@@ -53,7 +53,7 @@ class ReportOrchestrator:
 
         orig = dossier.get("origin_province") or "-"
         dest = dossier.get("dest_province")
-        route = f"{orig} -> {dest}" if dest else f"{orig} (marche local)"
+        route = f"{orig} -> {dest}" if dest else f"{orig} (marché local)"
 
         ca = financial["capital_allocation"]
         ue = financial["unit_economics"]
@@ -61,13 +61,13 @@ class ReportOrchestrator:
         if is_non_rentable:
             min_cap = ue.get("min_theoretical_capital_xaf")
             cap_msg = (
-                f"Capital minimum theorique requis pour absorber les couts fixes : {_xaf_str(min_cap)}."
+                f"Capital minimum théorique requis pour absorber les coûts fixes : {_xaf_str(min_cap)}."
                 if min_cap is not None and min_cap > 0
-                else "Marge unitaire <= 0 a ces prix : corridor structurellement non rentable sans baisse du prix d'achat ou hausse du prix de vente."
+                else "Marge unitaire <= 0 à ces prix : corridor structurellement non rentable sans baisse du prix d'achat ou hausse du prix de vente."
             )
             verdict = {
                 "is_non_rentable": True,
-                "title": "STATUT : NON RENTABLE A CETTE ECHELLE",
+                "title": "STATUT : NON RENTABLE À CETTE ÉCHELLE",
                 "text": (
                     f"Perte nette reelle Cycle 1 : {_xaf_str(ue.get('net_profit_cycle1_xaf'))} "
                     f"(ROI {_num_str(ue.get('roi_cycle1_pct'), ' %')}). {cap_msg}"
@@ -76,28 +76,28 @@ class ReportOrchestrator:
         else:
             verdict = {
                 "is_non_rentable": False,
-                "title": "STATUT : VIABLE / RENTABLE A CETTE ECHELLE",
+                "title": "STATUT : VIABLE / RENTABLE À CETTE ÉCHELLE",
                 "text": (
-                    f"Resultat net Cycle 1 : {_xaf_str(ue.get('net_profit_cycle1_xaf'))} "
+                    f"Résultat net Cycle 1 : {_xaf_str(ue.get('net_profit_cycle1_xaf'))} "
                     f"(ROI {_num_str(ue.get('roi_cycle1_pct'), ' %')}). "
                     f"Point mort : {_num_str(ue.get('break_even_price_per_kg'), ' XAF/kg')}."
                 ),
             }
 
         type_labels = {
-            "market_study": "Etude de Marche PRO",
-            "feasibility_study": "Etude de Prefaisabilite & Business Plan",
+            "market_study": "Étude de Marché PRO",
+            "feasibility_study": "Étude de Préfaisabilité & Business Plan",
             "financial_analysis": "Analyse Financiere PRO",
         }
         metadata_rows = [
-            ["Reference etude", str(dossier.get("study_id", "-"))],
-            ["Type de rapport", type_labels.get(report_type, "Etude PRO")],
-            ["Date de generation (UTC)", str(dossier.get("generated_at_utc", "-"))],
-            ["Promoteur", str(dossier.get("promoter_name", "Non precise"))],
+            ["Référence étude", str(dossier.get("study_id", "-"))],
+            ["Type de rapport", type_labels.get(report_type, "Étude PRO")],
+            ["Date de génération (UTC)", str(dossier.get("generated_at_utc", "-"))],
+            ["Promoteur", str(dossier.get("promoter_name", "Non précisé"))],
             ["Produit / Corridor", f"{dossier.get('commodity_fr', '')} - {route}"],
-            ["Capital engage", _xaf_str(ca.get("total_capital_xaf"))],
+            ["Capital engagé", _xaf_str(ca.get("total_capital_xaf"))],
             ["Point mort (seuil minimal)", f"{_num_str(ue.get('break_even_price_per_kg'), ' XAF/kg')} ({_xaf_str(ue.get('break_even_bag_100kg_xaf'))} / sac 100 kg)"],
-            ["Resultat net Cycle 1 (Central)", f"{_xaf_str(ue.get('net_profit_cycle1_xaf'))} (ROI {_num_str(ue.get('roi_cycle1_pct'), ' %')})"],
+            ["Résultat net Cycle 1 (Central)", f"{_xaf_str(ue.get('net_profit_cycle1_xaf'))} (ROI {_num_str(ue.get('roi_cycle1_pct'), ' %')})"],
         ]
 
         section_ids = select_sections(report_type, dossier, study_context)
@@ -117,11 +117,11 @@ class ReportOrchestrator:
 
         return ReportDocument(
             title="FreeData.AI Market Intelligence - Dossier PRO",
-            subtitle=f"{type_labels.get(report_type, 'Etude')} : {dossier.get('commodity_fr', '')} ({route})",
+            subtitle=f"{type_labels.get(report_type, 'Étude')} : {dossier.get('commodity_fr', '')} ({route})",
             report_type=report_type,
             study_id=str(dossier.get("study_id", "-")),
             generated_at_utc=str(dossier.get("generated_at_utc", "-")),
-            promoter_name=str(dossier.get("promoter_name", "Non precise")),
+            promoter_name=str(dossier.get("promoter_name", "Non précisé")),
             route=route,
             verdict=verdict,
             metadata_rows=metadata_rows,

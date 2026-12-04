@@ -88,7 +88,7 @@ def test_project_study_requires_premium_key_and_404_on_unknown_study_id(tmp_path
         "_build_study_dossier_or_404",
         lambda req, st: {"commodity": "Millet", "commodity_fr": "Mil", "origin_province": "Lac", "validation": {"can_deliver_pdf": True}},
     )
-    monkeypatch.setattr(server, "render_market_study_pdf", lambda d: b"%PDF-1.4 mock")
+    monkeypatch.setattr(server, "render_market_study_pdf", lambda d, **_kw: b"%PDF-1.4 mock")
 
     req = server.ProjectStudyCreateRequest(
         commodity="Millet",
