@@ -2148,8 +2148,14 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                   ],
                   rows: labParams.map((p) {
                     final st = p['status']?.toString() ?? '—';
-                    final isOk = st == 'Bon' || st == 'Mesuré';
-                    final isBad = st == 'Déficit' || st == 'Attention';
+                    final isOk = st == 'Bon' ||
+                        st == 'Mesuré' ||
+                        st == 'Good' ||
+                        st == 'Measured';
+                    final isBad = st == 'Déficit' ||
+                        st == 'Attention' ||
+                        st == 'Deficit' ||
+                        st == 'Caution';
                     return DataRow(cells: [
                       DataCell(Text(p['parameter']?.toString() ?? '—',
                           style: const TextStyle(fontWeight: FontWeight.w600))),

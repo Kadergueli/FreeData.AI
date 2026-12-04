@@ -73,7 +73,7 @@ from src import market_intel
 from src.market_alerts import MarketAlertStore, evaluate_rules as evaluate_market_alert_rules
 from src.entitlements import EntitlementManager
 from src.auth import AuthStore, DEFAULT_TOKEN_TTL_SECONDS, MAX_SESSION_LIFETIME_SECONDS, get_auth_secret
-from src.i18n import pick_language, translate as translate_message
+from src.i18n import pick_language, translate as translate_message, translate_tree
 from src.mailer import mail_configured, send_password_reset_email
 from src.conversations import ConversationStore
 from src.user_documents import UserDocumentStore
@@ -619,11 +619,18 @@ async def limit_body_size(request: Request, call_next):
     return await call_next(request)
 
 
+_I18N_PAYLOAD_PREFIXES = ("/api/v1/agro/", "/api/v1/credit-passport")
+
+
 @app.middleware("http")
 async def translate_error_details(request: Request, call_next):
-    """Traduit le champ `detail` des erreurs JSON selon Accept-Language (français par défaut)."""
+    """Traduit `detail` des erreurs et les textes générés des réponses agro selon Accept-Language."""
     response = await call_next(request)
-    if response.status_code < 400 or pick_language(request.headers.get("accept-language")) != "en":
+    if pick_language(request.headers.get("accept-language")) != "en":
+        return response
+    is_error = response.status_code >= 400
+    is_agro_payload = response.status_code < 300 and request.url.path.startswith(_I18N_PAYLOAD_PREFIXES)
+    if not (is_error or is_agro_payload):
         return response
     if "application/json" not in (response.headers.get("content-type") or ""):
         return response
@@ -631,9 +638,12 @@ async def translate_error_details(request: Request, call_next):
     headers = {k: v for k, v in response.headers.items() if k.lower() not in ("content-length", "content-encoding")}
     try:
         data = json.loads(body)
-        if isinstance(data, dict) and isinstance(data.get("detail"), str):
-            data["detail"] = translate_message(data["detail"], "en")
-            body = json.dumps(data, ensure_ascii=False).encode("utf-8")
+        if is_error:
+            if isinstance(data, dict) and isinstance(data.get("detail"), str):
+                data["detail"] = translate_message(data["detail"], "en")
+        else:
+            data = translate_tree(data, "en")
+        body = json.dumps(data, ensure_ascii=False).encode("utf-8")
     except ValueError:
         pass
     return Response(content=body, status_code=response.status_code, headers=headers, media_type="application/json")
