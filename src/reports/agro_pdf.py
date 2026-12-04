@@ -293,7 +293,7 @@ def _render_agro_assessment_pdf(
     prov_name = assessment.get("province") or gps.get("province") or hub_name
     area_raw = assessment.get("area_hectares")
     area_val = (
-        f"{float(area_raw):g} (superficie déclarée ; {float(area_raw) * 10000:,.0f} m2)".replace(",", " ")
+        f"{float(area_raw):g} (superficie déclarée ; {float(area_raw) * 10000:,.0f} m²)".replace(",", " ")
         if isinstance(area_raw, (int, float)) and float(area_raw) > 0
         else "Non renseignée — aucune projection surfacique fiable"
     )
