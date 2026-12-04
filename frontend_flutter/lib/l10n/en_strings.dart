@@ -1879,4 +1879,218 @@ const Map<String, String> enStrings = {
   'Ouvrir': 'Open',
   'Reprendre': 'Resume',
   'Versions': 'Versions',
+  'Non mesurée': 'Not measured',
+  'Sableux': 'Sandy',
+  'Sablo-limoneux': 'Sandy loam',
+  'Limoneux': 'Loamy',
+  'Argilo-limoneux': 'Clay loam',
+  'Argileux': 'Clay',
+  'Limon fin': 'Fine silt',
+  'pH invalide : saisissez une valeur entre 3 et 10.':
+      'Invalid pH: enter a value between 3 and 10.',
+  'Matière organique invalide : valeur entre 0 et 40 %.':
+      'Invalid organic matter: value between 0 and 40 %.',
+  'Pointer la parcelle (Carte Tchad — 12 pôles)':
+      'Pin the plot (Chad map — 12 hubs)',
+  'Cliquez sur la carte ou sur un pôle pour remplir automatiquement la latitude et la longitude.':
+      'Click the map or a hub to automatically fill in latitude and longitude.',
+  'Position : {v1}, {v2} · Pôle proche : {v3}':
+      'Position: {v1}, {v2} · Nearest hub: {v3}',
+  'Appliquer ces coordonnées': 'Apply these coordinates',
+  'Sélectionnez au moins une culture.': 'Select at least one crop.',
+  'Saisissez la superficie réelle de la parcelle en hectares (valeur supérieure à 0).':
+      'Enter the actual plot area in hectares (value greater than 0).',
+  'Pour l’analyse GPS, saisissez latitude et longitude ensemble.':
+      'For GPS analysis, enter latitude and longitude together.',
+  'Coordonnées GPS invalides : latitude entre -90 et 90, longitude entre -180 et 180.':
+      'Invalid GPS coordinates: latitude between -90 and 90, longitude between -180 and 180.',
+  'Générer un Credit Passport Agro': 'Generate an Agro Credit Passport',
+  'Montant du prêt envisagé (FCFA)': 'Planned loan amount (FCFA)',
+  'Scénario de simulation saisi par vous, utilisé pour le DSCR et l\'échéancier.':
+      'Simulation scenario entered by you, used for the DSCR and the repayment schedule.',
+  'Résultat indicatif : il ne constitue ni une décision de crédit ni une promesse de financement.':
+      'Indicative result: it is neither a credit decision nor a promise of financing.',
+  'Saisissez un montant supérieur à 0.': 'Enter an amount greater than 0.',
+  'Calculer': 'Calculate',
+  'Credit Passport · {v1} ({v2})': 'Credit Passport · {v1} ({v2})',
+  'Code dossier : {v1} · Surface : {v2} ha': 'File code: {v1} · Area: {v2} ha',
+  'Scénarios DSCR :': 'DSCR scenarios:',
+  '• {v1} : CA {v2} FCFA | DSCR {v3}': '• {v1}: Revenue {v2} FCFA | DSCR {v3}',
+  'Échéancier saisonnier indicatif :': 'Indicative seasonal schedule:',
+  '• {v1} : {v2} FCFA ({v3}%)': '• {v1}: {v2} FCFA ({v3}%)',
+  'Superficie parcellaire manquante.': 'Plot area missing.',
+  'Diagnostic {v1} ouvert pour lecture.': 'Diagnosis {v1} opened for reading.',
+  'Supprimer ce diagnostic ?': 'Delete this diagnosis?',
+  'Voulez-vous supprimer définitivement le diagnostic {v1} ({v2}) ?':
+      'Do you want to permanently delete diagnosis {v1} ({v2})?',
+  'Diagnostic {v1} supprimé.': 'Diagnosis {v1} deleted.',
+  'Rapport PDF co-brandé généré ({v1}).':
+      'Co-branded PDF report generated ({v1}).',
+  'Terrain A ({v1})': 'Plot A ({v1})',
+  'Terrain B': 'Plot B',
+  'Terrain C': 'Plot C',
+  'Nom du terrain': 'Plot name',
+  'Pôle': 'Hub',
+  'Surface (ha)': 'Area (ha)',
+  'Lat GPS (opt.)': 'GPS Lat (opt.)',
+  'Lon GPS (opt.)': 'GPS Lon (opt.)',
+  'pH (opt.)': 'pH (opt.)',
+  'Texture (opt.)': 'Texture (opt.)',
+  'MO % (opt.)': 'OM % (opt.)',
+  'Comparaison manuelle de 2 à 3 terrains': 'Manual comparison of 2 to 3 plots',
+  'Terrain A (référence)': 'Plot A (reference)',
+  'Terrain B (candidat)': 'Plot B (candidate)',
+  'Terrain C (candidat)': 'Plot C (candidate)',
+  'Retirer le Terrain C': 'Remove Plot C',
+  'Ajouter un 3ᵉ terrain (Terrain C)': 'Add a 3rd plot (Plot C)',
+  'Rang': 'Rank',
+  'Terrain / Pôle': 'Plot / Hub',
+  'Score /100': 'Score /100',
+  'Dist. marché': 'Market dist.',
+  'Hum. rac.': 'Root moist.',
+  'Prix ML': 'ML price',
+  'CA Central': 'Central revenue',
+  '{v1} km': '{v1} km',
+  '{v1} F': '{v1} F',
+  'Chaque terrain doit avoir une superficie réelle comprise entre 0 et 500 000 hectares.':
+      'Each plot must have an actual area between 0 and 500,000 hectares.',
+  'Pour chaque terrain, renseignez les deux coordonnées GPS ou laissez les deux vides.':
+      'For each plot, provide both GPS coordinates or leave both empty.',
+  'Lancer la comparaison': 'Run comparison',
+  'PDF…': 'PDF…',
+  'PDF Comparatif': 'Comparison PDF',
+  'PDF (validation admin requise)': 'PDF (admin approval required)',
+  'ESPACE AGRONOME PRO': 'AGRONOMIST PRO WORKSPACE',
+  'Diagnostic de terrain (pré-achat) & Rapport PDF co-brandé':
+      'Field diagnosis (pre-purchase) & Co-branded PDF report',
+  'Saisissez vos mesures de sol laboratoire (pH, texture, NPK, matière organique), croisez-les avec l’humidité zonale NASA POWER et les prix de marché, et générez un rapport PDF signé avec code de vérification unique.':
+      'Enter your laboratory soil measurements (pH, texture, NPK, organic matter), cross them with NASA POWER zonal moisture and market prices, and generate a signed PDF report with a unique verification code.',
+  'Activez l’offre PRO depuis l’onglet Abonnement & Quotas pour débloquer cet outil.':
+      'Activate the PRO plan from the Subscription & Quotas tab to unlock this tool.',
+  '1. Localisation & Mesures laboratoire de la parcelle':
+      '1. Plot location & Laboratory measurements',
+  'Renseignez uniquement les mesures réellement disponibles. Les valeurs déclarées sans justificatif de laboratoire sont signalées comme non vérifiées ; sans mesure, le résultat reste un pré-diagnostic régional.':
+      'Enter only the measurements actually available. Values declared without laboratory proof are flagged as unverified; without measurements, the result remains a regional pre-diagnosis.',
+  'Pôle régional': 'Regional hub',
+  'Les deux coordonnées GPS permettent de demander les indicateurs satellitaires au point de la parcelle. Sans GPS, le système utilise les données régionales disponibles et l’indique dans le PDF.':
+      'Both GPS coordinates allow requesting satellite indicators at the plot location. Without GPS, the system uses the available regional data and states so in the PDF.',
+  '2. Superficie et localisation GPS': '2. Area and GPS location',
+  'Superficie exacte (ha) *': 'Exact area (ha) *',
+  'Obligatoire — dimensionne production et revenus':
+      'Required — sizes production and revenue',
+  'Latitude GPS (recommandée)': 'GPS latitude (recommended)',
+  'Longitude GPS (recommandée)': 'GPS longitude (recommended)',
+  'Choisir sur la carte': 'Choose on the map',
+  '3. Mesures de sol laboratoire (priment sur la moyenne zonale)':
+      '3. Laboratory soil measurements (take precedence over the zonal average)',
+  'pH du sol (labo)': 'Soil pH (lab)',
+  'Ex. 6.2': 'E.g. 6.2',
+  'Texture du sol': 'Soil texture',
+  'Mat. organique (%)': 'Organic matter (%)',
+  'Ex. 1.8': 'E.g. 1.8',
+  'Nutriments NPK — reprenez les unités indiquées sur le bulletin du laboratoire.':
+      'NPK nutrients — use the units shown on the laboratory report.',
+  'Azote N (unité labo)': 'Nitrogen N (lab unit)',
+  'Phosphore P (unité labo)': 'Phosphorus P (lab unit)',
+  'Potassium K (unité labo)': 'Potassium K (lab unit)',
+  'Cultures cibles (4 cultures avec modèles prix validés)':
+      'Target crops (4 crops with validated price models)',
+  '4. Inspection terrain & Co-branding officiel du cabinet':
+      '4. Field inspection & Official firm co-branding',
+  'Vérification du profil officiel…': 'Checking the official profile…',
+  'Impossible de vérifier le profil officiel : {v1}':
+      'Unable to verify the official profile: {v1}',
+  'Cabinet vérifié par l’administrateur : vos informations officielles sont pré-remplies automatiquement sur tous vos PDF.':
+      'Firm verified by the administrator: your official information is automatically prefilled on all your PDFs.',
+  'Profil officiel en attente de validation par l’administrateur. La génération de PDF sera débloquée dès confirmation.':
+      'Official profile pending administrator approval. PDF generation will be unlocked once confirmed.',
+  'Pour générer des rapports PDF certifiés, soumettez vos informations officielles depuis « Mon compte » pour validation administrateur.':
+      'To generate certified PDF reports, submit your official information from “My account” for administrator approval.',
+  'Raison sociale / Nom officiel de l’agronome (en-tête PDF)':
+      'Company name / Official agronomist name (PDF header)',
+  'N° d’agrément / Ordre / RCCM (opt.)':
+      'Accreditation no. / Order / Trade register (opt.)',
+  'Téléphone & Email professionnel (opt.)': 'Phone & Professional email (opt.)',
+  'Adresse officielle du cabinet / ville (opt.)':
+      'Official firm address / city (opt.)',
+  'Notes d’inspection terrain (opt.)': 'Field inspection notes (opt.)',
+  'Analyse en cours…': 'Analysis in progress…',
+  'Calculer le diagnostic': 'Calculate diagnosis',
+  'Comparer 2 à 3 terrains': 'Compare 2 to 3 plots',
+  'Mon profil officiel': 'My official profile',
+  'Mes diagnostics enregistrés': 'My saved diagnoses',
+  'Chargement de votre historique…': 'Loading your history…',
+  'Impossible de charger l’historique : {v1}': 'Unable to load history: {v1}',
+  'Aucun diagnostic enregistré pour le moment.': 'No diagnosis saved yet.',
+  '{v1} · Code {v2}': '{v1} · Code {v2}',
+  '{v1} ha · {v2}': '{v1} ha · {v2}',
+  'Supprimer ce diagnostic': 'Delete this diagnosis',
+  'Agronome PRO — Diagnostic de terrain': 'Agronomist PRO — Field diagnosis',
+  '{v1} mm/jour': '{v1} mm/day',
+  'Non fournies': 'Not provided',
+  'Bulletin': 'Report',
+  'Réf. {v1}': 'Ref. {v1}',
+  'Bulletin d’Analyse Agronomique & Pédologique':
+      'Agronomic & Soil Analysis Report',
+  '1. Fiche d’Identification Parcellaire & Localisation GPS':
+      '1. Plot Identification Sheet & GPS Location',
+  'Référence Dossier': 'File Reference',
+  '{v1} · Date : {v2} · Cabinet : {v3}': '{v1} · Date: {v2} · Firm: {v3}',
+  'Coordonnées GPS & Surface': 'GPS Coordinates & Area',
+  'Non renseignée': 'Not provided',
+  'GPS : {v1} · Surface : {v2}{v3}': 'GPS: {v1} · Area: {v2}{v3}',
+  'Rattachement Spatial (IDW)': 'Spatial Assignment (IDW)',
+  'Pôle : {v1} ({v2} km) · N’Djamena : {v3} km · Décote : -{v4}%{v5}':
+      'Hub: {v1} ({v2} km) · N’Djamena: {v3} km · Discount: -{v4}%{v5}',
+  'Score Unifié & Confiance': 'Unified Score & Confidence',
+  '{v1}/100 ({v2}) [Eau {v3}/50 + Sol {v4}/30 + Marché {v5}/20]':
+      '{v1}/100 ({v2}) [Water {v3}/50 + Soil {v4}/30 + Market {v5}/20]',
+  'Données spatiales et provenance des sources':
+      'Spatial data and source provenance',
+  'Superficie déclarée': 'Declared area',
+  'Méthode climatique': 'Climate method',
+  'Données régionales du pôle': 'Regional hub data',
+  'Méthode pédologique': 'Soil method',
+  'Non documentée': 'Not documented',
+  'Source au point GPS': 'Source at GPS point',
+  'Période de référence': 'Reference period',
+  'Récupération UTC': 'UTC retrieval',
+  'Humidité racinaire / surface': 'Root-zone / surface moisture',
+  '{v1} / {v2} (fraction 0–1)': '{v1} / {v2} (fraction 0–1)',
+  'Précipitations / température': 'Precipitation / temperature',
+  'Résolution annoncée': 'Stated resolution',
+  'Variable selon le paramètre': 'Varies by parameter',
+  'Portée spatiale': 'Spatial scope',
+  'Valeurs au point GPS, pas une moyenne de toute la parcelle. Une géométrie de parcelle est nécessaire pour une extraction zonale.':
+      'Values at the GPS point, not an average of the whole plot. A plot geometry is required for zonal extraction.',
+  '2. Bulletin Pédologique & Agro-Climatique': '2. Soil & Agro-Climatic Report',
+  'Paramètre': 'Parameter',
+  'Valeur Parcelle': 'Plot Value',
+  'Norme / Seuil': 'Standard / Threshold',
+  'Statut': 'Status',
+  'Source & Maille': 'Source & Grid',
+  '3. Matrice Comparative d’Aptitude Culturale & Rentabilité':
+      '3. Crop Suitability & Profitability Comparison Matrix',
+  'Eau/50 + Sol/30 + Marché/20': 'Water/50 + Soil/30 + Market/20',
+  'Prix Bord-Champ': 'Farm-gate Price',
+  'CA Brut Estimé': 'Estimated Gross Revenue',
+  'Verdict': 'Verdict',
+  '{v1} / 100': '{v1} / 100',
+  '{v1} F/kg': '{v1} F/kg',
+  'Plancher Stress 2024–2026 : {v1} FCFA · Incertitude ±{v2}%':
+      'Stress Floor 2024–2026: {v1} FCFA · Uncertainty ±{v2}%',
+  'Formule vérifiable : {v1}{v2}': 'Verifiable formula: {v1}{v2}',
+  '4. Diagnostic des Facteurs Limitants & Prescriptions Techniques':
+      '4. Limiting Factors Diagnosis & Technical Prescriptions',
+  'Porte QA PDF : {v1}': 'PDF QA gate: {v1}',
+  'Génération PDF…': 'Generating PDF…',
+  'Télécharger le rapport PDF co-brandé': 'Download the co-branded PDF report',
+  'PDF verrouillé (validation admin requise)':
+      'PDF locked (admin approval required)',
+  'Créer Credit Passport': 'Create Credit Passport',
+  'Simulateur Compte d’Exploitation (OPEX / CAPEX)':
+      'Operating Account Simulator (OPEX / CAPEX)',
+  'Discuter avec l’Assistant IA': 'Chat with the AI Assistant',
+  'Analyse ce bulletin agronomique pour {v1} (Réf. {v2}, score global {v3}/100, meilleure culture : {v4}) et propose un plan d’action concret.':
+      'Analyze this agronomic report for {v1} (Ref. {v2}, overall score {v3}/100, best crop: {v4}) and propose a concrete action plan.',
 };
