@@ -48,24 +48,24 @@ class AgronomistProScreen extends StatefulWidget {
 
 class _AgronomistProScreenState extends State<AgronomistProScreen> {
   static Map<String, String> get _cropLabels => {
-    'millet': tr('Mil'),
-    'sorghum': tr('Sorgho rouge'),
-    'maize': tr('Maïs blanc'),
-    'groundnut_raw': tr('Arachide'),
-    'rice_local': tr('Riz local'),
-    'sesame': tr('Sésame'),
-    'cowpeas': tr('Niébé (Haricot)'),
-  };
+        'millet': tr('Mil'),
+        'sorghum': tr('Sorgho rouge'),
+        'maize': tr('Maïs blanc'),
+        'groundnut_raw': tr('Arachide'),
+        'rice_local': tr('Riz local'),
+        'sesame': tr('Sésame'),
+        'cowpeas': tr('Niébé (Haricot)'),
+      };
 
   static List<Map<String, String>> get _textures => [
-    {'id': '', 'label': tr('Non mesurée')},
-    {'id': 'sandy', 'label': tr('Sableux')},
-    {'id': 'sandy_loam', 'label': tr('Sablo-limoneux')},
-    {'id': 'loamy', 'label': tr('Limoneux')},
-    {'id': 'clay_loam', 'label': tr('Argilo-limoneux')},
-    {'id': 'clay', 'label': tr('Argileux')},
-    {'id': 'silty', 'label': tr('Limon fin')},
-  ];
+        {'id': '', 'label': tr('Non mesurée')},
+        {'id': 'sandy', 'label': tr('Sableux')},
+        {'id': 'sandy_loam', 'label': tr('Sablo-limoneux')},
+        {'id': 'loamy', 'label': tr('Limoneux')},
+        {'id': 'clay_loam', 'label': tr('Argilo-limoneux')},
+        {'id': 'clay', 'label': tr('Argileux')},
+        {'id': 'silty', 'label': tr('Limon fin')},
+      ];
 
   late String _hub;
   String _texture = '';
@@ -340,7 +340,11 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                   ),
                   const SizedBox(height: 10),
                   Text(
-                    tr('Position : {v1}, {v2} · Pôle proche : {v3}', {'v1': selLat.toStringAsFixed(4), 'v2': selLon.toStringAsFixed(4), 'v3': nearest}),
+                    tr('Position : {v1}, {v2} · Pôle proche : {v3}', {
+                      'v1': selLat.toStringAsFixed(4),
+                      'v2': selLon.toStringAsFixed(4),
+                      'v3': nearest
+                    }),
                     style: const TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w600,
@@ -393,8 +397,8 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
     if (area == null || !area.isFinite || area <= 0 || area > 500000) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-            content: Text(
-                tr('Saisissez la superficie réelle de la parcelle en hectares (valeur supérieure à 0).'))),
+            content: Text(tr(
+                'Saisissez la superficie réelle de la parcelle en hectares (valeur supérieure à 0).'))),
       );
       return;
     }
@@ -403,8 +407,8 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
     if ((latitude == null) != (longitude == null)) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-            content: Text(
-                tr('Pour l’analyse GPS, saisissez latitude et longitude ensemble.'))),
+            content: Text(tr(
+                'Pour l’analyse GPS, saisissez latitude et longitude ensemble.'))),
       );
       return;
     }
@@ -490,8 +494,8 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                     const TextInputType.numberWithOptions(decimal: true),
                 decoration: InputDecoration(
                   labelText: tr('Montant du prêt envisagé (FCFA)'),
-                  helperText:
-                      tr('Scénario de simulation saisi par vous, utilisé pour le DSCR et l\'échéancier.'),
+                  helperText: tr(
+                      'Scénario de simulation saisi par vous, utilisé pour le DSCR et l\'échéancier.'),
                   errorText: loanError,
                 ),
               ),
@@ -512,8 +516,8 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                 final v =
                     double.tryParse(loanCtrl.text.trim().replaceAll(',', '.'));
                 if (v == null || !v.isFinite || v <= 0) {
-                  setLocal(
-                      () => loanError = tr('Saisissez un montant supérieur à 0.'));
+                  setLocal(() =>
+                      loanError = tr('Saisissez un montant supérieur à 0.'));
                   return;
                 }
                 Navigator.of(ctx).pop(v);
@@ -538,8 +542,8 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
       await showDialog<void>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: Text(
-              tr('Credit Passport · {v1} ({v2})', {'v1': cp['label_fr'] ?? '', 'v2': cp['province'] ?? ''})),
+          title: Text(tr('Credit Passport · {v1} ({v2})',
+              {'v1': cp['label_fr'] ?? '', 'v2': cp['province'] ?? ''})),
           content: SizedBox(
             width: 460,
             child: SingleChildScrollView(
@@ -548,7 +552,10 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    tr('Code dossier : {v1} · Surface : {v2} ha', {'v1': cp['report_verification_code'] ?? assessmentId, 'v2': cp['area_hectares']}),
+                    tr('Code dossier : {v1} · Surface : {v2} ha', {
+                      'v1': cp['report_verification_code'] ?? assessmentId,
+                      'v2': cp['area_hectares']
+                    }),
                     style: const TextStyle(
                         fontSize: 12.5, fontWeight: FontWeight.w600),
                   ),
@@ -560,7 +567,11 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                     Padding(
                       padding: const EdgeInsets.only(bottom: 4),
                       child: Text(
-                        tr('• {v1} : CA {v2} FCFA | DSCR {v3}', {'v1': s['description'], 'v2': s['estimated_revenue_xaf'] ?? '—', 'v3': s['dscr'] ?? '—'}),
+                        tr('• {v1} : CA {v2} FCFA | DSCR {v3}', {
+                          'v1': s['description'],
+                          'v2': s['estimated_revenue_xaf'] ?? '—',
+                          'v3': s['dscr'] ?? '—'
+                        }),
                         style: const TextStyle(fontSize: 12.5),
                       ),
                     ),
@@ -573,7 +584,11 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                       Padding(
                         padding: const EdgeInsets.only(bottom: 4),
                         child: Text(
-                          tr('• {v1} : {v2} FCFA ({v3}%)', {'v1': step['period'], 'v2': step['installment_xaf'], 'v3': step['share_pct']}),
+                          tr('• {v1} : {v2} FCFA ({v3}%)', {
+                            'v1': step['period'],
+                            'v2': step['installment_xaf'],
+                            'v3': step['share_pct']
+                          }),
                           style: const TextStyle(fontSize: 12.5),
                         ),
                       ),
@@ -618,8 +633,8 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
     });
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(
-            tr('Diagnostic {v1} ouvert pour lecture.', {'v1': item['report_verification_code'] ?? ''})),
+        content: Text(tr('Diagnostic {v1} ouvert pour lecture.',
+            {'v1': item['report_verification_code'] ?? ''})),
         duration: const Duration(seconds: 2),
       ),
     );
@@ -633,8 +648,9 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(tr('Supprimer ce diagnostic ?')),
-        content: Text(
-            tr('Voulez-vous supprimer définitivement le diagnostic {v1} ({v2}) ?', {'v1': code, 'v2': item['province_hub'] ?? ''})),
+        content: Text(tr(
+            'Voulez-vous supprimer définitivement le diagnostic {v1} ({v2}) ?',
+            {'v1': code, 'v2': item['province_hub'] ?? ''})),
         actions: [
           TextButton(
               onPressed: () => Navigator.of(ctx).pop(false),
@@ -683,7 +699,9 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
       triggerPdfDownload(bytes, 'freedata_agro_$code.pdf');
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(tr('Rapport PDF co-brandé généré ({v1}).', {'v1': code}))),
+        SnackBar(
+            content:
+                Text(tr('Rapport PDF co-brandé généré ({v1}).', {'v1': code}))),
       );
     } catch (e) {
       if (!mounted) return;
@@ -697,7 +715,8 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
 
   Future<void> _openCompareParcelsDialog() async {
     // Terrain A pré-rempli depuis le formulaire principal ; Terrain B (et C optionnel) saisis manuellement
-    final aLabel = TextEditingController(text: tr('Terrain A ({v1})', {'v1': _hub}));
+    final aLabel =
+        TextEditingController(text: tr('Terrain A ({v1})', {'v1': _hub}));
     String aHub = _hub;
     final aLat = TextEditingController(text: _latCtrl.text);
     final aLon = TextEditingController(text: _lonCtrl.text);
@@ -1052,8 +1071,10 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                               DataCell(Text(r['rank_label']?.toString() ?? '—',
                                   style: const TextStyle(
                                       fontWeight: FontWeight.w700))),
-                              DataCell(Text(
-                                  tr('{v1} · {v2}', {'v1': r['label'], 'v2': r['region'] ?? '—'}))),
+                              DataCell(Text(tr('{v1} · {v2}', {
+                                'v1': r['label'],
+                                'v2': r['region'] ?? '—'
+                              }))),
                               DataCell(
                                   Text('${r['score_composite'] ?? '—'}/100')),
                               DataCell(Text(r['distance_hub_km'] != null
@@ -1066,7 +1087,10 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                                   ? tr('{v1} F', {'v1': r['predicted_xaf_kg']})
                                   : '—')),
                               DataCell(Text(r['ca_central_xaf'] is num
-                                  ? tr('{v1} F', {'v1': formatXaf(r['ca_central_xaf'] as num)})
+                                  ? tr('{v1} F', {
+                                      'v1':
+                                          formatXaf(r['ca_central_xaf'] as num)
+                                    })
                                   : '—')),
                             ]);
                           }).toList(),
@@ -1100,8 +1124,8 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                         });
                         if (invalidArea) {
                           setDlg(() {
-                            cmpErr =
-                                tr('Chaque terrain doit avoir une superficie réelle comprise entre 0 et 500 000 hectares.');
+                            cmpErr = tr(
+                                'Chaque terrain doit avoir une superficie réelle comprise entre 0 et 500 000 hectares.');
                           });
                           return;
                         }
@@ -1118,8 +1142,8 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                           final longitude = pNum(pair.$2);
                           if ((latText.isEmpty) != (lonText.isEmpty)) {
                             setDlg(() {
-                              cmpErr =
-                                  tr('Pour chaque terrain, renseignez les deux coordonnées GPS ou laissez les deux vides.');
+                              cmpErr = tr(
+                                  'Pour chaque terrain, renseignez les deux coordonnées GPS ou laissez les deux vides.');
                             });
                             return;
                           }
@@ -1133,8 +1157,8 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                                   longitude < -180 ||
                                   longitude > 180)) {
                             setDlg(() {
-                              cmpErr =
-                                  tr('Coordonnées GPS invalides : latitude entre -90 et 90, longitude entre -180 et 180.');
+                              cmpErr = tr(
+                                  'Coordonnées GPS invalides : latitude entre -90 et 90, longitude entre -180 et 180.');
                             });
                             return;
                           }
@@ -1163,7 +1187,8 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                           });
                         }
                       },
-                child: Text(comparing ? tr('Calcul…') : tr('Lancer la comparaison')),
+                child: Text(
+                    comparing ? tr('Calcul…') : tr('Lancer la comparaison')),
               ),
               if (cmpData != null)
                 ElevatedButton.icon(
@@ -1354,8 +1379,8 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                                         decimal: true),
                                 decoration: InputDecoration(
                                   labelText: tr('Superficie exacte (ha) *'),
-                                  helperText:
-                                      tr('Obligatoire — dimensionne production et revenus'),
+                                  helperText: tr(
+                                      'Obligatoire — dimensionne production et revenus'),
                                 ),
                               ),
                             ),
@@ -1564,7 +1589,8 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                             ),
                             SizedBox(width: 8),
                             Expanded(
-                              child: Text(tr('Vérification du profil officiel…')),
+                              child:
+                                  Text(tr('Vérification du profil officiel…')),
                             ),
                           ],
                         ),
@@ -1583,7 +1609,8 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                           children: [
                             Expanded(
                               child: Text(
-                                tr('Impossible de vérifier le profil officiel : {v1}', {'v1': _profileError}),
+                                tr('Impossible de vérifier le profil officiel : {v1}',
+                                    {'v1': _profileError}),
                                 style: const TextStyle(
                                   color: AppColors.danger,
                                   fontSize: 12.5,
@@ -1608,10 +1635,13 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                       ),
                       child: Text(
                         _isOfficialApproved
-                            ? tr('Cabinet vérifié par l’administrateur : vos informations officielles sont pré-remplies automatiquement sur tous vos PDF.')
+                            ? tr(
+                                'Cabinet vérifié par l’administrateur : vos informations officielles sont pré-remplies automatiquement sur tous vos PDF.')
                             : (_officialProfile?['status'] == 'pending'
-                                ? tr('Profil officiel en attente de validation par l’administrateur. La génération de PDF sera débloquée dès confirmation.')
-                                : tr('Pour générer des rapports PDF certifiés, soumettez vos informations officielles depuis « Mon compte » pour validation administrateur.')),
+                                ? tr(
+                                    'Profil officiel en attente de validation par l’administrateur. La génération de PDF sera débloquée dès confirmation.')
+                                : tr(
+                                    'Pour générer des rapports PDF certifiés, soumettez vos informations officielles depuis « Mon compte » pour validation administrateur.')),
                         style: const TextStyle(
                             fontSize: 12.5,
                             color: AppColors.ink,
@@ -1623,8 +1653,8 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                       controller: _firmCtrl,
                       readOnly: _isOfficialApproved,
                       decoration: InputDecoration(
-                        labelText:
-                            tr('Raison sociale / Nom officiel de l’agronome (en-tête PDF)'),
+                        labelText: tr(
+                            'Raison sociale / Nom officiel de l’agronome (en-tête PDF)'),
                       ),
                     ),
                     const SizedBox(height: 10),
@@ -1654,8 +1684,8 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                                 controller: _contactCtrl,
                                 readOnly: _isOfficialApproved,
                                 decoration: InputDecoration(
-                                  labelText:
-                                      tr('Téléphone & Email professionnel (opt.)'),
+                                  labelText: tr(
+                                      'Téléphone & Email professionnel (opt.)'),
                                 ),
                               ),
                             ),
@@ -1746,13 +1776,15 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                             ),
                             SizedBox(width: 10),
                             Expanded(
-                              child: Text(tr('Chargement de votre historique…')),
+                              child:
+                                  Text(tr('Chargement de votre historique…')),
                             ),
                           ],
                         )
                       else if (_historyError != null) ...[
                         Text(
-                          tr('Impossible de charger l’historique : {v1}', {'v1': _historyError}),
+                          tr('Impossible de charger l’historique : {v1}',
+                              {'v1': _historyError}),
                           style: const TextStyle(
                             color: AppColors.danger,
                             fontSize: 12.5,
@@ -1767,8 +1799,7 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                           ),
                         ),
                       ] else
-                        Text(
-                            tr('Aucun diagnostic enregistré pour le moment.')),
+                        Text(tr('Aucun diagnostic enregistré pour le moment.')),
                     ],
                   ),
                 ),
@@ -1796,11 +1827,15 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                           contentPadding: EdgeInsets.zero,
                           onTap: () => _openSavedAssessment(item),
                           title: Text(
-                            tr('{v1} · Code {v2}', {'v1': item['province_hub'], 'v2': code}),
+                            tr('{v1} · Code {v2}',
+                                {'v1': item['province_hub'], 'v2': code}),
                             style: const TextStyle(fontWeight: FontWeight.w600),
                           ),
                           subtitle: Text(
-                            tr('{v1} ha · {v2}', {'v1': item['area_hectares'] ?? 'N/A', 'v2': item['created_at'] ?? ''}),
+                            tr('{v1} ha · {v2}', {
+                              'v1': item['area_hectares'] ?? 'N/A',
+                              'v2': item['created_at'] ?? ''
+                            }),
                             style: const TextStyle(
                                 fontSize: 12, color: AppColors.muted),
                           ),
@@ -1963,18 +1998,49 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
             ),
             child: Column(
               children: [
-                _kvRow(tr('Référence Dossier'),
-                    tr('{v1} · Date : {v2} · Cabinet : {v3}', {'v1': code, 'v2': dateStr, 'v3': _firmCtrl.text.trim().isNotEmpty ? _firmCtrl.text.trim() : '—'}),
+                _kvRow(
+                    tr('Référence Dossier'),
+                    tr('{v1} · Date : {v2} · Cabinet : {v3}', {
+                      'v1': code,
+                      'v2': dateStr,
+                      'v3': _firmCtrl.text.trim().isNotEmpty
+                          ? _firmCtrl.text.trim()
+                          : '—'
+                    }),
                     shaded: true),
-                _kvRow(tr('Coordonnées GPS & Surface'),
-                    tr('GPS : {v1} · Surface : {v2}{v3}', {'v1': gpsStr, 'v2': assessment['area_hectares'] ?? tr('Non renseignée'), 'v3': assessment['area_hectares'] != null ? ' ha' : ''})),
+                _kvRow(
+                    tr('Coordonnées GPS & Surface'),
+                    tr('GPS : {v1} · Surface : {v2}{v3}', {
+                      'v1': gpsStr,
+                      'v2': assessment['area_hectares'] ?? tr('Non renseignée'),
+                      'v3': assessment['area_hectares'] != null ? ' ha' : ''
+                    })),
                 _kvRow(
                     tr('Rattachement Spatial (IDW)'),
-                    tr('Pôle : {v1} ({v2} km) · N’Djamena : {v3} km · Décote : -{v4}%{v5}', {'v1': gps['selected_hub'] ?? assessment['province_hub'] ?? '—', 'v2': gps['distance_hub_km'] ?? '—', 'v3': gps['distance_ndjamena_km'] ?? '—', 'v4': gps['farmgate_discount_pct'] ?? 8, 'v5': idwHubs.isNotEmpty ? '\nIDW (k=3) : $idwHubs' : ''}),
+                    tr(
+                        'Pôle : {v1} ({v2} km) · N’Djamena : {v3} km · Décote : -{v4}%{v5}',
+                        {
+                          'v1': gps['selected_hub'] ??
+                              assessment['province_hub'] ??
+                              '—',
+                          'v2': gps['distance_hub_km'] ?? '—',
+                          'v3': gps['distance_ndjamena_km'] ?? '—',
+                          'v4': gps['farmgate_discount_pct'] ?? 8,
+                          'v5':
+                              idwHubs.isNotEmpty ? '\nIDW (k=3) : $idwHubs' : ''
+                        }),
                     shaded: true),
                 _kvRow(
                     tr('Score Unifié & Confiance'),
-                    tr('{v1}/100 ({v2}) [Eau {v3}/50 + Sol {v4}/30 + Marché {v5}/20]', {'v1': ws['total_score'] ?? '—', 'v2': ws['verdict'] ?? '—', 'v3': bd['hydric_security']?['score'] ?? '—', 'v4': bd['soil_quality']?['score'] ?? '—', 'v5': bd['market_logistics']?['score'] ?? '—'})),
+                    tr(
+                        '{v1}/100 ({v2}) [Eau {v3}/50 + Sol {v4}/30 + Marché {v5}/20]',
+                        {
+                          'v1': ws['total_score'] ?? '—',
+                          'v2': ws['verdict'] ?? '—',
+                          'v3': bd['hydric_security']?['score'] ?? '—',
+                          'v4': bd['soil_quality']?['score'] ?? '—',
+                          'v5': bd['market_logistics']?['score'] ?? '—'
+                        })),
               ],
             ),
           ),
@@ -2005,7 +2071,8 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                   ),
                   _kvRow(
                     tr('Méthode pédologique'),
-                    siteContext['soil_method']?.toString() ?? tr('Non documentée'),
+                    siteContext['soil_method']?.toString() ??
+                        tr('Non documentée'),
                     shaded: true,
                   ),
                   if (pointSatellite.isNotEmpty) ...[
@@ -2028,7 +2095,10 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                     ),
                     _kvRow(
                       tr('Humidité racinaire / surface'),
-                      tr('{v1} / {v2} (fraction 0–1)', {'v1': pointSeason['root_zone_wetness_mean'] ?? '—', 'v2': pointSeason['surface_wetness_mean'] ?? '—'}),
+                      tr('{v1} / {v2} (fraction 0–1)', {
+                        'v1': pointSeason['root_zone_wetness_mean'] ?? '—',
+                        'v2': pointSeason['surface_wetness_mean'] ?? '—'
+                      }),
                       shaded: true,
                     ),
                     _kvRow(
@@ -2054,7 +2124,8 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
           ],
           if (labParams.isNotEmpty) ...[
             const SizedBox(height: 14),
-            _bulletinSectionTitle(tr('2. Bulletin Pédologique & Agro-Climatique')),
+            _bulletinSectionTitle(
+                tr('2. Bulletin Pédologique & Agro-Climatique')),
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Container(
@@ -2152,8 +2223,11 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                         ))),
                     DataCell(Text(
                         '${c['water_score'] ?? '—'} + ${c['soil_score'] ?? '—'} + ${c['market_score'] ?? '—'}')),
-                    DataCell(Text(fg != null ? tr('{v1} F/kg', {'v1': fg}) : 'N/A')),
-                    DataCell(Text(rev is num ? tr('{v1} F', {'v1': formatXaf(rev)}) : '—')),
+                    DataCell(
+                        Text(fg != null ? tr('{v1} F/kg', {'v1': fg}) : 'N/A')),
+                    DataCell(Text(rev is num
+                        ? tr('{v1} F', {'v1': formatXaf(rev)})
+                        : '—')),
                     DataCell(Text(c['suitability_label']?.toString() ?? '—')),
                   ]);
                 }).toList(),
@@ -2171,7 +2245,12 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
-                tr('Formule vérifiable : {v1}{v2}', {'v1': econ['formula_text'], 'v2': econ['ca_stress_xaf'] is num ? '\nPlancher Stress 2024–2026 : ${formatXaf(econ['ca_stress_xaf'] as num)} FCFA · Incertitude ±${econ['mape_pct'] ?? '—'}%' : ''}),
+                tr('Formule vérifiable : {v1}{v2}', {
+                  'v1': econ['formula_text'],
+                  'v2': econ['ca_stress_xaf'] is num
+                      ? '\nPlancher Stress 2024–2026 : ${formatXaf(econ['ca_stress_xaf'] as num)} FCFA · Incertitude ±${econ['mape_pct'] ?? '—'}%'
+                      : ''
+                }),
                 style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
@@ -2182,8 +2261,8 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
 
           if (prescriptions.isNotEmpty) ...[
             const SizedBox(height: 14),
-            _bulletinSectionTitle(
-                tr('4. Diagnostic des Facteurs Limitants & Prescriptions Techniques')),
+            _bulletinSectionTitle(tr(
+                '4. Diagnostic des Facteurs Limitants & Prescriptions Techniques')),
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(12),
@@ -2319,7 +2398,14 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                         ? '${crops.first['label_fr']} (${crops.first['suitability_score']}/100)'
                         : '';
                     widget.onAskAssistant!(
-                      tr('Analyse ce bulletin agronomique pour {v1} (Réf. {v2}, score global {v3}/100, meilleure culture : {v4}) et propose un plan d’action concret.', {'v1': hub, 'v2': code, 'v3': ws['total_score'] ?? '—', 'v4': topCrop}),
+                      tr(
+                          'Analyse ce bulletin agronomique pour {v1} (Réf. {v2}, score global {v3}/100, meilleure culture : {v4}) et propose un plan d’action concret.',
+                          {
+                            'v1': hub,
+                            'v2': code,
+                            'v3': ws['total_score'] ?? '—',
+                            'v4': topCrop
+                          }),
                     );
                   },
                 ),
