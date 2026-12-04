@@ -99,6 +99,17 @@ AGRO_EXACT: dict[str, str] = {
     "MESURES DÉCLARÉES — NON VÉRIFIÉES": "DECLARED MEASUREMENTS — UNVERIFIED",
     "Maîtrisé": "Controlled",
     "Radar National Agro-Marché (Alerte Précoce & Allocation Campagne)": "National Agro-Market Radar (Early Warning & Campaign Allocation)",
+    "La superficie déclarée sert uniquement à mettre à l'échelle la production et le revenu brut estimés. Elle ne transforme pas les mesures au point GPS ou les estimations régionales en moyennes de parcelle. Une géométrie de parcelle est nécessaire pour une extraction zonale.": "The declared area is only used to scale estimated production and gross revenue. It does not turn GPS-point measurements or regional estimates into plot averages. A plot geometry is required for zonal extraction.",
+    "Moyenne pondérée 0-30 cm au point central de la zone (ou médiane des points voisins si le centre est masqué).": "Weighted mean 0-30 cm at the central point of the zone (or median of neighboring points if the center is masked).",
+    "NASA : aucune restriction d'usage, citation requise": "NASA: no usage restriction, citation required",
+    "NASA POWER (climatologie mensuelle)": "NASA POWER (monthly climatology)",
+    "Moyenne mensuelle au point central de la zone ; la période de la moyenne n'est pas précisée dans le fichier source.": "Monthly mean at the central point of the zone; the averaging period is not specified in the source file.",
+    "Mil": "Millet",
+    "Sorgho rouge": "Red sorghum",
+    "Maïs blanc": "White maize",
+    "Arachide": "Groundnut",
+    "Riz local": "Local rice",
+    "Sésame": "Sesame",
     "Bon": "Good",
     "Modéré": "Moderate",
     "Attention": "Caution",
@@ -119,6 +130,7 @@ def _tpl(fr: str, en: str) -> tuple[re.Pattern[str], str]:
 
 
 AGRO_PATTERNS: list[tuple[re.Pattern[str], str]] = [
+    _tpl("Aucune donnée de prix vérifiée pour {a} à {b}.", "No verified price data for {a} at {b}."),
     _tpl("Arbitrage Expédition ({a})", "Shipping arbitrage ({a})"),
     _tpl("pH du sol ({a})", "Soil pH ({a})"),
     _tpl("Texture du sol ({a})", "Soil texture ({a})"),
@@ -174,5 +186,6 @@ def translate_agro(text: str) -> str | None:
     for pattern, template in AGRO_PATTERNS:
         m = pattern.match(text)
         if m:
-            return template.format(**m.groupdict())
+            groups = {k: (translate_agro(v) or v.replace(" vs normale", " vs normal")) for k, v in m.groupdict().items()}
+            return template.format(**groups)
     return None

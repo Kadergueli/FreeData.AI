@@ -11,9 +11,11 @@ from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import cm
-from reportlab.platypus import Image, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+from reportlab.platypus import Image, SimpleDocTemplate, Spacer, Table, TableStyle
 
 from src.reports.pdf_generator import _clean_pdf_text, _resolve_logo_path
+from src.i18n import translate_tree
+from src.reports.pdf_i18n import LocalizedParagraph as Paragraph, pdf_language
 
 
 def _fmt_num(val: Any, suffix: str = "") -> str:
@@ -33,8 +35,29 @@ def render_agro_assessment_pdf(
     agronomist_address: Optional[str] = None,
     agronomist_contact: Optional[str] = None,
     comparison: Optional[dict[str, Any]] = None,
+    lang: str = "fr",
 ) -> bytes:
-    """Construit un Bulletin d'Analyse Agronomique & Pédologique A4 sans chevauchement de texte."""
+    """Construit un Bulletin d'Analyse Agronomique & Pédologique A4 (FR ou EN) sans chevauchement de texte."""
+    with pdf_language(lang):
+        return _render_agro_assessment_pdf(
+            translate_tree(assessment, lang),
+            agronomist_name=agronomist_name,
+            agronomist_license=agronomist_license,
+            agronomist_address=agronomist_address,
+            agronomist_contact=agronomist_contact,
+            comparison=translate_tree(comparison, lang) if comparison else comparison,
+        )
+
+
+def _render_agro_assessment_pdf(
+    assessment: dict[str, Any],
+    *,
+    agronomist_name: Optional[str] = None,
+    agronomist_license: Optional[str] = None,
+    agronomist_address: Optional[str] = None,
+    agronomist_contact: Optional[str] = None,
+    comparison: Optional[dict[str, Any]] = None,
+) -> bytes:
     buf = BytesIO()
     doc = SimpleDocTemplate(
         buf,
@@ -270,7 +293,7 @@ def render_agro_assessment_pdf(
     prov_name = assessment.get("province") or gps.get("province") or hub_name
     area_raw = assessment.get("area_hectares")
     area_val = (
-        f"{float(area_raw):g} (superficie déclarée ; {float(area_raw) * 10000:,.0f} m²)".replace(",", " ")
+        f"{float(area_raw):g} (superficie déclarée ; {float(area_raw) * 10000:,.0f} m2)".replace(",", " ")
         if isinstance(area_raw, (int, float)) and float(area_raw) > 0
         else "Non renseignée — aucune projection surfacique fiable"
     )
