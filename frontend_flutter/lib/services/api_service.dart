@@ -323,7 +323,8 @@ class ApiService {
     }
     throw ApiHttpException(
       resp.statusCode,
-      tr('Impossible de vérifier la clé auprès du serveur ({v1}).', {'v1': resp.statusCode}),
+      tr('Impossible de vérifier la clé auprès du serveur ({v1}).',
+          {'v1': resp.statusCode}),
     );
   }
 
@@ -356,8 +357,8 @@ class ApiService {
       throw ApiHttpException(
           429, tr('Quota journalier ou limite de requêtes atteint (429).'));
     }
-    throw ApiHttpException(
-        resp.statusCode, tr('Erreur API Plateforme ({v1})', {'v1': resp.statusCode}));
+    throw ApiHttpException(resp.statusCode,
+        tr('Erreur API Plateforme ({v1})', {'v1': resp.statusCode}));
   }
 
   Stream<Map<String, dynamic>> streamChatMessage(
@@ -479,8 +480,8 @@ class ApiService {
           await Future.delayed(const Duration(seconds: 2));
           continue;
         }
-        throw ApiHttpException(
-            resp.statusCode, tr('Erreur API Chat ({v1})', {'v1': resp.statusCode}));
+        throw ApiHttpException(resp.statusCode,
+            tr('Erreur API Chat ({v1})', {'v1': resp.statusCode}));
       } on TimeoutException {
         if (attempt == 0) continue;
         rethrow;
@@ -527,8 +528,8 @@ class ApiService {
     if (resp.statusCode == 200) {
       return jsonDecode(utf8.decode(resp.bodyBytes)) as Map<String, dynamic>;
     }
-    throw ApiHttpException(
-        resp.statusCode, tr('Erreur chargement métadonnées ({v1})', {'v1': resp.statusCode}));
+    throw ApiHttpException(resp.statusCode,
+        tr('Erreur chargement métadonnées ({v1})', {'v1': resp.statusCode}));
   }
 
   // --- Domaine Agriculture : pré-diagnostic agro-climatique de zone ---------
@@ -629,8 +630,10 @@ class ApiService {
           jsonDecode(utf8.decode(resp.bodyBytes)) as Map<String, dynamic>;
       return Map<String, dynamic>.from(decoded['profile'] as Map);
     }
-    throw ApiHttpException(resp.statusCode,
-        _extractErrorDetail(resp, tr('Enregistrement du profil agronome refusé')));
+    throw ApiHttpException(
+        resp.statusCode,
+        _extractErrorDetail(
+            resp, tr('Enregistrement du profil agronome refusé')));
   }
 
   Future<List<Map<String, dynamic>>> getAdminAgroProfiles(
@@ -704,10 +707,12 @@ class ApiService {
         !areaHectares.isFinite ||
         areaHectares <= 0 ||
         areaHectares > 500000) {
-      throw ArgumentError(tr('areaHectares doit être compris entre 0 et 500 000.'));
+      throw ArgumentError(
+          tr('areaHectares doit être compris entre 0 et 500 000.'));
     }
     if ((gpsLat == null) != (gpsLon == null)) {
-      throw ArgumentError(tr('gpsLat et gpsLon doivent être fournis ensemble.'));
+      throw ArgumentError(
+          tr('gpsLat et gpsLon doivent être fournis ensemble.'));
     }
     if (gpsLat != null &&
         (!gpsLat.isFinite ||
@@ -784,8 +789,10 @@ class ApiService {
       return Map<String, dynamic>.from(
           jsonDecode(utf8.decode(resp.bodyBytes)) as Map);
     }
-    throw ApiHttpException(resp.statusCode,
-        _extractErrorDetail(resp, tr('Création du lien de partage impossible')));
+    throw ApiHttpException(
+        resp.statusCode,
+        _extractErrorDetail(
+            resp, tr('Création du lien de partage impossible')));
   }
 
   /// Désactive immédiatement tous les liens de partage déjà émis pour le projet.
@@ -974,8 +981,10 @@ class ApiService {
       return Map<String, dynamic>.from(
           jsonDecode(utf8.decode(resp.bodyBytes)) as Map);
     }
-    throw ApiHttpException(resp.statusCode,
-        _extractErrorDetail(resp, tr('Calcul compte d\'exploitation impossible')));
+    throw ApiHttpException(
+        resp.statusCode,
+        _extractErrorDetail(
+            resp, tr('Calcul compte d\'exploitation impossible')));
   }
 
   Future<Map<String, dynamic>> computeCampaignPlan({
@@ -1086,7 +1095,8 @@ class ApiService {
   }
 
   Future<Map<String, dynamic>> getMarketIntelEntryBrief(String id) {
-    return _marketIntelGet('entry-brief/$id', tr('Brief d’entrée indisponible'));
+    return _marketIntelGet(
+        'entry-brief/$id', tr('Brief d’entrée indisponible'));
   }
 
   Future<Map<String, dynamic>> getMarketIntelWorld(String id) {
@@ -1225,8 +1235,10 @@ class ApiService {
       return Map<String, dynamic>.from(
           jsonDecode(utf8.decode(resp.bodyBytes)) as Map);
     }
-    throw ApiHttpException(resp.statusCode,
-        _extractErrorDetail(resp, tr('Calcul Credit Passport Agro impossible')));
+    throw ApiHttpException(
+        resp.statusCode,
+        _extractErrorDetail(
+            resp, tr('Calcul Credit Passport Agro impossible')));
   }
 
   Future<List<dynamic>> getForecasts(
@@ -1243,8 +1255,8 @@ class ApiService {
           jsonDecode(utf8.decode(resp.bodyBytes)) as Map<String, dynamic>;
       return data['items'] as List<dynamic>;
     }
-    throw ApiHttpException(
-        resp.statusCode, tr('Erreur chargement prévisions ({v1})', {'v1': resp.statusCode}));
+    throw ApiHttpException(resp.statusCode,
+        tr('Erreur chargement prévisions ({v1})', {'v1': resp.statusCode}));
   }
 
   Future<List<dynamic>> getAlerts({
@@ -1265,8 +1277,8 @@ class ApiService {
           jsonDecode(utf8.decode(resp.bodyBytes)) as Map<String, dynamic>;
       return data['items'] as List<dynamic>;
     }
-    throw ApiHttpException(
-        resp.statusCode, tr('Erreur chargement alertes ({v1})', {'v1': resp.statusCode}));
+    throw ApiHttpException(resp.statusCode,
+        tr('Erreur chargement alertes ({v1})', {'v1': resp.statusCode}));
   }
 
   Future<List<dynamic>> getAnomalies({
@@ -1296,8 +1308,8 @@ class ApiService {
           jsonDecode(utf8.decode(resp.bodyBytes)) as Map<String, dynamic>;
       return data['items'] as List<dynamic>;
     }
-    throw ApiHttpException(
-        resp.statusCode, tr('Erreur chargement anomalies ({v1})', {'v1': resp.statusCode}));
+    throw ApiHttpException(resp.statusCode,
+        tr('Erreur chargement anomalies ({v1})', {'v1': resp.statusCode}));
   }
 
   Future<Map<String, dynamic>> getSeasonalityStudy({
@@ -1364,8 +1376,10 @@ class ApiService {
           jsonDecode(utf8.decode(resp.bodyBytes)) as Map<String, dynamic>;
       return data['items'] as List<dynamic>;
     }
-    throw ApiHttpException(resp.statusCode,
-        tr('Erreur chargement Credit Passport ({v1})', {'v1': resp.statusCode}));
+    throw ApiHttpException(
+        resp.statusCode,
+        tr('Erreur chargement Credit Passport ({v1})',
+            {'v1': resp.statusCode}));
   }
 
   Future<Uint8List> downloadMarketStudyPdf({
@@ -1420,10 +1434,11 @@ class ApiService {
       } catch (e) {
         if (e is ApiHttpException) rethrow;
       }
-      throw ApiHttpException(422, tr('Validation QA du rapport échouée (422).'));
+      throw ApiHttpException(
+          422, tr('Validation QA du rapport échouée (422).'));
     }
-    throw ApiHttpException(
-        resp.statusCode, tr('Erreur génération PDF ({v1})', {'v1': resp.statusCode}));
+    throw ApiHttpException(resp.statusCode,
+        tr('Erreur génération PDF ({v1})', {'v1': resp.statusCode}));
   }
 
   Future<List<Map<String, dynamic>>> listProjects(
@@ -1437,8 +1452,8 @@ class ApiService {
       final list = decoded['projects'] as List? ?? [];
       return list.map((e) => Map<String, dynamic>.from(e as Map)).toList();
     }
-    throw ApiHttpException(
-        resp.statusCode, tr('Erreur chargement projets ({v1})', {'v1': resp.statusCode}));
+    throw ApiHttpException(resp.statusCode,
+        tr('Erreur chargement projets ({v1})', {'v1': resp.statusCode}));
   }
 
   Future<Map<String, dynamic>> createProject({
@@ -1462,8 +1477,8 @@ class ApiService {
       return Map<String, dynamic>.from(
           jsonDecode(utf8.decode(resp.bodyBytes)) as Map);
     }
-    throw ApiHttpException(
-        resp.statusCode, tr('Erreur création projet ({v1})', {'v1': resp.statusCode}));
+    throw ApiHttpException(resp.statusCode,
+        tr('Erreur création projet ({v1})', {'v1': resp.statusCode}));
   }
 
   Future<Map<String, dynamic>> getProject(String projectId) async {
@@ -1475,8 +1490,8 @@ class ApiService {
       return Map<String, dynamic>.from(
           jsonDecode(utf8.decode(resp.bodyBytes)) as Map);
     }
-    throw ApiHttpException(
-        resp.statusCode, tr('Projet introuvable ({v1})', {'v1': resp.statusCode}));
+    throw ApiHttpException(resp.statusCode,
+        tr('Projet introuvable ({v1})', {'v1': resp.statusCode}));
   }
 
   Future<Map<String, dynamic>> updateProject(
@@ -1503,8 +1518,8 @@ class ApiService {
       return Map<String, dynamic>.from(
           jsonDecode(utf8.decode(resp.bodyBytes)) as Map);
     }
-    throw ApiHttpException(
-        resp.statusCode, tr('Erreur mise à jour projet ({v1})', {'v1': resp.statusCode}));
+    throw ApiHttpException(resp.statusCode,
+        tr('Erreur mise à jour projet ({v1})', {'v1': resp.statusCode}));
   }
 
   Future<void> deleteProject(String projectId) async {
@@ -1513,8 +1528,8 @@ class ApiService {
         .delete(uri, headers: _projectHeaders())
         .timeout(const Duration(seconds: 20));
     if (resp.statusCode != 200) {
-      throw ApiHttpException(
-          resp.statusCode, tr('Erreur suppression projet ({v1})', {'v1': resp.statusCode}));
+      throw ApiHttpException(resp.statusCode,
+          tr('Erreur suppression projet ({v1})', {'v1': resp.statusCode}));
     }
   }
 
@@ -1549,8 +1564,8 @@ class ApiService {
       return Map<String, dynamic>.from(
           jsonDecode(utf8.decode(resp.bodyBytes)) as Map);
     }
-    throw ApiHttpException(
-        resp.statusCode, tr('Erreur génération étude projet ({v1})', {'v1': resp.statusCode}));
+    throw ApiHttpException(resp.statusCode,
+        tr('Erreur génération étude projet ({v1})', {'v1': resp.statusCode}));
   }
 
   Future<List<Map<String, dynamic>>> listStudyVersions(
@@ -1566,8 +1581,8 @@ class ApiService {
       final list = decoded['versions'] as List? ?? [];
       return list.map((e) => Map<String, dynamic>.from(e as Map)).toList();
     }
-    throw ApiHttpException(
-        resp.statusCode, tr('Erreur chargement versions ({v1})', {'v1': resp.statusCode}));
+    throw ApiHttpException(resp.statusCode,
+        tr('Erreur chargement versions ({v1})', {'v1': resp.statusCode}));
   }
 
   Future<Map<String, dynamic>> compareStudyVersions(
@@ -1581,8 +1596,8 @@ class ApiService {
       return Map<String, dynamic>.from(
           jsonDecode(utf8.decode(resp.bodyBytes)) as Map);
     }
-    throw ApiHttpException(
-        resp.statusCode, tr('Erreur comparaison versions ({v1})', {'v1': resp.statusCode}));
+    throw ApiHttpException(resp.statusCode,
+        tr('Erreur comparaison versions ({v1})', {'v1': resp.statusCode}));
   }
 
   Future<Uint8List> downloadStudyVersionPdf(
@@ -1595,8 +1610,10 @@ class ApiService {
     if (resp.statusCode == 200) {
       return resp.bodyBytes;
     }
-    throw ApiHttpException(resp.statusCode,
-        tr('Erreur téléchargement PDF version {v1} ({v2})', {'v1': versionNumber, 'v2': resp.statusCode}));
+    throw ApiHttpException(
+        resp.statusCode,
+        tr('Erreur téléchargement PDF version {v1} ({v2})',
+            {'v1': versionNumber, 'v2': resp.statusCode}));
   }
 
   Future<Map<String, dynamic>> getAnalyticsProfile() async {
@@ -1606,8 +1623,8 @@ class ApiService {
       return Map<String, dynamic>.from(
           jsonDecode(utf8.decode(resp.bodyBytes)) as Map);
     }
-    throw ApiHttpException(
-        resp.statusCode, tr('Erreur profil analytique ({v1})', {'v1': resp.statusCode}));
+    throw ApiHttpException(resp.statusCode,
+        tr('Erreur profil analytique ({v1})', {'v1': resp.statusCode}));
   }
 
   Future<Map<String, dynamic>> getAnalyticsSummary(
@@ -1623,8 +1640,8 @@ class ApiService {
       return Map<String, dynamic>.from(
           jsonDecode(utf8.decode(resp.bodyBytes)) as Map);
     }
-    throw ApiHttpException(
-        resp.statusCode, tr('Erreur résumé analytique ({v1})', {'v1': resp.statusCode}));
+    throw ApiHttpException(resp.statusCode,
+        tr('Erreur résumé analytique ({v1})', {'v1': resp.statusCode}));
   }
 
   Future<Map<String, dynamic>> getRegionalComparison(
@@ -1639,8 +1656,8 @@ class ApiService {
       return Map<String, dynamic>.from(
           jsonDecode(utf8.decode(resp.bodyBytes)) as Map);
     }
-    throw ApiHttpException(
-        resp.statusCode, tr('Erreur comparaison régionale ({v1})', {'v1': resp.statusCode}));
+    throw ApiHttpException(resp.statusCode,
+        tr('Erreur comparaison régionale ({v1})', {'v1': resp.statusCode}));
   }
 
   Future<Map<String, dynamic>> getAnalyticsTrends(
@@ -1657,8 +1674,8 @@ class ApiService {
       return Map<String, dynamic>.from(
           jsonDecode(utf8.decode(resp.bodyBytes)) as Map);
     }
-    throw ApiHttpException(
-        resp.statusCode, tr('Erreur tendances historiques ({v1})', {'v1': resp.statusCode}));
+    throw ApiHttpException(resp.statusCode,
+        tr('Erreur tendances historiques ({v1})', {'v1': resp.statusCode}));
   }
 
   Future<Map<String, dynamic>> getForecastBenchmark({
@@ -1677,8 +1694,8 @@ class ApiService {
       return Map<String, dynamic>.from(
           jsonDecode(utf8.decode(resp.bodyBytes)) as Map);
     }
-    throw ApiHttpException(
-        resp.statusCode, tr('Erreur benchmark modèle ({v1})', {'v1': resp.statusCode}));
+    throw ApiHttpException(resp.statusCode,
+        tr('Erreur benchmark modèle ({v1})', {'v1': resp.statusCode}));
   }
 
   Future<Map<String, dynamic>> getBillingPlans() async {
@@ -1697,8 +1714,8 @@ class ApiService {
       _cachedBillingPlansAt = DateTime.now();
       return data;
     }
-    throw ApiHttpException(
-        resp.statusCode, tr('Erreur chargement plans ({v1})', {'v1': resp.statusCode}));
+    throw ApiHttpException(resp.statusCode,
+        tr('Erreur chargement plans ({v1})', {'v1': resp.statusCode}));
   }
 
   Future<Map<String, dynamic>> getMyBilling() async {
@@ -1714,8 +1731,8 @@ class ApiService {
       await refreshFeatureEntitlements();
       return data;
     }
-    throw ApiHttpException(
-        resp.statusCode, tr('Erreur chargement abonnement ({v1})', {'v1': resp.statusCode}));
+    throw ApiHttpException(resp.statusCode,
+        tr('Erreur chargement abonnement ({v1})', {'v1': resp.statusCode}));
   }
 
   Future<Map<String, dynamic>> getAdminMe(String adminToken) async {
@@ -1727,8 +1744,8 @@ class ApiService {
       return Map<String, dynamic>.from(
           jsonDecode(utf8.decode(resp.bodyBytes)) as Map);
     }
-    throw ApiHttpException(
-        resp.statusCode, tr('Accès admin refusé ({v1})', {'v1': resp.statusCode}));
+    throw ApiHttpException(resp.statusCode,
+        tr('Accès admin refusé ({v1})', {'v1': resp.statusCode}));
   }
 
   Future<Map<String, dynamic>> getAdminOverview(String adminToken,
@@ -1743,8 +1760,8 @@ class ApiService {
       return Map<String, dynamic>.from(
           jsonDecode(utf8.decode(resp.bodyBytes)) as Map);
     }
-    throw ApiHttpException(
-        resp.statusCode, tr('Accès admin refusé ({v1})', {'v1': resp.statusCode}));
+    throw ApiHttpException(resp.statusCode,
+        tr('Accès admin refusé ({v1})', {'v1': resp.statusCode}));
   }
 
   Future<void> setAdminUserStatus(
@@ -1762,8 +1779,8 @@ class ApiService {
         )
         .timeout(const Duration(seconds: 20));
     if (resp.statusCode != 200) {
-      throw ApiHttpException(
-          resp.statusCode, tr('Erreur mise à jour statut ({v1})', {'v1': resp.statusCode}));
+      throw ApiHttpException(resp.statusCode,
+          tr('Erreur mise à jour statut ({v1})', {'v1': resp.statusCode}));
     }
   }
 
@@ -1784,8 +1801,8 @@ class ApiService {
       final list = decoded['users'] as List? ?? [];
       return list.map((e) => Map<String, dynamic>.from(e as Map)).toList();
     }
-    throw ApiHttpException(
-        resp.statusCode, tr('Erreur chargement utilisateurs ({v1})', {'v1': resp.statusCode}));
+    throw ApiHttpException(resp.statusCode,
+        tr('Erreur chargement utilisateurs ({v1})', {'v1': resp.statusCode}));
   }
 
   Future<void> activateAdminSubscription(
@@ -1812,8 +1829,8 @@ class ApiService {
         )
         .timeout(const Duration(seconds: 20));
     if (resp.statusCode != 200) {
-      throw ApiHttpException(
-          resp.statusCode, tr('Erreur activation plan ({v1})', {'v1': resp.statusCode}));
+      throw ApiHttpException(resp.statusCode,
+          tr('Erreur activation plan ({v1})', {'v1': resp.statusCode}));
     }
   }
 
@@ -1832,8 +1849,8 @@ class ApiService {
         )
         .timeout(const Duration(seconds: 20));
     if (resp.statusCode != 200) {
-      throw ApiHttpException(
-          resp.statusCode, tr('Erreur bascule modèle ({v1})', {'v1': resp.statusCode}));
+      throw ApiHttpException(resp.statusCode,
+          tr('Erreur bascule modèle ({v1})', {'v1': resp.statusCode}));
     }
   }
 
@@ -1858,8 +1875,8 @@ class ApiService {
       return Map<String, dynamic>.from(
           jsonDecode(utf8.decode(resp.bodyBytes)) as Map);
     }
-    throw ApiHttpException(
-        resp.statusCode, _extractErrorDetail(resp, tr('Erreur statut domaine IA')));
+    throw ApiHttpException(resp.statusCode,
+        _extractErrorDetail(resp, tr('Erreur statut domaine IA')));
   }
 
   Future<Map<String, dynamic>> transitionAdminMlModelStatus(
@@ -1938,8 +1955,10 @@ class ApiService {
       return Map<String, dynamic>.from(
           jsonDecode(utf8.decode(resp.bodyBytes)) as Map);
     }
-    throw ApiHttpException(resp.statusCode,
-        _extractErrorDetail(resp, tr('Vérification d\'éligibilité impossible')));
+    throw ApiHttpException(
+        resp.statusCode,
+        _extractErrorDetail(
+            resp, tr('Vérification d\'éligibilité impossible')));
   }
 
   Future<Map<String, dynamic>> compareAdminMlModelVersions(
@@ -2042,8 +2061,8 @@ class ApiService {
       return Map<String, dynamic>.from(
           jsonDecode(utf8.decode(resp.bodyBytes)) as Map);
     }
-    throw ApiHttpException(
-        resp.statusCode, tr('Erreur sauvegarde ({v1})', {'v1': resp.statusCode}));
+    throw ApiHttpException(resp.statusCode,
+        tr('Erreur sauvegarde ({v1})', {'v1': resp.statusCode}));
   }
 
   Future<Map<String, dynamic>> triggerAdminRefreshData(
@@ -2056,8 +2075,8 @@ class ApiService {
       return Map<String, dynamic>.from(
           jsonDecode(utf8.decode(resp.bodyBytes)) as Map);
     }
-    throw ApiHttpException(
-        resp.statusCode, tr('Erreur rechargement données ({v1})', {'v1': resp.statusCode}));
+    throw ApiHttpException(resp.statusCode,
+        tr('Erreur rechargement données ({v1})', {'v1': resp.statusCode}));
   }
 
   Future<Map<String, dynamic>> refreshAdminData(String adminToken) async {
@@ -2069,8 +2088,8 @@ class ApiService {
       return Map<String, dynamic>.from(
           jsonDecode(utf8.decode(resp.bodyBytes)) as Map);
     }
-    throw ApiHttpException(
-        resp.statusCode, tr('Erreur rafraîchissement ({v1})', {'v1': resp.statusCode}));
+    throw ApiHttpException(resp.statusCode,
+        tr('Erreur rafraîchissement ({v1})', {'v1': resp.statusCode}));
   }
 
   Future<List<Map<String, dynamic>>> getAdminSupportTickets(
@@ -2085,8 +2104,8 @@ class ApiService {
       final list = decoded['tickets'] as List? ?? [];
       return list.map((e) => Map<String, dynamic>.from(e as Map)).toList();
     }
-    throw ApiHttpException(
-        resp.statusCode, tr('Erreur chargement tickets ({v1})', {'v1': resp.statusCode}));
+    throw ApiHttpException(resp.statusCode,
+        tr('Erreur chargement tickets ({v1})', {'v1': resp.statusCode}));
   }
 
   Future<void> updateAdminTicketStatus(
@@ -2103,8 +2122,8 @@ class ApiService {
         )
         .timeout(const Duration(seconds: 20));
     if (resp.statusCode != 200) {
-      throw ApiHttpException(
-          resp.statusCode, tr('Erreur mise à jour ticket ({v1})', {'v1': resp.statusCode}));
+      throw ApiHttpException(resp.statusCode,
+          tr('Erreur mise à jour ticket ({v1})', {'v1': resp.statusCode}));
     }
   }
 
@@ -2131,8 +2150,8 @@ class ApiService {
       return Map<String, dynamic>.from(
           jsonDecode(utf8.decode(resp.bodyBytes)) as Map);
     }
-    throw ApiHttpException(
-        resp.statusCode, tr('Erreur envoi ticket ({v1})', {'v1': resp.statusCode}));
+    throw ApiHttpException(resp.statusCode,
+        tr('Erreur envoi ticket ({v1})', {'v1': resp.statusCode}));
   }
 
   Future<List<Map<String, dynamic>>> listMyTickets() async {
@@ -2147,8 +2166,8 @@ class ApiService {
           .map((e) => Map<String, dynamic>.from(e as Map))
           .toList();
     }
-    throw ApiHttpException(
-        resp.statusCode, tr('Erreur chargement tickets ({v1})', {'v1': resp.statusCode}));
+    throw ApiHttpException(resp.statusCode,
+        tr('Erreur chargement tickets ({v1})', {'v1': resp.statusCode}));
   }
 
   Future<void> submitFeedback({
@@ -2171,8 +2190,8 @@ class ApiService {
         )
         .timeout(const Duration(seconds: 20));
     if (resp.statusCode != 200) {
-      throw ApiHttpException(
-          resp.statusCode, tr('Erreur envoi avis ({v1})', {'v1': resp.statusCode}));
+      throw ApiHttpException(resp.statusCode,
+          tr('Erreur envoi avis ({v1})', {'v1': resp.statusCode}));
     }
   }
 
@@ -2233,8 +2252,8 @@ class ApiService {
       }
       return data;
     }
-    throw ApiHttpException(
-        resp.statusCode, _extractErrorDetail(resp, tr('Inscription impossible')));
+    throw ApiHttpException(resp.statusCode,
+        _extractErrorDetail(resp, tr('Inscription impossible')));
   }
 
   Future<Map<String, dynamic>> loginAccount({
@@ -2291,8 +2310,8 @@ class ApiService {
         )
         .timeout(const Duration(seconds: 25));
     if (resp.statusCode == 200) return;
-    throw ApiHttpException(
-        resp.statusCode, _extractErrorDetail(resp, tr('Envoi du lien impossible')));
+    throw ApiHttpException(resp.statusCode,
+        _extractErrorDetail(resp, tr('Envoi du lien impossible')));
   }
 
   Future<void> resetPassword({
@@ -2459,8 +2478,8 @@ class ApiService {
       return Map<String, dynamic>.from(
           jsonDecode(utf8.decode(resp.bodyBytes)) as Map);
     }
-    throw ApiHttpException(
-        resp.statusCode, _extractErrorDetail(resp, tr('Export RGPD impossible')));
+    throw ApiHttpException(resp.statusCode,
+        _extractErrorDetail(resp, tr('Export RGPD impossible')));
   }
 
   // --- Synchronisation cloud des conversations (multi-appareils) -----------
@@ -2482,8 +2501,8 @@ class ApiService {
           .map((e) => Map<String, dynamic>.from(e as Map))
           .toList();
     }
-    throw ApiHttpException(
-        resp.statusCode, _extractErrorDetail(resp, tr('Synchro cloud impossible')));
+    throw ApiHttpException(resp.statusCode,
+        _extractErrorDetail(resp, tr('Synchro cloud impossible')));
   }
 
   Future<void> upsertCloudConversation(
@@ -2597,8 +2616,8 @@ class ApiService {
           .map((e) => Map<String, dynamic>.from(e as Map))
           .toList();
     }
-    throw ApiHttpException(
-        resp.statusCode, _extractErrorDetail(resp, tr('Erreur paiements admin')));
+    throw ApiHttpException(resp.statusCode,
+        _extractErrorDetail(resp, tr('Erreur paiements admin')));
   }
 
   Future<Map<String, dynamic>> reviewAdminPaymentRequest(
