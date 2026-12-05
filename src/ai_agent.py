@@ -3511,7 +3511,11 @@ class FreeDataAIAgent(FormattersMixin):
                 try:
                     comp = self.provider.compare_sell_locations(comm, [prov] if prov else [])
                     best = next(
-                        (r.get("province") for r in (comp.get("rankings") or []) if r.get("province") and r.get("province") != prov),
+                        (
+                            r.get("province")
+                            for r in (comp.get("rows") or comp.get("rankings") or [])
+                            if r.get("province") and r.get("province") != prov
+                        ),
                         None,
                     )
                     if best:
@@ -3538,8 +3542,11 @@ class FreeDataAIAgent(FormattersMixin):
                 suggestions.append(f"Risque crédit pour le {comm_fr}" + (f" à {prov}" if prov else ""))
         elif prov:
             try:
-                summary = self.provider.get_location_commodities_summary(prov) or []
-                for row in summary[:2]:
+                summary = self.provider.get_location_commodities_summary(prov)
+                records = (
+                    summary.get("records") if isinstance(summary, dict) else summary
+                ) or []
+                for row in records[:2]:
                     c_name = row.get("commodity_fr")
                     if c_name:
                         suggestions.append(f"Prix et prévision du {str(c_name).lower()} à {prov}")
@@ -3558,22 +3565,25 @@ class FreeDataAIAgent(FormattersMixin):
             agg = self.provider._agg_province_commodity_forecasts(commodity=comm)
             if agg.empty:
                 return ""
-            nat_med = float(agg["forecast_t1"].median())
+            price_col = "prix_prevu_median" if "prix_prevu_median" in agg.columns else "forecast_t1"
+            if price_col not in agg.columns:
+                return ""
+            nat_med = float(agg[price_col].median())
             lines = [f"REPÈRES COMPARATIFS DYNAMIQUES ({self._fr_commodity(comm)}) :"]
             lines.append(f"- Médiane nationale prévue : {_fmt_int(nat_med)} XAF/kg")
             if prov:
                 sub = agg[agg["province"] == prov]
                 if not sub.empty:
-                    p_val = float(sub["forecast_t1"].iloc[0])
+                    p_val = float(sub[price_col].iloc[0])
                     if nat_med > 0:
                         diff_pct = ((p_val / nat_med) - 1.0) * 100.0
                         lines.append(f"- Écart {prov} vs médiane nationale : {diff_pct:+.1f}% ({_fmt_int(p_val)} XAF/kg)")
             if len(agg) >= 2:
-                low_row = agg.sort_values("forecast_t1").iloc[0]
-                high_row = agg.sort_values("forecast_t1").iloc[-1]
+                low_row = agg.sort_values(price_col).iloc[0]
+                high_row = agg.sort_values(price_col).iloc[-1]
                 lines.append(
-                    f"- Fourchette nationale : {low_row['province']} ({_fmt_int(low_row['forecast_t1'])} XAF/kg) "
-                    f"à {high_row['province']} ({_fmt_int(high_row['forecast_t1'])} XAF/kg)"
+                    f"- Fourchette nationale : {low_row['province']} ({_fmt_int(low_row[price_col])} XAF/kg) "
+                    f"à {high_row['province']} ({_fmt_int(high_row[price_col])} XAF/kg)"
                 )
             return "\n".join(lines)
         except Exception:

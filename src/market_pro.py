@@ -656,7 +656,11 @@ def compute_agro_credit_passport(
             r0 = p_sub.iloc[0]
             cp_match = {
                 "credit_score": float(r0["credit_score"]) if "credit_score" in r0 else None,
-                "risk_grade": str(r0["risk_grade"]) if "risk_grade" in r0 else None,
+                "risk_grade": (
+                    str(r0["grade"])
+                    if "grade" in r0 and r0["grade"] is not None
+                    else (str(r0["risk_grade"]) if "risk_grade" in r0 and r0["risk_grade"] is not None else None)
+                ),
                 "ltv_ratio": float(r0["ltv_ratio"]) if "ltv_ratio" in r0 else None,
             }
 

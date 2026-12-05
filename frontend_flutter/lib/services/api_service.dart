@@ -4,6 +4,7 @@ import 'dart:math';
 import 'dart:typed_data';
 import 'package:http/http.dart' as http;
 import '../l10n/app_locale.dart';
+import 'auth_token_storage.dart';
 
 class ApiHttpException implements Exception {
   final int statusCode;
@@ -2402,12 +2403,18 @@ class ApiService {
     if (resp.statusCode == 200) {
       final data = Map<String, dynamic>.from(
           jsonDecode(utf8.decode(resp.bodyBytes)) as Map);
+      final refreshedTok = data['token']?.toString() ?? '';
       setAuthSession(
-        token: data['token']?.toString(),
+        token: refreshedTok.isNotEmpty ? refreshedTok : _authToken,
         user: data['user'] is Map
             ? Map<String, dynamic>.from(data['user'] as Map)
             : _authUser,
       );
+      if (refreshedTok.isNotEmpty) {
+        try {
+          await AuthTokenStorage.write(refreshedTok);
+        } catch (_) {}
+      }
       return data;
     }
     _notifyIfSessionExpired(resp.statusCode);
@@ -2478,7 +2485,9 @@ class ApiService {
       final newTok = session is Map ? session['token']?.toString() ?? '' : '';
       if (newTok.isNotEmpty) {
         setAuthSession(token: newTok, user: _authUser);
-        // Keep refreshed bearer tokens in memory only; do not persist them in browser storage.
+        try {
+          await AuthTokenStorage.write(newTok);
+        } catch (_) {}
       }
     } catch (_) {}
   }

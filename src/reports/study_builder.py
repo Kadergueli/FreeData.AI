@@ -64,13 +64,17 @@ def build_market_study_dossier(
 
     # 3. Anomalies & Saisonnalité réelles
     anomalies_list: list[dict] = []
-    anom_df = getattr(provider, "anomalies", None)
+    anom_df = getattr(provider, "anomalies_df", None)
+    if anom_df is None:
+        anom_df = getattr(provider, "anomalies", None)
     if anom_df is not None and not anom_df.empty:
         sub_a = anom_df[
             (anom_df["province"] == orig) & (anom_df["commodity_std"] == resolved_comm)
         ].head(5)
         anomalies_list = sub_a.where(sub_a.notna(), None).to_dict(orient="records")
-    study_book = getattr(provider, "studies", None)
+    study_book = getattr(provider, "_studies", None)
+    if study_book is None:
+        study_book = getattr(provider, "studies", None)
     season_study = study_book.get(resolved_comm, orig) if study_book is not None else None
 
     # 4. Sources documentaires RAG réelles (aucune source inventée)

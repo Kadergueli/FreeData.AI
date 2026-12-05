@@ -2778,7 +2778,7 @@ def create_project_endpoint(
     if isinstance(sub_store, SubscriptionStore):
         sub = sub_store.get_subscription(owner_id)
         limits = sub["limits"]
-        if _premium_key_ok(x_premium_key) and sub.get("plan_id") == "free" and sub.get("status") == "active":
+        if _premium_key_ok(x_premium_key) and sub.get("effective_plan_id") == "free" and sub.get("status") != "cancelled":
             limits = DEFAULT_PLANS["premium"]
         max_proj = int(limits.get("max_projects", 5))
         existing_active = store.list_projects(owner_id, include_archived=False, limit=max_proj + 1, offset=0)
@@ -5042,7 +5042,7 @@ def get_my_billing_endpoint(
     summary = sub_store.get_usage_summary(owner_id)
     sub = summary["subscription"]
     # Lecture seule (aucun effet de bord en base) : une clé partenaire ne réactive jamais un compte suspendu/résilié.
-    if _premium_key_ok(x_premium_key) and sub.get("plan_id") == "free" and sub.get("status") == "active":
+    if _premium_key_ok(x_premium_key) and sub.get("effective_plan_id") == "free" and sub.get("status") != "cancelled":
         prem = DEFAULT_PLANS["premium"]
         sub = {**sub, "effective_plan_id": "premium", "provider": "key", "limits": prem}
         quotas = {}
@@ -5213,7 +5213,7 @@ def upload_user_document_endpoint(
 
     sub = sub_store.get_subscription(owner_id)
     limits = sub["limits"]
-    if _premium_key_ok(x_premium_key) and sub.get("plan_id") == "free" and sub.get("status") == "active":
+    if _premium_key_ok(x_premium_key) and sub.get("effective_plan_id") == "free" and sub.get("status") != "cancelled":
         limits = DEFAULT_PLANS["premium"]
     max_mb = int(limits.get("max_file_mb", 2))
     max_bytes = max_mb * 1024 * 1024
@@ -5718,7 +5718,42 @@ def admin_delete_user_data_endpoint(
     except PermissionError as exc:
         raise HTTPException(status_code=403, detail=str(exc)) from exc
     out = PrivacyController.delete_user_data(store, target_user_id)
-    admin.log_action(actor=actor, actor_role=role, action="delete_user_data", resource_type="user", resource_id=target_user_id, details="Admin deletion")
+    canonical_owner = target_user_id if target_user_id.startswith(("user:", "key:", "anon:")) else f"user:{target_user_id}"
+    owner_variants = list(dict.fromkeys([target_user_id, canonical_owner]))
+    purged_stores: list[str] = ["projects"]
+    for oid in owner_variants:
+        if oid != target_user_id:
+            try:
+                store.purge_owner(oid)
+            except Exception:
+                pass
+        for label, purge_fn in (
+            ("conversations", lambda o=oid: get_conversation_store().purge_owner(o)),
+            ("documents", lambda o=oid: get_user_document_store().purge_owner(o)),
+            ("billing", lambda o=oid: get_subscription_store().purge_user(o)),
+            ("support", lambda o=oid: get_support_store().purge_owner(o)),
+            ("agro_assessments", lambda o=oid: get_agro_assessment_store().purge_owner(o)),
+            ("agro_profiles", lambda o=oid: get_agro_profile_store().purge_owner(o)),
+            ("market_watchlists", lambda o=oid: get_market_watch_store().purge_owner(o)),
+            ("market_alert_rules", lambda o=oid: get_market_alert_store().purge_owner(o)),
+        ):
+            try:
+                purge_fn()
+                if label not in purged_stores:
+                    purged_stores.append(label)
+            except Exception as exc:
+                logger.warning("Purge admin partielle (%s) pour %s : %s", label, oid, exc)
+    raw_uid = target_user_id[5:] if target_user_id.startswith("user:") else target_user_id
+    try:
+        auth_store = get_auth_store()
+        if auth_store.get_user(raw_uid):
+            auth_store.delete_account_row(raw_uid)
+            purged_stores.append("auth_account")
+    except Exception as exc:
+        logger.warning("Purge admin auth_account pour %s : %s", raw_uid, exc)
+    if isinstance(out, dict):
+        out["purged_stores"] = purged_stores
+    admin.log_action(actor=actor, actor_role=role, action="delete_user_data", resource_type="user", resource_id=target_user_id, details="Admin GDPR full deletion")
     return out
 
 

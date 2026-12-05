@@ -437,41 +437,35 @@ class SubscriptionStore:
             raise PermissionError(f"Fonctionnalité '{feature}' non incluse dans le plan '{sub['effective_plan_id']}'.")
 
     def consume_usage_atomic(self, user_id: str, metric_name: str, limit: int, period_key: Optional[str] = None) -> dict[str, Any]:
-        """Atomically checks and increments a usage counter using SQLite BEGIN IMMEDIATE."""
+        """Atomically checks and increments a usage counter without a schema-wide lock."""
         now_dt = _utc_now()
         pkey = period_key or (now_dt.strftime("%Y-%m") if "monthly" in metric_name else now_dt.strftime("%Y-%m-%d"))
         now_s = _iso(now_dt) or ""
-        conn = self._connect()
-        try:
-            conn.execute("BEGIN IMMEDIATE;")
+        if limit <= 0:
+            raise OverflowError(f"Quota '{metric_name}' dépassé (0/{limit} pour {pkey}).")
+        with self._connect() as conn:
             row = conn.execute(
-                "SELECT used_count FROM usage_counters WHERE user_id = ? AND period_key = ? AND metric_name = ?",
-                (user_id, pkey, metric_name),
-            ).fetchone()
-            current = int(row["used_count"]) if row else 0
-            if current >= limit:
-                conn.execute("ROLLBACK;")
-                raise OverflowError(f"Quota '{metric_name}' dépassé ({current}/{limit} pour {pkey}).")
-            next_val = current + 1
-            conn.execute(
                 """
                 INSERT INTO usage_counters (user_id, period_key, metric_name, used_count, updated_at)
-                VALUES (?, ?, ?, ?, ?)
+                VALUES (?, ?, ?, 1, ?)
                 ON CONFLICT (user_id, period_key, metric_name)
-                DO UPDATE SET used_count = excluded.used_count, updated_at = excluded.updated_at
+                DO UPDATE SET
+                    used_count = usage_counters.used_count + 1,
+                    updated_at = excluded.updated_at
+                WHERE usage_counters.used_count < ?
+                RETURNING used_count
                 """,
-                (user_id, pkey, metric_name, next_val, now_s),
-            )
-            conn.execute("COMMIT;")
+                (user_id, pkey, metric_name, now_s, limit),
+            ).fetchone()
+            if row is None:
+                cur_row = conn.execute(
+                    "SELECT used_count FROM usage_counters WHERE user_id = ? AND period_key = ? AND metric_name = ?",
+                    (user_id, pkey, metric_name),
+                ).fetchone()
+                current = int(cur_row["used_count"]) if cur_row else limit
+                raise OverflowError(f"Quota '{metric_name}' dépassé ({current}/{limit} pour {pkey}).")
+            next_val = int(row["used_count"])
             return {"metric": metric_name, "period": pkey, "used": next_val, "limit": limit, "remaining": limit - next_val}
-        except Exception:
-            try:
-                conn.execute("ROLLBACK;")
-            except sqlite3.Error:
-                pass
-            raise
-        finally:
-            conn.close()
 
     def record_usage_event(
         self,
@@ -721,8 +715,11 @@ class SubscriptionStore:
     ) -> dict[str, Any]:
         if decision not in ("approved", "rejected"):
             raise ValueError("Décision invalide : 'approved' ou 'rejected' attendu.")
-        now = _iso(_utc_now()) or ""
+        now_dt = _utc_now()
+        now = _iso(now_dt) or ""
+        subscription = None
         with self._connect() as conn:
+            conn.execute("BEGIN IMMEDIATE;")
             row = conn.execute("SELECT * FROM payment_requests WHERE request_id = ?", (request_id,)).fetchone()
             if not row:
                 raise KeyError(f"Demande de paiement introuvable : {request_id}")
@@ -747,18 +744,41 @@ class SubscriptionStore:
                 (decision, final_note, actor, now, request_id),
             )
             updated = dict(conn.execute("SELECT * FROM payment_requests WHERE request_id = ?", (request_id,)).fetchone())
-
-        subscription = None
+            if decision == "approved":
+                target_uid = updated["user_id"]
+                plan_id = updated["plan_id"]
+                if plan_id not in DEFAULT_PLANS:
+                    raise ValueError(f"Plan inconnu : {plan_id}")
+                prev_row = conn.execute("SELECT plan_id FROM subscriptions WHERE user_id = ?", (target_uid,)).fetchone()
+                prev_plan = str(prev_row["plan_id"]) if prev_row else "free"
+                clamped_days = max(1, min(365, int(period_days)))
+                end_dt = now_dt + timedelta(days=clamped_days) if plan_id in ("trial", "premium") else None
+                grace_dt = (end_dt + timedelta(days=3)) if end_dt else None
+                audit_id = f"AUD-{uuid.uuid4().hex[:10].upper()}"
+                conn.execute(
+                    """
+                    INSERT INTO subscriptions (user_id, plan_id, status, provider, current_period_start, current_period_end, grace_until, updated_at)
+                    VALUES (?, ?, 'active', ?, ?, ?, ?, ?)
+                    ON CONFLICT (user_id) DO UPDATE SET
+                        plan_id = excluded.plan_id,
+                        status = excluded.status,
+                        provider = excluded.provider,
+                        current_period_start = excluded.current_period_start,
+                        current_period_end = excluded.current_period_end,
+                        grace_until = excluded.grace_until,
+                        updated_at = excluded.updated_at
+                    """,
+                    (target_uid, plan_id, updated["provider"], now, _iso(end_dt), _iso(grace_dt), now),
+                )
+                conn.execute(
+                    """
+                    INSERT INTO subscription_audit_logs (audit_id, actor, target_user_id, action, previous_plan, new_plan, reason, created_at)
+                    VALUES (?, ?, ?, 'admin_update_subscription', ?, ?, ?, ?)
+                    """,
+                    (audit_id, actor, target_uid, prev_plan, plan_id, f"Paiement validé ({request_id} · réf. {updated['transaction_ref']})", now),
+                )
         if decision == "approved":
-            subscription = self.admin_update_subscription(
-                actor=actor,
-                target_user_id=updated["user_id"],
-                plan_id=updated["plan_id"],
-                status="active",
-                period_days=max(1, min(365, int(period_days))),
-                provider=updated["provider"],
-                reason=f"Paiement validé ({request_id} · réf. {updated['transaction_ref']})",
-            )
+            subscription = self.get_subscription(updated["user_id"])
         return {"request": updated, "subscription": subscription}
 
     # --- Clés d'activation PRO uniques (1 clé = 1 compte connecté) -----------

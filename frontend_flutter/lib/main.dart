@@ -225,6 +225,9 @@ class _MainShellState extends State<MainShell> {
         if (isValid) {
           await prefs.setString(_premiumKeyStorageKey, urlKey);
           _apiService.setRuntimePremiumKey(urlKey);
+          try {
+            await _apiService.refreshFeatureEntitlements();
+          } catch (_) {}
           if (mounted) setState(() {});
         } else {
           await prefs.remove(_premiumKeyStorageKey);
@@ -270,6 +273,9 @@ class _MainShellState extends State<MainShell> {
         final isValid = await _apiService.verifyPremiumKey(saved);
         if (isValid) {
           _apiService.setRuntimePremiumKey(saved);
+          try {
+            await _apiService.refreshFeatureEntitlements();
+          } catch (_) {}
           if (mounted) setState(() {});
         } else {
           await prefs.remove(_premiumKeyStorageKey);
