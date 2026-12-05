@@ -4199,23 +4199,29 @@ def _handle_agriculture_chat(
             conf_lvl = ", ".join(str(x) for x in conf_lvl) or "Satellite_Modeled_Regional"
         lines = [
             f"### Pré-diagnostic agro-climatique de zone — {matched_hub}",
-            f"- **Résolution géographique** : Pôle régional (`{sp_res}`, niveau `{conf_lvl}`). Ce n'est pas une analyse de parcelle.",
+            "- **Résolution géographique** : Pôle régional (données satellitaires modélisées ; ce n'est pas une analyse de parcelle).",
         ]
         if rz_last:
+            rz_anom = rz_last.get("anomaly_pct")
+            rz_anom_txt = f"{rz_anom} %" if rz_anom is not None else "non disponible"
             lines.append(
-                f"- **Humidité zone racinaire** ({rz_last.get('reference_date', '—')}) : `{rz_last.get('value', '—')}` "
-                f"(écart vs normale 2020–2023 : `{rz_last.get('anomaly_pct', '—')} %`, alerte : `{alert_text}`)."
+                f"- **Humidité zone racinaire** ({rz_last.get('reference_date', '—')}) : {rz_last.get('value', '—')} "
+                f"(écart vs normale 2020–2023 : {rz_anom_txt}, alerte : {alert_text})."
             )
         if sf_last:
+            sf_anom = sf_last.get("anomaly_pct")
+            sf_anom_txt = f"{sf_anom} %" if sf_anom is not None else "non disponible"
             lines.append(
-                f"- **Humidité de surface** ({sf_last.get('reference_date', '—')}) : `{sf_last.get('value', '—')}` "
-                f"(écart vs normale 2020–2023 : `{sf_last.get('anomaly_pct', '—')} %`)."
+                f"- **Humidité de surface** ({sf_last.get('reference_date', '—')}) : {sf_last.get('value', '—')} "
+                f"(écart vs normale 2020–2023 : {sf_anom_txt})."
             )
         if risks:
+            cy = risks.get("cereal_yield_mean_2020_2024_kg_ha")
+            cy_txt = f"{cy} kg/ha" if cy is not None else "non disponible"
             lines.append(
-                f"- **Signaux hydriques** : faux démarrage de semis = `{'OUI — alerte' if risks.get('false_sowing_start') else 'Non'}`, "
-                f"années critiques (< 0,45 en juil.–août) = `{risks.get('critical_july_aug_years', 0)}`, "
-                f"rendement céréalier moyen national (World Bank 2020–2024) = `{risks.get('cereal_yield_mean_2020_2024_kg_ha', '—')} kg/ha`."
+                f"- **Signaux hydriques** : faux démarrage de semis = {'OUI — alerte' if risks.get('false_sowing_start') else 'Non'}, "
+                f"années critiques (< 0,45 en juil.–août) = {risks.get('critical_july_aug_years', 0)}, "
+                f"rendement céréalier moyen national (World Bank 2020–2024) = {cy_txt}."
             )
         climate_lines = _climate_series_lines(profile)
         if climate_lines:
@@ -4244,25 +4250,15 @@ def _handle_agriculture_chat(
     if fc_df is not None and not getattr(fc_df, "empty", True):
         try:
             fc_overview = build_validated_forecasts_overview(fc_df, STATE.get("track_record") or {})
-            seen_comms = {f.get("commodity_std") for f in fc_overview if f.get("commodity_std")}
-            extra_lines: list[str] = []
-            if "commodity_std" in fc_df.columns and "predicted_price" in fc_df.columns:
-                tr = STATE.get("track_record") or {}
-                for comm, grp in fc_df.groupby("commodity_std"):
-                    if comm in seen_comms:
-                        continue
-                    pred_mean = grp["predicted_price"].dropna().mean()
-                    if pd.notna(pred_mean):
-                        mape = (tr.get(comm) or {}).get("mape_pct")
-                        mape_txt = f"{round(float(mape), 2)} %" if isinstance(mape, (int, float)) else "N/D"
-                        extra_lines.append(f"- **{comm}** : `{round(float(pred_mean), 1)} XAF/kg` (MAPE : `{mape_txt}`)")
-            if fc_overview or extra_lines:
-                agro_facts += "\n\n**Prévisions de prix disponibles sur la plateforme (WFP/FEWS NET · Delta-Ridge ML) :**\n" + "\n".join(
-                    [
-                        f"- **{f['label_fr']}** : `{f.get('predicted_xaf_kg', '—')} XAF/kg` (MAPE historique : `{f.get('historical_mape_pct', 'N/D')} %`)"
-                        for f in fc_overview
-                    ] + extra_lines
-                )
+            fc_lines: list[str] = []
+            for f in fc_overview:
+                px = f.get("predicted_xaf_kg")
+                px_txt = f"{round(float(px), 1)} XAF/kg" if isinstance(px, (int, float)) else "—"
+                mape_v = f.get("historical_mape_pct")
+                mape_part = f" (MAPE historique : {round(float(mape_v), 1)} %)" if isinstance(mape_v, (int, float)) else ""
+                fc_lines.append(f"- **{f['label_fr']}** : {px_txt}{mape_part}")
+            if fc_lines:
+                agro_facts += "\n\n**Prévisions de prix agricoles validées (WFP/FEWS NET · Delta-Ridge ML) :**\n" + "\n".join(fc_lines)
         except Exception:
             pass
 
@@ -4361,9 +4357,14 @@ def _handle_agriculture_chat(
     if rag is not None:
         try:
             rag_hits = rag.search(payload.message, top_k=3)
+            seen_titles = {s.get("title") for s in sources if s.get("title")}
             for h in rag_hits:
+                h_title = h.get("title", "Base de connaissances")
+                if h_title in seen_titles:
+                    continue
+                seen_titles.add(h_title)
                 sources.append({
-                    "title": h.get("title", "Base de connaissances"),
+                    "title": h_title,
                     "source": h.get("source", "RAG FreeData.td"),
                     "score": h.get("score"),
                 })
@@ -4376,8 +4377,14 @@ def _handle_agriculture_chat(
             for c in private_chunks[:3]
         )
     if rag_hits:
+        def _clean_excerpt(raw: str, limit: int = 240) -> str:
+            txt = " ".join((raw or "").split())
+            if len(txt) <= limit:
+                return txt
+            return txt[:limit].rsplit(" ", 1)[0].rstrip(" ,;:-") + "…"
+
         agro_facts += "\n\n**Références méthodologiques (RAG) :**\n" + "\n".join(
-            f"- *{h.get('source', 'RAG')}* : {h.get('compressed_excerpt', '')[:240]}"
+            f"- *{h.get('source', 'RAG')}* : {_clean_excerpt(h.get('compressed_excerpt', ''))}"
             for h in rag_hits[:2]
         )
 
