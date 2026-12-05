@@ -2237,338 +2237,200 @@ const Map<String, String> enStrings = {
       'Download the decision dossier (PDF)',
   'Test de connectivité temps réel terminé.':
       'Real-time connectivity test completed.',
-  'Générer une clé PRO unique':
-      'Generate a unique PRO key',
-  'Durée PRO':
-      'PRO duration',
-  '30 jours (1 mois)':
-      '30 days (1 month)',
-  '90 jours (3 mois)':
-      '90 days (3 months)',
-  '180 jours (6 mois)':
-      '180 days (6 months)',
-  '365 jours (1 an)':
-      '365 days (1 year)',
-  'Client / Référence (optionnel)':
-      'Customer / Reference (optional)',
+  'Générer une clé PRO unique': 'Generate a unique PRO key',
+  'Durée PRO': 'PRO duration',
+  '30 jours (1 mois)': '30 days (1 month)',
+  '90 jours (3 mois)': '90 days (3 months)',
+  '180 jours (6 mois)': '180 days (6 months)',
+  '365 jours (1 an)': '365 days (1 year)',
+  'Client / Référence (optionnel)': 'Customer / Reference (optional)',
   'Ex. Coopérative Salamat — reçu #142':
       'E.g. Salamat Cooperative — receipt #142',
-  'Générer':
-      'Generate',
-  'Clé PRO unique générée':
-      'Unique PRO key generated',
+  'Générer': 'Generate',
+  'Clé PRO unique générée': 'Unique PRO key generated',
   'Copiez et transmettez cette clé au client. Elle ne sera plus affichée en clair et ne pourra être activée que par un seul compte connecté.':
       'Copy and send this key to the customer. It will no longer be shown in clear text and can be activated by only one signed-in account.',
-  'Clé PRO copiée.':
-      'PRO key copied.',
-  'Copier':
-      'Copy',
-  'Versions ML — {v1}':
-      'ML versions — {v1}',
-  'Aucune version enregistrée.':
-      'No version recorded.',
-  'Aucune métrique enregistrée':
-      'No metric recorded',
-  '(ACTIF PROD)':
-      '(ACTIVE PROD)',
-  'v{v1} · {v2} {v3}':
-      'v{v1} · {v2} {v3}',
-  'Algo: {v1} · Dataset: {v2}':
-      'Algo: {v1} · Dataset: {v2}',
-  'Métriques: {v3}':
-      'Metrics: {v3}',
-  'Exécutions: {v4} · Échecs: {v5}':
-      'Runs: {v4} · Failures: {v5}',
-  'Confirmer':
-      'Confirm',
-  'Confirmer cette action ?':
-      'Confirm this action?',
-  'Approuver ce paiement ?':
-      'Approve this payment?',
+  'Clé PRO copiée.': 'PRO key copied.',
+  'Copier': 'Copy',
+  'Versions ML — {v1}': 'ML versions — {v1}',
+  'Aucune version enregistrée.': 'No version recorded.',
+  'Aucune métrique enregistrée': 'No metric recorded',
+  '(ACTIF PROD)': '(ACTIVE PROD)',
+  'v{v1} · {v2} {v3}': 'v{v1} · {v2} {v3}',
+  'Algo: {v1} · Dataset: {v2}': 'Algo: {v1} · Dataset: {v2}',
+  'Métriques: {v3}': 'Metrics: {v3}',
+  'Exécutions: {v4} · Échecs: {v5}': 'Runs: {v4} · Failures: {v5}',
+  'Confirmer': 'Confirm',
+  'Confirmer cette action ?': 'Confirm this action?',
+  'Approuver ce paiement ?': 'Approve this payment?',
   'Montant déclaré : {v1} XAF ({v2}, réf. {v3}).':
       'Declared amount: {v1} XAF ({v2}, ref. {v3}).',
-  'Utilisateur : {v4}.':
-      'User: {v4}.',
+  'Utilisateur : {v4}.': 'User: {v4}.',
   'Vérifiez le montant reçu avant de confirmer : PRO sera activé pour 30 jours.':
       'Check the amount received before confirming: PRO will be activated for 30 days.',
-  'Approuver (30 j)':
-      'Approve (30 d)',
-  'inférieur au tarif':
-      'below the price',
-  'Montant inférieur au tarif':
-      'Amount below the price',
+  'Approuver (30 j)': 'Approve (30 d)',
+  'inférieur au tarif': 'below the price',
+  'Montant inférieur au tarif': 'Amount below the price',
   'N’approuvez malgré l’écart que si vous avez bien reçu la somme due (par exemple un paiement complété hors application).':
       'Approve despite the gap only if you actually received the amount due (for example a payment completed outside the app).',
-  'Approuver malgré l’écart':
-      'Approve despite the gap',
+  'Approuver malgré l’écart': 'Approve despite the gap',
   'Paiement approuvé malgré l’écart : PRO activé (30 j).':
       'Payment approved despite the gap: PRO activated (30 d).',
   'Paiement approuvé : PRO activé (30 j).':
       'Payment approved: PRO activated (30 d).',
-  'Activer / Modifier un abonnement':
-      'Activate / Edit a subscription',
-  'Identifiant utilisateur (user_id)':
-      'User ID (user_id)',
-  'Plan':
-      'Plan',
-  'Gratuit (free)':
-      'Free (free)',
-  'Essai PRO (trial)':
-      'PRO trial (trial)',
-  'FreeData PRO (premium)':
-      'FreeData PRO (premium)',
-  'Durée (jours)':
-      'Duration (days)',
-  'Appliquer':
-      'Apply',
-  'Abonnement mis à jour ({v1}).':
-      'Subscription updated ({v1}).',
-  'Console Administration FreeData.AI':
-      'FreeData.AI Administration Console',
-  'Jeton Administrateur (X-Admin-Token)':
-      'Administrator token (X-Admin-Token)',
-  'Charger':
-      'Load',
-  'Connecté : {v1} · Rôle : {v2}':
-      'Signed in: {v1} · Role: {v2}',
-  'Lecture seule':
-      'Read-only',
-  'Système & IA':
-      'System & AI',
-  'Centre IA':
-      'AI Center',
-  'Utilisateurs ({v1})':
-      'Users ({v1})',
-  'Tickets Support ({v1})':
-      'Support tickets ({v1})',
-  'Paiements ({v1})':
-      'Payments ({v1})',
-  'Agronomes ({v1})':
-      'Agronomists ({v1})',
-  'Santé & Opérations':
-      'Health & Operations',
-  'Statut API':
-      'API status',
-  'Requêtes':
-      'Requests',
-  'Erreurs 5xx':
-      '5xx errors',
-  'Latence moy.':
-      'Avg. latency',
-  'Utilisateurs':
-      'Users',
-  'Indexations docs':
-      'Doc indexing',
-  'Persistance DB':
-      'DB persistence',
-  'Jobs PDF':
-      'PDF jobs',
-  '{v1} suivis':
-      '{v1} tracked',
-  'Err: {v1}':
-      'Err: {v1}',
-  'Erreurs récentes (IDs de corrélation)':
-      'Recent errors (correlation IDs)',
-  'Rafraîchir données Gold':
-      'Refresh Gold data',
-  'Données Gold rechargées.':
-      'Gold data reloaded.',
-  'Sauvegarde SQLite':
-      'SQLite backup',
-  'Sauvegarde exécutée.':
-      'Backup completed.',
-  'Alertes opérationnelles':
-      'Operational alerts',
-  'Santé IA (Groq / Jina) & Services':
-      'AI health (Groq / Jina) & Services',
-  'Test en cours...':
-      'Test in progress...',
-  'Tester connectivité':
-      'Test connectivity',
-  'Sonde active':
-      'Active probe',
-  'État passif':
-      'Passive state',
-  'Dernier contrôle : {v1} ({v2})':
-      'Last check: {v1} ({v2})',
-  'Moteur ML':
-      'ML engine',
-  'Moteur RAG':
-      'RAG engine',
-  'Indexation Docs':
-      'Docs indexing',
-  'Tâches arrière-plan':
-      'Background tasks',
+  'Activer / Modifier un abonnement': 'Activate / Edit a subscription',
+  'Identifiant utilisateur (user_id)': 'User ID (user_id)',
+  'Plan': 'Plan',
+  'Gratuit (free)': 'Free (free)',
+  'Essai PRO (trial)': 'PRO trial (trial)',
+  'FreeData PRO (premium)': 'FreeData PRO (premium)',
+  'Durée (jours)': 'Duration (days)',
+  'Appliquer': 'Apply',
+  'Abonnement mis à jour ({v1}).': 'Subscription updated ({v1}).',
+  'Console Administration FreeData.AI': 'FreeData.AI Administration Console',
+  'Jeton Administrateur (X-Admin-Token)': 'Administrator token (X-Admin-Token)',
+  'Charger': 'Load',
+  'Connecté : {v1} · Rôle : {v2}': 'Signed in: {v1} · Role: {v2}',
+  'Lecture seule': 'Read-only',
+  'Système & IA': 'System & AI',
+  'Centre IA': 'AI Center',
+  'Utilisateurs ({v1})': 'Users ({v1})',
+  'Tickets Support ({v1})': 'Support tickets ({v1})',
+  'Paiements ({v1})': 'Payments ({v1})',
+  'Agronomes ({v1})': 'Agronomists ({v1})',
+  'Santé & Opérations': 'Health & Operations',
+  'Statut API': 'API status',
+  'Requêtes': 'Requests',
+  'Erreurs 5xx': '5xx errors',
+  'Latence moy.': 'Avg. latency',
+  'Utilisateurs': 'Users',
+  'Indexations docs': 'Doc indexing',
+  'Persistance DB': 'DB persistence',
+  'Jobs PDF': 'PDF jobs',
+  '{v1} suivis': '{v1} tracked',
+  'Err: {v1}': 'Err: {v1}',
+  'Erreurs récentes (IDs de corrélation)': 'Recent errors (correlation IDs)',
+  'Rafraîchir données Gold': 'Refresh Gold data',
+  'Données Gold rechargées.': 'Gold data reloaded.',
+  'Sauvegarde SQLite': 'SQLite backup',
+  'Sauvegarde exécutée.': 'Backup completed.',
+  'Alertes opérationnelles': 'Operational alerts',
+  'Santé IA (Groq / Jina) & Services': 'AI health (Groq / Jina) & Services',
+  'Test en cours...': 'Test in progress...',
+  'Tester connectivité': 'Test connectivity',
+  'Sonde active': 'Active probe',
+  'État passif': 'Passive state',
+  'Dernier contrôle : {v1} ({v2})': 'Last check: {v1} ({v2})',
+  'Moteur ML': 'ML engine',
+  'Moteur RAG': 'RAG engine',
+  'Indexation Docs': 'Docs indexing',
+  'Tâches arrière-plan': 'Background tasks',
   'Centre de contrôle IA (Domaines & Registre ML)':
       'AI control center (Domains & ML Registry)',
-  'Modèles ML enregistrés':
-      'Registered ML models',
-  'Déployés':
-      'Deployed',
-  'Exécutions ML':
-      'ML runs',
-  'Échecs ML':
-      'ML failures',
+  'Modèles ML enregistrés': 'Registered ML models',
+  'Déployés': 'Deployed',
+  'Exécutions ML': 'ML runs',
+  'Échecs ML': 'ML failures',
   'Domaine : {v1} · Tâche : {v2} · Dataset : {v3}':
       'Domain: {v1} · Task: {v2} · Dataset: {v3}',
-  'Profils Modèles IA':
-      'AI model profiles',
-  'activé':
-      'enabled',
-  'désactivé':
-      'disabled',
-  'Profil {v1} {v2}.':
-      'Profile {v1} {v2}.',
-  'Activer le profil {v1} ?':
-      'Enable profile {v1}?',
-  'Désactiver le profil {v1} ?':
-      'Disable profile {v1}?',
+  'Profils Modèles IA': 'AI model profiles',
+  'activé': 'enabled',
+  'désactivé': 'disabled',
+  'Profil {v1} {v2}.': 'Profile {v1} {v2}.',
+  'Activer le profil {v1} ?': 'Enable profile {v1}?',
+  'Désactiver le profil {v1} ?': 'Disable profile {v1}?',
   'Ce profil sera utilisé pour les prochaines prévisions.':
       'This profile will be used for upcoming forecasts.',
   'Ce profil ne sera plus utilisé pour les prévisions. Les utilisateurs verront d\'autres modèles ou une prévision indisponible.':
       'This profile will no longer be used for forecasts. Users will see other models or an unavailable forecast.',
-  'Activer':
-      'Enable',
-  'Jeux de données & Licences':
-      'Datasets & Licenses',
-  '{v1} · Statut : {v2}':
-      '{v1} · Status: {v2}',
-  'Journal d’audit récent':
-      'Recent audit log',
-  'Aucune action enregistrée.':
-      'No action recorded.',
-  'Rechercher un utilisateur':
-      'Search a user',
-  'Filtrer':
-      'Filter',
-  'Activer plan':
-      'Activate plan',
-  'Aucun utilisateur enregistré pour le moment.':
-      'No registered user yet.',
+  'Activer': 'Enable',
+  'Jeux de données & Licences': 'Datasets & Licenses',
+  '{v1} · Statut : {v2}': '{v1} · Status: {v2}',
+  'Journal d’audit récent': 'Recent audit log',
+  'Aucune action enregistrée.': 'No action recorded.',
+  'Rechercher un utilisateur': 'Search a user',
+  'Filtrer': 'Filter',
+  'Activer plan': 'Activate plan',
+  'Aucun utilisateur enregistré pour le moment.': 'No registered user yet.',
   'Plan : {v1} · Statut : {v2} · Rôle : {v3}':
       'Plan: {v1} · Status: {v2} · Role: {v3}',
-  'Utilisateur réactivé.':
-      'User reactivated.',
-  'Utilisateur suspendu.':
-      'User suspended.',
-  'Réactiver cet utilisateur ?':
-      'Reactivate this user?',
-  'Suspendre cet utilisateur ?':
-      'Suspend this user?',
+  'Utilisateur réactivé.': 'User reactivated.',
+  'Utilisateur suspendu.': 'User suspended.',
+  'Réactiver cet utilisateur ?': 'Reactivate this user?',
+  'Suspendre cet utilisateur ?': 'Suspend this user?',
   '{v1} retrouvera l\'accès à son compte.':
       '{v1} will regain access to their account.',
   '{v1} ne pourra plus se connecter ni utiliser la plateforme tant qu\'il n\'est pas réactivé.':
       '{v1} will no longer be able to sign in or use the platform until reactivated.',
-  'Réactiver':
-      'Reactivate',
-  'Suspendre':
-      'Suspend',
-  'Tickets Support Utilisateurs':
-      'User Support Tickets',
-  'Aucun ticket support.':
-      'No support ticket.',
+  'Réactiver': 'Reactivate',
+  'Suspendre': 'Suspend',
+  'Tickets Support Utilisateurs': 'User Support Tickets',
+  'Aucun ticket support.': 'No support ticket.',
   'De : {v1} · Statut : {v2} · Priorité : {v3}':
       'From: {v1} · Status: {v2} · Priority: {v3}',
-  'Ticket passé à {v1}.':
-      'Ticket set to {v1}.',
-  'Résolu':
-      'Resolved',
-  'Fermé':
-      'Closed',
+  'Ticket passé à {v1}.': 'Ticket set to {v1}.',
+  'Résolu': 'Resolved',
+  'Fermé': 'Closed',
   'Clés d’activation PRO uniques (1 clé = 1 compte)':
       'Unique PRO activation keys (1 key = 1 account)',
-  'Générer une clé':
-      'Generate a key',
-  'Impossible de charger les clés PRO : {v1}':
-      'Unable to load PRO keys: {v1}',
+  'Générer une clé': 'Generate a key',
+  'Impossible de charger les clés PRO : {v1}': 'Unable to load PRO keys: {v1}',
   'Aucune clé d’activation unique générée pour le moment.':
       'No unique activation key generated yet.',
-  'Utilisée':
-      'Used',
-  'Révoquée':
-      'Revoked',
-  'Disponible':
-      'Available',
-  ' · Compte : {v1}':
-      ' · Account: {v1}',
-  'Note : {v1}':
-      'Note: {v1}',
-  'ID : {v1} · Statut : {v2}{v3}{v4}':
-      'ID: {v1} · Status: {v2}{v3}{v4}',
-  'Clé PRO révoquée.':
-      'PRO key revoked.',
-  'Révoquer la clé {v1} ?':
-      'Revoke key {v1}?',
+  'Utilisée': 'Used',
+  'Révoquée': 'Revoked',
+  'Disponible': 'Available',
+  ' · Compte : {v1}': ' · Account: {v1}',
+  'Note : {v1}': 'Note: {v1}',
+  'ID : {v1} · Statut : {v2}{v3}{v4}': 'ID: {v1} · Status: {v2}{v3}{v4}',
+  'Clé PRO révoquée.': 'PRO key revoked.',
+  'Révoquer la clé {v1} ?': 'Revoke key {v1}?',
   'Cette clé ne pourra plus être activée. Action définitive.':
       'This key can no longer be activated. This action is final.',
-  'Révoquer':
-      'Revoke',
+  'Révoquer': 'Revoke',
   'Demandes de paiement PRO (Mobile Money / Virement)':
       'PRO payment requests (Mobile Money / Transfer)',
   'Impossible de charger les demandes de paiement : {v1}':
       'Unable to load payment requests: {v1}',
-  'Aucune demande de paiement enregistrée.':
-      'No payment request recorded.',
-  '{v1} · {v2} XAF · Réf. {v3}':
-      '{v1} · {v2} XAF · Ref. {v3}',
+  'Aucune demande de paiement enregistrée.': 'No payment request recorded.',
+  '{v1} · {v2} XAF · Réf. {v3}': '{v1} · {v2} XAF · Ref. {v3}',
   'Utilisateur : {v1} · Payeur : {v2} · Statut : {v3}{v4}':
       'User: {v1} · Payer: {v2} · Status: {v3}{v4}',
-  'Approuver':
-      'Approve',
-  'Demande de paiement refusée.':
-      'Payment request rejected.',
-  'Refuser ce paiement ?':
-      'Reject this payment?',
+  'Approuver': 'Approve',
+  'Demande de paiement refusée.': 'Payment request rejected.',
+  'Refuser ce paiement ?': 'Reject this payment?',
   'La demande de {v1} ({v2} XAF, réf. {v3}) sera marquée comme refusée.':
       'The request from {v1} ({v2} XAF, ref. {v3}) will be marked as rejected.',
-  'Refuser':
-      'Reject',
-  'Validé':
-      'Approved',
-  'Refusé':
-      'Rejected',
+  'Refuser': 'Reject',
+  'Validé': 'Approved',
+  'Refusé': 'Rejected',
   'Certifications officielles Agronome PRO':
       'Official Agronomist PRO certifications',
   'Vérifiez l’identité et le numéro d’agrément/RCCM des agronomes avant de débloquer la génération de bulletins PDF co-brandés.':
       'Verify the identity and accreditation/trade register number of agronomists before unlocking co-branded PDF report generation.',
   'Impossible de charger les profils agronomes : {v1}':
       'Unable to load agronomist profiles: {v1}',
-  'Tous':
-      'All',
-  'Validés':
-      'Approved',
-  'Refusés':
-      'Rejected',
-  'Aucune demande dans cette catégorie.':
-      'No request in this category.',
-  'VALIDÉ':
-      'APPROVED',
-  'EN ATTENTE':
-      'PENDING',
-  'Agrément / RCCM : {v1}':
-      'Accreditation / Trade register: {v1}',
-  'Adresse : {v1} · Contact : {v2}':
-      'Address: {v1} · Contact: {v2}',
-  'Compte : {v1} · Soumis le : {v2}':
-      'Account: {v1} · Submitted on: {v2}',
-  'Approuver & Débloquer PDF':
-      'Approve & Unlock PDF',
+  'Tous': 'All',
+  'Validés': 'Approved',
+  'Refusés': 'Rejected',
+  'Aucune demande dans cette catégorie.': 'No request in this category.',
+  'VALIDÉ': 'APPROVED',
+  'EN ATTENTE': 'PENDING',
+  'Agrément / RCCM : {v1}': 'Accreditation / Trade register: {v1}',
+  'Adresse : {v1} · Contact : {v2}': 'Address: {v1} · Contact: {v2}',
+  'Compte : {v1} · Soumis le : {v2}': 'Account: {v1} · Submitted on: {v2}',
+  'Approuver & Débloquer PDF': 'Approve & Unlock PDF',
   'Profil agronome approuvé : génération PDF débloquée.':
       'Agronomist profile approved: PDF generation unlocked.',
-  'Approuver ce profil agronome ?':
-      'Approve this agronomist profile?',
+  'Approuver ce profil agronome ?': 'Approve this agronomist profile?',
   'Le cabinet pourra générer des PDF co-brandés. Vérifiez l\'identité et les justificatifs avant de confirmer.':
       'The firm will be able to generate co-branded PDFs. Check the identity and supporting documents before confirming.',
   'Numéro d’agrément ou coordonnées officielles incomplets.':
       'Accreditation number or official details incomplete.',
-  'Refuser « {v1} »':
-      'Reject “{v1}”',
-  'Motif affiché à l’utilisateur':
-      'Reason shown to the user',
-  'Confirmer le refus':
-      'Confirm rejection',
-  'Profil agronome refusé.':
-      'Agronomist profile rejected.',
+  'Refuser « {v1} »': 'Reject “{v1}”',
+  'Motif affiché à l’utilisateur': 'Reason shown to the user',
+  'Confirmer le refus': 'Confirm rejection',
+  'Profil agronome refusé.': 'Agronomist profile rejected.',
   'Format refusé : seul un fichier .csv (UTF-8) est accepté.':
       'Format rejected: only a .csv file (UTF-8) is accepted.',
   'Taille invalide : le CSV doit être non vide et ≤ 5 Mo.':
@@ -2583,8 +2445,7 @@ const Map<String, String> enStrings = {
       'Invalid CSV encoding: UTF-8 required.',
   'Source et licence du jeu de données obligatoires.':
       'Dataset source and license are required.',
-  'Aucun fichier CSV sélectionné.':
-      'No CSV file selected.',
+  'Aucun fichier CSV sélectionné.': 'No CSV file selected.',
   'Colonne cible requise pour la tâche {v1}.':
       'Target column required for task {v1}.',
   'Colonne temporelle requise pour la prévision (forecasting).':
@@ -2595,16 +2456,11 @@ const Map<String, String> enStrings = {
       'Target leakage: the target column must not appear in the features.',
   'Le suivi automatique a atteint sa limite. Le traitement serveur peut continuer ; vous pouvez relancer le suivi pour actualiser son état.':
       'Automatic tracking has reached its limit. Server processing may continue; you can restart tracking to refresh its state.',
-  'Approbation de déploiement en production':
-      'Production deployment approval',
-  'Modèle : {v1} (v{v2})':
-      'Model: {v1} (v{v2})',
-  'Domaine : {v1} · Tâche : {v2}':
-      'Domain: {v1} · Task: {v2}',
-  'Aucune':
-      'None',
-  'Métriques réelles : {v1}':
-      'Actual metrics: {v1}',
+  'Approbation de déploiement en production': 'Production deployment approval',
+  'Modèle : {v1} (v{v2})': 'Model: {v1} (v{v2})',
+  'Domaine : {v1} · Tâche : {v2}': 'Domain: {v1} · Task: {v2}',
+  'Aucune': 'None',
+  'Métriques réelles : {v1}': 'Actual metrics: {v1}',
   'Modèle actuellement en production : {v1} v{v2} (sera remplacé).':
       'Model currently in production: {v1} v{v2} (will be replaced).',
   'Aucun modèle actif actuellement pour cet identifiant.':
@@ -2613,198 +2469,125 @@ const Map<String, String> enStrings = {
       'Eligibility cannot be verified (server unreachable): the server will refuse the deployment if the conditions are not met.',
   '✓ Éligible : toutes les conditions de mise en production sont remplies.':
       '✓ Eligible: all production release conditions are met.',
-  'Non éligible à la production :':
-      'Not eligible for production:',
-  '• {v1}':
-      '• {v1}',
+  'Non éligible à la production :': 'Not eligible for production:',
+  '• {v1}': '• {v1}',
   'Justification du contournement (20 caractères min.)':
       'Bypass justification (min. 20 characters)',
-  'Enregistrée dans le journal d’audit.':
-      'Recorded in the audit log.',
+  'Enregistrée dans le journal d’audit.': 'Recorded in the audit log.',
   'Conséquence : cette version deviendra la version active sélectionnée par le registre ML. L’action est enregistrée dans le journal d’audit.':
       'Consequence: this version will become the active version selected by the ML registry. The action is recorded in the audit log.',
-  'Confirmer le déploiement':
-      'Confirm deployment',
-  'Contourner le garde-fou':
-      'Bypass the safeguard',
-  'Modèle {v1} v{v2} déployé.':
-      'Model {v1} v{v2} deployed.',
-  'Confirmer le rollback':
-      'Confirm rollback',
+  'Confirmer le déploiement': 'Confirm deployment',
+  'Contourner le garde-fou': 'Bypass the safeguard',
+  'Modèle {v1} v{v2} déployé.': 'Model {v1} v{v2} deployed.',
+  'Confirmer le rollback': 'Confirm rollback',
   'Le modèle {v1} va revenir à la version {v2}. Cette modification affectera la version utilisée par le registre ML.':
       'Model {v1} will revert to version {v2}. This change will affect the version used by the ML registry.',
   'Rollback de {v1} vers v{v2} effectué.':
       'Rollback of {v1} to v{v2} completed.',
-  'Échec du rollback : {v1}':
-      'Rollback failed: {v1}',
-  'Expériences':
-      'Experiments',
-  'Comparaison':
-      'Comparison',
-  'Registre ML':
-      'ML Registry',
-  'Monitoring IA':
-      'AI Monitoring',
+  'Échec du rollback : {v1}': 'Rollback failed: {v1}',
+  'Expériences': 'Experiments',
+  'Comparaison': 'Comparison',
+  'Registre ML': 'ML Registry',
+  'Monitoring IA': 'AI Monitoring',
   'ML Benchmark Studio & Centre de Contrôle IA':
       'ML Benchmark Studio & AI Control Center',
-  'Indicateurs Opérationnels du Studio':
-      'Studio Operational Indicators',
-  'En évaluation':
-      'Under evaluation',
-  'Échecs':
-      'Failures',
-  'Persistance ML':
-      'ML persistence',
-  'Cache LRU RAM':
-      'RAM LRU cache',
-  'Nouvelle expérience CSV':
-      'New CSV experiment',
-  'Activité récente des benchmarks':
-      'Recent benchmark activity',
+  'Indicateurs Opérationnels du Studio': 'Studio Operational Indicators',
+  'En évaluation': 'Under evaluation',
+  'Échecs': 'Failures',
+  'Persistance ML': 'ML persistence',
+  'Cache LRU RAM': 'RAM LRU cache',
+  'Nouvelle expérience CSV': 'New CSV experiment',
+  'Activité récente des benchmarks': 'Recent benchmark activity',
   'Aucune expérience exécutée dans cette session.':
       'No experiment run in this session.',
-  'Job {v1} · {v2}':
-      'Job {v1} · {v2}',
+  'Job {v1} · {v2}': 'Job {v1} · {v2}',
   'Permission manage_models requise pour lancer un benchmark CSV.':
       'manage_models permission required to launch a CSV benchmark.',
-  '1. Dataset':
-      '1. Dataset',
-  '2. Config':
-      '2. Config',
-  '3. Revue':
-      '3. Review',
-  '4. Exécution':
-      '4. Execution',
-  '5. Résultats':
-      '5. Results',
+  '1. Dataset': '1. Dataset',
+  '2. Config': '2. Config',
+  '3. Revue': '3. Review',
+  '4. Exécution': '4. Execution',
+  '5. Résultats': '5. Results',
   'Étape 1 — Jeu de données CSV (platform_public, ≤ 5 Mo)':
       'Step 1 — CSV dataset (platform_public, ≤ 5 MB)',
   'Seuls les datasets autorisés (platform_public) sont acceptés. Aucun fichier privé utilisateur ne peut entraîner un modèle global.':
       'Only authorized datasets (platform_public) are accepted. No private user file can train a global model.',
-  'Sélectionner un fichier CSV':
-      'Select a CSV file',
+  'Sélectionner un fichier CSV': 'Select a CSV file',
   'Fichier : {v1} ({v2} Ko) · {v3} colonnes détectées':
       'File: {v1} ({v2} KB) · {v3} columns detected',
-  'Continuer vers la configuration':
-      'Continue to configuration',
+  'Continuer vers la configuration': 'Continue to configuration',
   'Étape 2 — Configuration de l’expérience':
       'Step 2 — Experiment configuration',
-  'Nom de l’expérience / CSV':
-      'Experiment / CSV name',
-  'Description (optionnel)':
-      'Description (optional)',
-  'Source du jeu de données (obligatoire)':
-      'Dataset source (required)',
+  'Nom de l’expérience / CSV': 'Experiment / CSV name',
+  'Description (optionnel)': 'Description (optional)',
+  'Source du jeu de données (obligatoire)': 'Dataset source (required)',
   'Ex. : WFP / FreeData.td, collecte terrain 2026':
       'E.g.: WFP / FreeData.td, 2026 field collection',
-  'Licence (obligatoire)':
-      'License (required)',
+  'Licence (obligatoire)': 'License (required)',
   'Ex. : CC-BY 4.0, domaine public, accord écrit':
       'E.g.: CC-BY 4.0, public domain, written agreement',
-  'Domaine IA':
-      'AI domain',
-  'Type de tâche ML':
-      'ML task type',
-  'Prévision (forecasting)':
-      'Forecasting (forecasting)',
-  'Régression (regression)':
-      'Regression (regression)',
+  'Domaine IA': 'AI domain',
+  'Type de tâche ML': 'ML task type',
+  'Prévision (forecasting)': 'Forecasting (forecasting)',
+  'Régression (regression)': 'Regression (regression)',
   'Classification binaire (classification)':
       'Binary classification (classification)',
-  'Clustering (clustering)':
-      'Clustering (clustering)',
-  'Colonne cible (y)':
-      'Target column (y)',
-  'Colonne temporelle (tri chronologique)':
-      'Time column (chronological sort)',
-  'Colonnes explicatives (features) :':
-      'Explanatory columns (features):',
+  'Clustering (clustering)': 'Clustering (clustering)',
+  'Colonne cible (y)': 'Target column (y)',
+  'Colonne temporelle (tri chronologique)': 'Time column (chronological sort)',
+  'Colonnes explicatives (features) :': 'Explanatory columns (features):',
   'Algorithmes compatibles évalués : {v1}':
       'Compatible algorithms evaluated: {v1}',
-  'Passer à la revue':
-      'Go to review',
-  'Étape 3 — Revue avant exécution':
-      'Step 3 — Review before execution',
+  'Passer à la revue': 'Go to review',
+  'Étape 3 — Revue avant exécution': 'Step 3 — Review before execution',
   'Dataset : {v1} (portée : platform_public)':
       'Dataset: {v1} (scope: platform_public)',
-  'Colonne cible : {v1}':
-      'Target column: {v1}',
-  'Colonne temporelle : {v1}':
-      'Time column: {v1}',
-  'Features : {v1}':
-      'Features: {v1}',
-  'Algorithmes : {v1}':
-      'Algorithms: {v1}',
-  'Envoi...':
-      'Sending...',
-  'Lancer le benchmark':
-      'Run benchmark',
-  'Étape 4 — Exécution en arrière-plan':
-      'Step 4 — Background execution',
-  'Job : {v1}':
-      'Job: {v1}',
-  'Statut : {v1} ({v2}%)':
-      'Status: {v1} ({v2}%)',
-  'Relancer le suivi':
-      'Restart tracking',
-  'Étape 5 — Résultats du benchmark':
-      'Step 5 — Benchmark results',
+  'Colonne cible : {v1}': 'Target column: {v1}',
+  'Colonne temporelle : {v1}': 'Time column: {v1}',
+  'Features : {v1}': 'Features: {v1}',
+  'Algorithmes : {v1}': 'Algorithms: {v1}',
+  'Envoi...': 'Sending...',
+  'Lancer le benchmark': 'Run benchmark',
+  'Étape 4 — Exécution en arrière-plan': 'Step 4 — Background execution',
+  'Job : {v1}': 'Job: {v1}',
+  'Statut : {v1} ({v2}%)': 'Status: {v1} ({v2}%)',
+  'Relancer le suivi': 'Restart tracking',
+  'Étape 5 — Résultats du benchmark': 'Step 5 — Benchmark results',
   'Tous les candidats ont été enregistrés dans le Registre ML au statut EVALUATION (aucun déploiement automatique).':
       'All candidates were recorded in the ML Registry with EVALUATION status (no automatic deployment).',
   'Ouvrir dans le Registre ML pour approuver':
       'Open in the ML Registry to approve',
-  'Comparaison des Modèles Candidats':
-      'Candidate Model Comparison',
+  'Comparaison des Modèles Candidats': 'Candidate Model Comparison',
   'Sélectionnez une expérience dans l’Historique ou lancez un benchmark pour comparer les algorithmes.':
       'Select an experiment in History or run a benchmark to compare algorithms.',
   'Expérience : {v1} · Domaine : {v2} · Tâche : {v3} · Hash : {v4}':
       'Experiment: {v1} · Domain: {v2} · Task: {v3} · Hash: {v4}',
   'Aucun candidat évalué pour cette expérience.':
       'No candidate evaluated for this experiment.',
-  'Algorithme':
-      'Algorithm',
-  'Durée (ms)':
-      'Duration (ms)',
-  'Registre ML & Approbation Humaine':
-      'ML Registry & Human Approval',
-  'Tous domaines':
-      'All domains',
-  'Toutes tâches':
-      'All tasks',
-  'Tous statuts':
-      'All statuses',
-  'Aucun modèle correspondant aux filtres.':
-      'No model matches the filters.',
-  '{v1} · ACTIF PROD':
-      '{v1} · ACTIVE PROD',
+  'Algorithme': 'Algorithm',
+  'Durée (ms)': 'Duration (ms)',
+  'Registre ML & Approbation Humaine': 'ML Registry & Human Approval',
+  'Tous domaines': 'All domains',
+  'Toutes tâches': 'All tasks',
+  'Tous statuts': 'All statuses',
+  'Aucun modèle correspondant aux filtres.': 'No model matches the filters.',
+  '{v1} · ACTIF PROD': '{v1} · ACTIVE PROD',
   'Domaine: {v1} · Tâche: {v2} · Dataset: {v3}':
       'Domain: {v1} · Task: {v2} · Dataset: {v3}',
-  'Comparer':
-      'Compare',
-  'Approuver & Déployer':
-      'Approve & Deploy',
-  'Rollback…':
-      'Rollback…',
-  'Rollback → v{v1}':
-      'Rollback → v{v1}',
-  'Historique des Expériences':
-      'Experiment History',
+  'Comparer': 'Compare',
+  'Approuver & Déployer': 'Approve & Deploy',
+  'Rollback…': 'Rollback…',
+  'Rollback → v{v1}': 'Rollback → v{v1}',
+  'Historique des Expériences': 'Experiment History',
   'Rechercher par dataset, job ID ou domaine':
       'Search by dataset, job ID or domain',
-  'Plus récents':
-      'Most recent',
-  'Plus anciens':
-      'Oldest',
-  'Aucune expérience trouvée.':
-      'No experiment found.',
-  'Infrastructure IA':
-      'AI Infrastructure',
-  'Gestion des Domaines IA ({v1})':
-      'AI Domain Management ({v1})',
+  'Plus récents': 'Most recent',
+  'Plus anciens': 'Oldest',
+  'Aucune expérience trouvée.': 'No experiment found.',
+  'Infrastructure IA': 'AI Infrastructure',
+  'Gestion des Domaines IA ({v1})': 'AI Domain Management ({v1})',
   'Données: {v1} · Tier: {v2} · Usages: {v3}':
       'Data: {v1} · Tier: {v2} · Uses: {v3}',
-  'Domaine {v1} mis à jour.':
-      'Domain {v1} updated.',
-  'Échec de la mise à jour du domaine : {v1}':
-      'Domain update failed: {v1}',
+  'Domaine {v1} mis à jour.': 'Domain {v1} updated.',
+  'Échec de la mise à jour du domaine : {v1}': 'Domain update failed: {v1}',
 };
