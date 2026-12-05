@@ -84,6 +84,16 @@ def reconstruct_and_predict(artifact: dict[str, Any], X: np.ndarray) -> np.ndarr
         xs = (arr - mean) / np.where(std > 1e-8, std, 1.0)
         dists = np.linalg.norm(xs[:, None, :] - centroids[None, :, :], axis=2)
         return np.argmin(dists, axis=1).astype(int)
+    if mtype == "KNNClassifier":
+        k = max(1, int(artifact.get("k", 5)))
+        mean = np.array(artifact["feat_mean"], dtype=float)
+        std = np.array(artifact["feat_std"], dtype=float)
+        x_train = np.array(artifact["x_train"], dtype=float)
+        y_train = np.array(artifact["y_train"], dtype=float)
+        xs = (arr - mean) / np.where(std > 1e-8, std, 1.0)
+        dists = np.linalg.norm(xs[:, None, :] - x_train[None, :, :], axis=2)
+        nn_idx = np.argsort(dists, axis=1)[:, : min(k, len(y_train))]
+        return (np.mean(y_train[nn_idx], axis=1) >= 0.5).astype(int)
     raise ValueError(f"Type d'artefact non reconnu ou non autorisé : '{mtype}'.")
 
 
@@ -574,6 +584,8 @@ def _benchmark_classification(df: pd.DataFrame, spec: DatasetSpec, seed: int = 4
                 "k": k,
                 "feat_mean": mean_x.tolist(),
                 "feat_std": std_x.tolist(),
+                "x_train": Xtr_s.tolist(),
+                "y_train": y_tr.tolist(),
             },
             "train_samples": len(tr),
             "test_samples": len(te),

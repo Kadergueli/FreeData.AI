@@ -8,19 +8,19 @@ import '../core/theme/app_theme.dart';
 import '../core/utils/error_text.dart';
 import '../services/api_service.dart';
 
-final List<List<String>> _kProducts = [
-  ['millet', 'Mil'],
-  ['sorghum', tr('Sorgho rouge')],
-  ['maize', tr('Maïs blanc')],
-  ['groundnut', 'Arachide'],
-  ['rice_local', 'Riz local'],
-  ['rice_imported', tr('Riz importé')],
-  ['sesame', 'Sésame'],
-  ['cowpea', 'Niébé'],
-  ['onion', tr('Oignon rouge')],
-  ['sugar', tr('Sucre')],
-  ['wheat_flour', tr('Farine de blé')],
-];
+List<List<String>> get _kProducts => [
+      ['millet', tr('Mil')],
+      ['sorghum', tr('Sorgho rouge')],
+      ['maize', tr('Maïs blanc')],
+      ['groundnut', tr('Arachide')],
+      ['rice_local', tr('Riz local')],
+      ['rice_imported', tr('Riz importé')],
+      ['sesame', tr('Sésame')],
+      ['cowpea', tr('Niébé')],
+      ['onion', tr('Oignon rouge')],
+      ['sugar', tr('Sucre')],
+      ['wheat_flour', tr('Farine de blé')],
+    ];
 
 Map<String, dynamic> _asMap(dynamic value) {
   if (value is Map) return Map<String, dynamic>.from(value);

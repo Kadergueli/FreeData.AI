@@ -608,7 +608,8 @@ async def limit_body_size(request: Request, call_next):
         if raw is None:
             return JSONResponse({"detail": "En-tête Content-Length requis."}, status_code=411)
         if request.url.path.startswith("/api/v1/documents"):
-            max_allowed = max(settings.max_body_bytes, 12 * 1024 * 1024)
+            # 35 MB HTTP cap allows up to 25 MB raw files encoded in base64 (~33.3 MB).
+            max_allowed = max(settings.max_body_bytes, 35 * 1024 * 1024)
         elif request.url.path.startswith("/api/v1/admin/ai/benchmark"):
             max_allowed = max(settings.max_body_bytes, 7 * 1024 * 1024)
         elif request.url.path.startswith("/api/v1/conversations"):
@@ -5232,19 +5233,19 @@ def upload_user_document_endpoint(
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
-    # Un nouveau document consomme une unité ; les lots de reprise du même document
-    # (chunk_offset > 0) ne doivent pas facturer plusieurs fois la même indexation.
+    # Un nouveau document consomme une unité ; les lots de reprise (chunk_offset > 0),
+    # les doublons dédupliqués et les fichiers rejetés hors-domaine ne doivent pas brûler le quota.
     if payload.chunk_offset == 0:
-        _consume_user_quota(
-            owner_id,
-            x_premium_key,
-            "daily_document_ingest",
-            sub_store,
-            "Quota journalier de nouveaux documents indexés atteint.",
-        )
+        usage = sub_store.get_usage_summary(owner_id)
+        doc_quota = (usage.get("quotas") or {}).get("daily_document_ingest") or {}
+        if int(doc_quota.get("used") or 0) >= int(limits.get("daily_document_ingest_limit", 5)):
+            raise HTTPException(
+                status_code=429,
+                detail="Quota journalier de nouveaux documents indexés atteint.",
+            )
 
     try:
-        return doc_store.ingest_document(
+        result = doc_store.ingest_document(
             owner_id,
             filename=payload.filename,
             content_bytes=raw_bytes,
@@ -5259,6 +5260,16 @@ def upload_user_document_endpoint(
         raise HTTPException(status_code=429, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    if payload.chunk_offset == 0 and not result.get("deduplicated"):
+        _consume_user_quota(
+            owner_id,
+            x_premium_key,
+            "daily_document_ingest",
+            sub_store,
+            "Quota journalier de nouveaux documents indexés atteint.",
+        )
+    return result
 
 
 @app.get("/api/v1/documents", dependencies=[Depends(_data_rate_limit_dependency)])

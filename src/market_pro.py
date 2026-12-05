@@ -630,13 +630,15 @@ def compute_agro_credit_passport(
 
     def _scenario(name: str, desc: str, px: Optional[float]) -> dict[str, Any]:
         rev = round(est_prod_kg * px, 0) if (est_prod_kg is not None and px is not None) else None
-        dscr = round(rev / float(loan_amount_xaf), 2) if (rev is not None and loan_amount_xaf > 0) else None
+        ratio = round(rev / float(loan_amount_xaf), 2) if (rev is not None and loan_amount_xaf > 0) else None
         return {
             "scenario": name,
             "description": desc,
             "price_xaf_kg": px,
             "estimated_revenue_xaf": rev,
-            "dscr": dscr,
+            "gross_revenue_to_loan_ratio": ratio,
+            "dscr": ratio,
+            "ratio_definition": "Ratio CA brut estimé / capital prêté (indicatif, hors OPEX et intérêts)",
         }
 
     scenarios = [
