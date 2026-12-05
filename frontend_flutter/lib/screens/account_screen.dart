@@ -168,7 +168,7 @@ class _AccountScreenState extends State<AccountScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Annuler'),
+            child: Text(tr('Annuler')),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -176,7 +176,7 @@ class _AccountScreenState extends State<AccountScreen> {
               foregroundColor: Colors.white,
             ),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Supprimer'),
+            child: Text(tr('Supprimer')),
           ),
         ],
       ),
@@ -248,7 +248,7 @@ class _AccountScreenState extends State<AccountScreen> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx),
-                child: const Text('Annuler'),
+                child: Text(tr('Annuler')),
               ),
               ElevatedButton(
                 onPressed: () {
@@ -260,7 +260,7 @@ class _AccountScreenState extends State<AccountScreen> {
                   }
                   Navigator.pop(ctx, v);
                 },
-                child: const Text('Enregistrer'),
+                child: Text(tr('Enregistrer')),
               ),
             ],
           ),
@@ -339,7 +339,7 @@ class _AccountScreenState extends State<AccountScreen> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx),
-                child: const Text('Annuler'),
+                child: Text(tr('Annuler')),
               ),
               ElevatedButton(
                 onPressed: () {
@@ -503,7 +503,7 @@ class _AccountScreenState extends State<AccountScreen> {
                   backgroundColor: AppColors.danger,
                   foregroundColor: Colors.white),
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Supprimer'),
+              child: Text(tr('Supprimer')),
             ),
           ],
         ),
@@ -696,7 +696,7 @@ class _AccountScreenState extends State<AccountScreen> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('Annuler'),
+                child: Text(tr('Annuler')),
               ),
               ElevatedButton(
                 onPressed: () {
@@ -766,8 +766,8 @@ class _AccountScreenState extends State<AccountScreen> {
     return Scaffold(
       backgroundColor: AppColors.canvas,
       appBar: AppBar(
-          title: const Text('Mon compte',
-              style: TextStyle(fontWeight: FontWeight.w700))),
+          title: Text(tr('Mon compte'),
+              style: const TextStyle(fontWeight: FontWeight.w700))),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 760),
@@ -960,10 +960,10 @@ class _AccountScreenState extends State<AccountScreen> {
                       ListTile(
                         dense: true,
                         contentPadding: EdgeInsets.zero,
-                        title: const Text(
-                          'Adresse e-mail',
-                          style:
-                              TextStyle(fontSize: 12.5, color: AppColors.muted),
+                        title: Text(
+                          tr('Adresse e-mail'),
+                          style: const TextStyle(
+                              fontSize: 12.5, color: AppColors.muted),
                         ),
                         subtitle: Text(
                           email,

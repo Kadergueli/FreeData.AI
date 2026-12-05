@@ -2119,7 +2119,7 @@ class _StateMessage extends StatelessWidget {
               TextButton.icon(
                 onPressed: onRetry,
                 icon: const Icon(Icons.refresh),
-                label: const Text('Réessayer'),
+                label: Text(tr('Réessayer')),
               ),
           ],
         ),

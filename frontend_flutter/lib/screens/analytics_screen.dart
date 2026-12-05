@@ -252,7 +252,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                 ? _selectedCommodity
                 : null,
             isExpanded: true,
-            decoration: const InputDecoration(labelText: 'Produit / Céréale'),
+            decoration: InputDecoration(labelText: tr('Produit / Céréale')),
             items: [
               DropdownMenuItem<String?>(
                   value: null, child: Text(tr('Tous les produits'))),

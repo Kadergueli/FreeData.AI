@@ -428,8 +428,8 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
       backgroundColor: AppColors.canvas,
       appBar: canPop
           ? AppBar(
-              title: const Text('Abonnement & Quotas',
-                  style: TextStyle(fontWeight: FontWeight.w700)))
+              title: Text(tr('Abonnement & Quotas'),
+                  style: const TextStyle(fontWeight: FontWeight.w700)))
           : null,
       body: _loading
           ? const Center(child: CircularProgressIndicator())

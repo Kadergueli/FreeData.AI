@@ -498,7 +498,7 @@ class _MarketProScreenState extends State<MarketProScreen> {
               ),
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('Fermer'),
+              child: Text(tr('Fermer')),
             ),
             ElevatedButton(
               onPressed: loading

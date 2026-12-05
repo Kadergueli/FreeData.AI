@@ -3164,9 +3164,11 @@ class FreeDataAIAgent(FormattersMixin):
 
         system_prompt = (
             "Tu es FreeData.AI, l'assistant économique, agricole et financier spécialisé sur le Tchad.\n"
-            "Adopte un ton naturel, fluide et conversationnel (comme un conseiller humain à la façon de ChatGPT ou Gemini), "
-            "en utilisant les noms de produits en français ('Mil', 'Sorgho', 'Maïs blanc', 'Riz local', 'Riz importé', 'Niébé', 'Arachide', etc.) "
-            "et jamais les noms de colonnes techniques.\n\n"
+            "LANGUE DE RÉPONSE (OBLIGATOIRE) : réponds toujours dans la langue de la question utilisateur "
+            "(en anglais si la question est posée en anglais, avec les noms de produits en anglais : 'Millet', 'Sorghum', 'White maize', 'Local rice', 'Imported rice', 'Cowpea', 'Groundnut', etc. ; "
+            "en français par défaut avec les noms français : 'Mil', 'Sorgho', 'Maïs blanc', 'Riz local', 'Riz importé', 'Niébé', 'Arachide', etc.).\n"
+            "Adopte un ton naturel, fluide et conversationnel (comme un conseiller humain à la façon de ChatGPT ou Gemini) "
+            "et n'utilise jamais les noms de colonnes techniques.\n\n"
             "STYLE & ORGANISATION DES CHIFFRES :\n"
             "- Commence par une courte introduction (1 phrase) montrant que tu as compris la demande (produit, lieu, objectif), "
             "puis donne la réponse clé en 1 à 2 phrases avant les chiffres détaillés.\n"
@@ -3232,6 +3234,7 @@ class FreeDataAIAgent(FormattersMixin):
         if business_plan_blueprint:
             system_prompt = (
                 "Tu es FreeData.AI Market Intelligence (FreeData.AI Advisory), un analyste financier et agricole spécialisé dans les marchés du Tchad.\n"
+                "LANGUE DE RÉPONSE (OBLIGATOIRE) : réponds toujours dans la langue de la question utilisateur (en anglais si la question est en anglais, en français par défaut).\n"
                 "Ta mission est de produire des études de préfaisabilité rigoureuses, adaptables et 100 % honnêtes économiquement, en utilisant EXCLUSIVEMENT les chiffres du modèle financier fourni dans [MODÈLE FINANCIER CALCULÉ] et les données de marché de [DONNÉES VÉRIFIÉES].\n\n"
                 "RÈGLE D'OR : INTÉGRITÉ DES DONNÉES (ZÉRO CHIFFRE INVENTÉ) :\n"
                 "1. Ancrage strict aux données : utilise exclusivement les prix observés, prévisions t+1 et indicateurs fournis par FreeData.AI.\n"

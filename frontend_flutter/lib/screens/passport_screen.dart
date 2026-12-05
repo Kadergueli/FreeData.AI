@@ -319,7 +319,7 @@ class _PassportScreenState extends State<PassportScreen> {
                       TextButton.icon(
                         onPressed: _load,
                         icon: const Icon(Icons.refresh),
-                        label: const Text('Réessayer'),
+                        label: Text(tr('Réessayer')),
                       ),
                     ],
                   ),
