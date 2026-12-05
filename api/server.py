@@ -57,6 +57,7 @@ from src.agro_engine import (
     validate_field_assessment_qa,
 )
 from src.reports.agro_pdf import render_agro_assessment_pdf
+from src.reports.decision_pdf import render_decision_dossier_pdf
 from src.market_pro import (
     MarketWatchlistStore,
     build_validated_forecasts_overview,
@@ -2556,6 +2557,68 @@ class FarmOperatingAccountRequest(BaseModel):
     capex_total_xaf: float = Field(0.0, ge=0.0, le=5_000_000_000)
     loan_amount_xaf: float = Field(0.0, ge=0.0, le=5_000_000_000)
     interest_rate_pct: float = Field(0.0, ge=0.0, le=100.0)
+
+
+class DecisionDossierRequest(BaseModel):
+    kind: Literal["campaign", "farm"]
+    campaign: Optional[CampaignPlanRequest] = None
+    farm: Optional[FarmOperatingAccountRequest] = None
+
+
+@app.post("/api/v1/markets/decision-dossier/pdf", dependencies=[Depends(_data_rate_limit_dependency)])
+def markets_decision_dossier_pdf_endpoint(
+    payload: DecisionDossierRequest,
+    state: dict = Depends(get_state),
+    owner_id: str = Depends(_require_project_owner),
+    x_premium_key: Optional[str] = Header(default=None),
+    sub_store: SubscriptionStore = Depends(get_subscription_store),
+    accept_language: Optional[str] = Header(default=None),
+):
+    """Dossier de décision PDF (FR/EN) : verdict, scénarios, hypothèses, risques, sources (PRO)."""
+    _require_pro_access(owner_id, x_premium_key, sub_store, "Dossier de décision PDF", "pro_pdf_reports")
+    lang = pick_language(accept_language)
+    try:
+        if payload.kind == "campaign":
+            if payload.campaign is None:
+                raise HTTPException(status_code=422, detail="Paramètres du plan de campagne manquants.")
+            c = payload.campaign
+            plan = compute_campaign_investment_plan(
+                hist_df=state.get("hist_df"), forecast_df=state.get("forecast_df"), track_record=state.get("track_record"),
+                capital_xaf=c.capital_xaf, origin_province=c.origin_province, entrepreneur_status=c.entrepreneur_status,
+                crop_id=c.crop_id, holding_months=c.holding_months, coro_weight_kg=c.coro_weight_kg, bag_weight_kg=c.bag_weight_kg,
+                transport_per_bag_xaf=c.transport_per_bag_xaf, storage_per_bag_month_xaf=c.storage_per_bag_month_xaf,
+                bag_cost_xaf=c.bag_cost_xaf, loss_pct=c.loss_pct,
+            )
+            result = plan.get("recommended_plan")
+            if not result:
+                raise HTTPException(status_code=422, detail=plan.get("recommendation_message") or "Aucune opportunité viable pour ces hypothèses.")
+            inputs = {**c.model_dump(), "license": plan.get("license")}
+            result = {**result, "origin_province": plan.get("origin_province"), "sources": plan.get("sources")}
+        else:
+            if payload.farm is None:
+                raise HTTPException(status_code=422, detail="Paramètres du compte d'exploitation manquants.")
+            f = payload.farm
+            result = compute_farm_operating_account(
+                province=f.province, crop_id=f.crop_id, area_hectares=f.area_hectares,
+                hist_df=state.get("hist_df"), forecast_df=state.get("forecast_df"), track_record=state.get("track_record"),
+                national_agro_rows=state.get("agro_national_rows") or [], target_yield_kg_ha=f.target_yield_kg_ha,
+                farmgate_discount_pct=f.farmgate_discount_pct, seed_cost_per_ha_xaf=f.seed_cost_per_ha_xaf,
+                fertilizer_cost_per_ha_xaf=f.fertilizer_cost_per_ha_xaf, labor_cost_per_ha_xaf=f.labor_cost_per_ha_xaf,
+                land_prep_irrigation_per_ha_xaf=f.land_prep_irrigation_per_ha_xaf,
+                harvest_postharvest_per_ha_xaf=f.harvest_postharvest_per_ha_xaf, other_opex_per_ha_xaf=f.other_opex_per_ha_xaf,
+                capex_total_xaf=f.capex_total_xaf, loan_amount_xaf=f.loan_amount_xaf, interest_rate_pct=f.interest_rate_pct,
+            )
+            inputs = f.model_dump()
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    pdf_bytes = render_decision_dossier_pdf(kind=payload.kind, inputs=inputs, result=result, lang=lang)
+    _consume_user_quota(owner_id, x_premium_key, "monthly_pdf", sub_store, "Quota mensuel de PDF atteint.")
+    name = "decision_dossier" if lang == "en" else "dossier_decision"
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="freedata_{name}_{payload.kind}.pdf"'},
+    )
 
 
 @app.post("/api/v1/markets/farm-operating-account", dependencies=[Depends(_data_rate_limit_dependency)])

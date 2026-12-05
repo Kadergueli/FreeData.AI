@@ -2229,4 +2229,12 @@ const Map<String, String> enStrings = {
   'Téléversement du document impossible': 'Document upload failed',
   'Erreur chargement documents': 'Error loading documents',
   'Suppression du document impossible': 'Document deletion failed',
+  'Lancez d’abord une simulation pour générer le dossier.':
+      'Run a simulation first to generate the dossier.',
+  'Génération du dossier impossible':
+      'Unable to generate the dossier',
+  'Génération…':
+      'Generating…',
+  'Télécharger le dossier de décision (PDF)':
+      'Download the decision dossier (PDF)',
 };

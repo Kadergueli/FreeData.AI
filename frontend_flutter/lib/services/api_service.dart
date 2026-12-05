@@ -954,11 +954,7 @@ class ApiService {
     double interestRatePct = 0,
   }) async {
     final uri = Uri.parse('$baseUrl/api/v1/markets/farm-operating-account');
-    final resp = await _client
-        .post(
-          uri,
-          headers: _projectHeaders(includeJson: true),
-          body: jsonEncode({
+    final requestBody = <String, dynamic>{
             'province': province,
             'crop_id': cropId,
             'area_hectares': areaHectares,
@@ -974,10 +970,16 @@ class ApiService {
             'capex_total_xaf': capexTotalXaf,
             'loan_amount_xaf': loanAmountXaf,
             'interest_rate_pct': interestRatePct,
-          }),
+    };
+    final resp = await _client
+        .post(
+          uri,
+          headers: _projectHeaders(includeJson: true),
+          body: jsonEncode(requestBody),
         )
         .timeout(const Duration(seconds: 25));
     if (resp.statusCode == 200) {
+      _lastFarmRequest = requestBody;
       return Map<String, dynamic>.from(
           jsonDecode(utf8.decode(resp.bodyBytes)) as Map);
     }
@@ -985,6 +987,33 @@ class ApiService {
         resp.statusCode,
         _extractErrorDetail(
             resp, tr('Calcul compte d\'exploitation impossible')));
+  }
+
+  Map<String, dynamic>? _lastCampaignRequest;
+  Map<String, dynamic>? _lastFarmRequest;
+
+  /// Dossier de décision PDF du dernier calcul affiché (`campaign` ou `farm`).
+  Future<Uint8List> downloadDecisionDossierPdf(String kind) async {
+    final params = kind == 'campaign' ? _lastCampaignRequest : _lastFarmRequest;
+    if (params == null) {
+      throw ApiHttpException(
+          422, tr('Lancez d’abord une simulation pour générer le dossier.'));
+    }
+    final uri = Uri.parse('$baseUrl/api/v1/markets/decision-dossier/pdf');
+    final resp = await _client
+        .post(
+          uri,
+          headers: _projectHeaders(includeJson: true),
+          body: jsonEncode({'kind': kind, kind: params}),
+        )
+        .timeout(const Duration(seconds: 45));
+    if (resp.statusCode == 200) return resp.bodyBytes;
+    if (resp.statusCode == 403 || resp.statusCode == 503) {
+      throw ApiHttpException(
+          resp.statusCode, tr('Abonnement PRO requis pour générer le PDF.'));
+    }
+    throw ApiHttpException(resp.statusCode,
+        _extractErrorDetail(resp, tr('Génération du dossier impossible')));
   }
 
   Future<Map<String, dynamic>> computeCampaignPlan({
@@ -999,11 +1028,7 @@ class ApiService {
     double lossPct = 0,
   }) async {
     final uri = Uri.parse('$baseUrl/api/v1/markets/campaign-plan');
-    final resp = await _client
-        .post(
-          uri,
-          headers: _projectHeaders(includeJson: true),
-          body: jsonEncode({
+    final requestBody = <String, dynamic>{
             'capital_xaf': capitalXaf,
             'origin_province': originProvince,
             'entrepreneur_status': entrepreneurStatus,
@@ -1013,10 +1038,16 @@ class ApiService {
             'transport_per_bag_xaf': transportPerBagXaf,
             'storage_per_bag_month_xaf': storagePerBagMonthXaf,
             'loss_pct': lossPct,
-          }),
+    };
+    final resp = await _client
+        .post(
+          uri,
+          headers: _projectHeaders(includeJson: true),
+          body: jsonEncode(requestBody),
         )
         .timeout(const Duration(seconds: 25));
     if (resp.statusCode == 200) {
+      _lastCampaignRequest = requestBody;
       return Map<String, dynamic>.from(
           jsonDecode(utf8.decode(resp.bodyBytes)) as Map);
     }
