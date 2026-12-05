@@ -87,6 +87,7 @@ GLOSSARY: dict[str, str] = {
     "Fret à": "Freight at",
     "Pertes à": "Losses at",
     "Stratégie Commerciale & Plan de Validation Terrain": "Commercial Strategy & Field Validation Plan",
+    "Écoulement recommandé (tendance t+1)": "Recommended sell-through (t+1 trend)",
     "Écoulement recommandé": "Recommended sell-through",
     "Tendance baissière (Prix prévu t+1 < Prix observé) : rotation rapide impérative (flux tendu < 15 jours) sans stockage spéculatif.": "Downward trend (forecast t+1 price < observed price): fast turnover essential (just-in-time < 15 days) with no speculative storage.",
     "Canal de distribution adapté au capital": "Distribution channel suited to the capital",

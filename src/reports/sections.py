@@ -277,7 +277,7 @@ class SectionGenerator:
         if section_id == "commercial_and_validation":
             blocks = []
             if rec.get("flow_strategy"):
-                blocks.append({"type": "paragraph", "text": f"<b>Écoulement recommande (tendance t+1) :</b> {rec['flow_strategy']}"})
+                blocks.append({"type": "paragraph", "text": f"<b>Écoulement recommandé (tendance t+1) :</b> {rec['flow_strategy']}"})
             if rec.get("distribution_channel"):
                 blocks.append({"type": "paragraph", "text": f"<b>Canal de distribution adapté au capital :</b> {rec['distribution_channel']}"})
             if rec.get("long_distance_freight_warning"):
