@@ -621,7 +621,13 @@ async def limit_body_size(request: Request, call_next):
     return await call_next(request)
 
 
-_I18N_PAYLOAD_PREFIXES = ("/api/v1/agro/", "/api/v1/credit-passport")
+_I18N_PAYLOAD_PREFIXES = (
+    "/api/v1/agro/",
+    "/api/v1/credit-passport",
+    "/api/v1/markets/campaign-plan",
+    "/api/v1/markets/farm-operating-account",
+    "/api/v1/markets/corridors",
+)
 
 
 @app.middleware("http")

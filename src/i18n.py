@@ -119,7 +119,12 @@ def translate(message: str, lang: str) -> str:
             return template.format(**m.groupdict())
     from .i18n_agro import translate_agro
 
-    return translate_agro(message) or message
+    hit = translate_agro(message)
+    if hit:
+        return hit
+    from .i18n_market import translate_market
+
+    return translate_market(message) or message
 
 
 def translate_tree(value, lang: str):
