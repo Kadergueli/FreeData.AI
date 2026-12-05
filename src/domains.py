@@ -208,14 +208,14 @@ class DomainRegistry:
     }
 
     _DOMAIN_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
-        ("health", re.compile(r"\b(?:sante|hopital|maladie|epidemie|vaccination|nutrition|malnutrition|vulnerabilite\s+sanitaire|paludisme)\b")),
-        ("population", re.compile(r"\b(?:population|demograph\w*|recensement|natalite|mortalite|menages|urbanisation|jeunesse)\b")),
-        ("agriculture", re.compile(r"\b(?:agriculture|agricole|agro|agro-climatique|agroclimatique|pre-diagnostic|humidite|racinaire|sol|sols|rayonnement|hydrique|semis|parcelle|agronome|nasa\s+power|cerealier|cerealiere|recolte|semence|rendement|campagne\s+agricole|cultivateur|eleveur|elevage|pluie)\b")),
-        ("environment", re.compile(r"\b(?:environnement|climat|climatique|temperature|temperatures|precipitation|precipitations|pluie|pluviometrie|secheresse|inondation|desertification|lac\s+tchad|ecologie|copernicus|era5|nasa\s+power)\b")),
-        ("infrastructure", re.compile(r"\b(?:infrastructure|electricite|eau\s+potable|forage|reseau\s+routier|pont|energie|service\s+essentiel)\b")),
-        ("transport", re.compile(r"\b(?:transport|fret|corridor|camion|mobilite|logistique|route\s+commerciale|acheminement)\b")),
-        ("economy", re.compile(r"\b(?:economie|economique|inflation|pib|tresorerie|bfr|capex|point\s+mort|roi|rentabilite|credit\s+passport|financement|banque|microfinance)\b")),
-        ("markets_and_prices", re.compile(r"\b(?:marche|prix|mil|sorgho|mais|riz|arachide|niebe|sesame|xaf|fcfa|prevision|arbitrage|negoce|tchad|n'djamena|ndjamena|moundou|sarh|abeche|salamat|batha|ouaddai|kanem)\b")),
+        ("health", re.compile(r"\b(?:sante|health|hopital|hospital|maladie|disease|epidemie|epidemic|vaccination|nutrition|malnutrition|vulnerabilite\s+sanitaire|paludisme|malaria)\b")),
+        ("population", re.compile(r"\b(?:population|demograph\w*|recensement|census|natalite|mortalite|menages|households|urbanisation|urbanization|jeunesse|youth)\b")),
+        ("agriculture", re.compile(r"\b(?:agriculture|agricultural|agricole|agro|agro-climatique|agroclimatique|agro-climatic|agroclimatic|pre-diagnostic|pre-diagnosis|prediagnosis|humidite|moisture|racinaire|root\s+zone|sol|sols|soil|rayonnement|radiation|hydrique|hydric|semis|sowing|parcelle|plot-level|plot|agronome|agronomist|nasa\s+power|cerealier|cerealiere|cereal|recolte|harvest|semence|seeds?|rendement|yield|campagne\s+agricole|cultivateur|farmer|farming|eleveur|elevage|livestock|pluie|rainfall)\b")),
+        ("environment", re.compile(r"\b(?:environnement|environment|climat|climate|climatique|climatic|temperature|temperatures|precipitation|precipitations|pluie|rainfall|pluviometrie|secheresse|drought|inondation|flood|desertification|lac\s+tchad|lake\s+chad|ecologie|ecology|copernicus|era5|nasa\s+power)\b")),
+        ("infrastructure", re.compile(r"\b(?:infrastructure|electricite|electricity|eau\s+potable|drinking\s+water|forage|borehole|reseau\s+routier|road\s+network|pont|bridge|energie|energy|service\s+essentiel)\b")),
+        ("transport", re.compile(r"\b(?:transport|fret|freight|corridor|camion|truck|mobilite|mobility|logistique|logistics|route\s+commerciale|acheminement)\b")),
+        ("economy", re.compile(r"\b(?:economie|economy|economique|economic|inflation|pib|gdp|tresorerie|cashflow|bfr|capex|point\s+mort|break-even|roi|rentabilite|profitability|credit\s+passport|financement|financing|banque|bank|microfinance)\b")),
+        ("markets_and_prices", re.compile(r"\b(?:marche|market|prix|price|prices|mil|millet|sorgho|sorghum|mais|maize|riz|rice|arachide|groundnut|niebe|cowpea|sesame|xaf|fcfa|prevision|forecast|arbitrage|negoce|tchad|chad|n'djamena|ndjamena|moundou|sarh|abeche|salamat|batha|ouaddai|kanem)\b")),
     ]
 
     @classmethod
