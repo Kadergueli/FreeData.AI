@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../l10n/app_locale.dart';
 
 import '../core/design_system/fd_design_system.dart';
 import '../core/theme/app_theme.dart';
@@ -134,7 +135,7 @@ class _AdminScreenState extends State<AdminScreen> {
                   style: const TextStyle(fontSize: 12.5, color: AppColors.ink)),
             ),
             IconButton(
-              tooltip: 'Réessayer',
+              tooltip: tr('Réessayer'),
               visualDensity: VisualDensity.compact,
               icon: const Icon(Icons.refresh_rounded, size: 18),
               onPressed: _loadAll,
@@ -160,8 +161,7 @@ class _AdminScreenState extends State<AdminScreen> {
         _probing = false;
       });
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-            content: Text('Test de connectivité temps réel terminé.')),
+        SnackBar(content: Text(tr('Test de connectivité temps réel terminé.'))),
       );
     } catch (e) {
       if (!mounted) return;
@@ -180,7 +180,7 @@ class _AdminScreenState extends State<AdminScreen> {
         context: context,
         builder: (ctx) => StatefulBuilder(
           builder: (ctx, setDialogState) => AlertDialog(
-            title: const Text('Générer une clé PRO unique'),
+            title: Text(tr('Générer une clé PRO unique')),
             content: SizedBox(
               width: 380,
               child: Column(
@@ -188,16 +188,16 @@ class _AdminScreenState extends State<AdminScreen> {
                 children: [
                   DropdownButtonFormField<int>(
                     initialValue: selectedDays,
-                    decoration: const InputDecoration(labelText: 'Durée PRO'),
-                    items: const [
+                    decoration: InputDecoration(labelText: tr('Durée PRO')),
+                    items: [
                       DropdownMenuItem(
-                          value: 30, child: Text('30 jours (1 mois)')),
+                          value: 30, child: Text(tr('30 jours (1 mois)'))),
                       DropdownMenuItem(
-                          value: 90, child: Text('90 jours (3 mois)')),
+                          value: 90, child: Text(tr('90 jours (3 mois)'))),
                       DropdownMenuItem(
-                          value: 180, child: Text('180 jours (6 mois)')),
+                          value: 180, child: Text(tr('180 jours (6 mois)'))),
                       DropdownMenuItem(
-                          value: 365, child: Text('365 jours (1 an)')),
+                          value: 365, child: Text(tr('365 jours (1 an)'))),
                     ],
                     onChanged: (v) =>
                         setDialogState(() => selectedDays = v ?? 30),
@@ -205,9 +205,9 @@ class _AdminScreenState extends State<AdminScreen> {
                   const SizedBox(height: 10),
                   TextField(
                     controller: noteCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Client / Référence (optionnel)',
-                      hintText: 'Ex. Coopérative Salamat — reçu #142',
+                    decoration: InputDecoration(
+                      labelText: tr('Client / Référence (optionnel)'),
+                      hintText: tr('Ex. Coopérative Salamat — reçu #142'),
                     ),
                   ),
                 ],
@@ -216,11 +216,11 @@ class _AdminScreenState extends State<AdminScreen> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('Annuler'),
+                child: Text(tr('Annuler')),
               ),
               ElevatedButton(
                 onPressed: () => Navigator.pop(ctx, true),
-                child: const Text('Générer'),
+                child: Text(tr('Générer')),
               ),
             ],
           ),
@@ -239,15 +239,15 @@ class _AdminScreenState extends State<AdminScreen> {
         context: context,
         barrierDismissible: false,
         builder: (ctx) => AlertDialog(
-          title: const Text('Clé PRO unique générée'),
+          title: Text(tr('Clé PRO unique générée')),
           content: SizedBox(
             width: 400,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Copiez et transmettez cette clé au client. Elle ne sera plus affichée en clair et ne pourra être activée que par un seul compte connecté.',
+                Text(
+                  tr('Copiez et transmettez cette clé au client. Elle ne sera plus affichée en clair et ne pourra être activée que par un seul compte connecté.'),
                   style: TextStyle(fontSize: 13, color: AppColors.muted),
                 ),
                 const SizedBox(height: 12),
@@ -276,22 +276,22 @@ class _AdminScreenState extends State<AdminScreen> {
               onPressed: () {
                 Clipboard.setData(ClipboardData(text: plainKey));
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Clé PRO copiée.')),
+                  SnackBar(content: Text(tr('Clé PRO copiée.'))),
                 );
               },
-              child: const Text('Copier'),
+              child: Text(tr('Copier')),
             ),
             ElevatedButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('Fermer'),
+              child: Text(tr('Fermer')),
             ),
           ],
         ),
       );
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('Erreur : ${errText(e)}')));
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(tr('Erreur : {v1}', {'v1': errText(e)}))));
     }
   }
 
@@ -317,11 +317,11 @@ class _AdminScreenState extends State<AdminScreen> {
       await showDialog<void>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: Text('Versions ML — $modelId'),
+          title: Text(tr('Versions ML — {v1}', {'v1': modelId})),
           content: SizedBox(
             width: 480,
             child: versions.isEmpty
-                ? const Text('Aucune version enregistrée.')
+                ? Text(tr('Aucune version enregistrée.'))
                 : SingleChildScrollView(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
@@ -330,7 +330,7 @@ class _AdminScreenState extends State<AdminScreen> {
                             ? (v['evaluation_metrics'] as Map)
                             : const {};
                         final metricsStr = ev.isEmpty
-                            ? 'Aucune métrique enregistrée'
+                            ? tr('Aucune métrique enregistrée')
                             : ev.entries
                                 .map((e) => '${e.key}=${e.value}')
                                 .join(' · ');
@@ -338,8 +338,13 @@ class _AdminScreenState extends State<AdminScreen> {
                           dense: true,
                           contentPadding: EdgeInsets.zero,
                           title: Text(
-                            'v${v['version']} · ${v['lifecycle_status']} '
-                            '${v['is_active_production'] == true ? '(ACTIF PROD)' : ''}',
+                            tr('v{v1} · {v2} {v3}', {
+                              'v1': v['version'],
+                              'v2': v['lifecycle_status'],
+                              'v3': v['is_active_production'] == true
+                                  ? tr('(ACTIF PROD)')
+                                  : ''
+                            }),
                             style: const TextStyle(fontWeight: FontWeight.w700),
                           ),
                           subtitle: Text(
@@ -355,7 +360,7 @@ class _AdminScreenState extends State<AdminScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('Fermer'),
+              child: Text(tr('Fermer')),
             ),
           ],
         ),
@@ -382,7 +387,7 @@ class _AdminScreenState extends State<AdminScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Annuler'),
+            child: Text(tr('Annuler')),
           ),
           FilledButton(
             style: danger
@@ -402,14 +407,14 @@ class _AdminScreenState extends State<AdminScreen> {
     String okMsg, {
     String? confirmTitle,
     String? confirmMessage,
-    String confirmLabel = 'Confirmer',
+    String? confirmLabel,
     bool confirmDanger = false,
   }) async {
     if (confirmTitle != null) {
       final ok = await _confirmAction(
         title: confirmTitle,
-        message: confirmMessage ?? 'Confirmer cette action ?',
-        confirmLabel: confirmLabel,
+        message: confirmMessage ?? tr('Confirmer cette action ?'),
+        confirmLabel: confirmLabel ?? tr('Confirmer'),
         danger: confirmDanger,
       );
       if (!ok) return;
@@ -433,12 +438,12 @@ class _AdminScreenState extends State<AdminScreen> {
     final reqId = r['request_id']?.toString() ?? '';
     if (reqId.isEmpty) return;
     final proceed = await _confirmAction(
-      title: 'Approuver ce paiement ?',
+      title: tr('Approuver ce paiement ?'),
       message:
           'Montant déclaré : ${r['amount_xaf'] ?? 0} XAF (${r['provider']}, réf. ${r['transaction_ref']}).\n'
           'Utilisateur : ${r['user_id']}.\n\n'
           'Vérifiez le montant reçu avant de confirmer : PRO sera activé pour 30 jours.',
-      confirmLabel: 'Approuver (30 j)',
+      confirmLabel: tr('Approuver (30 j)'),
       danger: false,
     );
     if (!proceed) return;
@@ -450,13 +455,13 @@ class _AdminScreenState extends State<AdminScreen> {
         periodDays: 30,
       );
     } on ApiHttpException catch (e) {
-      if (e.statusCode == 409 && e.message.contains('inférieur au tarif')) {
+      if (e.statusCode == 409 && e.message.contains(tr('inférieur au tarif'))) {
         final force = await _confirmAction(
-          title: 'Montant inférieur au tarif',
+          title: tr('Montant inférieur au tarif'),
           message:
               '${e.message}\n\nN’approuvez malgré l’écart que si vous avez bien reçu la somme due '
               '(par exemple un paiement complété hors application).',
-          confirmLabel: 'Approuver malgré l’écart',
+          confirmLabel: tr('Approuver malgré l’écart'),
           danger: true,
         );
         if (!force || !mounted) return;
@@ -468,7 +473,7 @@ class _AdminScreenState extends State<AdminScreen> {
             periodDays: 30,
             confirmAmountMismatch: true,
           ),
-          'Paiement approuvé malgré l’écart : PRO activé (30 j).',
+          tr('Paiement approuvé malgré l’écart : PRO activé (30 j).'),
         );
         return;
       }
@@ -484,8 +489,8 @@ class _AdminScreenState extends State<AdminScreen> {
     }
     await _loadAll();
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('Paiement approuvé : PRO activé (30 j).')));
+    ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr('Paiement approuvé : PRO activé (30 j).'))));
   }
 
   Future<void> _showActivatePlanDialog({String? prefillUserId}) async {
@@ -496,28 +501,28 @@ class _AdminScreenState extends State<AdminScreen> {
       final ok = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('Activer / Modifier un abonnement'),
+          title: Text(tr('Activer / Modifier un abonnement')),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 TextField(
                   controller: userCtrl,
-                  decoration: const InputDecoration(
-                      labelText: 'Identifiant utilisateur (user_id)'),
+                  decoration: InputDecoration(
+                      labelText: tr('Identifiant utilisateur (user_id)')),
                 ),
                 const SizedBox(height: 10),
                 DropdownButtonFormField<String>(
                   initialValue: planId,
-                  decoration: const InputDecoration(labelText: 'Plan'),
-                  items: const [
+                  decoration: InputDecoration(labelText: tr('Plan')),
+                  items: [
                     DropdownMenuItem(
-                        value: 'free', child: Text('Gratuit (free)')),
+                        value: 'free', child: Text(tr('Gratuit (free)'))),
                     DropdownMenuItem(
-                        value: 'trial', child: Text('Essai PRO (trial)')),
+                        value: 'trial', child: Text(tr('Essai PRO (trial)'))),
                     DropdownMenuItem(
                         value: 'premium',
-                        child: Text('FreeData PRO (premium)')),
+                        child: Text(tr('FreeData PRO (premium)'))),
                   ],
                   onChanged: (v) => planId = v ?? 'premium',
                 ),
@@ -525,7 +530,7 @@ class _AdminScreenState extends State<AdminScreen> {
                 TextField(
                   controller: daysCtrl,
                   keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(labelText: 'Durée (jours)'),
+                  decoration: InputDecoration(labelText: tr('Durée (jours)')),
                 ),
               ],
             ),
@@ -533,10 +538,10 @@ class _AdminScreenState extends State<AdminScreen> {
           actions: [
             TextButton(
                 onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('Annuler')),
+                child: Text(tr('Annuler'))),
             ElevatedButton(
                 onPressed: () => Navigator.pop(ctx, true),
-                child: const Text('Appliquer')),
+                child: Text(tr('Appliquer'))),
           ],
         ),
       );
@@ -549,7 +554,7 @@ class _AdminScreenState extends State<AdminScreen> {
             planId: planId,
             periodDays: days,
           ),
-          'Abonnement mis à jour ($planId).',
+          tr('Abonnement mis à jour ({v1}).', {'v1': planId}),
         );
       }
     } finally {
@@ -600,7 +605,7 @@ class _AdminScreenState extends State<AdminScreen> {
     return Scaffold(
       backgroundColor: AppColors.canvas,
       appBar: AppBar(
-          title: const Text('Console Administration FreeData.AI',
+          title: Text(tr('Console Administration FreeData.AI'),
               style: TextStyle(fontWeight: FontWeight.w700))),
       body: ListView(
         padding: const EdgeInsets.all(16),
@@ -613,14 +618,14 @@ class _AdminScreenState extends State<AdminScreen> {
                     controller: _tokenCtrl,
                     obscureText: true,
                     onSubmitted: (_) => _loadAll(),
-                    decoration: const InputDecoration(
-                      labelText: 'Jeton Administrateur (X-Admin-Token)',
+                    decoration: InputDecoration(
+                      labelText: tr('Jeton Administrateur (X-Admin-Token)'),
                     ),
                   ),
                 ),
                 const SizedBox(width: 10),
                 FDPrimaryButton(
-                  label: 'Charger',
+                  label: tr('Charger'),
                   icon: Icons.lock_open_rounded,
                   onPressed: _loading ? null : _loadAll,
                 ),
@@ -650,7 +655,10 @@ class _AdminScreenState extends State<AdminScreen> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'Connecté : ${_adminMe!['actor']} · Rôle : ${_adminMe!['role']}',
+                        tr('Connecté : {v1} · Rôle : {v2}', {
+                          'v1': _adminMe!['actor'],
+                          'v2': _adminMe!['role']
+                        }),
                         style: const TextStyle(
                             fontWeight: FontWeight.w700, color: AppColors.ink),
                       ),
@@ -663,7 +671,7 @@ class _AdminScreenState extends State<AdminScreen> {
                           color: AppColors.canvasSoft,
                           borderRadius: BorderRadius.circular(99),
                         ),
-                        child: const Text('Lecture seule',
+                        child: Text(tr('Lecture seule'),
                             style: TextStyle(
                                 fontSize: 11.5,
                                 color: AppColors.muted,
@@ -679,36 +687,45 @@ class _AdminScreenState extends State<AdminScreen> {
               runSpacing: 8,
               children: [
                 ChoiceChip(
-                  label: const Text('Système & IA'),
+                  label: Text(tr('Système & IA')),
                   selected: _tab == 0,
                   onSelected: (_) => setState(() => _tab = 0),
                 ),
                 ChoiceChip(
-                  label: const Text('Centre IA'),
+                  label: Text(tr('Centre IA')),
                   selected: _tab == 4,
                   onSelected: (_) => setState(() => _tab = 4),
                 ),
                 ChoiceChip(
-                  label: Text('Utilisateurs (${_users.length})'),
+                  label: Text(tr('Utilisateurs ({v1})', {'v1': _users.length})),
                   selected: _tab == 1,
                   onSelected: (_) => setState(() => _tab = 1),
                 ),
                 ChoiceChip(
-                  label: Text('Tickets Support (${_tickets.length})'),
+                  label: Text(
+                      tr('Tickets Support ({v1})', {'v1': _tickets.length})),
                   selected: _tab == 2,
                   onSelected: (_) => setState(() => _tab = 2),
                 ),
                 if (_hasPerm('manage_subscriptions')) ...[
                   ChoiceChip(
                     label: Text(
-                      'Paiements (${_paymentRequests.where((r) => r['status'] == 'pending').length})',
+                      tr('Paiements ({v1})', {
+                        'v1': _paymentRequests
+                            .where((r) => r['status'] == 'pending')
+                            .length
+                      }),
                     ),
                     selected: _tab == 3,
                     onSelected: (_) => setState(() => _tab = 3),
                   ),
                   ChoiceChip(
                     label: Text(
-                      'Agronomes (${_agroProfiles.where((p) => p['status'] == 'pending').length})',
+                      tr('Agronomes ({v1})', {
+                        'v1': _agroProfiles
+                            .where((p) => p['status'] == 'pending')
+                            .length
+                      }),
                     ),
                     selected: _tab == 5,
                     onSelected: (_) => setState(() => _tab = 5),
@@ -722,7 +739,7 @@ class _AdminScreenState extends State<AdminScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Santé & Opérations',
+                    Text(tr('Santé & Opérations'),
                         style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w700,
@@ -732,39 +749,44 @@ class _AdminScreenState extends State<AdminScreen> {
                       spacing: 10,
                       runSpacing: 10,
                       children: [
-                        _kpiPill('Statut API',
+                        _kpiPill(tr('Statut API'),
                             '${health['status']} (v${health['version']})',
                             color: AppColors.green),
                         _kpiPill(
-                            'Requêtes', '${metrics['total_requests'] ?? 0}',
+                            tr('Requêtes'), '${metrics['total_requests'] ?? 0}',
                             color: AppColors.blue),
-                        _kpiPill('Erreurs 5xx', '${metrics['error_5xx'] ?? 0}',
+                        _kpiPill(
+                            tr('Erreurs 5xx'), '${metrics['error_5xx'] ?? 0}',
                             color: (metrics['error_5xx'] ?? 0) == 0
                                 ? AppColors.green
                                 : AppColors.danger),
-                        _kpiPill('Latence moy.',
+                        _kpiPill(tr('Latence moy.'),
                             '${metrics['avg_latency_ms'] ?? 0} ms'),
-                        _kpiPill('Utilisateurs',
+                        _kpiPill(tr('Utilisateurs'),
                             '${usersSum['total_known_users'] ?? 0}'),
                         if ((metrics['document_indexing_requests'] ?? 0) > 0)
-                          _kpiPill('Indexations docs',
+                          _kpiPill(tr('Indexations docs'),
                               '${metrics['document_indexing_requests']}'),
                         if (_overview!['deployment_info'] is Map)
                           _kpiPill(
-                            'Environnement',
+                            tr('Environnement'),
                             '${(_overview!['deployment_info'] as Map)['environment'] ?? '—'}'
-                                '${(_overview!['deployment_info'] as Map)['git_commit'] != null ? ' (${(_overview!['deployment_info'] as Map)['git_commit']})' : ''}',
+                            '${(_overview!['deployment_info'] as Map)['git_commit'] != null ? ' (${(_overview!['deployment_info'] as Map)['git_commit']})' : ''}',
                             color: AppColors.blue,
                           ),
                         if (_overview!['storage_summary'] is Map)
                           _kpiPill(
-                            'Persistance DB',
+                            tr('Persistance DB'),
                             '${(_overview!['storage_summary'] as Map)['persistence_backend'] ?? '—'}',
                           ),
                         if (_overview!['background_jobs_summary'] is Map)
                           _kpiPill(
-                            'Jobs PDF',
-                            '${(_overview!['background_jobs_summary'] as Map)['total_tracked_jobs'] ?? 0} suivis',
+                            tr('Jobs PDF'),
+                            tr('{v1} suivis', {
+                              'v1': (_overview!['background_jobs_summary']
+                                      as Map)['total_tracked_jobs'] ??
+                                  0
+                            }),
                           ),
                       ],
                     ),
@@ -782,7 +804,7 @@ class _AdminScreenState extends State<AdminScreen> {
                           runSpacing: 6,
                           children: nonZero
                               .map((e) => _kpiPill(
-                                    'Err: ${e.key}',
+                                    tr('Err: {v1}', {'v1': e.key}),
                                     '${e.value}',
                                     color: AppColors.danger,
                                   ))
@@ -793,7 +815,7 @@ class _AdminScreenState extends State<AdminScreen> {
                     if (metrics['recent_errors'] is List &&
                         (metrics['recent_errors'] as List).isNotEmpty) ...[
                       const SizedBox(height: 10),
-                      const Text('Erreurs récentes (IDs de corrélation)',
+                      Text(tr('Erreurs récentes (IDs de corrélation)'),
                           style: TextStyle(
                               fontSize: 12.5,
                               fontWeight: FontWeight.w600,
@@ -822,20 +844,20 @@ class _AdminScreenState extends State<AdminScreen> {
                         runSpacing: 10,
                         children: [
                           FDSecondaryButton(
-                            label: 'Rafraîchir données Gold',
+                            label: tr('Rafraîchir données Gold'),
                             icon: Icons.refresh_rounded,
                             onPressed: () => _runAction(
                                 () =>
                                     widget.apiService.refreshAdminData(_token),
-                                'Données Gold rechargées.'),
+                                tr('Données Gold rechargées.')),
                           ),
                           FDSecondaryButton(
-                            label: 'Sauvegarde SQLite',
+                            label: tr('Sauvegarde SQLite'),
                             icon: Icons.backup_outlined,
                             onPressed: () => _runAction(
                                 () => widget.apiService
                                     .triggerAdminBackup(_token),
-                                'Sauvegarde exécutée.'),
+                                tr('Sauvegarde exécutée.')),
                           ),
                         ],
                       ),
@@ -850,7 +872,7 @@ class _AdminScreenState extends State<AdminScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('Alertes opérationnelles',
+                      Text(tr('Alertes opérationnelles'),
                           style: TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w700,
@@ -911,15 +933,15 @@ class _AdminScreenState extends State<AdminScreen> {
                         alignment: WrapAlignment.spaceBetween,
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          const Text('Santé IA (Groq / Jina) & Services',
+                          Text(tr('Santé IA (Groq / Jina) & Services'),
                               style: TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w700,
                                   color: AppColors.ink)),
                           FDSecondaryButton(
                             label: _probing
-                                ? 'Test en cours...'
-                                : 'Tester connectivité',
+                                ? tr('Test en cours...')
+                                : tr('Tester connectivité'),
                             icon: Icons.network_check_rounded,
                             onPressed: _probing ? null : _runLiveProbe,
                           ),
@@ -976,7 +998,12 @@ class _AdminScreenState extends State<AdminScreen> {
                           children: [
                             if (checkedAt != null && checkedAt.isNotEmpty) ...[
                               Text(
-                                'Dernier contrôle : $checkedAt (${isLive ? 'Sonde active' : 'État passif'})',
+                                tr('Dernier contrôle : {v1} ({v2})', {
+                                  'v1': checkedAt,
+                                  'v2': isLive
+                                      ? tr('Sonde active')
+                                      : tr('État passif')
+                                }),
                                 style: const TextStyle(
                                     fontSize: 11.5, color: AppColors.muted),
                               ),
@@ -992,16 +1019,16 @@ class _AdminScreenState extends State<AdminScreen> {
                                     color: _statusColor(groq)),
                                 _kpiPill('Jina Embed', jina,
                                     color: _statusColor(jina)),
-                                _kpiPill('Moteur ML', ml,
+                                _kpiPill(tr('Moteur ML'), ml,
                                     color: _statusColor(ml)),
-                                _kpiPill('Moteur RAG', rag,
+                                _kpiPill(tr('Moteur RAG'), rag,
                                     color: _statusColor(rag)),
-                                _kpiPill('Indexation Docs', idx,
+                                _kpiPill(tr('Indexation Docs'), idx,
                                     color: _statusColor(idx)),
-                                _kpiPill('Tâches arrière-plan', bg,
+                                _kpiPill(tr('Tâches arrière-plan'), bg,
                                     color: _statusColor(bg)),
                                 _kpiPill(
-                                  'Dernier mois',
+                                  tr('Dernier mois'),
                                   '${df['latest_observation_month'] ?? '—'} (${df['freshness_status'] ?? '—'})',
                                   color: _statusColor(
                                       (df['freshness_status'] ?? '')
@@ -1023,8 +1050,7 @@ class _AdminScreenState extends State<AdminScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                          'Centre de contrôle IA (Domaines & Registre ML)',
+                      Text(tr('Centre de contrôle IA (Domaines & Registre ML)'),
                           style: TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w700,
@@ -1051,25 +1077,25 @@ class _AdminScreenState extends State<AdminScreen> {
                               runSpacing: 8,
                               children: [
                                 _kpiPill(
-                                  'Domaines actifs',
+                                  tr('Domaines actifs'),
                                   '${ds['active_domains'] ?? 0} / ${ds['total_domains'] ?? 0}',
                                   color: AppColors.blue,
                                 ),
                                 _kpiPill(
-                                  'Modèles ML enregistrés',
+                                  tr('Modèles ML enregistrés'),
                                   '${ms['total_registered_models'] ?? mlModels.length}',
                                 ),
                                 _kpiPill(
-                                  'Déployés',
+                                  tr('Déployés'),
                                   '${byDep['DEPLOYED'] ?? 0}',
                                   color: AppColors.green,
                                 ),
                                 _kpiPill(
-                                  'Exécutions ML',
+                                  tr('Exécutions ML'),
                                   '${ms['total_executions'] ?? 0}',
                                 ),
                                 _kpiPill(
-                                  'Échecs ML',
+                                  tr('Échecs ML'),
                                   '${ms['total_failures'] ?? 0}',
                                   color: (ms['total_failures'] ?? 0) == 0
                                       ? AppColors.green
@@ -1093,7 +1119,13 @@ class _AdminScreenState extends State<AdminScreen> {
                                         fontWeight: FontWeight.w600),
                                   ),
                                   subtitle: Text(
-                                    'Domaine : ${m['domain'] ?? '—'} · Tâche : ${m['task_type'] ?? '—'} · Dataset : ${m['training_dataset_ref'] ?? '—'}',
+                                    tr(
+                                        'Domaine : {v1} · Tâche : {v2} · Dataset : {v3}',
+                                        {
+                                          'v1': m['domain'] ?? '—',
+                                          'v2': m['task_type'] ?? '—',
+                                          'v3': m['training_dataset_ref'] ?? '—'
+                                        }),
                                     style: const TextStyle(fontSize: 11.5),
                                   ),
                                   trailing: Text(
@@ -1121,7 +1153,7 @@ class _AdminScreenState extends State<AdminScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('Profils Modèles IA',
+                      Text(tr('Profils Modèles IA'),
                           style: TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w700,
@@ -1140,14 +1172,22 @@ class _AdminScreenState extends State<AdminScreen> {
                               ? (v) => _runAction(
                                     () => widget.apiService
                                         .toggleAdminModel(_token, e.key, v),
-                                    'Profil ${e.key} ${v ? 'activé' : 'désactivé'}.',
+                                    tr('Profil {v1} {v2}.', {
+                                      'v1': e.key,
+                                      'v2': v ? tr('activé') : tr('désactivé')
+                                    }),
                                     confirmTitle: v
-                                        ? 'Activer le profil ${e.key} ?'
-                                        : 'Désactiver le profil ${e.key} ?',
+                                        ? tr('Activer le profil {v1} ?',
+                                            {'v1': e.key})
+                                        : tr('Désactiver le profil {v1} ?',
+                                            {'v1': e.key}),
                                     confirmMessage: v
-                                        ? 'Ce profil sera utilisé pour les prochaines prévisions.'
-                                        : 'Ce profil ne sera plus utilisé pour les prévisions. Les utilisateurs verront d\'autres modèles ou une prévision indisponible.',
-                                    confirmLabel: v ? 'Activer' : 'Désactiver',
+                                        ? tr(
+                                            'Ce profil sera utilisé pour les prochaines prévisions.')
+                                        : tr(
+                                            'Ce profil ne sera plus utilisé pour les prévisions. Les utilisateurs verront d\'autres modèles ou une prévision indisponible.'),
+                                    confirmLabel:
+                                        v ? tr('Activer') : tr('Désactiver'),
                                     confirmDanger: !v,
                                   )
                               : null,
@@ -1162,7 +1202,7 @@ class _AdminScreenState extends State<AdminScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Jeux de données & Licences',
+                    Text(tr('Jeux de données & Licences'),
                         style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w700,
@@ -1174,8 +1214,10 @@ class _AdminScreenState extends State<AdminScreen> {
                           title: Text(d['dataset_id'].toString(),
                               style:
                                   const TextStyle(fontWeight: FontWeight.w600)),
-                          subtitle: Text(
-                              '${d['license_category']} · Statut : ${d['publication_status']}'),
+                          subtitle: Text(tr('{v1} · Statut : {v2}', {
+                            'v1': d['license_category'],
+                            'v2': d['publication_status']
+                          })),
                         )),
                   ],
                 ),
@@ -1185,14 +1227,14 @@ class _AdminScreenState extends State<AdminScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Journal d’audit récent',
+                    Text(tr('Journal d’audit récent'),
                         style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w700,
                             color: AppColors.ink)),
                     const SizedBox(height: 6),
                     if (audits.isEmpty)
-                      const Text('Aucune action enregistrée.',
+                      Text(tr('Aucune action enregistrée.'),
                           style: TextStyle(color: AppColors.muted))
                     else
                       ...audits.take(10).map((a) => ListTile(
@@ -1228,19 +1270,19 @@ class _AdminScreenState extends State<AdminScreen> {
                           child: TextField(
                             controller: _searchCtrl,
                             onSubmitted: (_) => _loadAll(),
-                            decoration: const InputDecoration(
-                                labelText: 'Rechercher un utilisateur'),
+                            decoration: InputDecoration(
+                                labelText: tr('Rechercher un utilisateur')),
                           ),
                         ),
                         const SizedBox(width: 8),
                         FDSecondaryButton(
-                            label: 'Filtrer',
+                            label: tr('Filtrer'),
                             icon: Icons.search_rounded,
                             onPressed: _loadAll),
                         if (_hasPerm('manage_subscriptions')) ...[
                           const SizedBox(width: 8),
                           FDPrimaryButton(
-                            label: 'Activer plan',
+                            label: tr('Activer plan'),
                             icon: Icons.workspace_premium_outlined,
                             onPressed: () => _showActivatePlanDialog(),
                           ),
@@ -1249,7 +1291,7 @@ class _AdminScreenState extends State<AdminScreen> {
                     ),
                     const SizedBox(height: 12),
                     if (_users.isEmpty)
-                      const Text('Aucun utilisateur enregistré pour le moment.',
+                      Text(tr('Aucun utilisateur enregistré pour le moment.'),
                           style: TextStyle(color: AppColors.muted))
                     else
                       ..._users.map((u) {
@@ -1272,8 +1314,12 @@ class _AdminScreenState extends State<AdminScreen> {
                           title: Text(titleText,
                               style:
                                   const TextStyle(fontWeight: FontWeight.w600)),
-                          subtitle: Text(
-                              'Plan : ${u['plan_id']} · Statut : $status · Rôle : ${u['role']}'),
+                          subtitle: Text(tr(
+                              'Plan : {v1} · Statut : {v2} · Rôle : {v3}', {
+                            'v1': u['plan_id'],
+                            'v2': status,
+                            'v3': u['role']
+                          })),
                           trailing: (_hasPerm('manage_subscriptions') ||
                                   _hasPerm('manage_users'))
                               ? Wrap(
@@ -1284,7 +1330,7 @@ class _AdminScreenState extends State<AdminScreen> {
                                         onPressed: () =>
                                             _showActivatePlanDialog(
                                                 prefillUserId: uid),
-                                        child: const Text('Plan'),
+                                        child: Text(tr('Plan')),
                                       ),
                                     if (_hasPerm('manage_users'))
                                       TextButton(
@@ -1297,23 +1343,31 @@ class _AdminScreenState extends State<AdminScreen> {
                                                       ? 'active'
                                                       : 'suspended'),
                                           suspended
-                                              ? 'Utilisateur réactivé.'
-                                              : 'Utilisateur suspendu.',
+                                              ? tr('Utilisateur réactivé.')
+                                              : tr('Utilisateur suspendu.'),
                                           confirmTitle: suspended
-                                              ? 'Réactiver cet utilisateur ?'
-                                              : 'Suspendre cet utilisateur ?',
+                                              ? tr(
+                                                  'Réactiver cet utilisateur ?')
+                                              : tr(
+                                                  'Suspendre cet utilisateur ?'),
                                           confirmMessage: suspended
-                                              ? '$titleText retrouvera l\'accès à son compte.'
-                                              : '$titleText ne pourra plus se connecter ni utiliser la plateforme tant qu\'il n\'est pas réactivé.',
+                                              ? tr(
+                                                  '{v1} retrouvera l\'accès à son compte.',
+                                                  {
+                                                      'v1': titleText
+                                                    })
+                                              : tr(
+                                                  '{v1} ne pourra plus se connecter ni utiliser la plateforme tant qu\'il n\'est pas réactivé.',
+                                                  {'v1': titleText}),
                                           confirmLabel: suspended
-                                              ? 'Réactiver'
-                                              : 'Suspendre',
+                                              ? tr('Réactiver')
+                                              : tr('Suspendre'),
                                           confirmDanger: !suspended,
                                         ),
                                         child: Text(
                                             suspended
-                                                ? 'Réactiver'
-                                                : 'Suspendre',
+                                                ? tr('Réactiver')
+                                                : tr('Suspendre'),
                                             style: TextStyle(
                                                 color: suspended
                                                     ? AppColors.green
@@ -1333,14 +1387,14 @@ class _AdminScreenState extends State<AdminScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Tickets Support Utilisateurs',
+                    Text(tr('Tickets Support Utilisateurs'),
                         style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w700,
                             color: AppColors.ink)),
                     const SizedBox(height: 8),
                     if (_tickets.isEmpty)
-                      const Text('Aucun ticket support.',
+                      Text(tr('Aucun ticket support.'),
                           style: TextStyle(color: AppColors.muted))
                     else
                       ..._tickets.map((t) {
@@ -1358,17 +1412,18 @@ class _AdminScreenState extends State<AdminScreen> {
                                     () => widget.apiService
                                         .updateAdminTicketStatus(
                                             _token, tid, s),
-                                    'Ticket passé à $s.',
+                                    tr('Ticket passé à {v1}.', {'v1': s}),
                                   ),
-                                  itemBuilder: (_) => const [
+                                  itemBuilder: (_) => [
                                     PopupMenuItem(
                                         value: 'in_progress',
-                                        child: Text('En cours')),
+                                        child: Text(tr('En cours'))),
                                     PopupMenuItem(
                                         value: 'resolved',
-                                        child: Text('Résolu')),
+                                        child: Text(tr('Résolu'))),
                                     PopupMenuItem(
-                                        value: 'closed', child: Text('Fermé')),
+                                        value: 'closed',
+                                        child: Text(tr('Fermé'))),
                                   ],
                                 )
                               : null,
@@ -1385,9 +1440,9 @@ class _AdminScreenState extends State<AdminScreen> {
                   children: [
                     Row(
                       children: [
-                        const Expanded(
+                        Expanded(
                           child: Text(
-                            'Clés d’activation PRO uniques (1 clé = 1 compte)',
+                            tr('Clés d’activation PRO uniques (1 clé = 1 compte)'),
                             style: TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w700,
@@ -1396,7 +1451,7 @@ class _AdminScreenState extends State<AdminScreen> {
                           ),
                         ),
                         FDPrimaryButton(
-                          label: 'Générer une clé',
+                          label: tr('Générer une clé'),
                           icon: Icons.vpn_key_outlined,
                           onPressed: _generateProKeyDialog,
                         ),
@@ -1404,11 +1459,12 @@ class _AdminScreenState extends State<AdminScreen> {
                     ),
                     const SizedBox(height: 8),
                     if (_proKeysError != null)
-                      _sectionLoadWarning(
-                          'Impossible de charger les clés PRO : $_proKeysError'),
+                      _sectionLoadWarning(tr(
+                          'Impossible de charger les clés PRO : {v1}',
+                          {'v1': _proKeysError})),
                     if (_proKeysError == null && _proKeys.isEmpty)
-                      const Text(
-                        'Aucune clé d’activation unique générée pour le moment.',
+                      Text(
+                        tr('Aucune clé d’activation unique générée pour le moment.'),
                         style: TextStyle(color: AppColors.muted),
                       )
                     else if (_proKeysError == null)
@@ -1419,8 +1475,10 @@ class _AdminScreenState extends State<AdminScreen> {
                         final days = k['duration_days'] ?? 30;
                         final isUnused = status == 'unused';
                         final statusLabel = status == 'redeemed'
-                            ? 'Utilisée'
-                            : (status == 'revoked' ? 'Révoquée' : 'Disponible');
+                            ? tr('Utilisée')
+                            : (status == 'revoked'
+                                ? tr('Révoquée')
+                                : tr('Disponible'));
                         final statusColor = status == 'redeemed'
                             ? AppColors.greenDark
                             : (status == 'revoked'
@@ -1434,24 +1492,36 @@ class _AdminScreenState extends State<AdminScreen> {
                             style: const TextStyle(fontWeight: FontWeight.w700),
                           ),
                           subtitle: Text(
-                            'ID : $keyId · Statut : $statusLabel'
-                            '${(k['redeemed_by_user_id']?.toString().isNotEmpty ?? false) ? ' · Compte : ${k['redeemed_by_user_id']}' : ''}'
-                            '${(k['note']?.toString().isNotEmpty ?? false) ? '\nNote : ${k['note']}' : ''}',
+                            tr('ID : {v1} · Statut : {v2}{v3}{v4}', {
+                              'v1': keyId,
+                              'v2': statusLabel,
+                              'v3': (k['redeemed_by_user_id']
+                                          ?.toString()
+                                          .isNotEmpty ??
+                                      false)
+                                  ? tr(' · Compte : {v1}',
+                                      {'v1': k['redeemed_by_user_id']})
+                                  : '',
+                              'v4': (k['note']?.toString().isNotEmpty ?? false)
+                                  ? '\nNote : ${k['note']}'
+                                  : ''
+                            }),
                           ),
                           trailing: isUnused
                               ? TextButton(
                                   onPressed: () => _runAction(
                                     () => widget.apiService
                                         .revokeAdminProKey(_token, keyId),
-                                    'Clé PRO révoquée.',
-                                    confirmTitle: 'Révoquer la clé $prefix ?',
-                                    confirmMessage:
-                                        'Cette clé ne pourra plus être activée. Action définitive.',
-                                    confirmLabel: 'Révoquer',
+                                    tr('Clé PRO révoquée.'),
+                                    confirmTitle: tr('Révoquer la clé {v1} ?',
+                                        {'v1': prefix}),
+                                    confirmMessage: tr(
+                                        'Cette clé ne pourra plus être activée. Action définitive.'),
+                                    confirmLabel: tr('Révoquer'),
                                     confirmDanger: true,
                                   ),
-                                  child: const Text(
-                                    'Révoquer',
+                                  child: Text(
+                                    tr('Révoquer'),
                                     style: TextStyle(color: AppColors.danger),
                                   ),
                                 )
@@ -1472,8 +1542,8 @@ class _AdminScreenState extends State<AdminScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Demandes de paiement PRO (Mobile Money / Virement)',
+                    Text(
+                      tr('Demandes de paiement PRO (Mobile Money / Virement)'),
                       style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
@@ -1481,11 +1551,12 @@ class _AdminScreenState extends State<AdminScreen> {
                     ),
                     const SizedBox(height: 8),
                     if (_paymentRequestsError != null)
-                      _sectionLoadWarning(
-                          'Impossible de charger les demandes de paiement : $_paymentRequestsError'),
+                      _sectionLoadWarning(tr(
+                          'Impossible de charger les demandes de paiement : {v1}',
+                          {'v1': _paymentRequestsError})),
                     if (_paymentRequestsError == null &&
                         _paymentRequests.isEmpty)
-                      const Text('Aucune demande de paiement enregistrée.',
+                      Text(tr('Aucune demande de paiement enregistrée.'),
                           style: TextStyle(color: AppColors.muted))
                     else if (_paymentRequestsError == null)
                       ..._paymentRequests.map((r) {
@@ -1495,12 +1566,25 @@ class _AdminScreenState extends State<AdminScreen> {
                         return ListTile(
                           contentPadding: EdgeInsets.zero,
                           title: Text(
-                            '${r['provider']} · ${r['amount_xaf'] ?? 0} XAF · Réf. ${r['transaction_ref']}',
+                            tr('{v1} · {v2} XAF · Réf. {v3}', {
+                              'v1': r['provider'],
+                              'v2': r['amount_xaf'] ?? 0,
+                              'v3': r['transaction_ref']
+                            }),
                             style: const TextStyle(fontWeight: FontWeight.w600),
                           ),
                           subtitle: Text(
-                            'Utilisateur : ${r['user_id']} · Payeur : ${r['phone_or_ref']} · Statut : $status'
-                            '${(r['note']?.toString().isNotEmpty ?? false) ? '\nNote : ${r['note']}' : ''}',
+                            tr(
+                                'Utilisateur : {v1} · Payeur : {v2} · Statut : {v3}{v4}',
+                                {
+                                  'v1': r['user_id'],
+                                  'v2': r['phone_or_ref'],
+                                  'v3': status,
+                                  'v4': (r['note']?.toString().isNotEmpty ??
+                                          false)
+                                      ? '\nNote : ${r['note']}'
+                                      : ''
+                                }),
                           ),
                           trailing: isPending
                               ? Wrap(
@@ -1508,7 +1592,7 @@ class _AdminScreenState extends State<AdminScreen> {
                                   children: [
                                     TextButton(
                                       onPressed: () => _approvePayment(r),
-                                      child: const Text('Approuver',
+                                      child: Text(tr('Approuver'),
                                           style: TextStyle(
                                               color: AppColors.green)),
                                     ),
@@ -1520,21 +1604,29 @@ class _AdminScreenState extends State<AdminScreen> {
                                           reqId,
                                           decision: 'rejected',
                                         ),
-                                        'Demande de paiement refusée.',
-                                        confirmTitle: 'Refuser ce paiement ?',
-                                        confirmMessage:
-                                            'La demande de ${r['user_id']} (${r['amount_xaf'] ?? 0} XAF, réf. ${r['transaction_ref']}) sera marquée comme refusée.',
-                                        confirmLabel: 'Refuser',
+                                        tr('Demande de paiement refusée.'),
+                                        confirmTitle:
+                                            tr('Refuser ce paiement ?'),
+                                        confirmMessage: tr(
+                                            'La demande de {v1} ({v2} XAF, réf. {v3}) sera marquée comme refusée.',
+                                            {
+                                              'v1': r['user_id'],
+                                              'v2': r['amount_xaf'] ?? 0,
+                                              'v3': r['transaction_ref']
+                                            }),
+                                        confirmLabel: tr('Refuser'),
                                         confirmDanger: true,
                                       ),
-                                      child: const Text('Refuser',
+                                      child: Text(tr('Refuser'),
                                           style: TextStyle(
                                               color: AppColors.danger)),
                                     ),
                                   ],
                                 )
                               : Text(
-                                  status == 'approved' ? 'Validé' : 'Refusé',
+                                  status == 'approved'
+                                      ? tr('Validé')
+                                      : tr('Refusé'),
                                   style: TextStyle(
                                     fontWeight: FontWeight.w700,
                                     color: status == 'approved'
@@ -1553,8 +1645,8 @@ class _AdminScreenState extends State<AdminScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Certifications officielles Agronome PRO',
+                    Text(
+                      tr('Certifications officielles Agronome PRO'),
                       style: TextStyle(
                         fontSize: 15.5,
                         fontWeight: FontWeight.w800,
@@ -1562,23 +1654,24 @@ class _AdminScreenState extends State<AdminScreen> {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    const Text(
-                      'Vérifiez l’identité et le numéro d’agrément/RCCM des agronomes avant de débloquer la génération de bulletins PDF co-brandés.',
+                    Text(
+                      tr('Vérifiez l’identité et le numéro d’agrément/RCCM des agronomes avant de débloquer la génération de bulletins PDF co-brandés.'),
                       style: TextStyle(fontSize: 12.5, color: AppColors.muted),
                     ),
                     const SizedBox(height: 12),
                     if (_agroProfilesError != null)
-                      _sectionLoadWarning(
-                          'Impossible de charger les profils agronomes : $_agroProfilesError'),
+                      _sectionLoadWarning(tr(
+                          'Impossible de charger les profils agronomes : {v1}',
+                          {'v1': _agroProfilesError})),
                     Wrap(
                       spacing: 8,
                       runSpacing: 8,
                       children: [
-                        for (final f in const [
-                          ('all', 'Tous'),
-                          ('pending', 'En attente'),
-                          ('approved', 'Validés'),
-                          ('rejected', 'Refusés'),
+                        for (final f in [
+                          ('all', tr('Tous')),
+                          ('pending', tr('En attente')),
+                          ('approved', tr('Validés')),
+                          ('rejected', tr('Refusés')),
                         ])
                           ChoiceChip(
                             label: Text(f.$2),
@@ -1597,10 +1690,10 @@ class _AdminScreenState extends State<AdminScreen> {
                                 .where((p) => p['status'] == _agroFilter)
                                 .toList();
                         if (visible.isEmpty) {
-                          return const Padding(
+                          return Padding(
                             padding: EdgeInsets.symmetric(vertical: 12),
                             child: Text(
-                              'Aucune demande dans cette catégorie.',
+                              tr('Aucune demande dans cette catégorie.'),
                               style: TextStyle(color: AppColors.muted),
                             ),
                           );
@@ -1639,10 +1732,10 @@ class _AdminScreenState extends State<AdminScreen> {
                                       ),
                                       FDBadge(
                                         label: isOk
-                                            ? 'VALIDÉ'
+                                            ? tr('VALIDÉ')
                                             : (isPending
-                                                ? 'EN ATTENTE'
-                                                : 'REFUSÉ'),
+                                                ? tr('EN ATTENTE')
+                                                : tr('REFUSÉ')),
                                         color: isOk
                                             ? AppColors.greenDark
                                             : (isPending
@@ -1658,7 +1751,8 @@ class _AdminScreenState extends State<AdminScreen> {
                                   ),
                                   const SizedBox(height: 6),
                                   Text(
-                                    'Agrément / RCCM : ${p['license_number'] ?? '—'}',
+                                    tr('Agrément / RCCM : {v1}',
+                                        {'v1': p['license_number'] ?? '—'}),
                                     style: const TextStyle(
                                       fontWeight: FontWeight.w600,
                                       fontSize: 13,
@@ -1667,14 +1761,29 @@ class _AdminScreenState extends State<AdminScreen> {
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
-                                    'Adresse : ${(p['address']?.toString().isNotEmpty ?? false) ? p['address'] : '—'} · '
-                                    'Contact : ${(p['contact']?.toString().isNotEmpty ?? false) ? p['contact'] : '—'}',
+                                    tr('Adresse : {v1} · Contact : {v2}', {
+                                      'v1': (p['address']
+                                                  ?.toString()
+                                                  .isNotEmpty ??
+                                              false)
+                                          ? p['address']
+                                          : '—',
+                                      'v2': (p['contact']
+                                                  ?.toString()
+                                                  .isNotEmpty ??
+                                              false)
+                                          ? p['contact']
+                                          : '—'
+                                    }),
                                     style: const TextStyle(
                                         fontSize: 12.5, color: AppColors.muted),
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
-                                    'Compte : $oid · Soumis le : ${p['submitted_at'] ?? '—'}',
+                                    tr('Compte : {v1} · Soumis le : {v2}', {
+                                      'v1': oid,
+                                      'v2': p['submitted_at'] ?? '—'
+                                    }),
                                     style: const TextStyle(
                                         fontSize: 11.5, color: AppColors.muted),
                                   ),
@@ -1683,7 +1792,8 @@ class _AdminScreenState extends State<AdminScreen> {
                                     Padding(
                                       padding: const EdgeInsets.only(top: 4),
                                       child: Text(
-                                        'Motif : ${p['admin_note']}',
+                                        tr('Motif : {v1}',
+                                            {'v1': p['admin_note']}),
                                         style: const TextStyle(
                                           fontSize: 12,
                                           color: AppColors.danger,
@@ -1698,7 +1808,8 @@ class _AdminScreenState extends State<AdminScreen> {
                                     children: [
                                       if (!isOk)
                                         FDPrimaryButton(
-                                          label: 'Approuver & Débloquer PDF',
+                                          label:
+                                              tr('Approuver & Débloquer PDF'),
                                           icon: Icons.verified_rounded,
                                           onPressed: () => _runAction(
                                             () => widget.apiService
@@ -1707,17 +1818,17 @@ class _AdminScreenState extends State<AdminScreen> {
                                               oid,
                                               status: 'approved',
                                             ),
-                                            'Profil agronome approuvé : génération PDF débloquée.',
-                                            confirmTitle:
-                                                'Approuver ce profil agronome ?',
-                                            confirmMessage:
-                                                'Le cabinet pourra générer des PDF co-brandés. Vérifiez l\'identité et les justificatifs avant de confirmer.',
-                                            confirmLabel: 'Approuver',
+                                            tr('Profil agronome approuvé : génération PDF débloquée.'),
+                                            confirmTitle: tr(
+                                                'Approuver ce profil agronome ?'),
+                                            confirmMessage: tr(
+                                                'Le cabinet pourra générer des PDF co-brandés. Vérifiez l\'identité et les justificatifs avant de confirmer.'),
+                                            confirmLabel: tr('Approuver'),
                                           ),
                                         ),
                                       if (isPending || isOk)
                                         FDSecondaryButton(
-                                          label: 'Refuser',
+                                          label: tr('Refuser'),
                                           icon: Icons.block_rounded,
                                           onPressed: () =>
                                               _rejectAgroProfileDialog(
@@ -1746,27 +1857,27 @@ class _AdminScreenState extends State<AdminScreen> {
 
   Future<void> _rejectAgroProfileDialog(String ownerId, String firmName) async {
     final noteCtrl = TextEditingController(
-        text: 'Numéro d’agrément ou coordonnées officielles incomplets.');
+        text: tr('Numéro d’agrément ou coordonnées officielles incomplets.'));
     try {
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: Text('Refuser « $firmName »'),
+          title: Text(tr('Refuser « {v1} »', {'v1': firmName})),
           content: TextField(
             controller: noteCtrl,
             maxLines: 2,
-            decoration: const InputDecoration(
-              labelText: 'Motif affiché à l’utilisateur',
+            decoration: InputDecoration(
+              labelText: tr('Motif affiché à l’utilisateur'),
             ),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Annuler'),
+              child: Text(tr('Annuler')),
             ),
             ElevatedButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Confirmer le refus'),
+              child: Text(tr('Confirmer le refus')),
             ),
           ],
         ),
@@ -1779,7 +1890,7 @@ class _AdminScreenState extends State<AdminScreen> {
           status: 'rejected',
           adminNote: noteCtrl.text.trim(),
         ),
-        'Profil agronome refusé.',
+        tr('Profil agronome refusé.'),
       );
     } finally {
       noteCtrl.dispose();
