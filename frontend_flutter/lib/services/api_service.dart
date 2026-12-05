@@ -955,21 +955,21 @@ class ApiService {
   }) async {
     final uri = Uri.parse('$baseUrl/api/v1/markets/farm-operating-account');
     final requestBody = <String, dynamic>{
-            'province': province,
-            'crop_id': cropId,
-            'area_hectares': areaHectares,
-            if (targetYieldKgHa != null && targetYieldKgHa > 0)
-              'target_yield_kg_ha': targetYieldKgHa,
-            'farmgate_discount_pct': farmgateDiscountPct,
-            'seed_cost_per_ha_xaf': seedCostPerHaXaf,
-            'fertilizer_cost_per_ha_xaf': fertilizerCostPerHaXaf,
-            'labor_cost_per_ha_xaf': laborCostPerHaXaf,
-            'land_prep_irrigation_per_ha_xaf': landPrepIrrigationPerHaXaf,
-            'harvest_postharvest_per_ha_xaf': harvestPostharvestPerHaXaf,
-            'other_opex_per_ha_xaf': otherOpexPerHaXaf,
-            'capex_total_xaf': capexTotalXaf,
-            'loan_amount_xaf': loanAmountXaf,
-            'interest_rate_pct': interestRatePct,
+      'province': province,
+      'crop_id': cropId,
+      'area_hectares': areaHectares,
+      if (targetYieldKgHa != null && targetYieldKgHa > 0)
+        'target_yield_kg_ha': targetYieldKgHa,
+      'farmgate_discount_pct': farmgateDiscountPct,
+      'seed_cost_per_ha_xaf': seedCostPerHaXaf,
+      'fertilizer_cost_per_ha_xaf': fertilizerCostPerHaXaf,
+      'labor_cost_per_ha_xaf': laborCostPerHaXaf,
+      'land_prep_irrigation_per_ha_xaf': landPrepIrrigationPerHaXaf,
+      'harvest_postharvest_per_ha_xaf': harvestPostharvestPerHaXaf,
+      'other_opex_per_ha_xaf': otherOpexPerHaXaf,
+      'capex_total_xaf': capexTotalXaf,
+      'loan_amount_xaf': loanAmountXaf,
+      'interest_rate_pct': interestRatePct,
     };
     final resp = await _client
         .post(
@@ -1029,15 +1029,15 @@ class ApiService {
   }) async {
     final uri = Uri.parse('$baseUrl/api/v1/markets/campaign-plan');
     final requestBody = <String, dynamic>{
-            'capital_xaf': capitalXaf,
-            'origin_province': originProvince,
-            'entrepreneur_status': entrepreneurStatus,
-            if (cropId != null && cropId.isNotEmpty) 'crop_id': cropId,
-            if (holdingMonths != null) 'holding_months': holdingMonths,
-            'coro_weight_kg': coroWeightKg,
-            'transport_per_bag_xaf': transportPerBagXaf,
-            'storage_per_bag_month_xaf': storagePerBagMonthXaf,
-            'loss_pct': lossPct,
+      'capital_xaf': capitalXaf,
+      'origin_province': originProvince,
+      'entrepreneur_status': entrepreneurStatus,
+      if (cropId != null && cropId.isNotEmpty) 'crop_id': cropId,
+      if (holdingMonths != null) 'holding_months': holdingMonths,
+      'coro_weight_kg': coroWeightKg,
+      'transport_per_bag_xaf': transportPerBagXaf,
+      'storage_per_bag_month_xaf': storagePerBagMonthXaf,
+      'loss_pct': lossPct,
     };
     final resp = await _client
         .post(

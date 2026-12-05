@@ -174,8 +174,7 @@ class _FarmOperatingAccountScreenState
   Future<void> _downloadDossier() async {
     setState(() => _dossierBusy = true);
     try {
-      final bytes =
-          await widget.apiService.downloadDecisionDossierPdf('farm');
+      final bytes = await widget.apiService.downloadDecisionDossierPdf('farm');
       triggerPdfDownload(bytes, 'freedata_decision_dossier_farm.pdf');
     } catch (e) {
       if (!mounted) return;
