@@ -637,7 +637,12 @@ async def translate_error_details(request: Request, call_next):
     if pick_language(request.headers.get("accept-language")) != "en":
         return response
     is_error = response.status_code >= 400
-    is_agro_payload = response.status_code < 300 and request.url.path.startswith(_I18N_PAYLOAD_PREFIXES)
+    path = request.url.path
+    is_agro_payload = response.status_code < 300 and (
+        path.startswith(_I18N_PAYLOAD_PREFIXES)
+        or path.startswith("/api/v1/reports/jobs")
+        or (path.startswith("/api/v1/projects/") and "/studies" in path)
+    )
     if not (is_error or is_agro_payload):
         return response
     if "application/json" not in (response.headers.get("content-type") or ""):
@@ -649,6 +654,8 @@ async def translate_error_details(request: Request, call_next):
         if is_error:
             if isinstance(data, dict) and isinstance(data.get("detail"), str):
                 data["detail"] = translate_message(data["detail"], "en")
+            elif isinstance(data, dict) and isinstance(data.get("detail"), (dict, list)):
+                data["detail"] = translate_tree(data["detail"], "en")
         else:
             data = translate_tree(data, "en")
         body = json.dumps(data, ensure_ascii=False).encode("utf-8")
