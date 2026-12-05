@@ -2767,37 +2767,57 @@ class FreeDataAIAgent(FormattersMixin):
             f"Périmètre historique des prix : {budget.get('history_data_scope', 'non renseigné')} ; provinces sources : {', '.join(map(str, budget.get('history_source_provinces') or [])) or 'non renseignées'}.",
             f"Périmètre prévisionnel ML : {budget.get('forecast_data_scope', 'non renseigné')} ; provinces sources : {', '.join(map(str, budget.get('forecast_source_provinces') or [])) or 'non renseignées'}.",
         ]
+        def _fmt_xaf(val: Any) -> str:
+            if isinstance(val, (int, float)) and not isinstance(val, bool):
+                return f"{int(round(val)):,}".replace(",", " ")
+            return "non renseigné" if val is None else str(val)
+
         scenarios = budget.get("farm_account_scenarios") or []
         if scenarios:
-            lines.append("Scénarios calculés par le simulateur (valeurs à conserver sans recalcul) :")
+            lines.append("\n**Scénarios calculés par le simulateur :**")
             for scenario in scenarios:
                 if not isinstance(scenario, dict):
                     continue
+                dscr_val = scenario.get("dscr")
+                dscr_txt = f"{dscr_val}" if dscr_val is not None else "non calculé (échéancier absent)"
+                roi_val = scenario.get("roi_on_opex_pct")
+                roi_txt = f"{roi_val} %" if roi_val is not None else "N/D"
                 lines.append(
-                    "- {label} : prix bord-champ {price} XAF/kg ; périmètre {scope} "
-                    "({provinces}) ; chiffre d'affaires {revenue} XAF ; marge EBITDA {ebitda} XAF ; "
-                    "résultat net après CAPEX {net} XAF ; ROI OPEX {roi} % ; DSCR {dscr}.".format(
+                    "- **{label}** : prix bord-champ {price} XAF/kg ({scope} : {provinces}) ; "
+                    "CA {revenue} XAF ; marge EBITDA {ebitda} XAF ; "
+                    "résultat net après CAPEX {net} XAF ; ROI OPEX {roi} ; DSCR : {dscr}.".format(
                         label=scenario.get("label", "Scénario"),
-                        price=scenario.get("farmgate_price_xaf_kg", "N/D"),
-                        scope=scenario.get("data_scope", "non renseigné"),
+                        price=scenario.get("farmgate_price_xaf_kg") if scenario.get("farmgate_price_xaf_kg") is not None else "N/D",
+                        scope=scenario.get("data_scope") or "non renseigné",
                         provinces=", ".join(map(str, scenario.get("source_provinces") or [])) or "non renseignées",
-                        revenue=scenario.get("gross_revenue_xaf", "N/D"),
-                        ebitda=scenario.get("ebitda_margin_xaf", "N/D"),
-                        net=scenario.get("net_profit_after_capex_xaf", "N/D"),
-                        roi=scenario.get("roi_on_opex_pct", "N/D"),
-                        dscr=scenario.get("dscr", "N/D"),
+                        revenue=_fmt_xaf(scenario.get("gross_revenue_xaf")),
+                        ebitda=_fmt_xaf(scenario.get("ebitda_margin_xaf")),
+                        net=_fmt_xaf(scenario.get("net_profit_after_capex_xaf")),
+                        roi=roi_txt,
+                        dscr=dscr_txt,
                     )
                 )
         breakdown = budget.get("opex_breakdown") or []
         if breakdown:
-            lines.append("Détail OPEX fourni par le simulateur : " + "; ".join(str(item) for item in breakdown))
+            lines.append("\n**Détail OPEX (simulateur) :**")
+            for item in breakdown:
+                if isinstance(item, dict):
+                    cat = item.get("category") or "Poste"
+                    per_ha = _fmt_xaf(item.get("per_ha_xaf"))
+                    tot = _fmt_xaf(item.get("total_xaf"))
+                    lines.append(f"- **{cat}** : {per_ha} XAF/ha (total : {tot} XAF)")
+                else:
+                    lines.append(f"- {item}")
         notes = budget.get("investor_readiness_notes") or []
         if notes:
-            lines.append("Notes de préparation au financement : " + "; ".join(map(str, notes)))
+            lines.append("\n**Notes de préparation au financement :**")
+            for n in notes:
+                lines.append(f"- {n}")
         missing = study_context.get("missing_information") or []
         if missing:
-            lines.append("Informations encore manquantes : " + ", ".join(map(str, missing)) + ".")
+            lines.append("\n**Informations encore manquantes :** " + ", ".join(map(str, missing)) + ".")
         lines.extend([
+            "",
             "Les valeurs ci-dessus sont les données d'entrée et résultats du simulateur ; elles ne sont pas des preuves indépendantes.",
             "Les fonds propres disponibles ne sont pas renseignés. Un CAPEX saisi et un prêt demandé ne constituent pas des fonds propres ni un prêt accordé.",
             "Le DSCR n'est pas calculable sans durée, fréquence et échéancier de remboursement confirmés.",
@@ -2808,8 +2828,6 @@ class FreeDataAIAgent(FormattersMixin):
                 "Cette réponse est un cadrage de préfaisabilité et une liste de pièces à réunir, pas un business plan agricole complet ni une décision de crédit.",
                 "Ne pas inventer l'itinéraire technique, les intrants, les devis, les rendements validés, les contrats d'achat, les coûts de main-d'œuvre ou les échéances du prêt.",
             ])
-        else:
-            lines.append("Explique les indicateurs et leurs limites sans modifier ni recalculer les chiffres affichés.")
         return "\n".join(lines)
 
     def _run_deterministic_tools(
