@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../l10n/app_locale.dart';
+import '../core/utils/pdf_download.dart';
 
 import '../core/design_system/fd_design_system.dart';
 import '../core/theme/app_theme.dart';
@@ -166,6 +167,22 @@ class _FarmOperatingAccountScreenState
           {'v1': label});
     }
     return null;
+  }
+
+  bool _dossierBusy = false;
+
+  Future<void> _downloadDossier() async {
+    setState(() => _dossierBusy = true);
+    try {
+      final bytes = await widget.apiService.downloadDecisionDossierPdf('farm');
+      triggerPdfDownload(bytes, 'freedata_decision_dossier_farm.pdf');
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(errText(e))));
+    } finally {
+      if (mounted) setState(() => _dossierBusy = false);
+    }
   }
 
   Future<void> _compute() async {
@@ -777,6 +794,18 @@ class _FarmOperatingAccountScreenState
                 if (farmDecision(res) case final d?) ...[
                   const SizedBox(height: 10),
                   DecisionSummaryCard(summary: d),
+                  const SizedBox(height: 10),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: OutlinedButton.icon(
+                      key: const ValueKey('decision-dossier-pdf'),
+                      onPressed: _dossierBusy ? null : _downloadDossier,
+                      icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
+                      label: Text(_dossierBusy
+                          ? tr('Génération…')
+                          : tr('Télécharger le dossier de décision (PDF)')),
+                    ),
+                  ),
                 ],
                 const SizedBox(height: 10),
                 FDCard(

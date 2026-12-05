@@ -25,6 +25,9 @@ def pick_language(accept_language: Optional[str]) -> str:
 
 # Messages statiques : texte français exact -> anglais.
 EN_EXACT: dict[str, str] = {
+    "Paramètres du plan de campagne manquants.": "Campaign plan parameters are missing.",
+    "Paramètres du compte d'exploitation manquants.": "Operating account parameters are missing.",
+    "Aucune opportunité viable pour ces hypothèses.": "No viable opportunity for these assumptions.",
     "Accès administrateur révoqué pour ce jeton.": "Administrator access has been revoked for this token.",
     "Alerte introuvable.": "Alert not found.",
     "Assistant très sollicité. Réessayez dans un instant.": "The assistant is very busy. Please try again in a moment.",
