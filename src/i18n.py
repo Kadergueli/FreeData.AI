@@ -91,6 +91,7 @@ EN_EXACT: dict[str, str] = {
     "Le mot de passe doit contenir entre 8 et 128 caractères.": "The password must be between 8 and 128 characters long.",
     "Le nouveau mot de passe doit contenir entre 8 et 128 caractères.": "The new password must be between 8 and 128 characters long.",
     "Ce lien de réinitialisation est invalide ou a expiré. Demandez-en un nouveau.": "This reset link is invalid or has expired. Please request a new one.",
+    "Quota journalier de nouveaux documents indexés atteint.": "Daily limit for newly indexed documents reached.",
 }
 
 # Messages avec variables : motif français -> gabarit anglais.
