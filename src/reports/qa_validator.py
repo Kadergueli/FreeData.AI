@@ -32,12 +32,12 @@ class RequirementComplianceChecker:
             if mapped in excl_sections:
                 continue
             if mapped in present_ids:
-                passed.append(f"Section demandee '{sec}' presente.")
+                passed.append(f"Section demandée '{sec}' présente.")
             else:
                 failed.append({
                     "code": "MISSING_REQUESTED_SECTION",
                     "dimension": "requirement_compliance",
-                    "message": f"Section demandee '{sec}' absente du rapport final.",
+                    "message": f"Section demandée '{sec}' absente du rapport final.",
                     "correction": f"Inclure la section '{sec}' dans SectionGenerator / select_sections.",
                 })
 
@@ -46,8 +46,8 @@ class RequirementComplianceChecker:
                 failed.append({
                     "code": "EXCLUDED_SECTION_PRESENT",
                     "dimension": "requirement_compliance",
-                    "message": f"Section exclue '{sec}' presente a tort dans le rapport.",
-                    "correction": f"Retirer la section '{sec}' du rapport genere.",
+                    "message": f"Section exclue '{sec}' présente à tort dans le rapport.",
+                    "correction": f"Retirer la section '{sec}' du rapport généré.",
                 })
             else:
                 passed.append(f"Section exclue '{sec}' correctement omise.")
@@ -60,36 +60,36 @@ class RequirementComplianceChecker:
 
         if budget_ctx.get("capital_xaf") is not None and ca.get("total_capital_xaf") is not None:
             if abs(float(budget_ctx["capital_xaf"]) - float(ca["total_capital_xaf"])) <= 1.0:
-                passed.append("Capital engage conforme au StudyContext.")
+                passed.append("Capital engagé conforme au StudyContext.")
             else:
                 warnings.append(
-                    f"Capital du rapport ({ca.get('total_capital_xaf')}) different du StudyContext ({budget_ctx.get('capital_xaf')})."
+                    f"Capital du rapport ({ca.get('total_capital_xaf')}) différent du StudyContext ({budget_ctx.get('capital_xaf')})."
                 )
 
         if "reinvest" in budget_ctx and budget_ctx["reinvest"] is not None:
             if bool(budget_ctx["reinvest"]) == bool(ue.get("reinvest_enabled", True)):
-                passed.append("Politique de reinvestissement conforme au StudyContext.")
+                passed.append("Politique de réinvestissement conforme au StudyContext.")
             else:
                 failed.append({
                     "code": "REINVEST_MISMATCH",
                     "dimension": "requirement_compliance",
-                    "message": "La politique de reinvestissement ne correspond pas a la consigne client.",
+                    "message": "La politique de réinvestissement ne correspond pas à la consigne client.",
                     "correction": "Aligner reinvest_enabled sur StudyContext.budget_and_assumptions['reinvest'].",
                 })
 
         if "zero_capex" in budget_ctx and budget_ctx["zero_capex"]:
             if float(ca.get("capex_equipment_xaf", -1)) == 0.0:
-                passed.append("Consigne CAPEX = 0 (88/0/12) respectee.")
+                passed.append("Consigne CAPEX = 0 (88/0/12) respectée.")
             else:
                 failed.append({
                     "code": "CAPEX_OVERRIDE_MISMATCH",
                     "dimension": "requirement_compliance",
-                    "message": "Consigne sans equipement (CAPEX = 0) non appliquee.",
+                    "message": "Consigne sans équipement (CAPEX = 0) non appliquée.",
                     "correction": "Activer zero_capex=True dans allocate_capital().",
                 })
 
         if ctx.get("needs_clarification") and ctx.get("contradictions"):
-            warnings.append("Contradictions detectees dans les consignes utilisateur (clarification recommandee).")
+            warnings.append("Contradictions détectées dans les consignes utilisateur (clarification recommandée).")
 
         return {
             "passed": passed,
@@ -125,10 +125,10 @@ class DataIntegrityValidator:
                 "code": "GEOGRAPHIC_DUPLICATE_CORRIDOR",
                 "dimension": "data_quality",
                 "message": f"Origine et destination identiques ({orig}).",
-                "correction": "Laisser dest_province a None pour un marche local ou choisir une destination distincte.",
+                "correction": "Laisser dest_province à None pour un marché local ou choisir une destination distincte.",
             })
         else:
-            passed.append("Coherence geographique du corridor verifiee.")
+            passed.append("Cohérence géographique du corridor vérifiée.")
 
         seen_keys: set[tuple[str, str, str, str]] = set()
         duplicate_count = 0
@@ -168,38 +168,38 @@ class DataIntegrityValidator:
             failed.append({
                 "code": "DUPLICATE_OBSERVATIONS",
                 "dimension": "data_quality",
-                "message": f"{duplicate_count} enregistrement(s) de marche en doublon detecte(s).",
-                "correction": "Dedupliquer les series (province, market_name, commodity_std, forecast_month).",
+                "message": f"{duplicate_count} enregistrement(s) de marché en doublon détecté(s).",
+                "correction": "Dédupliquer les séries (province, market_name, commodity_std, forecast_month).",
             })
         elif all_fc:
-            passed.append("Aucun doublon detecte dans les series de marche.")
+            passed.append("Aucun doublon détecté dans les séries de marché.")
 
         if invalid_prices > 0:
             failed.append({
                 "code": "MISSING_OR_INVALID_PRICES",
                 "dimension": "data_quality",
-                "message": f"{invalid_prices} serie(s) avec prix observe ou prevision invalide.",
-                "correction": "Exclure ou corriger les series sans prix positif fini.",
+                "message": f"{invalid_prices} série(s) avec prix observé ou prévision invalide.",
+                "correction": "Exclure ou corriger les séries sans prix positif fini.",
             })
         elif all_fc:
-            passed.append("Prix observes et previsions t+1 valides.")
+            passed.append("Prix observés et prévisions t+1 valides.")
 
         if invalid_dates > 0:
             failed.append({
                 "code": "INCONSISTENT_FORECAST_PERIOD",
                 "dimension": "data_quality",
-                "message": f"{invalid_dates} serie(s) avec forecast_month <= last_observed_month.",
-                "correction": "Verifier l'alignement chronologique entre observations et previsions t+1.",
+                "message": f"{invalid_dates} série(s) avec forecast_month <= last_observed_month.",
+                "correction": "Vérifier l'alignement chronologique entre observations et prévisions t+1.",
             })
         elif all_fc:
-            passed.append("Chronologie historique / prevision coherente.")
+            passed.append("Chronologie historique / prévision cohérente.")
 
         if outliers > 0:
-            warnings.append(f"{outliers} variation(s) extreme(s) (>3x ou <0.25x) detectee(s) dans les previsions.")
+            warnings.append(f"{outliers} variation(s) extrême(s) (>3x ou <0.25x) détectée(s) dans les prévisions.")
 
         obs_count = int(trace.get("observation_count") or 0)
         if obs_count < 3:
-            warnings.append(f"Taille d'echantillon limitee ({obs_count} observation(s)).")
+            warnings.append(f"Taille d'échantillon limitée ({obs_count} observation(s)).")
 
         return {"passed": passed, "failed": failed, "warnings": warnings}
 
@@ -227,18 +227,18 @@ class FinancialValidator:
             failed.append({
                 "code": "INVALID_CAPITAL_VALUES",
                 "dimension": "financial_consistency",
-                "message": "Valeurs de capital negatives ou nulles detectees.",
-                "correction": "Verifier que capital > 0 et postes >= 0.",
+                "message": "Valeurs de capital négatives ou nulles détectées.",
+                "correction": "Vérifier que capital > 0 et postes >= 0.",
             })
         elif abs((wc + capex + reserve) - total_cap) > 1.0:
             failed.append({
                 "code": "CAPITAL_ALLOCATION_IMBALANCE",
                 "dimension": "financial_consistency",
-                "message": f"Somme BFR+CAPEX+Reserve ({wc+capex+reserve}) != Capital total ({total_cap}).",
+                "message": f"Somme BFR+CAPEX+Réserve ({wc+capex+reserve}) != Capital total ({total_cap}).",
                 "correction": "Recalculer l'allocation via allocate_capital().",
             })
         else:
-            passed.append("Equilibre de l'allocation du capital verifie (BFR + CAPEX + Reserve = Total).")
+            passed.append("Équilibre de l'allocation du capital vérifié (BFR + CAPEX + Réserve = Total).")
 
         buy_p = float(ue.get("buy_price_per_kg") or 0.0)
         tr_p = float(ue.get("transport_cost_per_kg") or 0.0)
@@ -248,11 +248,11 @@ class FinancialValidator:
             failed.append({
                 "code": "LANDED_COST_MISMATCH",
                 "dimension": "financial_consistency",
-                "message": "Cout unitaire rendu incoherent avec Achat + Transport + Sacherie.",
+                "message": "Coût unitaire rendu incohérent avec Achat + Transport + Sacherie.",
                 "correction": "Recalculer unit_landed_cost.",
             })
         else:
-            passed.append("Cout unitaire rendu verifie.")
+            passed.append("Coût unitaire rendu vérifié.")
 
         eff_sell = ue.get("sell_price_per_kg") if ue.get("sell_price_per_kg") is not None else ue.get("target_sell_price_per_kg")
         vol_bought = float(ue.get("volume_bought_kg") or 0.0)
@@ -272,22 +272,22 @@ class FinancialValidator:
                 failed.append({
                     "code": "CYCLE1_ACCOUNTING_MISMATCH",
                     "dimension": "financial_consistency",
-                    "message": "Incoherence entre chiffre d'affaires, marge brute et resultat net Cycle 1.",
-                    "correction": "Verifier les formules de marge et resultat net dans build_professional_business_plan().",
+                    "message": "Incohérence entre chiffre d'affaires, marge brute et résultat net Cycle 1.",
+                    "correction": "Vérifier les formules de marge et résultat net dans build_professional_business_plan().",
                 })
             else:
-                passed.append("Formules CA, marge brute et resultat net Cycle 1 verifiees.")
+                passed.append("Formules CA, marge brute et résultat net Cycle 1 vérifiées.")
 
             expected_be = round(((vol_bought * landed) + fixed_xaf) / max(vol_sellable, 1.0), 1)
             if abs(expected_be - float(ue.get("break_even_price_per_kg") or 0.0)) > 0.2:
                 failed.append({
                     "code": "BREAK_EVEN_MISMATCH",
                     "dimension": "financial_consistency",
-                    "message": "Point mort incoherent avec les couts et le volume vendable.",
+                    "message": "Point mort incohérent avec les coûts et le volume vendable.",
                     "correction": "Recalculer break_even_price_per_kg.",
                 })
             else:
-                passed.append("Calcul du point mort verifie.")
+                passed.append("Calcul du point mort vérifié.")
 
         # Cash flow vs accounting profit distinction in 6-month projection
         if len(proj) == 6:
@@ -300,16 +300,16 @@ class FinancialValidator:
                     failed.append({
                         "code": "CASHFLOW_CONSTANT_BFR_MISMATCH",
                         "dimension": "financial_consistency",
-                        "message": "En mode BFR constant, la tresorerie cumulee doit egaler Reserve + Somme des resultats nets.",
+                        "message": "En mode BFR constant, la trésorerie cumulée doit égaler Réserve + Somme des résultats nets.",
                         "correction": "Corriger la boucle de projection 6 mois pour reinvest=False.",
                     })
                 else:
-                    passed.append("Coherence BFR constant et flux de tresorerie M1-M6 verifiee.")
+                    passed.append("Cohérence BFR constant et flux de trésorerie M1-M6 vérifiée.")
             else:
-                passed.append("Distinction benefice comptable vs tresorerie cumulee M1-M6 verifiee.")
+                passed.append("Distinction bénéfice comptable vs trésorerie cumulée M1-M6 vérifiée.")
 
         if not stress:
-            warnings.append("Aucun test de sensibilite fourni.")
+            warnings.append("Aucun test de sensibilité fourni.")
 
         return {"passed": passed, "failed": failed, "warnings": warnings}
 
@@ -329,17 +329,17 @@ class EvidenceAndClaimVerifier:
 
         obs_src = str(trace.get("observed_sources") or "").strip()
         if not obs_src or "non renseignee" in obs_src.lower():
-            warnings.append("Source primaire des prix non renseignee dans les metadonnees du jeu de donnees.")
+            warnings.append("Source primaire des prix non renseignée dans les métadonnées du jeu de données.")
         else:
-            passed.append(f"Source primaire tracee : {obs_src}.")
+            passed.append(f"Source primaire tracée : {obs_src}.")
 
         for sec in doc.sections:
             if sec.section_id in ("competitor_analysis", "supply_demand") and sec.is_available:
                 failed.append({
                     "code": "UNSUPPORTED_CLAIM_PRESENTED_AS_FACT",
                     "dimension": "evidence_traceability",
-                    "message": f"Section '{sec.section_id}' marquee disponible sans donnees mesurees.",
-                    "correction": "Marquer is_available=False et signaler la lacune de donnees.",
+                    "message": f"Section '{sec.section_id}' marquée disponible sans données mesurées.",
+                    "correction": "Marquer is_available=False et signaler la lacune de données.",
                 })
 
         for sec_name, msg in (compliance.get("unsupported_sections") or {}).items():

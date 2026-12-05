@@ -66,3 +66,11 @@ def test_templates_keep_values():
     assert translate("Marge après transport déclaré : -12.5 FCFA/kg, avant stockage, pertes, manutention et taxes.", "en") == \
         "Margin after declared transport: -12.5 FCFA/kg, before storage, losses, handling and taxes."
     assert translate("Scénario Central (Horizon 3 mois)", "en") == "Central scenario (3-month horizon)"
+
+
+def test_every_static_qa_message_has_english():
+    src = (Path(__file__).resolve().parent.parent / "src" / "reports" / "qa_validator.py").read_text()
+    pat = r'(?:"(?:message|correction)":|passed\.append\(|warnings\.append\()\s*f?"([^"\n]*)"'
+    static = [m for m in re.findall(pat, src) if "{" not in m]
+    assert len(static) > 30
+    assert [s for s in static if translate(s, "en") == s] == []
