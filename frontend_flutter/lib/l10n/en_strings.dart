@@ -2590,4 +2590,5 @@ const Map<String, String> enStrings = {
       'Data: {v1} · Tier: {v2} · Uses: {v3}',
   'Domaine {v1} mis à jour.': 'Domain {v1} updated.',
   'Échec de la mise à jour du domaine : {v1}': 'Domain update failed: {v1}',
+  'Projets': 'Projects',
 };
