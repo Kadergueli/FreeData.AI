@@ -235,8 +235,8 @@ class _MLBenchmarkStudioState extends State<MLBenchmarkStudio> {
         setState(() {
           _pickedCsv = null;
           _csvHeaders = const [];
-          _csvValidationError =
-              tr('Le CSV doit contenir une ligne d’en-tête et au moins une ligne de données.');
+          _csvValidationError = tr(
+              'Le CSV doit contenir une ligne d’en-tête et au moins une ligne de données.');
         });
         return;
       }
@@ -292,21 +292,23 @@ class _MLBenchmarkStudioState extends State<MLBenchmarkStudio> {
     }
     if (_selectedTask != 'clustering' &&
         (_targetColumn == null || _targetColumn!.isEmpty)) {
-      warnings.add(tr('Colonne cible requise pour la tâche {v1}.', {'v1': _selectedTask}));
+      warnings.add(tr(
+          'Colonne cible requise pour la tâche {v1}.', {'v1': _selectedTask}));
     }
     if (_selectedTask == 'forecasting' &&
         (_timeColumn == null || _timeColumn!.isEmpty)) {
-      warnings
-          .add(tr('Colonne temporelle requise pour la prévision (forecasting).'));
+      warnings.add(
+          tr('Colonne temporelle requise pour la prévision (forecasting).'));
     }
     if (_selectedTask != 'forecasting' && _featureColumns.isEmpty) {
-      warnings.add(tr('Sélectionnez au moins une colonne explicative (feature).'));
+      warnings
+          .add(tr('Sélectionnez au moins une colonne explicative (feature).'));
     }
     if (_selectedTask != 'clustering' &&
         _targetColumn != null &&
         _featureColumns.contains(_targetColumn)) {
-      warnings.add(
-          tr('Fuite de cible : la colonne cible ne doit pas figurer dans les features.'));
+      warnings.add(tr(
+          'Fuite de cible : la colonne cible ne doit pas figurer dans les features.'));
     }
     return warnings;
   }
@@ -383,8 +385,8 @@ class _MLBenchmarkStudioState extends State<MLBenchmarkStudio> {
           _activeJob = {
             ...?_activeJob,
             'status': 'tracking_timeout',
-            'tracking_message':
-                tr('Le suivi automatique a atteint sa limite. Le traitement serveur peut continuer ; vous pouvez relancer le suivi pour actualiser son état.'),
+            'tracking_message': tr(
+                'Le suivi automatique a atteint sa limite. Le traitement serveur peut continuer ; vous pouvez relancer le suivi pour actualiser son état.'),
           };
         });
         return;
@@ -466,19 +468,33 @@ class _MLBenchmarkStudioState extends State<MLBenchmarkStudio> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(tr('Modèle : {v1} (v{v2})', {'v1': modelId, 'v2': version}),
+                Text(
+                    tr('Modèle : {v1} (v{v2})', {'v1': modelId, 'v2': version}),
                     style: const TextStyle(fontWeight: FontWeight.w700)),
-                Text(tr('Domaine : {v1} · Tâche : {v2}', {'v1': domain, 'v2': task})),
+                Text(tr('Domaine : {v1} · Tâche : {v2}',
+                    {'v1': domain, 'v2': task})),
                 const SizedBox(height: 8),
                 Text(
-                  tr('Métriques réelles : {v1}', {'v1': metrics.isEmpty ? tr('Aucune') : metrics.entries.map((e) => '${e.key}=${e.value}').join(' · ')}),
+                  tr('Métriques réelles : {v1}', {
+                    'v1': metrics.isEmpty
+                        ? tr('Aucune')
+                        : metrics.entries
+                            .map((e) => '${e.key}=${e.value}')
+                            .join(' · ')
+                  }),
                   style: const TextStyle(fontSize: 12.5),
                 ),
                 const SizedBox(height: 8),
                 Text(
                   currentProd != null
-                      ? tr('Modèle actuellement en production : {v1} v{v2} (sera remplacé).', {'v1': currentProd['model_id'], 'v2': currentProd['version']})
-                      : tr('Aucun modèle actif actuellement pour cet identifiant.'),
+                      ? tr(
+                          'Modèle actuellement en production : {v1} v{v2} (sera remplacé).',
+                          {
+                              'v1': currentProd['model_id'],
+                              'v2': currentProd['version']
+                            })
+                      : tr(
+                          'Aucun modèle actif actuellement pour cet identifiant.'),
                   style: TextStyle(
                       fontSize: 12.5,
                       color: currentProd != null
@@ -515,8 +531,8 @@ class _MLBenchmarkStudioState extends State<MLBenchmarkStudio> {
                     maxLines: 2,
                     onChanged: (_) => setDlg(() {}),
                     decoration: InputDecoration(
-                      labelText:
-                          tr('Justification du contournement (20 caractères min.)'),
+                      labelText: tr(
+                          'Justification du contournement (20 caractères min.)'),
                       helperText: tr('Enregistrée dans le journal d’audit.'),
                     ),
                   ),
@@ -570,7 +586,9 @@ class _MLBenchmarkStudioState extends State<MLBenchmarkStudio> {
       await widget.onRefreshOverview();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(tr('Modèle {v1} v{v2} déployé.', {'v1': modelId, 'v2': version}))),
+        SnackBar(
+            content: Text(tr(
+                'Modèle {v1} v{v2} déployé.', {'v1': modelId, 'v2': version}))),
       );
     } catch (e) {
       if (!mounted) return;
@@ -589,7 +607,8 @@ class _MLBenchmarkStudioState extends State<MLBenchmarkStudio> {
       builder: (ctx) => AlertDialog(
         title: Text(tr('Confirmer le rollback')),
         content: Text(
-          tr('Le modèle {v1} va revenir à la version {v2}. Cette modification affectera la version utilisée par le registre ML.', {'v1': modelId, 'v2': targetVersion}),
+          tr('Le modèle {v1} va revenir à la version {v2}. Cette modification affectera la version utilisée par le registre ML.',
+              {'v1': modelId, 'v2': targetVersion}),
         ),
         actions: [
           TextButton(
@@ -615,13 +634,14 @@ class _MLBenchmarkStudioState extends State<MLBenchmarkStudio> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-            content:
-                Text(tr('Rollback de {v1} vers v{v2} effectué.', {'v1': modelId, 'v2': targetVersion}))),
+            content: Text(tr('Rollback de {v1} vers v{v2} effectué.',
+                {'v1': modelId, 'v2': targetVersion}))),
       );
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(tr('Échec du rollback : {v1}', {'v1': errText(e)}))),
+        SnackBar(
+            content: Text(tr('Échec du rollback : {v1}', {'v1': errText(e)}))),
       );
     } finally {
       if (mounted) setState(() => _rollbackInProgressModelId = null);
@@ -812,8 +832,8 @@ class _MLBenchmarkStudioState extends State<MLBenchmarkStudio> {
                       title: Text(
                           '${j['dataset_name']} · ${j['domain']} (${j['task_type']})',
                           style: const TextStyle(fontWeight: FontWeight.w600)),
-                      subtitle:
-                          Text(tr('Job {v1} · {v2}', {'v1': j['job_id'], 'v2': j['created_at'] ?? ''})),
+                      subtitle: Text(tr('Job {v1} · {v2}',
+                          {'v1': j['job_id'], 'v2': j['created_at'] ?? ''})),
                       trailing: Text(
                         (j['status'] ?? '').toString().toUpperCase(),
                         style: TextStyle(
@@ -900,7 +920,11 @@ class _MLBenchmarkStudioState extends State<MLBenchmarkStudio> {
             if (_pickedCsv != null) ...[
               const SizedBox(height: 10),
               Text(
-                tr('Fichier : {v1} ({v2} Ko) · {v3} colonnes détectées', {'v1': _pickedCsv!.name, 'v2': (_pickedCsv!.bytes.length / 1024).toStringAsFixed(1), 'v3': _csvHeaders.length}),
+                tr('Fichier : {v1} ({v2} Ko) · {v3} colonnes détectées', {
+                  'v1': _pickedCsv!.name,
+                  'v2': (_pickedCsv!.bytes.length / 1024).toStringAsFixed(1),
+                  'v3': _csvHeaders.length
+                }),
                 style: const TextStyle(
                     fontWeight: FontWeight.w600, color: AppColors.green),
               ),
@@ -932,7 +956,8 @@ class _MLBenchmarkStudioState extends State<MLBenchmarkStudio> {
               controller: _expSourceCtrl,
               decoration: InputDecoration(
                 labelText: tr('Source du jeu de données (obligatoire)'),
-                helperText: tr('Ex. : WFP / FreeData.td, collecte terrain 2026'),
+                helperText:
+                    tr('Ex. : WFP / FreeData.td, collecte terrain 2026'),
               ),
             ),
             const SizedBox(height: 8),
@@ -1049,7 +1074,8 @@ class _MLBenchmarkStudioState extends State<MLBenchmarkStudio> {
             ],
             const SizedBox(height: 10),
             Text(
-              tr('Algorithmes compatibles évalués : {v1}', {'v1': algos.join(', ')}),
+              tr('Algorithmes compatibles évalués : {v1}',
+                  {'v1': algos.join(', ')}),
               style: const TextStyle(fontSize: 12, color: AppColors.blue),
             ),
             const SizedBox(height: 12),
@@ -1063,9 +1089,10 @@ class _MLBenchmarkStudioState extends State<MLBenchmarkStudio> {
             Text(tr('Étape 3 — Revue avant exécution'),
                 style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5)),
             const SizedBox(height: 8),
-            Text(
-                tr('Dataset : {v1} (portée : platform_public)', {'v1': _pickedCsv?.name ?? 'Aucun'})),
-            Text(tr('Domaine : {v1} · Tâche : {v2}', {'v1': _selectedDomain, 'v2': _selectedTask})),
+            Text(tr('Dataset : {v1} (portée : platform_public)',
+                {'v1': _pickedCsv?.name ?? 'Aucun'})),
+            Text(tr('Domaine : {v1} · Tâche : {v2}',
+                {'v1': _selectedDomain, 'v2': _selectedTask})),
             if (_selectedTask != 'clustering')
               Text(tr('Colonne cible : {v1}', {'v1': _targetColumn ?? '—'})),
             if (_selectedTask == 'forecasting')
@@ -1095,7 +1122,12 @@ class _MLBenchmarkStudioState extends State<MLBenchmarkStudio> {
             else ...[
               Text(tr('Job : {v1}', {'v1': _activeJob!['job_id'] ?? '—'})),
               Text(
-                tr('Statut : {v1} ({v2}%)', {'v1': (_activeJob!['status'] ?? 'queued').toString().toUpperCase(), 'v2': _activeJob!['progress_pct'] ?? 0}),
+                tr('Statut : {v1} ({v2}%)', {
+                  'v1': (_activeJob!['status'] ?? 'queued')
+                      .toString()
+                      .toUpperCase(),
+                  'v2': _activeJob!['progress_pct'] ?? 0
+                }),
                 style: const TextStyle(fontWeight: FontWeight.w700),
               ),
               if (_activeJob!['tracking_message'] != null) ...[
@@ -1170,7 +1202,17 @@ class _MLBenchmarkStudioState extends State<MLBenchmarkStudio> {
             )
           else ...[
             Text(
-              tr('Expérience : {v1} · Domaine : {v2} · Tâche : {v3} · Hash : {v4}', {'v1': job['dataset_name'], 'v2': job['domain'], 'v3': job['task_type'], 'v4': (job['dataset_hash'] ?? '').toString().substring(0, ((job['dataset_hash'] ?? '').toString().length).clamp(0, 12))}),
+              tr(
+                  'Expérience : {v1} · Domaine : {v2} · Tâche : {v3} · Hash : {v4}',
+                  {
+                    'v1': job['dataset_name'],
+                    'v2': job['domain'],
+                    'v3': job['task_type'],
+                    'v4': (job['dataset_hash'] ?? '').toString().substring(
+                        0,
+                        ((job['dataset_hash'] ?? '').toString().length)
+                            .clamp(0, 12))
+                  }),
               style: const TextStyle(fontSize: 12, color: AppColors.muted),
             ),
             const SizedBox(height: 10),
@@ -1274,7 +1316,8 @@ class _MLBenchmarkStudioState extends State<MLBenchmarkStudio> {
               DropdownButton<String>(
                 value: _registryTaskFilter,
                 items: [
-                  DropdownMenuItem(value: 'all', child: Text(tr('Toutes tâches'))),
+                  DropdownMenuItem(
+                      value: 'all', child: Text(tr('Toutes tâches'))),
                   DropdownMenuItem(
                       value: 'forecasting', child: Text('forecasting')),
                   DropdownMenuItem(
@@ -1290,7 +1333,8 @@ class _MLBenchmarkStudioState extends State<MLBenchmarkStudio> {
               DropdownButton<String>(
                 value: _registryStatusFilter,
                 items: [
-                  DropdownMenuItem(value: 'all', child: Text(tr('Tous statuts'))),
+                  DropdownMenuItem(
+                      value: 'all', child: Text(tr('Tous statuts'))),
                   DropdownMenuItem(
                       value: 'REGISTERED', child: Text('REGISTERED')),
                   DropdownMenuItem(
@@ -1343,7 +1387,9 @@ class _MLBenchmarkStudioState extends State<MLBenchmarkStudio> {
                             ),
                           ),
                           Text(
-                            isActiveProd ? tr('{v1} · ACTIF PROD', {'v1': status}) : status,
+                            isActiveProd
+                                ? tr('{v1} · ACTIF PROD', {'v1': status})
+                                : status,
                             style: TextStyle(
                               fontSize: 11.5,
                               fontWeight: FontWeight.w700,
@@ -1355,7 +1401,11 @@ class _MLBenchmarkStudioState extends State<MLBenchmarkStudio> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        tr('Domaine: {v1} · Tâche: {v2} · Dataset: {v3}', {'v1': m['domain'] ?? '—', 'v2': m['task_type'] ?? '—', 'v3': m['training_dataset_ref'] ?? '—'}),
+                        tr('Domaine: {v1} · Tâche: {v2} · Dataset: {v3}', {
+                          'v1': m['domain'] ?? '—',
+                          'v2': m['task_type'] ?? '—',
+                          'v3': m['training_dataset_ref'] ?? '—'
+                        }),
                         style: const TextStyle(
                             fontSize: 12, color: AppColors.muted),
                       ),
@@ -1481,7 +1531,8 @@ class _MLBenchmarkStudioState extends State<MLBenchmarkStudio> {
               DropdownButton<String>(
                 value: _historyStatusFilter,
                 items: [
-                  DropdownMenuItem(value: 'all', child: Text(tr('Tous statuts'))),
+                  DropdownMenuItem(
+                      value: 'all', child: Text(tr('Tous statuts'))),
                   DropdownMenuItem(
                       value: 'completed', child: Text('completed')),
                   DropdownMenuItem(value: 'running', child: Text('running')),
@@ -1496,8 +1547,9 @@ class _MLBenchmarkStudioState extends State<MLBenchmarkStudio> {
                 icon: Icon(_historySortNewestFirst
                     ? Icons.arrow_downward_rounded
                     : Icons.arrow_upward_rounded),
-                label: Text(
-                    _historySortNewestFirst ? tr('Plus récents') : tr('Plus anciens')),
+                label: Text(_historySortNewestFirst
+                    ? tr('Plus récents')
+                    : tr('Plus anciens')),
                 onPressed: () => setState(
                     () => _historySortNewestFirst = !_historySortNewestFirst),
               ),
@@ -1576,7 +1628,8 @@ class _MLBenchmarkStudioState extends State<MLBenchmarkStudio> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                tr('Gestion des Domaines IA ({v1})', {'v1': _availableDomains.length}),
+                tr('Gestion des Domaines IA ({v1})',
+                    {'v1': _availableDomains.length}),
                 style: const TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
@@ -1591,8 +1644,12 @@ class _MLBenchmarkStudioState extends State<MLBenchmarkStudio> {
                   contentPadding: EdgeInsets.zero,
                   title: Text('${d['label_fr'] ?? domId} ($domId)',
                       style: const TextStyle(fontWeight: FontWeight.w600)),
-                  subtitle: Text(
-                      tr('Données: {v1} · Tier: {v2} · Usages: {v3}', {'v1': d['data_status'] ?? 'in_preparation', 'v2': d['required_tier'] ?? 'free', 'v3': d['usage_count'] ?? 0})),
+                  subtitle:
+                      Text(tr('Données: {v1} · Tier: {v2} · Usages: {v3}', {
+                    'v1': d['data_status'] ?? 'in_preparation',
+                    'v2': d['required_tier'] ?? 'free',
+                    'v3': d['usage_count'] ?? 0
+                  })),
                   value: active,
                   onChanged: widget.canManageModels &&
                           !_domainUpdatesInProgress.contains(domId)
@@ -1606,7 +1663,8 @@ class _MLBenchmarkStudioState extends State<MLBenchmarkStudio> {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
                                   content: Text(
-                                    tr('Domaine {v1} mis à jour.', {'v1': d['label_fr'] ?? domId}),
+                                    tr('Domaine {v1} mis à jour.',
+                                        {'v1': d['label_fr'] ?? domId}),
                                   ),
                                 ),
                               );
@@ -1616,7 +1674,8 @@ class _MLBenchmarkStudioState extends State<MLBenchmarkStudio> {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
                                   content: Text(
-                                    tr('Échec de la mise à jour du domaine : {v1}', {'v1': errText(e)}),
+                                    tr('Échec de la mise à jour du domaine : {v1}',
+                                        {'v1': errText(e)}),
                                   ),
                                 ),
                               );

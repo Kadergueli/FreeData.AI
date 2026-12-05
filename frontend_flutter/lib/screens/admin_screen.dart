@@ -161,8 +161,7 @@ class _AdminScreenState extends State<AdminScreen> {
         _probing = false;
       });
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-            content: Text(tr('Test de connectivité temps réel terminé.'))),
+        SnackBar(content: Text(tr('Test de connectivité temps réel terminé.'))),
       );
     } catch (e) {
       if (!mounted) return;
@@ -291,8 +290,8 @@ class _AdminScreenState extends State<AdminScreen> {
       );
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(tr('Erreur : {v1}', {'v1': errText(e)}))));
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(tr('Erreur : {v1}', {'v1': errText(e)}))));
     }
   }
 
@@ -339,7 +338,13 @@ class _AdminScreenState extends State<AdminScreen> {
                           dense: true,
                           contentPadding: EdgeInsets.zero,
                           title: Text(
-                            tr('v{v1} · {v2} {v3}', {'v1': v['version'], 'v2': v['lifecycle_status'], 'v3': v['is_active_production'] == true ? tr('(ACTIF PROD)') : ''}),
+                            tr('v{v1} · {v2} {v3}', {
+                              'v1': v['version'],
+                              'v2': v['lifecycle_status'],
+                              'v3': v['is_active_production'] == true
+                                  ? tr('(ACTIF PROD)')
+                                  : ''
+                            }),
                             style: const TextStyle(fontWeight: FontWeight.w700),
                           ),
                           subtitle: Text(
@@ -484,8 +489,8 @@ class _AdminScreenState extends State<AdminScreen> {
     }
     await _loadAll();
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(tr('Paiement approuvé : PRO activé (30 j).'))));
+    ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr('Paiement approuvé : PRO activé (30 j).'))));
   }
 
   Future<void> _showActivatePlanDialog({String? prefillUserId}) async {
@@ -650,7 +655,10 @@ class _AdminScreenState extends State<AdminScreen> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        tr('Connecté : {v1} · Rôle : {v2}', {'v1': _adminMe!['actor'], 'v2': _adminMe!['role']}),
+                        tr('Connecté : {v1} · Rôle : {v2}', {
+                          'v1': _adminMe!['actor'],
+                          'v2': _adminMe!['role']
+                        }),
                         style: const TextStyle(
                             fontWeight: FontWeight.w700, color: AppColors.ink),
                       ),
@@ -694,21 +702,30 @@ class _AdminScreenState extends State<AdminScreen> {
                   onSelected: (_) => setState(() => _tab = 1),
                 ),
                 ChoiceChip(
-                  label: Text(tr('Tickets Support ({v1})', {'v1': _tickets.length})),
+                  label: Text(
+                      tr('Tickets Support ({v1})', {'v1': _tickets.length})),
                   selected: _tab == 2,
                   onSelected: (_) => setState(() => _tab = 2),
                 ),
                 if (_hasPerm('manage_subscriptions')) ...[
                   ChoiceChip(
                     label: Text(
-                      tr('Paiements ({v1})', {'v1': _paymentRequests.where((r) => r['status'] == 'pending').length}),
+                      tr('Paiements ({v1})', {
+                        'v1': _paymentRequests
+                            .where((r) => r['status'] == 'pending')
+                            .length
+                      }),
                     ),
                     selected: _tab == 3,
                     onSelected: (_) => setState(() => _tab = 3),
                   ),
                   ChoiceChip(
                     label: Text(
-                      tr('Agronomes ({v1})', {'v1': _agroProfiles.where((p) => p['status'] == 'pending').length}),
+                      tr('Agronomes ({v1})', {
+                        'v1': _agroProfiles
+                            .where((p) => p['status'] == 'pending')
+                            .length
+                      }),
                     ),
                     selected: _tab == 5,
                     onSelected: (_) => setState(() => _tab = 5),
@@ -738,7 +755,8 @@ class _AdminScreenState extends State<AdminScreen> {
                         _kpiPill(
                             tr('Requêtes'), '${metrics['total_requests'] ?? 0}',
                             color: AppColors.blue),
-                        _kpiPill(tr('Erreurs 5xx'), '${metrics['error_5xx'] ?? 0}',
+                        _kpiPill(
+                            tr('Erreurs 5xx'), '${metrics['error_5xx'] ?? 0}',
                             color: (metrics['error_5xx'] ?? 0) == 0
                                 ? AppColors.green
                                 : AppColors.danger),
@@ -753,7 +771,7 @@ class _AdminScreenState extends State<AdminScreen> {
                           _kpiPill(
                             tr('Environnement'),
                             '${(_overview!['deployment_info'] as Map)['environment'] ?? '—'}'
-                                '${(_overview!['deployment_info'] as Map)['git_commit'] != null ? ' (${(_overview!['deployment_info'] as Map)['git_commit']})' : ''}',
+                            '${(_overview!['deployment_info'] as Map)['git_commit'] != null ? ' (${(_overview!['deployment_info'] as Map)['git_commit']})' : ''}',
                             color: AppColors.blue,
                           ),
                         if (_overview!['storage_summary'] is Map)
@@ -764,7 +782,11 @@ class _AdminScreenState extends State<AdminScreen> {
                         if (_overview!['background_jobs_summary'] is Map)
                           _kpiPill(
                             tr('Jobs PDF'),
-                            tr('{v1} suivis', {'v1': (_overview!['background_jobs_summary'] as Map)['total_tracked_jobs'] ?? 0}),
+                            tr('{v1} suivis', {
+                              'v1': (_overview!['background_jobs_summary']
+                                      as Map)['total_tracked_jobs'] ??
+                                  0
+                            }),
                           ),
                       ],
                     ),
@@ -976,7 +998,12 @@ class _AdminScreenState extends State<AdminScreen> {
                           children: [
                             if (checkedAt != null && checkedAt.isNotEmpty) ...[
                               Text(
-                                tr('Dernier contrôle : {v1} ({v2})', {'v1': checkedAt, 'v2': isLive ? tr('Sonde active') : tr('État passif')}),
+                                tr('Dernier contrôle : {v1} ({v2})', {
+                                  'v1': checkedAt,
+                                  'v2': isLive
+                                      ? tr('Sonde active')
+                                      : tr('État passif')
+                                }),
                                 style: const TextStyle(
                                     fontSize: 11.5, color: AppColors.muted),
                               ),
@@ -1023,8 +1050,7 @@ class _AdminScreenState extends State<AdminScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                          tr('Centre de contrôle IA (Domaines & Registre ML)'),
+                      Text(tr('Centre de contrôle IA (Domaines & Registre ML)'),
                           style: TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w700,
@@ -1093,7 +1119,13 @@ class _AdminScreenState extends State<AdminScreen> {
                                         fontWeight: FontWeight.w600),
                                   ),
                                   subtitle: Text(
-                                    tr('Domaine : {v1} · Tâche : {v2} · Dataset : {v3}', {'v1': m['domain'] ?? '—', 'v2': m['task_type'] ?? '—', 'v3': m['training_dataset_ref'] ?? '—'}),
+                                    tr(
+                                        'Domaine : {v1} · Tâche : {v2} · Dataset : {v3}',
+                                        {
+                                          'v1': m['domain'] ?? '—',
+                                          'v2': m['task_type'] ?? '—',
+                                          'v3': m['training_dataset_ref'] ?? '—'
+                                        }),
                                     style: const TextStyle(fontSize: 11.5),
                                   ),
                                   trailing: Text(
@@ -1140,14 +1172,22 @@ class _AdminScreenState extends State<AdminScreen> {
                               ? (v) => _runAction(
                                     () => widget.apiService
                                         .toggleAdminModel(_token, e.key, v),
-                                    tr('Profil {v1} {v2}.', {'v1': e.key, 'v2': v ? tr('activé') : tr('désactivé')}),
+                                    tr('Profil {v1} {v2}.', {
+                                      'v1': e.key,
+                                      'v2': v ? tr('activé') : tr('désactivé')
+                                    }),
                                     confirmTitle: v
-                                        ? tr('Activer le profil {v1} ?', {'v1': e.key})
-                                        : tr('Désactiver le profil {v1} ?', {'v1': e.key}),
+                                        ? tr('Activer le profil {v1} ?',
+                                            {'v1': e.key})
+                                        : tr('Désactiver le profil {v1} ?',
+                                            {'v1': e.key}),
                                     confirmMessage: v
-                                        ? tr('Ce profil sera utilisé pour les prochaines prévisions.')
-                                        : tr('Ce profil ne sera plus utilisé pour les prévisions. Les utilisateurs verront d\'autres modèles ou une prévision indisponible.'),
-                                    confirmLabel: v ? tr('Activer') : tr('Désactiver'),
+                                        ? tr(
+                                            'Ce profil sera utilisé pour les prochaines prévisions.')
+                                        : tr(
+                                            'Ce profil ne sera plus utilisé pour les prévisions. Les utilisateurs verront d\'autres modèles ou une prévision indisponible.'),
+                                    confirmLabel:
+                                        v ? tr('Activer') : tr('Désactiver'),
                                     confirmDanger: !v,
                                   )
                               : null,
@@ -1174,8 +1214,10 @@ class _AdminScreenState extends State<AdminScreen> {
                           title: Text(d['dataset_id'].toString(),
                               style:
                                   const TextStyle(fontWeight: FontWeight.w600)),
-                          subtitle: Text(
-                              tr('{v1} · Statut : {v2}', {'v1': d['license_category'], 'v2': d['publication_status']})),
+                          subtitle: Text(tr('{v1} · Statut : {v2}', {
+                            'v1': d['license_category'],
+                            'v2': d['publication_status']
+                          })),
                         )),
                   ],
                 ),
@@ -1272,8 +1314,12 @@ class _AdminScreenState extends State<AdminScreen> {
                           title: Text(titleText,
                               style:
                                   const TextStyle(fontWeight: FontWeight.w600)),
-                          subtitle: Text(
-                              tr('Plan : {v1} · Statut : {v2} · Rôle : {v3}', {'v1': u['plan_id'], 'v2': status, 'v3': u['role']})),
+                          subtitle: Text(tr(
+                              'Plan : {v1} · Statut : {v2} · Rôle : {v3}', {
+                            'v1': u['plan_id'],
+                            'v2': status,
+                            'v3': u['role']
+                          })),
                           trailing: (_hasPerm('manage_subscriptions') ||
                                   _hasPerm('manage_users'))
                               ? Wrap(
@@ -1300,11 +1346,19 @@ class _AdminScreenState extends State<AdminScreen> {
                                               ? tr('Utilisateur réactivé.')
                                               : tr('Utilisateur suspendu.'),
                                           confirmTitle: suspended
-                                              ? tr('Réactiver cet utilisateur ?')
-                                              : tr('Suspendre cet utilisateur ?'),
+                                              ? tr(
+                                                  'Réactiver cet utilisateur ?')
+                                              : tr(
+                                                  'Suspendre cet utilisateur ?'),
                                           confirmMessage: suspended
-                                              ? tr('{v1} retrouvera l\'accès à son compte.', {'v1': titleText})
-                                              : tr('{v1} ne pourra plus se connecter ni utiliser la plateforme tant qu\'il n\'est pas réactivé.', {'v1': titleText}),
+                                              ? tr(
+                                                  '{v1} retrouvera l\'accès à son compte.',
+                                                  {
+                                                      'v1': titleText
+                                                    })
+                                              : tr(
+                                                  '{v1} ne pourra plus se connecter ni utiliser la plateforme tant qu\'il n\'est pas réactivé.',
+                                                  {'v1': titleText}),
                                           confirmLabel: suspended
                                               ? tr('Réactiver')
                                               : tr('Suspendre'),
@@ -1368,7 +1422,8 @@ class _AdminScreenState extends State<AdminScreen> {
                                         value: 'resolved',
                                         child: Text(tr('Résolu'))),
                                     PopupMenuItem(
-                                        value: 'closed', child: Text(tr('Fermé'))),
+                                        value: 'closed',
+                                        child: Text(tr('Fermé'))),
                                   ],
                                 )
                               : null,
@@ -1404,8 +1459,9 @@ class _AdminScreenState extends State<AdminScreen> {
                     ),
                     const SizedBox(height: 8),
                     if (_proKeysError != null)
-                      _sectionLoadWarning(
-                          tr('Impossible de charger les clés PRO : {v1}', {'v1': _proKeysError})),
+                      _sectionLoadWarning(tr(
+                          'Impossible de charger les clés PRO : {v1}',
+                          {'v1': _proKeysError})),
                     if (_proKeysError == null && _proKeys.isEmpty)
                       Text(
                         tr('Aucune clé d’activation unique générée pour le moment.'),
@@ -1420,7 +1476,9 @@ class _AdminScreenState extends State<AdminScreen> {
                         final isUnused = status == 'unused';
                         final statusLabel = status == 'redeemed'
                             ? tr('Utilisée')
-                            : (status == 'revoked' ? tr('Révoquée') : tr('Disponible'));
+                            : (status == 'revoked'
+                                ? tr('Révoquée')
+                                : tr('Disponible'));
                         final statusColor = status == 'redeemed'
                             ? AppColors.greenDark
                             : (status == 'revoked'
@@ -1434,7 +1492,20 @@ class _AdminScreenState extends State<AdminScreen> {
                             style: const TextStyle(fontWeight: FontWeight.w700),
                           ),
                           subtitle: Text(
-                            tr('ID : {v1} · Statut : {v2}{v3}{v4}', {'v1': keyId, 'v2': statusLabel, 'v3': (k['redeemed_by_user_id']?.toString().isNotEmpty ?? false) ? tr(' · Compte : {v1}', {'v1': k['redeemed_by_user_id']}) : '', 'v4': (k['note']?.toString().isNotEmpty ?? false) ? '\nNote : ${k['note']}' : ''}),
+                            tr('ID : {v1} · Statut : {v2}{v3}{v4}', {
+                              'v1': keyId,
+                              'v2': statusLabel,
+                              'v3': (k['redeemed_by_user_id']
+                                          ?.toString()
+                                          .isNotEmpty ??
+                                      false)
+                                  ? tr(' · Compte : {v1}',
+                                      {'v1': k['redeemed_by_user_id']})
+                                  : '',
+                              'v4': (k['note']?.toString().isNotEmpty ?? false)
+                                  ? '\nNote : ${k['note']}'
+                                  : ''
+                            }),
                           ),
                           trailing: isUnused
                               ? TextButton(
@@ -1442,9 +1513,10 @@ class _AdminScreenState extends State<AdminScreen> {
                                     () => widget.apiService
                                         .revokeAdminProKey(_token, keyId),
                                     tr('Clé PRO révoquée.'),
-                                    confirmTitle: tr('Révoquer la clé {v1} ?', {'v1': prefix}),
-                                    confirmMessage:
-                                        tr('Cette clé ne pourra plus être activée. Action définitive.'),
+                                    confirmTitle: tr('Révoquer la clé {v1} ?',
+                                        {'v1': prefix}),
+                                    confirmMessage: tr(
+                                        'Cette clé ne pourra plus être activée. Action définitive.'),
                                     confirmLabel: tr('Révoquer'),
                                     confirmDanger: true,
                                   ),
@@ -1479,8 +1551,9 @@ class _AdminScreenState extends State<AdminScreen> {
                     ),
                     const SizedBox(height: 8),
                     if (_paymentRequestsError != null)
-                      _sectionLoadWarning(
-                          tr('Impossible de charger les demandes de paiement : {v1}', {'v1': _paymentRequestsError})),
+                      _sectionLoadWarning(tr(
+                          'Impossible de charger les demandes de paiement : {v1}',
+                          {'v1': _paymentRequestsError})),
                     if (_paymentRequestsError == null &&
                         _paymentRequests.isEmpty)
                       Text(tr('Aucune demande de paiement enregistrée.'),
@@ -1493,11 +1566,25 @@ class _AdminScreenState extends State<AdminScreen> {
                         return ListTile(
                           contentPadding: EdgeInsets.zero,
                           title: Text(
-                            tr('{v1} · {v2} XAF · Réf. {v3}', {'v1': r['provider'], 'v2': r['amount_xaf'] ?? 0, 'v3': r['transaction_ref']}),
+                            tr('{v1} · {v2} XAF · Réf. {v3}', {
+                              'v1': r['provider'],
+                              'v2': r['amount_xaf'] ?? 0,
+                              'v3': r['transaction_ref']
+                            }),
                             style: const TextStyle(fontWeight: FontWeight.w600),
                           ),
                           subtitle: Text(
-                            tr('Utilisateur : {v1} · Payeur : {v2} · Statut : {v3}{v4}', {'v1': r['user_id'], 'v2': r['phone_or_ref'], 'v3': status, 'v4': (r['note']?.toString().isNotEmpty ?? false) ? '\nNote : ${r['note']}' : ''}),
+                            tr(
+                                'Utilisateur : {v1} · Payeur : {v2} · Statut : {v3}{v4}',
+                                {
+                                  'v1': r['user_id'],
+                                  'v2': r['phone_or_ref'],
+                                  'v3': status,
+                                  'v4': (r['note']?.toString().isNotEmpty ??
+                                          false)
+                                      ? '\nNote : ${r['note']}'
+                                      : ''
+                                }),
                           ),
                           trailing: isPending
                               ? Wrap(
@@ -1518,9 +1605,15 @@ class _AdminScreenState extends State<AdminScreen> {
                                           decision: 'rejected',
                                         ),
                                         tr('Demande de paiement refusée.'),
-                                        confirmTitle: tr('Refuser ce paiement ?'),
-                                        confirmMessage:
-                                            tr('La demande de {v1} ({v2} XAF, réf. {v3}) sera marquée comme refusée.', {'v1': r['user_id'], 'v2': r['amount_xaf'] ?? 0, 'v3': r['transaction_ref']}),
+                                        confirmTitle:
+                                            tr('Refuser ce paiement ?'),
+                                        confirmMessage: tr(
+                                            'La demande de {v1} ({v2} XAF, réf. {v3}) sera marquée comme refusée.',
+                                            {
+                                              'v1': r['user_id'],
+                                              'v2': r['amount_xaf'] ?? 0,
+                                              'v3': r['transaction_ref']
+                                            }),
                                         confirmLabel: tr('Refuser'),
                                         confirmDanger: true,
                                       ),
@@ -1531,7 +1624,9 @@ class _AdminScreenState extends State<AdminScreen> {
                                   ],
                                 )
                               : Text(
-                                  status == 'approved' ? tr('Validé') : tr('Refusé'),
+                                  status == 'approved'
+                                      ? tr('Validé')
+                                      : tr('Refusé'),
                                   style: TextStyle(
                                     fontWeight: FontWeight.w700,
                                     color: status == 'approved'
@@ -1565,8 +1660,9 @@ class _AdminScreenState extends State<AdminScreen> {
                     ),
                     const SizedBox(height: 12),
                     if (_agroProfilesError != null)
-                      _sectionLoadWarning(
-                          tr('Impossible de charger les profils agronomes : {v1}', {'v1': _agroProfilesError})),
+                      _sectionLoadWarning(tr(
+                          'Impossible de charger les profils agronomes : {v1}',
+                          {'v1': _agroProfilesError})),
                     Wrap(
                       spacing: 8,
                       runSpacing: 8,
@@ -1655,7 +1751,8 @@ class _AdminScreenState extends State<AdminScreen> {
                                   ),
                                   const SizedBox(height: 6),
                                   Text(
-                                    tr('Agrément / RCCM : {v1}', {'v1': p['license_number'] ?? '—'}),
+                                    tr('Agrément / RCCM : {v1}',
+                                        {'v1': p['license_number'] ?? '—'}),
                                     style: const TextStyle(
                                       fontWeight: FontWeight.w600,
                                       fontSize: 13,
@@ -1664,13 +1761,29 @@ class _AdminScreenState extends State<AdminScreen> {
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
-                                    tr('Adresse : {v1} · Contact : {v2}', {'v1': (p['address']?.toString().isNotEmpty ?? false) ? p['address'] : '—', 'v2': (p['contact']?.toString().isNotEmpty ?? false) ? p['contact'] : '—'}),
+                                    tr('Adresse : {v1} · Contact : {v2}', {
+                                      'v1': (p['address']
+                                                  ?.toString()
+                                                  .isNotEmpty ??
+                                              false)
+                                          ? p['address']
+                                          : '—',
+                                      'v2': (p['contact']
+                                                  ?.toString()
+                                                  .isNotEmpty ??
+                                              false)
+                                          ? p['contact']
+                                          : '—'
+                                    }),
                                     style: const TextStyle(
                                         fontSize: 12.5, color: AppColors.muted),
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
-                                    tr('Compte : {v1} · Soumis le : {v2}', {'v1': oid, 'v2': p['submitted_at'] ?? '—'}),
+                                    tr('Compte : {v1} · Soumis le : {v2}', {
+                                      'v1': oid,
+                                      'v2': p['submitted_at'] ?? '—'
+                                    }),
                                     style: const TextStyle(
                                         fontSize: 11.5, color: AppColors.muted),
                                   ),
@@ -1679,7 +1792,8 @@ class _AdminScreenState extends State<AdminScreen> {
                                     Padding(
                                       padding: const EdgeInsets.only(top: 4),
                                       child: Text(
-                                        tr('Motif : {v1}', {'v1': p['admin_note']}),
+                                        tr('Motif : {v1}',
+                                            {'v1': p['admin_note']}),
                                         style: const TextStyle(
                                           fontSize: 12,
                                           color: AppColors.danger,
@@ -1694,7 +1808,8 @@ class _AdminScreenState extends State<AdminScreen> {
                                     children: [
                                       if (!isOk)
                                         FDPrimaryButton(
-                                          label: tr('Approuver & Débloquer PDF'),
+                                          label:
+                                              tr('Approuver & Débloquer PDF'),
                                           icon: Icons.verified_rounded,
                                           onPressed: () => _runAction(
                                             () => widget.apiService
@@ -1704,10 +1819,10 @@ class _AdminScreenState extends State<AdminScreen> {
                                               status: 'approved',
                                             ),
                                             tr('Profil agronome approuvé : génération PDF débloquée.'),
-                                            confirmTitle:
-                                                tr('Approuver ce profil agronome ?'),
-                                            confirmMessage:
-                                                tr('Le cabinet pourra générer des PDF co-brandés. Vérifiez l\'identité et les justificatifs avant de confirmer.'),
+                                            confirmTitle: tr(
+                                                'Approuver ce profil agronome ?'),
+                                            confirmMessage: tr(
+                                                'Le cabinet pourra générer des PDF co-brandés. Vérifiez l\'identité et les justificatifs avant de confirmer.'),
                                             confirmLabel: tr('Approuver'),
                                           ),
                                         ),
