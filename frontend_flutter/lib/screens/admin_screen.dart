@@ -407,14 +407,14 @@ class _AdminScreenState extends State<AdminScreen> {
     String okMsg, {
     String? confirmTitle,
     String? confirmMessage,
-    String confirmLabel = tr('Confirmer'),
+    String? confirmLabel,
     bool confirmDanger = false,
   }) async {
     if (confirmTitle != null) {
       final ok = await _confirmAction(
         title: confirmTitle,
         message: confirmMessage ?? tr('Confirmer cette action ?'),
-        confirmLabel: confirmLabel,
+        confirmLabel: confirmLabel ?? tr('Confirmer'),
         danger: confirmDanger,
       );
       if (!ok) return;
