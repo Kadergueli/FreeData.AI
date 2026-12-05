@@ -9,6 +9,9 @@ from typing import Any, Optional
 
 import numpy as np
 import pandas as pd
+import logging
+
+logger = logging.getLogger(__name__)
 
 
 def _utc_now() -> str:
@@ -353,7 +356,7 @@ class ModelRegistry:
                     if isinstance(meta, dict):
                         entries[k] = meta
         except Exception:
-            pass
+            logger.warning("Erreur ignorée (src/ml_engine.py) ", exc_info=True)
         # 2. Merge any local index entries not yet in DB
         if self._index_path.is_file():
             try:
@@ -362,7 +365,7 @@ class ModelRegistry:
                     for k, v in raw.items():
                         entries.setdefault(k, v)
             except Exception:
-                pass
+                logger.warning("Erreur ignorée (src/ml_engine.py) ", exc_info=True)
         return entries
 
     def _persist_index(self) -> None:
@@ -384,7 +387,7 @@ class ModelRegistry:
                 if not self._pg_url:
                     conn.commit()
         except Exception:
-            pass
+            logger.warning("Erreur ignorée (src/ml_engine.py) ", exc_info=True)
         self._index_path.write_text(
             json.dumps(self._entries, ensure_ascii=False, indent=2),
             encoding="utf-8",
