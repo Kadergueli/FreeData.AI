@@ -225,7 +225,7 @@ class _SupportScreenState extends State<SupportScreen> {
         return AppColors.greenSoft;
       case 'in_progress':
       case 'pending':
-        return const Color(0xFFFEF3C7);
+        return AppColors.warningSoft;
       default:
         return AppColors.blueSoft;
     }

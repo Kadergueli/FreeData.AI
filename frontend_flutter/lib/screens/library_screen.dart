@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../core/theme/app_theme.dart';
 import 'package:flutter/services.dart';
 import '../l10n/app_locale.dart';
 
@@ -126,7 +127,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xFFDC2626)),
+                backgroundColor: AppColors.danger),
             child: Text(tr('Supprimer')),
           ),
         ],
@@ -240,7 +241,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                           icon: const Icon(
                             Icons.refresh_rounded,
                             size: 22,
-                            color: Color(0xFF64748B),
+                            color: AppColors.subtle,
                           ),
                           tooltip: tr('Rafraîchir'),
                           onPressed: () {
@@ -266,19 +267,19 @@ class _LibraryScreenState extends State<LibraryScreen> {
                     controller: _searchController,
                     onChanged: (v) => setState(() => _searchQuery = v.trim()),
                     style: const TextStyle(
-                        fontSize: 15.5, color: Color(0xFF0F172A)),
+                        fontSize: 15.5, color: AppColors.ink),
                     decoration: InputDecoration(
                       hintText:
                           tr('Rechercher dans les conversations et analyses…'),
                       hintStyle: const TextStyle(
-                          fontSize: 15, color: Color(0xFF94A3B8)),
+                          fontSize: 15, color: AppColors.faint),
                       prefixIcon: const Icon(Icons.search_rounded,
-                          size: 22, color: Color(0xFF64748B)),
+                          size: 22, color: AppColors.subtle),
                       suffixIcon: _searchQuery.isEmpty
                           ? null
                           : IconButton(
                               icon: const Icon(Icons.close_rounded,
-                                  size: 20, color: Color(0xFF64748B)),
+                                  size: 20, color: AppColors.subtle),
                               tooltip: tr('Effacer la recherche'),
                               onPressed: () {
                                 _searchController.clear();
@@ -286,16 +287,16 @@ class _LibraryScreenState extends State<LibraryScreen> {
                               },
                             ),
                       filled: true,
-                      fillColor: const Color(0xFFF8FAFC),
+                      fillColor: AppColors.canvas,
                       contentPadding: const EdgeInsets.symmetric(
                           horizontal: 16, vertical: 14),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
-                        borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                        borderSide: const BorderSide(color: AppColors.line),
                       ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
-                        borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                        borderSide: const BorderSide(color: AppColors.line),
                       ),
                     ),
                   ),
@@ -310,17 +311,17 @@ class _LibraryScreenState extends State<LibraryScreen> {
                             Icons.chat_bubble_outline_rounded,
                             size: 16,
                             color: (!_showTrash && !_filterSavedOnly)
-                                ? const Color(0xFF1D4ED8)
-                                : const Color(0xFF64748B),
+                                ? AppColors.blue
+                                : AppColors.subtle,
                           ),
                           label: Text(tr('Toutes ({v1})',
                               {'v1': activeConversations.length})),
                           selected: !_showTrash && !_filterSavedOnly,
-                          selectedColor: const Color(0xFFEFF6FF),
+                          selectedColor: AppColors.blueSoft,
                           labelStyle: TextStyle(
                             color: (!_showTrash && !_filterSavedOnly)
-                                ? const Color(0xFF1D4ED8)
-                                : const Color(0xFF334155),
+                                ? AppColors.blue
+                                : AppColors.body,
                             fontWeight: FontWeight.w600,
                             fontSize: 14,
                           ),
@@ -339,17 +340,17 @@ class _LibraryScreenState extends State<LibraryScreen> {
                             Icons.bookmark_rounded,
                             size: 16,
                             color: (!_showTrash && _filterSavedOnly)
-                                ? const Color(0xFF1D4ED8)
-                                : const Color(0xFF64748B),
+                                ? AppColors.blue
+                                : AppColors.subtle,
                           ),
                           label: Text(tr('Favoris ({v1})',
                               {'v1': savedConversations.length})),
                           selected: !_showTrash && _filterSavedOnly,
-                          selectedColor: const Color(0xFFEFF6FF),
+                          selectedColor: AppColors.blueSoft,
                           labelStyle: TextStyle(
                             color: (!_showTrash && _filterSavedOnly)
-                                ? const Color(0xFF1D4ED8)
-                                : const Color(0xFF334155),
+                                ? AppColors.blue
+                                : AppColors.body,
                             fontWeight: FontWeight.w600,
                             fontSize: 14,
                           ),
@@ -368,17 +369,17 @@ class _LibraryScreenState extends State<LibraryScreen> {
                             Icons.delete_outline_rounded,
                             size: 16,
                             color: _showTrash
-                                ? const Color(0xFFDC2626)
-                                : const Color(0xFF64748B),
+                                ? AppColors.danger
+                                : AppColors.subtle,
                           ),
                           label: Text(tr('Corbeille ({v1})',
                               {'v1': deletedConversations.length})),
                           selected: _showTrash,
-                          selectedColor: const Color(0xFFFEF2F2),
+                          selectedColor: AppColors.dangerSoft,
                           labelStyle: TextStyle(
                             color: _showTrash
-                                ? const Color(0xFFDC2626)
-                                : const Color(0xFF64748B),
+                                ? AppColors.danger
+                                : AppColors.subtle,
                             fontWeight: FontWeight.w600,
                             fontSize: 14,
                           ),
@@ -429,8 +430,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
                             borderRadius: BorderRadius.circular(14),
                             side: BorderSide(
                               color: isDeleted
-                                  ? const Color(0xFFFECACA)
-                                  : const Color(0xFFE2E8F0),
+                                  ? AppColors.dangerBorder
+                                  : AppColors.line,
                               width: 1.2,
                             ),
                           ),
@@ -556,7 +557,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                                             }),
                                         style: const TextStyle(
                                             fontSize: 13,
-                                            color: Color(0xFF94A3B8)),
+                                            color: AppColors.faint),
                                         overflow: TextOverflow.ellipsis,
                                       ),
                                     ),
