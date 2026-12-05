@@ -126,8 +126,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(
-                backgroundColor: AppColors.danger),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
             child: Text(tr('Supprimer')),
           ),
         ],
@@ -266,13 +265,13 @@ class _LibraryScreenState extends State<LibraryScreen> {
                   TextField(
                     controller: _searchController,
                     onChanged: (v) => setState(() => _searchQuery = v.trim()),
-                    style: const TextStyle(
-                        fontSize: 15.5, color: AppColors.ink),
+                    style:
+                        const TextStyle(fontSize: 15.5, color: AppColors.ink),
                     decoration: InputDecoration(
                       hintText:
                           tr('Rechercher dans les conversations et analyses…'),
-                      hintStyle: const TextStyle(
-                          fontSize: 15, color: AppColors.faint),
+                      hintStyle:
+                          const TextStyle(fontSize: 15, color: AppColors.faint),
                       prefixIcon: const Icon(Icons.search_rounded,
                           size: 22, color: AppColors.subtle),
                       suffixIcon: _searchQuery.isEmpty
