@@ -3357,19 +3357,19 @@ def export_my_privacy_data_endpoint(
     try:
         agro_assessments = get_agro_assessment_store().list_assessments(owner_id, limit=100)
     except Exception:
-        pass
+        logger.warning("Erreur ignorée (api/server.py) ", exc_info=True)
     try:
         agro_official_profile = get_agro_profile_store().get_profile(owner_id)
     except Exception:
-        pass
+        logger.warning("Erreur ignorée (api/server.py) ", exc_info=True)
     try:
         market_watchlists = get_market_watch_store().list_watches(owner_id)
     except Exception:
-        pass
+        logger.warning("Erreur ignorée (api/server.py) ", exc_info=True)
     try:
         market_alert_rules = get_market_alert_store().list_rules(owner_id)
     except Exception:
-        pass
+        logger.warning("Erreur ignorée (api/server.py) ", exc_info=True)
     return {
         "owner_id": owner_id,
         "exported_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -4266,7 +4266,7 @@ def _handle_agriculture_chat(
             if fc_lines:
                 agro_facts += "\n\n**Prévisions de prix agricoles validées (WFP/FEWS NET · Delta-Ridge ML) :**\n" + "\n".join(fc_lines)
         except Exception:
-            pass
+            logger.warning("Erreur ignorée (api/server.py) ", exc_info=True)
 
     # 2. Bulletin d'audit parcellaire privé de l'utilisateur (si référence FDT-... ou diagnostic existant)
     if owner_id:
@@ -4356,7 +4356,7 @@ def _handle_agriculture_chat(
 
                 agro_facts += "\n\n" + "\n".join(b_lines)
         except Exception:
-            pass
+            logger.warning("Erreur ignorée (api/server.py) ", exc_info=True)
 
     # 3. Recherche RAG hybride (base méthodologique + documents privés)
     rag_hits: list[dict] = []
@@ -4461,7 +4461,7 @@ def _build_identity_claims(
         if official and official.get("status") == "approved":
             roles.append("agronomist_verified")
     except Exception:
-        pass
+        logger.warning("Erreur ignorée (api/server.py) ", exc_info=True)
     entitlements = ["chat", "explore", "markets"]
     if is_pro:
         entitlements.extend(["agro_pdf", "credit_passport", "projects", "ml_studio", "watchlists"])
@@ -4503,7 +4503,7 @@ def auth_register_endpoint(
         session["subscription"] = sub_store_inst.get_subscription(owner_id)
         session["is_pro"] = _has_pro_access(owner_id, None, sub_store_inst)
     except Exception:
-        pass
+        logger.warning("Erreur ignorée (api/server.py) ", exc_info=True)
     session.update(_build_identity_claims(owner_id, user, sub_store=sub_store_inst))
     return session
 
@@ -4531,7 +4531,7 @@ def auth_login_endpoint(
         session["subscription"] = sub_store_inst.get_subscription(owner_id)
         session["is_pro"] = _has_pro_access(owner_id, None, sub_store_inst)
     except Exception:
-        pass
+        logger.warning("Erreur ignorée (api/server.py) ", exc_info=True)
     session.update(_build_identity_claims(owner_id, user, sub_store=sub_store_inst))
     return session
 
@@ -5750,7 +5750,7 @@ def admin_delete_user_data_endpoint(
             try:
                 store.purge_owner(oid)
             except Exception:
-                pass
+                logger.warning("Erreur ignorée (api/server.py) ", exc_info=True)
         for label, purge_fn in (
             ("conversations", lambda o=oid: get_conversation_store().purge_owner(o)),
             ("documents", lambda o=oid: get_user_document_store().purge_owner(o)),

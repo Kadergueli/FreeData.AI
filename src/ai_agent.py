@@ -3549,7 +3549,7 @@ class FreeDataAIAgent(FormattersMixin):
                     if best:
                         suggestions.append(f"Simuler la vente de {comm_fr} vers {best}")
                 except Exception:
-                    pass
+                    logger.debug("Erreur ignorée (src/ai_agent.py) ", exc_info=True)
             if kp.get("transport_cost_per_kg") is None and kp.get("origin_province") and kp.get("dest_province"):
                 suggestions.append("Ajuster avec mon coût de transport réel")
             if eff_intent == "needs_capital" and comm_fr:
@@ -3560,7 +3560,7 @@ class FreeDataAIAgent(FormattersMixin):
                     if provs:
                         suggestions.append(f"Quels produits suivre à {provs[0]} ?")
                 except Exception:
-                    pass
+                    logger.debug("Erreur ignorée (src/ai_agent.py) ", exc_info=True)
         elif comm_fr:
             if eff_intent != "timing":
                 suggestions.append(f"Saisonnalité du {comm_fr}" + (f" à {prov}" if prov else ""))
@@ -3579,7 +3579,7 @@ class FreeDataAIAgent(FormattersMixin):
                     if c_name:
                         suggestions.append(f"Prix et prévision du {str(c_name).lower()} à {prov}")
             except Exception:
-                pass
+                logger.debug("Erreur ignorée (src/ai_agent.py) ", exc_info=True)
 
         return list(dict.fromkeys(s for s in suggestions if s))[:3]
 
@@ -3706,7 +3706,7 @@ class FreeDataAIAgent(FormattersMixin):
                     )
                     secondary_intents.append("credit_passport")
             except Exception:
-                pass
+                logger.debug("Erreur ignorée (src/ai_agent.py) ", exc_info=True)
 
         # 2. Secondary Market Alerts request
         if primary_intent != "alerts" and _ALERT_RE.search(q_norm):
@@ -3722,7 +3722,7 @@ class FreeDataAIAgent(FormattersMixin):
                     extra_blocks.append("### Complément — Alertes de hausse (>15%)\n" + "\n".join(lines))
                     secondary_intents.append("alerts")
             except Exception:
-                pass
+                logger.debug("Erreur ignorée (src/ai_agent.py) ", exc_info=True)
 
         # 3. Secondary Price Forecast request
         if (
@@ -3743,7 +3743,7 @@ class FreeDataAIAgent(FormattersMixin):
                     )
                     secondary_intents.append("forecast")
             except Exception:
-                pass
+                logger.debug("Erreur ignorée (src/ai_agent.py) ", exc_info=True)
 
         if not extra_blocks:
             return structured_facts, []
@@ -4203,7 +4203,7 @@ class FreeDataAIAgent(FormattersMixin):
                                 f"(IC 80% : {r0.get('ci_low_80')}–{r0.get('ci_high_80')} XAF/kg)."
                             )
                     except Exception:
-                        pass
+                        logger.debug("Erreur ignorée (src/ai_agent.py) ", exc_info=True)
                 if doc_comm and not doc_biz.get("is_default_capital", True):
                     try:
                         sim_origin = doc_provs[0] if doc_provs else None
@@ -4222,7 +4222,7 @@ class FreeDataAIAgent(FormattersMixin):
                                 f"marge nette estimée **{sim.get('net_profit_xaf')} XAF** (ROI **{sim.get('roi_pct')}%**)."
                             )
                     except Exception:
-                        pass
+                        logger.debug("Erreur ignorée (src/ai_agent.py) ", exc_info=True)
                 if doc_comm and doc_provs:
                     try:
                         cp = self.provider.get_credit_passport(province=doc_provs[0], commodity=doc_comm)
@@ -4235,7 +4235,7 @@ class FreeDataAIAgent(FormattersMixin):
                                 f"LTV indicatif **{c0.get('ltv_pct')}%**)."
                             )
                     except Exception:
-                        pass
+                        logger.debug("Erreur ignorée (src/ai_agent.py) ", exc_info=True)
 
                 doc_sources = [
                     {

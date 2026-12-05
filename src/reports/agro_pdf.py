@@ -16,6 +16,9 @@ from reportlab.platypus import Image, SimpleDocTemplate, Spacer, Table, TableSty
 from src.reports.pdf_generator import _clean_pdf_text, _resolve_logo_path
 from src.i18n import translate_tree
 from src.reports.pdf_i18n import LocalizedParagraph as Paragraph, pdf_language
+import logging
+
+logger = logging.getLogger(__name__)
 
 
 def _fmt_num(val: Any, suffix: str = "") -> str:
@@ -200,7 +203,7 @@ def _render_agro_assessment_pdf(
         try:
             left_cells.append(Image(str(logo), width=1.1 * cm, height=1.1 * cm))
         except Exception:
-            pass
+            logger.debug("Erreur ignorée (src/reports/agro_pdf.py) ", exc_info=True)
     left_cells.append(Paragraph(_clean_pdf_text(firm), bold_style))
     if lic:
         left_cells.append(Paragraph(_clean_pdf_text(f"N° d'agrément / RCCM : {lic}"), body_style))

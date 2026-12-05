@@ -23,7 +23,7 @@ def _is_missing_source_label_error(exc: Exception) -> bool:
         try:
             detail += " " + response.text.lower()
         except Exception:
-            pass
+            logger.debug("Erreur ignorée (src/data_loader.py) ", exc_info=True)
     markers = ("does not exist", "undefined column", "could not find", "schema cache", "42703", "pgrst204")
     return "commodity_source_label" in detail and any(marker in detail for marker in markers) and (
         status is None or status in (400, 404, 422)

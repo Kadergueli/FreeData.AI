@@ -9,6 +9,9 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Optional
+import logging
+
+logger = logging.getLogger(__name__)
 
 ROLE_PERMISSIONS: dict[str, set[str]] = {
     "read_only_analyst": {"read_overview"},
@@ -260,7 +263,7 @@ class AdminService:
                         auth_by_owner[f"user:{raw_id}"] = u
                         auth_by_owner[raw_id] = u
             except Exception:
-                pass
+                logger.warning("Erreur ignorée (src/admin.py) ", exc_info=True)
 
         raw_ids = set(acc_rows.keys()) | set(sub_rows.keys()) | set(ev_counts.keys())
         for u in auth_by_owner.values():
