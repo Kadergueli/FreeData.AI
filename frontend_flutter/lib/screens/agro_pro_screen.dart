@@ -189,6 +189,7 @@ class _AgroProScreenState extends State<AgroProScreen>
                 AgricultureScreen(
                   apiService: widget.apiService,
                   onAskAssistant: widget.onAskAssistant,
+                  onOpenFieldDiagnosis: () => _tabController.animateTo(1),
                   embedded: true,
                 ),
                 if (hasAgroPro)

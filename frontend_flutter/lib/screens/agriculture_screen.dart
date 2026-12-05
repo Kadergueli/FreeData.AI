@@ -16,12 +16,14 @@ import '../core/utils/error_text.dart';
 class AgricultureScreen extends StatefulWidget {
   final ApiService apiService;
   final void Function(String prompt)? onAskAssistant;
+  final VoidCallback? onOpenFieldDiagnosis;
   final bool embedded;
 
   const AgricultureScreen({
     super.key,
     required this.apiService,
     this.onAskAssistant,
+    this.onOpenFieldDiagnosis,
     this.embedded = false,
   });
 
@@ -404,6 +406,10 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
                   label: tr('Diagnostic de terrain (Agronome PRO)'),
                   icon: Icons.science_outlined,
                   onPressed: () {
+                    if (widget.onOpenFieldDiagnosis != null) {
+                      widget.onOpenFieldDiagnosis!();
+                      return;
+                    }
                     Navigator.of(context).push(
                       MaterialPageRoute(
                         builder: (_) => AgronomistProScreen(
@@ -422,6 +428,10 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
               label: tr('Diagnostic de terrain (Agronome PRO)'),
               icon: Icons.science_outlined,
               onPressed: () {
+                if (widget.onOpenFieldDiagnosis != null) {
+                  widget.onOpenFieldDiagnosis!();
+                  return;
+                }
                 Navigator.of(context).push(
                   MaterialPageRoute(
                     builder: (_) => AgronomistProScreen(
