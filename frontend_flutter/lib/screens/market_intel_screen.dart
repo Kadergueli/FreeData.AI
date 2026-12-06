@@ -891,7 +891,8 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
                 child: TextButton.icon(
                   onPressed: widget.onOpenSurveillance,
                   icon: const Icon(Icons.notifications_active_outlined),
-                  label: Text(tr('Voir toutes mes alertes (onglet Surveillance)')),
+                  label:
+                      Text(tr('Voir toutes mes alertes (onglet Surveillance)')),
                 ),
               ),
             if (rules.isEmpty)
