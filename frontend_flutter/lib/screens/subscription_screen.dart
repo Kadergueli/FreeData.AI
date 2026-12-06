@@ -383,8 +383,6 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
       case 'cancelled':
       case 'canceled':
         return tr('Annulé');
-      case 'active':
-        return tr('Actif');
       default:
         return tr('Statut inconnu');
     }
