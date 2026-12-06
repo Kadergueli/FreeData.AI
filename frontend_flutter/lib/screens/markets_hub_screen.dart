@@ -204,6 +204,7 @@ class _MarketsHubScreenState extends State<MarketsHubScreen>
                 MarketIntelScreen(
                   apiService: widget.apiService,
                   onRequestPro: widget.onRequestPro,
+                  onOpenSurveillance: () => _open(2),
                 ),
                 MarketAlertsCenterScreen(apiService: widget.apiService),
                 _SegmentedPane(
