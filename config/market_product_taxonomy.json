@@ -1,0 +1,96 @@
+{
+  "schema_version": "1.0.0",
+  "description": "Research taxonomy for market-forecast grouping. Family labels are evaluation/model features; they never merge product series.",
+  "normalization": "casefold_whitespace_only",
+  "unclassified_family": "unclassified",
+  "families": [
+    {
+      "name": "cereals_and_flours",
+      "keywords": [
+        "millet",
+        "sorghum",
+        "maize",
+        "rice",
+        "wheat",
+        "flour"
+      ]
+    },
+    {
+      "name": "legumes_and_oilseeds",
+      "keywords": [
+        "beans",
+        "cowpeas",
+        "groundnut",
+        "peanut",
+        "sesame"
+      ]
+    },
+    {
+      "name": "livestock",
+      "keywords": [
+        "cattle",
+        "goat",
+        "sheep",
+        "camel",
+        "chicken",
+        "livestock"
+      ]
+    },
+    {
+      "name": "roots_tubers_and_produce",
+      "keywords": [
+        "cassava",
+        "sweet potato",
+        "potato",
+        "okra",
+        "onion",
+        "tomato",
+        "mango",
+        "garlic",
+        "dates"
+      ]
+    },
+    {
+      "name": "fish",
+      "keywords": [
+        "fish"
+      ]
+    },
+    {
+      "name": "processed_foods",
+      "keywords": [
+        "pasta",
+        "macaroni",
+        "spaghetti"
+      ]
+    },
+    {
+      "name": "oils_and_energy",
+      "keywords": [
+        "oil",
+        "diesel",
+        "gasoline"
+      ]
+    },
+    {
+      "name": "basic_food_commodities",
+      "keywords": [
+        "sugar",
+        "salt"
+      ]
+    }
+  ],
+  "identity_policy": {
+    "series_dimensions": [
+      "source",
+      "province",
+      "market_name",
+      "commodity_key",
+      "unit_clean"
+    ],
+    "raw_source_label": "provenance_only_not_series_identity",
+    "variant_policy": "Preserve qualifiers in commodity_std such as fresh/dry, red/white, imported/local, pearl/ordinary, quality and animal description.",
+    "alias_policy": "No fuzzy or inferred semantic merges. Add aliases only after documented human review.",
+    "unit_policy": "Never combine xaf/kg, xaf/l, xaf/ea or xaf/head; verify equivalence before any future unit conversion."
+  }
+}
