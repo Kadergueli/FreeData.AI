@@ -548,7 +548,7 @@ class _FarmOperatingAccountScreenState
                     Text(
                       tr('Compte d’Exploitation Agricole (OPEX / CAPEX & Rentabilité Nette)'),
                       style: TextStyle(
-                        fontSize: 16,
+                        fontSize: AppText.title,
                         fontWeight: FontWeight.w800,
                         color: AppColors.ink,
                       ),
@@ -556,7 +556,7 @@ class _FarmOperatingAccountScreenState
                     const SizedBox(height: 4),
                     Text(
                       tr('Estimez la rentabilité de votre parcelle avant d’engager vos dépenses. Renseignez vos coûts réels ; les références de marché et les rendements indicatifs sont signalés séparément.'),
-                      style: TextStyle(fontSize: 12.5, color: AppColors.muted),
+                      style: TextStyle(fontSize: AppText.body, color: AppColors.muted),
                     ),
                     const SizedBox(height: 10),
                     Container(
@@ -567,14 +567,14 @@ class _FarmOperatingAccountScreenState
                       ),
                       child: Text(
                         tr('Aucun coût n’est prérempli. Renseignez chaque poste avec vos dépenses réelles par hectare ; saisissez 0 uniquement si la dépense est réellement nulle. Le calcul est bloqué tant que les postes obligatoires sont vides.'),
-                        style: TextStyle(fontSize: 12.5, color: AppColors.body),
+                        style: TextStyle(fontSize: AppText.body, color: AppColors.body),
                       ),
                     ),
                     const SizedBox(height: 14),
                     Text(
                       tr('1. Paramètres de la parcelle & rendement'),
                       style: TextStyle(
-                        fontSize: 13,
+                        fontSize: AppText.body,
                         fontWeight: FontWeight.w700,
                         color: AppColors.blue,
                       ),
@@ -644,7 +644,7 @@ class _FarmOperatingAccountScreenState
                     Text(
                       tr('2. Charges opérationnelles OPEX (FCFA / hectare)'),
                       style: TextStyle(
-                        fontSize: 13,
+                        fontSize: AppText.body,
                         fontWeight: FontWeight.w700,
                         color: AppColors.blue,
                       ),
@@ -652,7 +652,7 @@ class _FarmOperatingAccountScreenState
                     const SizedBox(height: 4),
                     Text(
                       tr('Renseignez vos montants réels par hectare. Un champ vide bloque le calcul ; saisissez 0 uniquement si ce poste ne vous coûte réellement rien.'),
-                      style: TextStyle(fontSize: 11.5, color: AppColors.muted),
+                      style: TextStyle(fontSize: AppText.caption, color: AppColors.muted),
                     ),
                     const SizedBox(height: 8),
                     Wrap(
@@ -673,7 +673,7 @@ class _FarmOperatingAccountScreenState
                     Text(
                       tr('3. Investissement et financement (si applicable)'),
                       style: TextStyle(
-                        fontSize: 13,
+                        fontSize: AppText.body,
                         fontWeight: FontWeight.w700,
                         color: AppColors.blue,
                       ),
@@ -681,7 +681,7 @@ class _FarmOperatingAccountScreenState
                     const SizedBox(height: 4),
                     Text(
                       tr('Indiquez 0 si vous ne prévoyez ni investissement initial ni emprunt. Le taux devient obligatoire uniquement si un prêt est demandé.'),
-                      style: TextStyle(fontSize: 11.5, color: AppColors.muted),
+                      style: TextStyle(fontSize: AppText.caption, color: AppColors.muted),
                     ),
                     const SizedBox(height: 8),
                     Wrap(
@@ -711,7 +711,7 @@ class _FarmOperatingAccountScreenState
                         _error!,
                         style: const TextStyle(
                           color: AppColors.danger,
-                          fontSize: 12.5,
+                          fontSize: AppText.body,
                         ),
                       ),
                     ],
@@ -729,7 +729,7 @@ class _FarmOperatingAccountScreenState
                   child: Text(
                     tr('Estimation indicative : ni offre, ni décision de crédit, ni promesse de financement.'),
                     style: const TextStyle(
-                      fontSize: 12.5,
+                      fontSize: AppText.body,
                       fontWeight: FontWeight.w600,
                       color: AppColors.body,
                     ),
@@ -753,7 +753,7 @@ class _FarmOperatingAccountScreenState
                         Text(
                           tr('Attention : les références de prix ne sont pas toutes locales ou disponibles.'),
                           style: TextStyle(
-                            fontSize: 12.5,
+                            fontSize: AppText.body,
                             fontWeight: FontWeight.w700,
                             color: AppColors.warningDark,
                           ),
@@ -765,7 +765,7 @@ class _FarmOperatingAccountScreenState
                                 historyObservations)
                           }),
                           style: const TextStyle(
-                            fontSize: 11.5,
+                            fontSize: AppText.caption,
                             color: AppColors.body,
                           ),
                         ),
@@ -775,7 +775,7 @@ class _FarmOperatingAccountScreenState
                                 forecastObservations)
                           }),
                           style: const TextStyle(
-                            fontSize: 11.5,
+                            fontSize: AppText.caption,
                             color: AppColors.body,
                           ),
                         ),
@@ -783,7 +783,7 @@ class _FarmOperatingAccountScreenState
                         Text(
                           tr('Un repli multi-provinces ne constitue pas un prix local pour la parcelle. Vérifiez les prix auprès du marché avant toute décision.'),
                           style: TextStyle(
-                            fontSize: 11.5,
+                            fontSize: AppText.caption,
                             color: AppColors.body,
                           ),
                         ),
@@ -821,7 +821,7 @@ class _FarmOperatingAccountScreenState
                               'v3': res['area_hectares']
                             }),
                         style: const TextStyle(
-                          fontSize: 15.5,
+                          fontSize: AppText.heading,
                           fontWeight: FontWeight.w800,
                           color: AppColors.ink,
                         ),
@@ -834,7 +834,7 @@ class _FarmOperatingAccountScreenState
                           'v3': res['yield_source']
                         }),
                         style: const TextStyle(
-                            fontSize: 12.5, color: AppColors.muted),
+                            fontSize: AppText.body, color: AppColors.muted),
                       ),
                       const SizedBox(height: 10),
                       Wrap(
@@ -858,7 +858,7 @@ class _FarmOperatingAccountScreenState
                         Text(
                           tr('Structure des coûts OPEX'),
                           style: TextStyle(
-                            fontSize: 13.5,
+                            fontSize: AppText.bodyLarge,
                             fontWeight: FontWeight.w700,
                             color: AppColors.ink,
                           ),
@@ -880,12 +880,12 @@ class _FarmOperatingAccountScreenState
                                     children: [
                                       Text(
                                         b['category']?.toString() ?? '',
-                                        style: const TextStyle(fontSize: 12),
+                                        style: const TextStyle(fontSize: AppText.caption),
                                       ),
                                       Text(
                                         '${_fmtXaf(tot)} (${(pct * 100).toStringAsFixed(0)}%)',
                                         style: const TextStyle(
-                                          fontSize: 12,
+                                          fontSize: AppText.caption,
                                           fontWeight: FontWeight.w600,
                                         ),
                                       ),
@@ -911,7 +911,7 @@ class _FarmOperatingAccountScreenState
                       Text(
                         tr('Résultat Net sous 3 Scénarios de Marché'),
                         style: TextStyle(
-                          fontSize: 13.5,
+                          fontSize: AppText.bodyLarge,
                           fontWeight: FontWeight.w700,
                           color: AppColors.ink,
                         ),
@@ -938,7 +938,7 @@ class _FarmOperatingAccountScreenState
                                         'v2': sc['farmgate_price_xaf_kg'] ?? '—'
                                       }),
                                       style: const TextStyle(
-                                        fontSize: 12.5,
+                                        fontSize: AppText.body,
                                         fontWeight: FontWeight.w700,
                                       ),
                                     ),
@@ -946,7 +946,7 @@ class _FarmOperatingAccountScreenState
                                   Text(
                                     '${opexTotal > 0 ? tr('Net') : tr('Net indicatif (OPEX incomplet)')} : ${_fmtXaf(sc['net_profit_after_capex_xaf'])}',
                                     style: TextStyle(
-                                      fontSize: 12.5,
+                                      fontSize: AppText.body,
                                       fontWeight: FontWeight.w800,
                                       color: opexTotal <= 0
                                           ? AppColors.muted
@@ -974,7 +974,7 @@ class _FarmOperatingAccountScreenState
                                           : ''
                                     }),
                                 style: const TextStyle(
-                                  fontSize: 12,
+                                  fontSize: AppText.caption,
                                   color: AppColors.muted,
                                 ),
                               ),
@@ -993,7 +993,7 @@ class _FarmOperatingAccountScreenState
                                   )
                                 }),
                                 style: const TextStyle(
-                                  fontSize: 11,
+                                  fontSize: AppText.caption,
                                   color: AppColors.subtle,
                                 ),
                               ),
@@ -1005,7 +1005,7 @@ class _FarmOperatingAccountScreenState
                         Text(
                           tr('Transparence Comité d’Investissement'),
                           style: TextStyle(
-                            fontSize: 13,
+                            fontSize: AppText.body,
                             fontWeight: FontWeight.w700,
                             color: AppColors.ink,
                           ),
@@ -1016,7 +1016,7 @@ class _FarmOperatingAccountScreenState
                             padding: const EdgeInsets.only(bottom: 3),
                             child: Text('• $n',
                                 style: const TextStyle(
-                                    fontSize: 12, color: AppColors.muted)),
+                                    fontSize: AppText.caption, color: AppColors.muted)),
                           ),
                       ],
                       const SizedBox(height: 10),
@@ -1101,7 +1101,7 @@ class _FarmOperatingAccountScreenState
         child: Text(
           '$label : $value',
           style: const TextStyle(
-            fontSize: 12,
+            fontSize: AppText.caption,
             fontWeight: FontWeight.w600,
             color: AppColors.blueDark,
           ),

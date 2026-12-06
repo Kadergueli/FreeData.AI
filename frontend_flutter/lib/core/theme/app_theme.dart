@@ -39,6 +39,16 @@ class AppColors {
   static const orangeBorder = Color(0xFFFED7AA);
 }
 
+/// Échelle de tailles de texte commune (px logiques). Minimum lisible : 12.
+class AppText {
+  static const double caption = 12;
+  static const double body = 13;
+  static const double bodyLarge = 14;
+  static const double heading = 15;
+  static const double title = 16;
+  static const double display = 20;
+}
+
 class AppTheme {
   static ThemeData light() {
     final scheme = ColorScheme.fromSeed(

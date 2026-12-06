@@ -453,7 +453,7 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
                     Text(
                       tr('Plan de Campagne & Investissement (Cycle Céréalier Tchad)'),
                       style: TextStyle(
-                        fontSize: 16,
+                        fontSize: AppText.title,
                         fontWeight: FontWeight.w800,
                         color: AppColors.ink,
                       ),
@@ -461,18 +461,18 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
                     const SizedBox(height: 4),
                     Text(
                       tr('Construisez une stratégie d’achat, de stockage et de revente sur un cycle commercial à partir de votre capital réel, des prix observés et des hypothèses de coûts.'),
-                      style: TextStyle(fontSize: 12.5, color: AppColors.muted),
+                      style: TextStyle(fontSize: AppText.body, color: AppColors.muted),
                     ),
                     const SizedBox(height: 6),
                     Text(
                       tr('Ce plan optimise un cycle d’achat-stockage-revente. Les frais de transport, de stockage et les pertes doivent être renseignés explicitement : saisissez 0 uniquement si le coût ou la perte est réellement nul. Pour une route précise entre deux provinces, utilisez Agriculture → Marché & Crédit Agro → Arbitrage spatial.'),
-                      style: TextStyle(fontSize: 11.5, color: AppColors.muted),
+                      style: TextStyle(fontSize: AppText.caption, color: AppColors.muted),
                     ),
                     const SizedBox(height: 12),
                     Text(
                       tr('1. Votre profil d’activité'),
                       style: TextStyle(
-                        fontSize: 12.5,
+                        fontSize: AppText.body,
                         fontWeight: FontWeight.w700,
                         color: AppColors.ink,
                       ),
@@ -500,7 +500,7 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
                     Text(
                       tr('2. Marché et cycle d’achat'),
                       style: TextStyle(
-                        fontSize: 12.5,
+                        fontSize: AppText.body,
                         fontWeight: FontWeight.w700,
                         color: AppColors.ink,
                       ),
@@ -508,12 +508,12 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
                     const SizedBox(height: 4),
                     Text(
                       tr('Choisissez votre marché, votre culture ou le mode Auto, puis renseignez votre capital, votre horizon et le poids réel du coro.'),
-                      style: TextStyle(fontSize: 11.5, color: AppColors.muted),
+                      style: TextStyle(fontSize: AppText.caption, color: AppColors.muted),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       tr('La couverture des prix varie selon la province, la culture et le mois. Le résultat signale les replis géographiques lorsqu’il n’existe pas de données locales.'),
-                      style: TextStyle(fontSize: 11, color: AppColors.muted),
+                      style: TextStyle(fontSize: AppText.caption, color: AppColors.muted),
                     ),
                     const SizedBox(height: 8),
                     Wrap(
@@ -611,7 +611,7 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
                     Text(
                       tr('3. Coûts et pertes du cycle'),
                       style: TextStyle(
-                        fontSize: 12.5,
+                        fontSize: AppText.body,
                         fontWeight: FontWeight.w700,
                         color: AppColors.ink,
                       ),
@@ -619,7 +619,7 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
                     const SizedBox(height: 4),
                     Text(
                       tr('Renseignez vos coûts réels par sac. Saisissez 0 uniquement si le poste est réellement nul.'),
-                      style: TextStyle(fontSize: 11.5, color: AppColors.muted),
+                      style: TextStyle(fontSize: AppText.caption, color: AppColors.muted),
                     ),
                     const SizedBox(height: 8),
                     Wrap(
@@ -676,7 +676,7 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
                         _error!,
                         style: const TextStyle(
                           color: AppColors.danger,
-                          fontSize: 12.5,
+                          fontSize: AppText.body,
                         ),
                       ),
                     ],
@@ -692,7 +692,7 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
                       Text(
                         tr('Aucune opportunité suffisamment viable'),
                         style: TextStyle(
-                          fontSize: 15.5,
+                          fontSize: AppText.heading,
                           fontWeight: FontWeight.w800,
                           color: AppColors.ink,
                         ),
@@ -702,7 +702,7 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
                         _result?['recommendation_message']?.toString() ??
                             tr('Aucune recommandation ne satisfait les critères de rentabilité et de capital disponible.'),
                         style: const TextStyle(
-                          fontSize: 12.5,
+                          fontSize: AppText.body,
                           color: AppColors.muted,
                         ),
                       ),
@@ -710,7 +710,7 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
                       Text(
                         tr('Vérifiez le capital, les frais de transport et de stockage, les pertes déclarées et la disponibilité des prix locaux avant de relancer la simulation.'),
                         style: TextStyle(
-                          fontSize: 12.5,
+                          fontSize: AppText.body,
                           color: AppColors.inkSoft,
                         ),
                       ),
@@ -718,7 +718,7 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
                       Text(
                         tr('Diagnostic des cultures évaluées'),
                         style: TextStyle(
-                          fontSize: 13.5,
+                          fontSize: AppText.bodyLarge,
                           fontWeight: FontWeight.w700,
                           color: AppColors.ink,
                         ),
@@ -728,7 +728,7 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
                         Text(
                           tr('Aucune culture ne dispose actuellement de données suffisantes pour établir une estimation. Vérifiez la couverture des prix avant de modifier votre capital.'),
                           style: TextStyle(
-                            fontSize: 12.5,
+                            fontSize: AppText.body,
                             color: AppColors.muted,
                             height: 1.4,
                           ),
@@ -753,7 +753,7 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
                                       o['label_fr']?.toString() ??
                                           tr('Culture'),
                                       style: const TextStyle(
-                                        fontSize: 13,
+                                        fontSize: AppText.body,
                                         fontWeight: FontWeight.w700,
                                         color: AppColors.ink,
                                       ),
@@ -768,7 +768,7 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
                                             ? tr('Marge centrale négative')
                                             : tr('Non évaluable')),
                                     style: const TextStyle(
-                                      fontSize: 11.5,
+                                      fontSize: AppText.caption,
                                       fontWeight: FontWeight.w700,
                                       color: AppColors.danger,
                                     ),
@@ -785,7 +785,7 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
                                       'v3': o['breakeven_price_xaf_kg'] ?? 'N/D'
                                     }),
                                 style: const TextStyle(
-                                  fontSize: 11.5,
+                                  fontSize: AppText.caption,
                                   color: AppColors.inkSoft,
                                 ),
                               ),
@@ -808,7 +808,7 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
                                             'v4': scenario['roi_pct'] ?? 'N/D'
                                           }),
                                       style: const TextStyle(
-                                        fontSize: 11.5,
+                                        fontSize: AppText.caption,
                                         color: AppColors.muted,
                                       ),
                                     ),
@@ -826,7 +826,7 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
                                                 'périmètre géographique à confirmer')
                                       }),
                                 style: TextStyle(
-                                  fontSize: 11,
+                                  fontSize: AppText.caption,
                                   color: o['used_nonlocal_fallback'] == true
                                       ? AppColors.danger
                                       : AppColors.muted,
@@ -842,7 +842,7 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
                                         'v2': o['last_observed_month'] ?? 'N/D'
                                       }),
                                   style: const TextStyle(
-                                    fontSize: 11,
+                                    fontSize: AppText.caption,
                                     color: AppColors.muted,
                                   ),
                                 ),
@@ -884,7 +884,7 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
                                 'v2': _result?['origin_province']
                               }),
                               style: const TextStyle(
-                                fontSize: 15.5,
+                                fontSize: AppText.heading,
                                 fontWeight: FontWeight.w800,
                                 color: AppColors.ink,
                               ),
@@ -917,7 +917,7 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
                           'v2': rec['percentile_rank_pct']
                         }),
                         style: const TextStyle(
-                          fontSize: 13,
+                          fontSize: AppText.body,
                           fontWeight: FontWeight.w600,
                           color: AppColors.inkSoft,
                         ),
@@ -961,7 +961,7 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
                               'v4': rec['target_exit_month'] ?? '—'
                             }),
                         style: const TextStyle(
-                          fontSize: 12.5,
+                          fontSize: AppText.body,
                           color: AppColors.muted,
                         ),
                       ),
@@ -984,7 +984,7 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
                                       .join(', ')
                             }),
                         style: const TextStyle(
-                          fontSize: 11.5,
+                          fontSize: AppText.caption,
                           color: AppColors.muted,
                         ),
                       ),
@@ -1013,7 +1013,7 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
                                       .join(', ')
                             }),
                         style: const TextStyle(
-                          fontSize: 11.5,
+                          fontSize: AppText.caption,
                           color: AppColors.muted,
                         ),
                       ),
@@ -1023,7 +1023,7 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
                           child: Text(
                             tr('Attention : les prix ne proviennent pas de la province sélectionnée. Cette estimation ne doit pas être considérée comme un prix local.'),
                             style: TextStyle(
-                              fontSize: 11.5,
+                              fontSize: AppText.caption,
                               color: AppColors.danger,
                             ),
                           ),
@@ -1032,7 +1032,7 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
                       Text(
                         tr('Scénarios de sortie temporelle'),
                         style: TextStyle(
-                          fontSize: 13.5,
+                          fontSize: AppText.bodyLarge,
                           fontWeight: FontWeight.w700,
                           color: AppColors.ink,
                         ),
@@ -1057,7 +1057,7 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
                                     'v2': sc['sell_price_xaf_kg']
                                   }),
                                   style: const TextStyle(
-                                    fontSize: 12.5,
+                                    fontSize: AppText.body,
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
@@ -1068,7 +1068,7 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
                                   'v2': sc['roi_pct']
                                 }),
                                 style: TextStyle(
-                                  fontSize: 12.5,
+                                  fontSize: AppText.body,
                                   fontWeight: FontWeight.w700,
                                   color:
                                       (sc['net_profit_xaf'] as num? ?? 0) >= 0
@@ -1132,7 +1132,7 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
                           tr('Accompagnement stratégique ({v1})',
                               {'v1': _result?['entrepreneur_label']}),
                           style: const TextStyle(
-                            fontSize: 14,
+                            fontSize: AppText.bodyLarge,
                             fontWeight: FontWeight.w700,
                             color: AppColors.ink,
                           ),
@@ -1142,7 +1142,7 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
                           Padding(
                             padding: const EdgeInsets.only(bottom: 4),
                             child: Text('• $a',
-                                style: const TextStyle(fontSize: 12.5)),
+                                style: const TextStyle(fontSize: AppText.body)),
                           ),
                       ],
                     ),
@@ -1157,7 +1157,7 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
                         Text(
                           tr('Comparatif des produits disponibles'),
                           style: TextStyle(
-                            fontSize: 14,
+                            fontSize: AppText.bodyLarge,
                             fontWeight: FontWeight.w700,
                             color: AppColors.ink,
                           ),
@@ -1176,7 +1176,7 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
                                     'v4': o['timing_label'],
                                     'v5': o['opportunity_score']
                                   }),
-                              style: const TextStyle(fontSize: 12.5),
+                              style: const TextStyle(fontSize: AppText.body),
                             ),
                           ),
                       ],
@@ -1200,7 +1200,7 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
         child: Text(
           '$label : $value',
           style: const TextStyle(
-            fontSize: 12,
+            fontSize: AppText.caption,
             fontWeight: FontWeight.w600,
             color: AppColors.blueDark,
           ),
