@@ -660,6 +660,13 @@ class _ForecastScreenState extends State<ForecastScreen> {
                   final intervalStatus = r['interval_status']?.toString() ?? '';
                   final intervalLabel =
                       forecastIntervalLabelForStatus(intervalStatus);
+                  final rawHorizons = r['forecast_horizons'];
+                  final horizonRows = rawHorizons is List
+                      ? rawHorizons
+                          .whereType<Map>()
+                          .map((item) => Map<String, dynamic>.from(item))
+                          .toList()
+                      : <Map<String, dynamic>>[];
 
                   // Hors du builder du StatefulBuilder : sinon il est réinitialisé à chaque rebuild et ne se déplie jamais.
                   bool expanded = false;
@@ -730,6 +737,50 @@ class _ForecastScreenState extends State<ForecastScreen> {
                               ),
                             ],
                           ),
+                          if (horizonRows.isNotEmpty) ...[
+                            const SizedBox(height: 12),
+                            Text(
+                              tr('Projection indicative MA3 — six prochains mois'),
+                              style: const TextStyle(
+                                color: FDTheme.ink,
+                                fontWeight: FontWeight.w700,
+                                fontSize: AppText.body,
+                              ),
+                            ),
+                            const SizedBox(height: 7),
+                            Wrap(
+                              spacing: 7,
+                              runSpacing: 7,
+                              children: horizonRows.map((item) {
+                                final month =
+                                    item['forecast_month']?.toString() ?? '';
+                                final price = parseNum(item['predicted_price']);
+                                if (month.isEmpty || price == null || price <= 0) {
+                                  return const SizedBox.shrink();
+                                }
+                                return Chip(
+                                  visualDensity: VisualDensity.compact,
+                                  materialTapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
+                                  label: Text(
+                                    '$month · ${formatXaf(price)} XAF/kg',
+                                    style: const TextStyle(
+                                      fontSize: AppText.caption,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                );
+                              }).toList(),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              tr('Projection ponctuelle sans intervalle de confiance calibré. Les horizons longs ont moins de validations historiques.'),
+                              style: const TextStyle(
+                                color: FDTheme.muted,
+                                fontSize: AppText.caption,
+                              ),
+                            ),
+                          ],
                           const SizedBox(height: 10),
                           Text(
                             tr(
