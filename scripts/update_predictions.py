@@ -144,6 +144,32 @@ def validate_pipeline_outputs(kg_df, forecast_df, passport_df):
     }
 
 
+
+def prepare_market_forecast_inputs(raw_df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Separate the legacy T+1 grain from variant-aware six-month inputs."""
+    clean_keys = ["source", "province", "market_name", "commodity_std", "year_month"]
+    missing = set(clean_keys + ["value"]) - set(raw_df.columns)
+    if missing:
+        raise ValueError(f"Colonnes marché absentes : {sorted(missing)}")
+
+    valid_rows = raw_df.dropna(subset=clean_keys + ["value"])
+    clean_df = (
+        valid_rows.sort_values(clean_keys)
+        .drop_duplicates(clean_keys, keep="last")
+        .reset_index(drop=True)
+    )
+
+    horizon_clean_df = clean_df
+    if "commodity_source_label" in valid_rows.columns:
+        horizon_keys = clean_keys + ["commodity_source_label"]
+        horizon_clean_df = (
+            valid_rows.sort_values(horizon_keys)
+            .drop_duplicates(horizon_keys, keep="last")
+            .reset_index(drop=True)
+        )
+    return clean_df, horizon_clean_df
+
+
 def _records(df) -> list[dict]:
     """DataFrame -> liste de dicts JSON valides (NaN/inf deviennent null)."""
     return json.loads(df.to_json(orient="records"))
@@ -214,13 +240,19 @@ def main():
         )
 
     print(f"[FreeData.AI] Démarrage du pipeline Gold (Backend: {settings.data_backend})...")
-    kg_df = load_clean_markets()
-    print(f"[FreeData.AI] {len(kg_df)} observations homogènes XAF/kg chargées.")
+    raw_kg_df = load_clean_markets()
+    kg_df, horizon_kg_df = prepare_market_forecast_inputs(raw_kg_df)
+    print(
+        f"[FreeData.AI] {len(kg_df)} observations au grain historique chargées "
+        f"({len(horizon_kg_df)} observations avec variantes pour l'horizon six mois)."
+    )
 
+    # T+1 and Credit Passport keep the established base-series/month grain.
     _, forecast_df = run_forecasting_pipeline(kg_df)
-    # The six-month projection is derived only from the current source snapshot.
-    # Keep the deployed t+1 output untouched; publish the benchmarked MA3 path separately.
-    horizon_df = build_six_month_ma3_forecasts(kg_df, months_ahead=6, max_horizon=8, min_history=18)
+    # Six-month MA3 uses the same source snapshot while retaining distinct product labels.
+    horizon_df = build_six_month_ma3_forecasts(
+        horizon_kg_df, months_ahead=6, max_horizon=8, min_history=18
+    )
     forecast_keys = ["source", "province", "market_name", "commodity_std"]
     if not horizon_df.empty:
         forecast_df = forecast_df.merge(
