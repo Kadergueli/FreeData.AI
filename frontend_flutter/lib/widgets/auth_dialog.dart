@@ -184,7 +184,7 @@ class _AuthDialogState extends State<AuthDialog> {
           ),
           const SizedBox(height: 28),
           Text(
-            tr('Transformez vos données en décisions intelligentes.'),
+            tr('L’intelligence économique, agricole et climatique du Tchad.'),
             style: TextStyle(
               color: Colors.white,
               fontSize: AppText.display,
@@ -194,7 +194,7 @@ class _AuthDialogState extends State<AuthDialog> {
           ),
           const SizedBox(height: 12),
           Text(
-            tr('Exploitez les données sectorielles et vos propres documents grâce à l’intelligence artificielle et à l’analyse prédictive.'),
+            tr('Suivez les prix des marchés, le climat satellitaire et vos documents privés pour décider avec des chiffres vérifiés.'),
             style: TextStyle(
               color: AppColors.faint,
               fontSize: AppText.body,
@@ -204,20 +204,20 @@ class _AuthDialogState extends State<AuthDialog> {
           const SizedBox(height: 28),
           _brandFeature(
             Icons.auto_awesome_outlined,
-            tr('IA & Analyse documentaire'),
-            tr('Interrogez vos données et vos fichiers PDF/CSV. Obtenez des synthèses structurées et sourcées.'),
+            tr('Assistant IA & Documents privés'),
+            tr('Interrogez nos données Tchad et vos fichiers PDF/CSV avec des synthèses sourcées.'),
           ),
           const SizedBox(height: 16),
           _brandFeature(
             Icons.insights_outlined,
-            tr('Analyses prédictives & simulations'),
-            tr('Explorez les tendances, estimez les risques et comparez des scénarios à partir des données disponibles.'),
+            tr('Marchés, Prévisions & Risque'),
+            tr('Prix WFP/FEWS NET, prévisions ML, arbitrages, simulateurs et Passeport Crédit.'),
           ),
           const SizedBox(height: 16),
           _brandFeature(
             Icons.description_outlined,
-            tr('Rapports & espaces de travail'),
-            tr('Organisez vos études, exportez des rapports PDF vérifiables et pilotez vos projets.'),
+            tr('Agro PRO & Rapports PDF vérifiables'),
+            tr('Climat NASA/Copernicus, diagnostics terrain, espace Projets et bulletins PDF.'),
           ),
           const Spacer(),
           Text(
@@ -280,8 +280,9 @@ class _AuthDialogState extends State<AuthDialog> {
     final strengthColor = strength <= 1
         ? AppColors.danger
         : (strength == 2 ? AppColors.warning : AppColors.green);
-    final strengthLabel =
-        strength <= 1 ? 'Faible' : (strength == 2 ? tr('Moyen') : tr('Solide'));
+    final strengthLabel = strength <= 1
+        ? tr('Faible')
+        : (strength == 2 ? tr('Moyen') : tr('Solide'));
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(26),
@@ -376,7 +377,7 @@ class _AuthDialogState extends State<AuthDialog> {
                 children: [
                   Expanded(
                     child: _modeTab(
-                      label: 'Se connecter',
+                      label: tr('Se connecter'),
                       selected: !_registerMode,
                       onTap: _submitting
                           ? null
@@ -544,7 +545,7 @@ class _AuthDialogState extends State<AuthDialog> {
                   ? tr('Patientez…')
                   : (_registerMode
                       ? tr('Créer mon compte gratuit')
-                      : 'Se connecter'),
+                      : tr('Se connecter')),
               icon: _registerMode
                   ? Icons.person_add_alt_1_rounded
                   : Icons.login_rounded,

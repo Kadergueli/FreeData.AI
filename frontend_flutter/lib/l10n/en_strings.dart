@@ -2623,4 +2623,17 @@ const Map<String, String> enStrings = {
   'N/D': 'N/A',
   'Fragile': 'Weak',
   'Prix': 'Price',
+  'L’intelligence économique, agricole et climatique du Tchad.':
+      'Economic, agricultural and climate intelligence for Chad.',
+  'Suivez les prix des marchés, le climat satellitaire et vos documents privés pour décider avec des chiffres vérifiés.':
+      'Track market prices, satellite climate data and your private documents to decide with verified figures.',
+  'Assistant IA & Documents privés': 'AI Assistant & Private Documents',
+  'Interrogez nos données Tchad et vos fichiers PDF/CSV avec des synthèses sourcées.':
+      'Query Chad market data and your PDF/CSV files with sourced summaries.',
+  'Marchés, Prévisions & Risque': 'Markets, Forecasts & Risk',
+  'Prix WFP/FEWS NET, prévisions ML, arbitrages, simulateurs et Passeport Crédit.':
+      'WFP/FEWS NET prices, ML forecasts, arbitrage, simulators and Credit Passport.',
+  'Agro PRO & Rapports PDF vérifiables': 'Agro PRO & Verifiable PDF Reports',
+  'Climat NASA/Copernicus, diagnostics terrain, espace Projets et bulletins PDF.':
+      'NASA/Copernicus climate, field diagnoses, Projects workspace and PDF briefs.',
 };

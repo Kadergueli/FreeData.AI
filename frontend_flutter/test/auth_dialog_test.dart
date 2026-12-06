@@ -156,13 +156,13 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.text('Transformez vos données en décisions intelligentes.'),
+      find.text('L’intelligence économique, agricole et climatique du Tchad.'),
       findsOneWidget,
     );
     expect(find.text('by FreeData.td'), findsOneWidget);
-    expect(find.text('IA & Analyse documentaire'), findsOneWidget);
-    expect(find.text('Analyses prédictives & simulations'), findsOneWidget);
-    expect(find.text('Rapports & espaces de travail'), findsOneWidget);
+    expect(find.text('Assistant IA & Documents privés'), findsOneWidget);
+    expect(find.text('Marchés, Prévisions & Risque'), findsOneWidget);
+    expect(find.text('Agro PRO & Rapports PDF vérifiables'), findsOneWidget);
     expect(find.text('Votre profil principal'), findsNothing);
     expect(find.textContaining('8 secteurs clés'), findsNothing);
     expect(find.textContaining('Rapports Certifiés'), findsNothing);
