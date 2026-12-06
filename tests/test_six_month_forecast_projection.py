@@ -80,3 +80,13 @@ def test_forecast_is_deterministic_for_same_source_snapshot():
     first = build_six_month_ma3_forecasts(df, as_of_month="2026-12")
     second = build_six_month_ma3_forecasts(df, as_of_month="2026-12")
     assert first.to_dict(orient="records") == second.to_dict(orient="records")
+
+
+def test_stale_source_snapshot_is_not_projected_beyond_validated_horizon():
+    # Last observation September 2026 means January-June 2027 would be H4-H9.
+    # H9 is outside the benchmark, so the complete six-month path is withheld.
+    df = _history([300.0] * 23)
+    result = build_six_month_ma3_forecasts(
+        df, as_of_month="2026-12", months_ahead=6, max_horizon=8
+    )
+    assert result.empty
