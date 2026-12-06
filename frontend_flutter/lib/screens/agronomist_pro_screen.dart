@@ -148,13 +148,32 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
     }
   }
 
+  /// Les informations de marque (cabinet, agrément, contact) sont strictement
+  /// rattachées au compte connecté : jamais partagées entre deux comptes.
+  String get _brandingScope {
+    final raw = widget.apiService.authUser?['user_id']?.toString().trim() ?? '';
+    return raw.isEmpty ? 'guest' : raw;
+  }
+
+  String _brandingKey(String field) => 'agro_firm_${field}__$_brandingScope';
+
   Future<void> _loadSavedBranding() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final savedName = prefs.getString('agro_firm_name')?.trim() ?? '';
-      final savedLic = prefs.getString('agro_firm_license')?.trim() ?? '';
-      final savedAddr = prefs.getString('agro_firm_address')?.trim() ?? '';
-      final savedContact = prefs.getString('agro_firm_contact')?.trim() ?? '';
+      // Purge des anciennes clés globales (non rattachées à un compte).
+      for (final legacy in const [
+        'agro_firm_name',
+        'agro_firm_license',
+        'agro_firm_address',
+        'agro_firm_contact',
+      ]) {
+        if (prefs.containsKey(legacy)) await prefs.remove(legacy);
+      }
+      final savedName = prefs.getString(_brandingKey('name'))?.trim() ?? '';
+      final savedLic = prefs.getString(_brandingKey('license'))?.trim() ?? '';
+      final savedAddr = prefs.getString(_brandingKey('address'))?.trim() ?? '';
+      final savedContact =
+          prefs.getString(_brandingKey('contact'))?.trim() ?? '';
       final prefHub = prefs.getString('fd_pref_agro_hub')?.trim() ?? '';
       if (!mounted) return;
       if (widget.initialHub == null &&
@@ -172,10 +191,10 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
   Future<void> _persistBranding() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setString('agro_firm_name', _firmCtrl.text.trim());
-      await prefs.setString('agro_firm_license', _licenseCtrl.text.trim());
-      await prefs.setString('agro_firm_address', _addressCtrl.text.trim());
-      await prefs.setString('agro_firm_contact', _contactCtrl.text.trim());
+      await prefs.setString(_brandingKey('name'), _firmCtrl.text.trim());
+      await prefs.setString(_brandingKey('license'), _licenseCtrl.text.trim());
+      await prefs.setString(_brandingKey('address'), _addressCtrl.text.trim());
+      await prefs.setString(_brandingKey('contact'), _contactCtrl.text.trim());
     } catch (_) {}
   }
 

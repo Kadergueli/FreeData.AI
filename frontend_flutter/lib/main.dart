@@ -1109,6 +1109,14 @@ class _MainShellState extends State<MainShell> {
     );
   }
 
+  /// Identifiant de portée du compte actif : change à chaque connexion,
+  /// déconnexion ou changement de compte pour réinitialiser les écrans
+  /// qui gardent un état local (formulaires, brouillons, profil de cabinet).
+  String get _accountScope {
+    final uid = _apiService.authUser?['user_id']?.toString().trim() ?? '';
+    return uid.isEmpty ? 'guest' : uid;
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDesktop = MediaQuery.sizeOf(context).width >= 900;
@@ -1141,6 +1149,7 @@ class _MainShellState extends State<MainShell> {
         const SizedBox.shrink(),
       if (_visitedTabs.contains(2))
         LibraryScreen(
+          key: ValueKey('library-$_accountScope'),
           apiService: _apiService,
           conversations: _conversations,
           onConversationsUpdated: _reloadConversations,
@@ -1156,6 +1165,7 @@ class _MainShellState extends State<MainShell> {
         const SizedBox.shrink(),
       if (_apiService.can('projects') && _visitedTabs.contains(3))
         ProjectsScreen(
+          key: ValueKey('projects-$_accountScope'),
           apiService: _apiService,
           refreshToken: _projectsRefreshToken,
           conversations: _conversations,
@@ -1166,6 +1176,7 @@ class _MainShellState extends State<MainShell> {
         const SizedBox.shrink(),
       if (_visitedTabs.contains(4))
         MarketsHubScreen(
+          key: ValueKey('markets-$_accountScope'),
           apiService: _apiService,
           onSelectPrompt: _openPromptInChat,
           onSelectPromptWithContext: _openPromptInChatWithContext,
@@ -1175,6 +1186,7 @@ class _MainShellState extends State<MainShell> {
         const SizedBox.shrink(),
       if (_visitedTabs.contains(5))
         AgroProScreen(
+          key: ValueKey('agro-$_accountScope'),
           apiService: _apiService,
           onAskAssistant: _openPromptInChat,
           onAskAssistantWithContext: _openPromptInChatWithContext,
