@@ -12,9 +12,8 @@ import 'market_alerts_center_screen.dart';
 import 'market_intel_screen.dart';
 import 'passport_screen.dart';
 
-/// Hub unifié Marchés & Crédit :
-/// Regroupe Prévisions, Surveillance, Intelligence marché, Plan de campagne,
-/// Compte d'exploitation, Credit Passport et Analytics PRO selon les droits d'accès.
+/// Hub unifié Marchés & Crédit en 4 onglets : Prix & prévisions (Prévisions, Analytics PRO),
+/// Intelligence, Surveillance, Plan & crédit (vue d'ensemble, investissement, exploitation, crédit).
 class MarketsHubScreen extends StatefulWidget {
   final ApiService apiService;
   final void Function(String prompt)? onSelectPrompt;
@@ -37,17 +36,29 @@ class MarketsHubScreen extends StatefulWidget {
 class _MarketsHubScreenState extends State<MarketsHubScreen>
     with SingleTickerProviderStateMixin {
   late final TabController _tabController;
+  // Sous-sections des onglets « Prix & prévisions » (0) et « Plan & crédit » (3).
+  final ValueNotifier<int> _priceSegment = ValueNotifier<int>(0);
+  final ValueNotifier<int> _planSegment = ValueNotifier<int>(0);
 
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 8, vsync: this);
+    _tabController = TabController(length: 4, vsync: this);
   }
 
   @override
   void dispose() {
     _tabController.dispose();
+    _priceSegment.dispose();
+    _planSegment.dispose();
     super.dispose();
+  }
+
+  /// Ouvre un onglet du hub, éventuellement sur une sous-section précise.
+  void _open(int tab, [int segment = 0]) {
+    if (tab == 0) _priceSegment.value = segment;
+    if (tab == 3) _planSegment.value = segment;
+    _tabController.animateTo(tab);
   }
 
   @override
@@ -94,7 +105,7 @@ class _MarketsHubScreenState extends State<MarketsHubScreen>
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Marchés & Crédit',
+                                tr('Marchés & Crédit'),
                                 style: TextStyle(
                                   fontSize: AppText.title,
                                   fontWeight: FontWeight.w800,
@@ -122,57 +133,32 @@ class _MarketsHubScreenState extends State<MarketsHubScreen>
                     const SizedBox(height: 8),
                     TabBar(
                       controller: _tabController,
-                      isScrollable: true,
-                      tabAlignment: TabAlignment.start,
                       labelColor: AppColors.blue,
                       unselectedLabelColor: AppColors.muted,
                       indicatorColor: AppColors.blue,
                       labelStyle: const TextStyle(
                         fontWeight: FontWeight.w700,
-                        fontSize: AppText.bodyLarge,
+                        fontSize: AppText.body,
                       ),
                       tabs: [
                         Tab(
-                          icon: Icon(Icons.dashboard_outlined, size: 18),
-                          text: tr('Vue d’ensemble'),
+                          icon: const Icon(Icons.show_chart_rounded, size: 18),
+                          text: tr('Prix & prévisions'),
                         ),
                         Tab(
-                          icon: Icon(Icons.show_chart_rounded, size: 18),
-                          text: tr('Prévisions'),
-                        ),
-                        Tab(
-                          icon: Icon(Icons.insights_rounded, size: 18),
+                          icon: const Icon(Icons.insights_rounded, size: 18),
                           text: tr('Intelligence'),
                         ),
                         Tab(
-                          icon: Icon(
+                          icon: const Icon(
                             Icons.notifications_active_outlined,
                             size: 18,
                           ),
                           text: tr('Surveillance'),
                         ),
                         Tab(
-                          icon: Icon(Icons.calculate_outlined, size: 18),
-                          text: tr('Investissement'),
-                        ),
-                        Tab(
-                          icon: Icon(Icons.assessment_outlined, size: 18),
-                          text: tr('Exploitation'),
-                        ),
-                        Tab(
-                          icon: Icon(Icons.shield_outlined, size: 18),
-                          text: tr('Crédit'),
-                        ),
-                        Tab(
-                          icon: Icon(
-                            hasAdvancedAnalytics
-                                ? Icons.analytics_outlined
-                                : Icons.lock_outline_rounded,
-                            size: 18,
-                          ),
-                          text: hasAdvancedAnalytics
-                              ? 'Analytics PRO'
-                              : 'Analytics (PRO)',
+                          icon: const Icon(Icons.calculate_outlined, size: 18),
+                          text: tr('Plan & crédit'),
                         ),
                       ],
                     ),
@@ -185,46 +171,175 @@ class _MarketsHubScreenState extends State<MarketsHubScreen>
             child: TabBarView(
               controller: _tabController,
               children: [
-                _MarketWorkflowOverview(
-                  onOpenTab: _tabController.animateTo,
-                ),
-                ForecastScreen(
-                  apiService: widget.apiService,
-                  onSelectPrompt: widget.onSelectPrompt,
+                _SegmentedPane(
+                  selected: _priceSegment,
+                  segments: [
+                    _Segment(
+                      label: tr('Prévisions'),
+                      icon: Icons.show_chart_rounded,
+                      builder: () => ForecastScreen(
+                        apiService: widget.apiService,
+                        onSelectPrompt: widget.onSelectPrompt,
+                      ),
+                    ),
+                    _Segment(
+                      label: hasAdvancedAnalytics
+                          ? 'Analytics PRO'
+                          : 'Analytics (PRO)',
+                      icon: hasAdvancedAnalytics
+                          ? Icons.analytics_outlined
+                          : Icons.lock_outline_rounded,
+                      builder: () => hasAdvancedAnalytics
+                          ? AnalyticsScreen(apiService: widget.apiService)
+                          : _ProLockView(
+                              title: tr(
+                                  'Analytics PRO — Analytique & Benchmarks ML'),
+                              description: tr(
+                                  'Débloquez les courbes de tendance multi-provinces, l’analyse de volatilité, les benchmarks 70/30 et le profilage de marché complet.'),
+                              onUnlock: widget.onRequestPro,
+                            ),
+                    ),
+                  ],
                 ),
                 MarketIntelScreen(
                   apiService: widget.apiService,
                   onRequestPro: widget.onRequestPro,
                 ),
                 MarketAlertsCenterScreen(apiService: widget.apiService),
-                CampaignPlanScreen(
-                  apiService: widget.apiService,
-                  onSelectPrompt: widget.onSelectPrompt,
-                  onSelectPromptWithContext: widget.onSelectPromptWithContext,
+                _SegmentedPane(
+                  selected: _planSegment,
+                  segments: [
+                    _Segment(
+                      label: tr('Vue d’ensemble'),
+                      icon: Icons.dashboard_outlined,
+                      builder: () => _MarketWorkflowOverview(onOpen: _open),
+                    ),
+                    _Segment(
+                      label: tr('Investissement'),
+                      icon: Icons.calculate_outlined,
+                      builder: () => CampaignPlanScreen(
+                        apiService: widget.apiService,
+                        onSelectPrompt: widget.onSelectPrompt,
+                        onSelectPromptWithContext:
+                            widget.onSelectPromptWithContext,
+                      ),
+                    ),
+                    _Segment(
+                      label: tr('Exploitation'),
+                      icon: Icons.assessment_outlined,
+                      builder: () => FarmOperatingAccountScreen(
+                        apiService: widget.apiService,
+                        onSelectPrompt: widget.onSelectPrompt,
+                        onSelectPromptWithContext:
+                            widget.onSelectPromptWithContext,
+                      ),
+                    ),
+                    _Segment(
+                      label: tr('Crédit'),
+                      icon: Icons.shield_outlined,
+                      builder: () => PassportScreen(
+                        apiService: widget.apiService,
+                        onSelectPrompt: widget.onSelectPrompt,
+                      ),
+                    ),
+                  ],
                 ),
-                FarmOperatingAccountScreen(
-                  apiService: widget.apiService,
-                  onSelectPrompt: widget.onSelectPrompt,
-                  onSelectPromptWithContext: widget.onSelectPromptWithContext,
-                ),
-                PassportScreen(
-                  apiService: widget.apiService,
-                  onSelectPrompt: widget.onSelectPrompt,
-                ),
-                if (hasAdvancedAnalytics)
-                  AnalyticsScreen(apiService: widget.apiService)
-                else
-                  _ProLockView(
-                    title: tr('Analytics PRO — Analytique & Benchmarks ML'),
-                    description: tr(
-                        'Débloquez les courbes de tendance multi-provinces, l’analyse de volatilité, les benchmarks 70/30 et le profilage de marché complet.'),
-                    onUnlock: widget.onRequestPro,
-                  ),
               ],
             ),
           ),
         ],
       ),
+    );
+  }
+}
+
+class _Segment {
+  final String label;
+  final IconData icon;
+  final Widget Function() builder;
+
+  const _Segment({
+    required this.label,
+    required this.icon,
+    required this.builder,
+  });
+}
+
+/// Barre de sous-sections au-dessus d'un contenu : chaque section n'est
+/// construite qu'à sa première visite, puis conservée (formulaires et
+/// résultats ne sont pas perdus quand on change de section).
+class _SegmentedPane extends StatefulWidget {
+  final ValueNotifier<int> selected;
+  final List<_Segment> segments;
+
+  const _SegmentedPane({required this.selected, required this.segments});
+
+  @override
+  State<_SegmentedPane> createState() => _SegmentedPaneState();
+}
+
+class _SegmentedPaneState extends State<_SegmentedPane>
+    with AutomaticKeepAliveClientMixin {
+  final Set<int> _visited = <int>{};
+
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    return ValueListenableBuilder<int>(
+      valueListenable: widget.selected,
+      builder: (context, index, _) {
+        final current = index.clamp(0, widget.segments.length - 1);
+        _visited.add(current);
+        return Column(
+          children: [
+            Container(
+              width: double.infinity,
+              color: AppColors.canvas,
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: [
+                    for (var i = 0; i < widget.segments.length; i++)
+                      ChoiceChip(
+                        avatar: Icon(
+                          widget.segments[i].icon,
+                          size: 16,
+                          color:
+                              i == current ? AppColors.blue : AppColors.muted,
+                        ),
+                        label: Text(widget.segments[i].label),
+                        selected: i == current,
+                        onSelected: (_) => widget.selected.value = i,
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            Expanded(
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  for (var i = 0; i < widget.segments.length; i++)
+                    if (_visited.contains(i))
+                      Offstage(
+                        offstage: i != current,
+                        child: TickerMode(
+                          enabled: i == current,
+                          child: widget.segments[i].builder(),
+                        ),
+                      ),
+                ],
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }
@@ -294,9 +409,9 @@ class _ProLockView extends StatelessWidget {
 
 /// Point d'entrée guidé reliant les outils sans mélanger leurs modèles financiers.
 class _MarketWorkflowOverview extends StatelessWidget {
-  final ValueChanged<int> onOpenTab;
+  final void Function(int tab, [int segment]) onOpen;
 
-  const _MarketWorkflowOverview({required this.onOpenTab});
+  const _MarketWorkflowOverview({required this.onOpen});
 
   @override
   Widget build(BuildContext context) {
@@ -368,7 +483,7 @@ class _MarketWorkflowOverview extends StatelessWidget {
                       description: tr(
                           'Comparer les prix observés, les tendances et les prévisions disponibles.'),
                       actionLabel: tr('Explorer les marchés'),
-                      onPressed: () => onOpenTab(1),
+                      onPressed: () => onOpen(0, 0),
                     ),
                     _WorkflowActionCard(
                       icon: Icons.inventory_2_outlined,
@@ -376,7 +491,7 @@ class _MarketWorkflowOverview extends StatelessWidget {
                       description: tr(
                           'Calculer la rentabilité d’un cycle d’achat, stockage et revente.'),
                       actionLabel: tr('Ouvrir le simulateur'),
-                      onPressed: () => onOpenTab(4),
+                      onPressed: () => onOpen(3, 1),
                     ),
                     _WorkflowActionCard(
                       icon: Icons.agriculture_outlined,
@@ -384,7 +499,7 @@ class _MarketWorkflowOverview extends StatelessWidget {
                       description: tr(
                           'Évaluer les charges et les résultats d’une production agricole.'),
                       actionLabel: tr('Calculer l’exploitation'),
-                      onPressed: () => onOpenTab(5),
+                      onPressed: () => onOpen(3, 2),
                     ),
                     _WorkflowActionCard(
                       icon: Icons.account_balance_outlined,
@@ -392,7 +507,7 @@ class _MarketWorkflowOverview extends StatelessWidget {
                       description: tr(
                           'Examiner les indicateurs de risque et les éléments du dossier.'),
                       actionLabel: tr('Consulter le crédit'),
-                      onPressed: () => onOpenTab(6),
+                      onPressed: () => onOpen(3, 3),
                     ),
                   ];
                   if (compact) {

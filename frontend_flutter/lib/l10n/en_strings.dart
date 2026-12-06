@@ -239,6 +239,8 @@ const Map<String, String> enStrings = {
       'Unable to connect. Check your network.',
   'Prévisions de prix, investissement, exploitation et financement agricole':
       'Price forecasts, investment, farm operations and agricultural financing',
+  'Prix & prévisions': 'Prices & forecasts',
+  'Plan & crédit': 'Plan & credit',
   'Vue d’ensemble': 'Overview',
   'Prévisions': 'Forecasts',
   'Intelligence': 'Intelligence',
