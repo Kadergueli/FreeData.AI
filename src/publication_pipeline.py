@@ -393,21 +393,9 @@ def run_publication_pipeline(
         subset=["source", "province", "market_name", "commodity_std", "year_month", "value"]
     )
 
-    # Preserve the legacy input grain for the deployed t+1 pipeline.
-    # Variant-aware rows are kept separately for the new six-month projection only.
-    clean_df = (
-        valid_rows.sort_values(clean_keys)
-        .drop_duplicates(clean_keys, keep="last")
-        .reset_index(drop=True)
-    )
-    horizon_clean_df = clean_df
-    if "commodity_source_label" in valid_rows.columns:
-        horizon_keys = clean_keys + ["commodity_source_label"]
-        horizon_clean_df = (
-            valid_rows.sort_values(horizon_keys)
-            .drop_duplicates(horizon_keys, keep="last")
-            .reset_index(drop=True)
-        )
+    # Use exactly the same variant-selection policy as the scheduled Gold refresh.
+    from scripts.update_predictions import prepare_market_forecast_inputs
+    clean_df, horizon_clean_df = prepare_market_forecast_inputs(valid_rows)
     rows_processed["observations"] = len(clean_df)
     rows_processed["variant_observations"] = len(horizon_clean_df)
     stages_completed.append("clean")

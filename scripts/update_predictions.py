@@ -152,21 +152,50 @@ def prepare_market_forecast_inputs(raw_df: pd.DataFrame) -> tuple[pd.DataFrame, 
     if missing:
         raise ValueError(f"Colonnes marché absentes : {sorted(missing)}")
 
-    valid_rows = raw_df.dropna(subset=clean_keys + ["value"])
-    clean_df = (
-        valid_rows.sort_values(clean_keys)
-        .drop_duplicates(clean_keys, keep="last")
-        .reset_index(drop=True)
-    )
-
-    horizon_clean_df = clean_df
+    valid_rows = raw_df.dropna(subset=clean_keys + ["value"]).copy()
+    horizon_clean_df = valid_rows
     if "commodity_source_label" in valid_rows.columns:
+        valid_rows["commodity_source_label"] = valid_rows[
+            "commodity_source_label"
+        ].fillna(valid_rows["commodity_std"]).astype(str)
+        series_keys = ["source", "province", "market_name", "commodity_std"]
+        variant_counts = (
+            valid_rows.groupby(series_keys + ["commodity_source_label"], dropna=False)
+            .size()
+            .rename("record_count")
+            .reset_index()
+        )
+        # Highest record count wins for the legacy T+1 key. Ties resolve
+        # lexicographically so repeated runs are deterministic.
+        dominant_variants = (
+            variant_counts.sort_values(
+                series_keys + ["record_count", "commodity_source_label"],
+                ascending=[True] * len(series_keys) + [False, True],
+                kind="mergesort",
+            )
+            .drop_duplicates(series_keys, keep="first")
+            [series_keys + ["commodity_source_label"]]
+        )
+        valid_rows = valid_rows.merge(
+            dominant_variants, on=series_keys + ["commodity_source_label"], how="inner"
+        )
         horizon_keys = clean_keys + ["commodity_source_label"]
         horizon_clean_df = (
-            valid_rows.sort_values(horizon_keys)
+            horizon_clean_df.assign(
+                commodity_source_label=horizon_clean_df["commodity_source_label"].fillna(
+                    horizon_clean_df["commodity_std"]
+                ).astype(str)
+            )
+            .sort_values(horizon_keys, kind="mergesort")
             .drop_duplicates(horizon_keys, keep="last")
             .reset_index(drop=True)
         )
+
+    clean_df = (
+        valid_rows.sort_values(clean_keys, kind="mergesort")
+        .drop_duplicates(clean_keys, keep="last")
+        .reset_index(drop=True)
+    )
     return clean_df, horizon_clean_df
 
 
