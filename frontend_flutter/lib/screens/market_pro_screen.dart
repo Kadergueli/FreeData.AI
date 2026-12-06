@@ -939,11 +939,12 @@ class _MarketProScreenState extends State<MarketProScreen> {
                                     isExpanded: true,
                                     key: ValueKey(_arbCrop),
                                     initialValue: _arbCrop,
-                                    decoration: const InputDecoration(
-                                        labelText: 'Culture'),
+                                    decoration: InputDecoration(
+                                        labelText: tr('Culture')),
                                     items: _cropLabels.entries
                                         .map((e) => DropdownMenuItem(
-                                            value: e.key, child: Text(e.value)))
+                                            value: e.key,
+                                            child: Text(tr(e.value))))
                                         .toList(),
                                     onChanged: (v) => setState(
                                         () => _arbCrop = v ?? 'millet'),
@@ -1253,11 +1254,12 @@ class _MarketProScreenState extends State<MarketProScreen> {
                                     isExpanded: true,
                                     key: ValueKey(_watchCrop),
                                     initialValue: _watchCrop,
-                                    decoration: const InputDecoration(
-                                        labelText: 'Culture'),
+                                    decoration: InputDecoration(
+                                        labelText: tr('Culture')),
                                     items: _cropLabels.entries
                                         .map((e) => DropdownMenuItem(
-                                            value: e.key, child: Text(e.value)))
+                                            value: e.key,
+                                            child: Text(tr(e.value))))
                                         .toList(),
                                     onChanged: (v) => setState(
                                         () => _watchCrop = v ?? 'millet'),

@@ -2620,4 +2620,7 @@ const Map<String, String> enStrings = {
   'Indicateur informatif basé sur le chiffre d’affaires brut estimé (hors charges OPEX et intérêts) et la volatilité des prix. Il ne constitue ni un DSCR bancaire certifié ni une décision de crédit.':
       'Informational indicator based on estimated gross revenue (excluding OPEX and interest) and market price volatility. It is neither a certified bank DSCR nor a credit decision.',
   'Simuler les 3 scénarios': 'Simulate 3 scenarios',
+  'N/D': 'N/A',
+  'Fragile': 'Weak',
+  'Prix': 'Price',
 };

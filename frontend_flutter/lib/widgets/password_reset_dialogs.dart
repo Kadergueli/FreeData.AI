@@ -66,10 +66,9 @@ class _ForgotPasswordDialogState extends State<ForgotPasswordDialog> {
       content: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 380),
         child: _sent
-            ? const Text(
-                'Si un compte existe pour cette adresse, un e-mail contenant un lien de réinitialisation vient d’être envoyé. '
-                'Le lien est valable 30 minutes. Pensez à vérifier vos courriers indésirables.',
-                key: ValueKey('forgot-sent'),
+            ? Text(
+                tr('Si un compte existe pour cette adresse, un e-mail contenant un lien de réinitialisation vient d’être envoyé. Le lien est valable 30 minutes. Pensez à vérifier vos courriers indésirables.'),
+                key: const ValueKey('forgot-sent'),
               )
             : Column(
                 mainAxisSize: MainAxisSize.min,

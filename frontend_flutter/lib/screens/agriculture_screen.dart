@@ -251,7 +251,7 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
             style: TextStyle(fontWeight: FontWeight.w700)),
         actions: [
           IconButton(
-            tooltip: 'Actualiser',
+            tooltip: tr('Actualiser'),
             icon: const Icon(Icons.refresh_rounded),
             onPressed: () => _loadZones(forceRefresh: true),
           ),

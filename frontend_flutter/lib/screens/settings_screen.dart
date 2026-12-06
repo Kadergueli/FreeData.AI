@@ -99,8 +99,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
       setState(() {});
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-              'Connecté : ${widget.apiService.authUser?['email'] ?? tr('compte actif')}'),
+          content: Text(tr('Connecté : {v1}', {
+            'v1': (widget.apiService.authUser?['email'] ?? tr('compte actif'))
+                .toString()
+          })),
         ),
       );
     }
@@ -118,17 +120,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
         SnackBar(
           content: Text(
             result.cacheCleared
-                ? 'Déconnexion effectuée.'
-                : 'Déconnexion effectuée. Le cache local n’a pas pu être entièrement effacé.',
+                ? tr('Déconnexion effectuée.')
+                : tr(
+                    'Déconnexion effectuée. Le cache local n’a pas pu être entièrement effacé.'),
           ),
         ),
       );
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            'Déconnexion impossible. Votre session est conservée ; réessayez.',
+            tr('Déconnexion impossible. Votre session est conservée ; réessayez.'),
           ),
         ),
       );

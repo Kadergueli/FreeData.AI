@@ -323,9 +323,9 @@ class _AccountScreenState extends State<AccountScreen> {
                   TextField(
                     controller: nextCtrl,
                     obscureText: true,
-                    decoration: const InputDecoration(
-                      labelText: 'Nouveau mot de passe',
-                      helperText: 'Minimum 8 caractères',
+                    decoration: InputDecoration(
+                      labelText: tr('Nouveau mot de passe'),
+                      helperText: tr('Minimum 8 caractères'),
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -463,9 +463,9 @@ class _AccountScreenState extends State<AccountScreen> {
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            'Déconnexion impossible. Votre session est conservée ; réessayez.',
+            tr('Déconnexion impossible. Votre session est conservée ; réessayez.'),
           ),
         ),
       );
