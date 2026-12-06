@@ -297,7 +297,7 @@ def build_six_month_ma3_forecasts(
         variant = str(variant_value) if pd.notna(variant_value) else str(identity["commodity_std"])
 
         for horizon in range(first_horizon, last_horizon + 1):
-            origin_count = rolling_origins.get(horizon, 0)
+            origin_count = rolling_origins.get(horizon, 0) if horizon <= max_horizon else 0
             target_month = latest_month + horizon
             target["forecast_horizons"].append({
                 "horizon": int(horizon),
