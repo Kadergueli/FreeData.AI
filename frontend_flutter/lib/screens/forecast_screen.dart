@@ -738,66 +738,250 @@ class _ForecastScreenState extends State<ForecastScreen> {
                             ],
                           ),
                           if (horizonRows.isNotEmpty) ...[
-                            const SizedBox(height: 12),
-                            Text(
-                              tr(
-                                'Projection indicative MA3 — six prochains mois',
-                              ),
-                              style: const TextStyle(
-                                color: FDTheme.ink,
-                                fontWeight: FontWeight.w700,
-                                fontSize: AppText.body,
-                              ),
-                            ),
-                            const SizedBox(height: 7),
-                            Wrap(
-                              spacing: 7,
-                              runSpacing: 7,
-                              children: horizonRows.map((item) {
-                                final month =
-                                    item['forecast_month']?.toString() ?? '';
-                                final price = parseNum(item['predicted_price']);
-                                final variantValue =
-                                    item['commodity_source_label'];
-                                final variant = variantValue?.toString() ?? '';
-                                final reliability =
-                                    item['reliability_status']?.toString() ??
-                                        '';
-                                final originCount =
-                                    parseNum(item['benchmark_origin_count'])
-                                            ?.toInt() ??
-                                        0;
-                                final reliabilityLabel =
-                                    reliability == 'caution'
-                                        ? tr('Prudence')
-                                        : tr('Preuves limitées');
-                                if (month.isEmpty ||
-                                    price == null ||
-                                    price <= 0) {
-                                  return const SizedBox.shrink();
-                                }
-                                return Chip(
-                                  visualDensity: VisualDensity.compact,
-                                  materialTapTargetSize:
-                                      MaterialTapTargetSize.shrinkWrap,
-                                  label: Text(
-                                    '$variant · $month · ${formatXaf(price)} XAF/kg · $reliabilityLabel ($originCount ${tr('origines')})',
+                            const SizedBox(height: 16),
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Icon(
+                                  Icons.calendar_view_month_rounded,
+                                  size: 19,
+                                  color: FDTheme.blue,
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    tr('Projection indicative sur six mois'),
                                     style: const TextStyle(
-                                      fontSize: AppText.caption,
-                                      fontWeight: FontWeight.w600,
+                                      color: FDTheme.ink,
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: AppText.body,
                                     ),
                                   ),
-                                );
-                              }).toList(),
+                                ),
+                              ],
                             ),
-                            const SizedBox(height: 4),
+                            const SizedBox(height: 5),
                             Text(
-                              tr(
-                                'Projection ponctuelle sans intervalle calibré. La MA3 prolonge la moyenne des trois dernières observations ; elle ne modélise pas une trajectoire mensuelle dynamique.',
-                              ),
+                              tr('Estimations distinctes par variante, classées par mois.'),
                               style: const TextStyle(
                                 color: FDTheme.muted,
                                 fontSize: AppText.caption,
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            ...(() {
+                              final grouped = <String, List<Map<String, dynamic>>>{};
+                              for (final item in horizonRows) {
+                                final rawVariant =
+                                    item['commodity_source_label']?.toString().trim() ?? '';
+                                final variant = rawVariant.isEmpty
+                                    ? tr('Variante non précisée')
+                                    : rawVariant;
+                                grouped.putIfAbsent(variant, () => []).add(item);
+                              }
+                              final entries = grouped.entries.toList()
+                                ..sort((a, b) => a.key.compareTo(b.key));
+                              return entries.map((entry) {
+                                final rows = entry.value
+                                    .where((item) =>
+                                        (item['forecast_month']?.toString().isNotEmpty ?? false) &&
+                                        (parseNum(item['predicted_price']) ?? 0) > 0)
+                                    .toList()
+                                  ..sort((a, b) => (a['horizon'] as num? ?? 0)
+                                      .compareTo(b['horizon'] as num? ?? 0));
+                                if (rows.isEmpty) {
+                                  return const SizedBox.shrink();
+                                }
+                                return Container(
+                                  margin: const EdgeInsets.only(bottom: 10),
+                                  padding: const EdgeInsets.all(12),
+                                  decoration: BoxDecoration(
+                                    color: FDTheme.canvasSoft,
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(color: FDTheme.line),
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        entry.key,
+                                        style: const TextStyle(
+                                          color: FDTheme.ink,
+                                          fontWeight: FontWeight.w700,
+                                          fontSize: AppText.body,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 8),
+                                      ...rows.map((item) {
+                                        final month = item['forecast_month'].toString();
+                                        final price = parseNum(item['predicted_price'])!;
+                                        final horizon = parseNum(item['horizon'])?.toInt() ?? 0;
+                                        final originCount =
+                                            parseNum(item['benchmark_origin_count'])?.toInt() ?? 0;
+                                        final smape = parseNum(item['pooled_benchmark_smape_pct']);
+                                        final cautious =
+                                            item['reliability_status'] == 'caution';
+                                        final statusLabel = cautious
+                                            ? tr('Prudence')
+                                            : tr('Preuves limitées');
+                                        return Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            vertical: 9,
+                                            horizontal: 10,
+                                          ),
+                                          margin: const EdgeInsets.only(bottom: 6),
+                                          decoration: BoxDecoration(
+                                            color: FDTheme.surface,
+                                            borderRadius: BorderRadius.circular(9),
+                                            border: Border.all(color: FDTheme.line),
+                                          ),
+                                          child: Column(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              Row(
+                                                children: [
+                                                  Expanded(
+                                                    child: Text(
+                                                      month,
+                                                      style: const TextStyle(
+                                                        color: FDTheme.ink,
+                                                        fontWeight: FontWeight.w700,
+                                                        fontSize: AppText.body,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  Text(
+                                                    tr('Horizon H{v1}', {'v1': horizon}),
+                                                    style: const TextStyle(
+                                                      color: FDTheme.muted,
+                                                      fontSize: AppText.caption,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                              const SizedBox(height: 4),
+                                              Row(
+                                                crossAxisAlignment: CrossAxisAlignment.center,
+                                                children: [
+                                                  Expanded(
+                                                    child: Text(
+                                                      '${formatXaf(price)} XAF/kg',
+                                                      style: const TextStyle(
+                                                        color: FDTheme.ink,
+                                                        fontWeight: FontWeight.w700,
+                                                        fontSize: AppText.heading,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  Container(
+                                                    padding: const EdgeInsets.symmetric(
+                                                      horizontal: 8,
+                                                      vertical: 4,
+                                                    ),
+                                                    decoration: BoxDecoration(
+                                                      color: FDTheme.warning.withValues(alpha: 0.10),
+                                                      borderRadius: BorderRadius.circular(20),
+                                                    ),
+                                                    child: Text(
+                                                      statusLabel,
+                                                      style: TextStyle(
+                                                        color: FDTheme.warningDark,
+                                                        fontWeight: FontWeight.w700,
+                                                        fontSize: AppText.caption,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                              const SizedBox(height: 4),
+                                              Text(
+                                                tr('Validation historique : {v1} origines', {
+                                                  'v1': originCount,
+                                                }),
+                                                style: const TextStyle(
+                                                  color: FDTheme.muted,
+                                                  fontSize: AppText.caption,
+                                                ),
+                                              ),
+                                              if (smape != null)
+                                                Text(
+                                                  tr('Repère benchmark global sMAPE : {v1} %', {
+                                                    'v1': smape.toStringAsFixed(2),
+                                                  }),
+                                                  style: const TextStyle(
+                                                    color: FDTheme.muted,
+                                                    fontSize: AppText.caption,
+                                                  ),
+                                                ),
+                                            ],
+                                          ),
+                                        );
+                                      }),
+                                    ],
+                                  ),
+                                );
+                              });
+                            })(),
+                            Container(
+                              padding: const EdgeInsets.all(11),
+                              decoration: BoxDecoration(
+                                color: FDTheme.warning.withValues(alpha: 0.08),
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(
+                                  color: FDTheme.warning.withValues(alpha: 0.30),
+                                ),
+                              ),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Icon(
+                                    Icons.info_outline_rounded,
+                                    size: 17,
+                                    color: FDTheme.warningDark,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      tr('Ces valeurs sont des projections MA3 indicatives, pas des prix observés ni garantis. La même moyenne des trois derniers mois est prolongée ; aucun intervalle de confiance calibré n’est disponible. Les horizons longs ont moins de validations historiques.'),
+                                      style: const TextStyle(
+                                        color: FDTheme.body,
+                                        fontSize: AppText.caption,
+                                        height: 1.4,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ] else ...[
+                            const SizedBox(height: 12),
+                            Container(
+                              padding: const EdgeInsets.all(11),
+                              decoration: BoxDecoration(
+                                color: FDTheme.canvasSoft,
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(color: FDTheme.line),
+                              ),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Icon(
+                                    Icons.info_outline_rounded,
+                                    size: 17,
+                                    color: FDTheme.muted,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      tr('Projection sur six mois non disponible pour cette série. Elle peut ne pas satisfaire les critères d’historique et de fraîcheur, ou ne pas encore avoir été publiée.'),
+                                      style: const TextStyle(
+                                        color: FDTheme.muted,
+                                        fontSize: AppText.caption,
+                                        height: 1.4,
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                           ],
