@@ -586,7 +586,25 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             })
 
     interval_unit_metrics = []
+    interval_origin_metrics = []
     if not calibrated.empty:
+        for (unit, origin, h, model), group in calibrated.groupby(
+            ["unit_clean", "origin_month", "horizon", "model"], sort=True
+        ):
+            covered = (
+                (group["actual"] >= group["interval_lower"])
+                & (group["actual"] <= group["interval_upper"])
+            )
+            interval_origin_metrics.append({
+                "unit": str(unit), "origin_month": str(origin),
+                "horizon_months": int(h), "model": model,
+                "n": int(len(group)),
+                "empirical_coverage_pct": round(float(100 * covered.mean()), 3),
+                "mean_interval_width_native_unit": round(
+                    float((group["interval_upper"] - group["interval_lower"]).mean()), 3
+                ),
+            })
+
         for (unit, h, model), group in calibrated.groupby(
             ["unit_clean", "horizon", "model"], sort=True
         ):
@@ -619,6 +637,12 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         and item["n"] >= args.min_interval_test_predictions
         and item["empirical_coverage_pct"] < args.interval_level * 100 - args.interval_coverage_tolerance_pct
         for item in interval_unit_metrics
+    )
+    interval_origin_undercoverage = any(
+        item["model"] == "moving_average_3"
+        and item["n"] >= args.min_interval_test_predictions
+        and item["empirical_coverage_pct"] < args.interval_level * 100 - args.interval_coverage_tolerance_pct
+        for item in interval_origin_metrics
     )
     intervals_publishable = bool(
         expected_interval_groups
@@ -705,6 +729,8 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         },
         "interval_metrics_by_family_unit_horizon": interval_metrics,
         "interval_metrics_by_unit_horizon": interval_unit_metrics,
+        "interval_metrics_by_origin_unit_horizon": interval_origin_metrics,
+        "interval_origin_undercoverage": interval_origin_undercoverage,
         "intervals_publishable": intervals_publishable,
         "missing_interval_groups": [list(x) for x in missing_interval_groups],
         "models": model_names + ["naive_last", "moving_average_3", "seasonal_naive_12"],
