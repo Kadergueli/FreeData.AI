@@ -755,15 +755,22 @@ class _ForecastScreenState extends State<ForecastScreen> {
                                 final month =
                                     item['forecast_month']?.toString() ?? '';
                                 final price = parseNum(item['predicted_price']);
+                                final variant =
+                                    item['commodity_source_label']?.toString() ?? '';
+                                final canonical =
+                                    r['commodity_std']?.toString() ?? '';
                                 if (month.isEmpty || price == null || price <= 0) {
                                   return const SizedBox.shrink();
                                 }
+                                final label = variant.isNotEmpty && variant != canonical
+                                    ? '$variant · $month · ${formatXaf(price)} XAF/kg'
+                                    : '$month · ${formatXaf(price)} XAF/kg';
                                 return Chip(
                                   visualDensity: VisualDensity.compact,
                                   materialTapTargetSize:
                                       MaterialTapTargetSize.shrinkWrap,
                                   label: Text(
-                                    '$month · ${formatXaf(price)} XAF/kg',
+                                    label,
                                     style: const TextStyle(
                                       fontSize: AppText.caption,
                                       fontWeight: FontWeight.w600,
