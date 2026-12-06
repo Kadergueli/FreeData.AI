@@ -461,12 +461,14 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
                     const SizedBox(height: 4),
                     Text(
                       tr('Construisez une stratégie d’achat, de stockage et de revente sur un cycle commercial à partir de votre capital réel, des prix observés et des hypothèses de coûts.'),
-                      style: TextStyle(fontSize: AppText.body, color: AppColors.muted),
+                      style: TextStyle(
+                          fontSize: AppText.body, color: AppColors.muted),
                     ),
                     const SizedBox(height: 6),
                     Text(
                       tr('Ce plan optimise un cycle d’achat-stockage-revente. Les frais de transport, de stockage et les pertes doivent être renseignés explicitement : saisissez 0 uniquement si le coût ou la perte est réellement nul. Pour une route précise entre deux provinces, utilisez Agriculture → Marché & Crédit Agro → Arbitrage spatial.'),
-                      style: TextStyle(fontSize: AppText.caption, color: AppColors.muted),
+                      style: TextStyle(
+                          fontSize: AppText.caption, color: AppColors.muted),
                     ),
                     const SizedBox(height: 12),
                     Text(
@@ -508,12 +510,14 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
                     const SizedBox(height: 4),
                     Text(
                       tr('Choisissez votre marché, votre culture ou le mode Auto, puis renseignez votre capital, votre horizon et le poids réel du coro.'),
-                      style: TextStyle(fontSize: AppText.caption, color: AppColors.muted),
+                      style: TextStyle(
+                          fontSize: AppText.caption, color: AppColors.muted),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       tr('La couverture des prix varie selon la province, la culture et le mois. Le résultat signale les replis géographiques lorsqu’il n’existe pas de données locales.'),
-                      style: TextStyle(fontSize: AppText.caption, color: AppColors.muted),
+                      style: TextStyle(
+                          fontSize: AppText.caption, color: AppColors.muted),
                     ),
                     const SizedBox(height: 8),
                     Wrap(
@@ -619,7 +623,8 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
                     const SizedBox(height: 4),
                     Text(
                       tr('Renseignez vos coûts réels par sac. Saisissez 0 uniquement si le poste est réellement nul.'),
-                      style: TextStyle(fontSize: AppText.caption, color: AppColors.muted),
+                      style: TextStyle(
+                          fontSize: AppText.caption, color: AppColors.muted),
                     ),
                     const SizedBox(height: 8),
                     Wrap(

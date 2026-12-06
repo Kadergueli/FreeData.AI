@@ -556,7 +556,8 @@ class _FarmOperatingAccountScreenState
                     const SizedBox(height: 4),
                     Text(
                       tr('Estimez la rentabilité de votre parcelle avant d’engager vos dépenses. Renseignez vos coûts réels ; les références de marché et les rendements indicatifs sont signalés séparément.'),
-                      style: TextStyle(fontSize: AppText.body, color: AppColors.muted),
+                      style: TextStyle(
+                          fontSize: AppText.body, color: AppColors.muted),
                     ),
                     const SizedBox(height: 10),
                     Container(
@@ -567,7 +568,8 @@ class _FarmOperatingAccountScreenState
                       ),
                       child: Text(
                         tr('Aucun coût n’est prérempli. Renseignez chaque poste avec vos dépenses réelles par hectare ; saisissez 0 uniquement si la dépense est réellement nulle. Le calcul est bloqué tant que les postes obligatoires sont vides.'),
-                        style: TextStyle(fontSize: AppText.body, color: AppColors.body),
+                        style: TextStyle(
+                            fontSize: AppText.body, color: AppColors.body),
                       ),
                     ),
                     const SizedBox(height: 14),
@@ -652,7 +654,8 @@ class _FarmOperatingAccountScreenState
                     const SizedBox(height: 4),
                     Text(
                       tr('Renseignez vos montants réels par hectare. Un champ vide bloque le calcul ; saisissez 0 uniquement si ce poste ne vous coûte réellement rien.'),
-                      style: TextStyle(fontSize: AppText.caption, color: AppColors.muted),
+                      style: TextStyle(
+                          fontSize: AppText.caption, color: AppColors.muted),
                     ),
                     const SizedBox(height: 8),
                     Wrap(
@@ -681,7 +684,8 @@ class _FarmOperatingAccountScreenState
                     const SizedBox(height: 4),
                     Text(
                       tr('Indiquez 0 si vous ne prévoyez ni investissement initial ni emprunt. Le taux devient obligatoire uniquement si un prêt est demandé.'),
-                      style: TextStyle(fontSize: AppText.caption, color: AppColors.muted),
+                      style: TextStyle(
+                          fontSize: AppText.caption, color: AppColors.muted),
                     ),
                     const SizedBox(height: 8),
                     Wrap(
@@ -880,7 +884,8 @@ class _FarmOperatingAccountScreenState
                                     children: [
                                       Text(
                                         b['category']?.toString() ?? '',
-                                        style: const TextStyle(fontSize: AppText.caption),
+                                        style: const TextStyle(
+                                            fontSize: AppText.caption),
                                       ),
                                       Text(
                                         '${_fmtXaf(tot)} (${(pct * 100).toStringAsFixed(0)}%)',
@@ -1016,7 +1021,8 @@ class _FarmOperatingAccountScreenState
                             padding: const EdgeInsets.only(bottom: 3),
                             child: Text('• $n',
                                 style: const TextStyle(
-                                    fontSize: AppText.caption, color: AppColors.muted)),
+                                    fontSize: AppText.caption,
+                                    color: AppColors.muted)),
                           ),
                       ],
                       const SizedBox(height: 10),
