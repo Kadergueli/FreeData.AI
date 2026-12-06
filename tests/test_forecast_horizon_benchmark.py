@@ -5,6 +5,7 @@ import pandas as pd
 
 from scripts.benchmark_forecast_horizons import (
     _add_rolling_residual_intervals,
+    _transform_market_rows,
     _build_samples,
     _metrics,
     classify_family,
@@ -24,6 +25,34 @@ class ForecastGroupingTests(unittest.TestCase):
         self.assertEqual(classify_family("fish (dry)"), "fish")
         self.assertEqual(classify_family("groundnut oil"), "oils_and_energy")
         self.assertEqual(classify_family("unmapped commodity xyz"), "unclassified")
+
+    def test_base_table_transform_matches_clean_view_rules(self):
+        frame = _transform_market_rows([
+            {
+                "id": 1, "date_reference": "2024-01-01", "source_api": "WFP",
+                "indicateur": "Millet retail price (WFP)",
+                "region": "Moundou (Logone Occidental)", "valeur": 50.0,
+                "unite": "XAF/500_g", "notes_publiques": None,
+            },
+            {
+                "id": 2, "date_reference": "2024-01-31", "source_api": "FEWS NET",
+                "indicateur": "Rice (5% Broken) price (retail) - N'Djamena",
+                "region": "Chari-Baguirmi", "valeur": 100.0,
+                "unite": "xaf/kg", "notes_publiques": "OUTLIER reviewed",
+            },
+        ])
+        wfp = frame.loc[frame["id"] == 1].iloc[0]
+        self.assertEqual(wfp["month_date"].isoformat(), "2024-01-01")
+        self.assertEqual(wfp["province"], "Logone Occidental")
+        self.assertEqual(wfp["market_name"], "Moundou")
+        self.assertEqual(wfp["commodity_std"], "Millet")
+        self.assertEqual(wfp["unit_clean"], "xaf/kg")
+        self.assertEqual(wfp["value"], 100.0)
+        few = frame.loc[frame["id"] == 2].iloc[0]
+        self.assertEqual(few["province"], "Chari-Baguirmi")
+        self.assertEqual(few["market_name"], "N'Djamena")
+        self.assertEqual(few["commodity_std"], "Rice (imported)")
+        self.assertEqual(few["is_flagged_outlier"], 1)
 
     def test_lags_and_rolling_windows_use_calendar_months(self):
         months = pd.period_range("2024-01", periods=20, freq="M")
