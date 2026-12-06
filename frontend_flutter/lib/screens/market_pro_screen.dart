@@ -230,7 +230,7 @@ class _MarketProScreenState extends State<MarketProScreen> {
             ? 'non renseigné'
             : tr('{v1} tonne(s)', {'v1': tonnageInput})
       }),
-      tr('MAPE historique affichée : {v1} %.',
+      tr('Écart moyen constaté sur le passé affiché : ± {v1} % (MAPE).',
           {'v1': result['historical_mape_pct'] ?? 'N/D'}),
       tr('Résultats du simulateur :'),
       routeSummary,
@@ -385,7 +385,7 @@ class _MarketProScreenState extends State<MarketProScreen> {
         case 'stress_floor':
           return tr('Plancher de stress (prix min observé)');
         case 'central_ml':
-          return tr('Scénario central (prévision ML t+1)');
+          return tr('Scénario central (prévision du mois suivant)');
         case 'storage_90d':
           return tr('Arbitrage stockage 90 jours (médiane)');
         default:
@@ -517,7 +517,7 @@ class _MarketProScreenState extends State<MarketProScreen> {
                       ),
                       const SizedBox(height: 12),
                       Text(
-                        tr('Ratio CA brut / Prêt par scénario (hors OPEX et intérêts)'),
+                        tr('Ratio CA brut / prêt par scénario (hors charges d’exploitation et intérêts)'),
                         style: const TextStyle(
                             fontSize: 12.5,
                             fontWeight: FontWeight.w700,
@@ -817,7 +817,7 @@ class _MarketProScreenState extends State<MarketProScreen> {
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           Text(
-                            tr('Prévisions Delta-Ridge ML (4 cultures validées)'),
+                            tr('Prévisions de prix (4 cultures validées)'),
                             style: TextStyle(
                               fontSize: AppText.heading,
                               fontWeight: FontWeight.w700,
@@ -1044,7 +1044,7 @@ class _MarketProScreenState extends State<MarketProScreen> {
                                 ),
                               ],
                               Text(
-                                tr('MAPE historique modèle : {v1} %', {
+                                tr('Écart moyen du modèle sur le passé : ± {v1} % (MAPE)', {
                                   'v1': _arbResult!['historical_mape_pct'] ??
                                       'N/D'
                                 }),
@@ -1499,7 +1499,7 @@ class _MarketProScreenState extends State<MarketProScreen> {
                       DataColumn(label: Text(tr('Anomalie Eau'))),
                       DataColumn(label: Text(tr('Années sèches'))),
                       DataColumn(label: Text(tr('Meilleure Culture'))),
-                      DataColumn(label: Text(tr('CA / ha (ML t+1)'))),
+                      DataColumn(label: Text(tr('CA / ha (mois suivant)'))),
                       DataColumn(label: Text(tr('Risque Crédit'))),
                       DataColumn(label: Text(tr('Alerte'))),
                     ],
@@ -1626,7 +1626,7 @@ class _MarketProScreenState extends State<MarketProScreen> {
               ),
               SizedBox(
                 width: 125,
-                child: metric(tr('CA / ha (ML t+1)'),
+                child: metric(tr('CA / ha (mois suivant)'),
                     revenue != null ? '$revenue F' : '—'),
               ),
             ],

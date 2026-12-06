@@ -179,13 +179,13 @@ void main() {
     await tester.pumpAndSettle();
 
     // Sans produit ni province choisis, aucune prévision n'est superposée à l'historique.
-    expect(find.textContaining('Prévision t+1 : 276'), findsNothing);
+    expect(find.textContaining('Prévision mois suivant : 276'), findsNothing);
     expect(
         find.byKey(const ValueKey('analytics-forecast-note')), findsOneWidget);
     await _selectScope(tester);
 
-    expect(find.text('Historique + prévision t+1 (XAF/kg)'), findsOneWidget);
-    expect(find.textContaining('Prévision t+1 : 276'), findsOneWidget);
+    expect(find.text('Historique + prévision du mois suivant (XAF/kg)'), findsOneWidget);
+    expect(find.textContaining('Prévision mois suivant : 276'), findsOneWidget);
     expect(
         find.textContaining('Intervalle 80 % : [245 – 308]'), findsOneWidget);
     expect(find.textContaining('Backtest 70/30'), findsOneWidget);
@@ -233,7 +233,7 @@ void main() {
     await tester.pumpAndSettle();
     await _selectScope(tester);
 
-    expect(find.textContaining('Prévision t+1 : 999'), findsNothing);
+    expect(find.textContaining('Prévision mois suivant : 999'), findsNothing);
     expect(find.text('Aucune prévision disponible pour cette sélection.'),
         findsOneWidget);
     expect(tester.takeException(), isNull);
