@@ -95,3 +95,34 @@ def test_validate_pipeline_outputs_rejects_empty_input():
 
     with pytest.raises(ValueError, match="aucune observation"):
         validate_pipeline_outputs(kg.iloc[0:0], forecast, passport)
+
+
+
+def _six_month_payload():
+    months = pd.period_range("2027-01", periods=6, freq="M")
+    return [{
+        "horizon": horizon,
+        "forecast_month": str(month),
+        "predicted_price": 100.0,
+        "method": "MA3",
+        "commodity_source_label": "Millet",
+        "reliability_status": "caution" if horizon <= 5 else "limited_evidence",
+    } for horizon, month in zip(range(3, 9), months)]
+
+
+def test_validate_pipeline_outputs_accepts_six_month_ma3_payload():
+    kg, forecast, passport = _valid_frames()
+    forecast.loc[0, "forecast_horizons"] = _six_month_payload()
+
+    result = validate_pipeline_outputs(kg, forecast, passport)
+
+    assert result["forecast_rows"] == 1
+
+
+def test_validate_pipeline_outputs_rejects_inconsistent_multi_month_target():
+    kg, forecast, passport = _valid_frames()
+    forecast.loc[0, "forecast_horizons"] = _six_month_payload()
+    forecast.loc[0, "forecast_horizons"][2]["forecast_month"] = "2027-07"
+
+    with pytest.raises(ValueError, match="mois cible incohérent"):
+        validate_pipeline_outputs(kg, forecast, passport)
