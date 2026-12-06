@@ -499,7 +499,8 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             "last_month": str(group["year_month"].max()),
         })
 
-    by_unit_horizon, by_family, by_product, by_market_product = [], [], [], []
+    by_unit_horizon, by_family, by_product = [], [], []
+    by_market_product, by_market_family, by_origin = [], [], []
     for (unit, h, model), group in pred.groupby(["unit_clean", "horizon", "model"], sort=True):
         by_unit_horizon.append({
             "unit": str(unit), "horizon_months": int(h), "model": model,
@@ -517,8 +518,20 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     ):
         if len(group) >= args.min_product_predictions:
             by_product.append({
-                "unit": str(unit), "commodity": str(product), "variant": str(variant), "family": str(family),
-                "horizon_months": int(h), "model": model,
+                "unit": str(unit), "commodity": str(product), "variant": str(variant),
+                "family": str(family), "horizon_months": int(h), "model": model,
+                **_metrics(group["actual"], group["predicted"]),
+            })
+
+    for (unit, province, market, family, h, model), group in pred.groupby(
+        ["unit_clean", "province", "market_name", "product_family", "horizon", "model"],
+        sort=True,
+    ):
+        if len(group) >= args.min_product_predictions:
+            by_market_family.append({
+                "unit": str(unit), "province": str(province), "market": str(market),
+                "family": str(family), "horizon_months": int(h), "model": model,
+                "origins": int(group["origin_month"].nunique()),
                 **_metrics(group["actual"], group["predicted"]),
             })
 
@@ -526,7 +539,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         ["unit_clean", "province", "market_name", "commodity_key", "commodity_variant_key", "product_family", "horizon", "model"],
         sort=True,
     ):
-        if len(group) >= args.min_product_predictions:
+        if len(group) >= args.min_market_predictions:
             by_market_product.append({
                 "unit": str(unit), "province": str(province), "market": str(market),
                 "commodity": str(product), "variant": str(variant), "family": str(family),
@@ -534,6 +547,15 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                 "origins": int(group["origin_month"].nunique()),
                 **_metrics(group["actual"], group["predicted"]),
             })
+
+    for (unit, origin, h, model), group in pred.groupby(
+        ["unit_clean", "origin_month", "horizon", "model"], sort=True
+    ):
+        by_origin.append({
+            "unit": str(unit), "origin_month": str(origin),
+            "horizon_months": int(h), "model": model,
+            **_metrics(group["actual"], group["predicted"]),
+        })
 
     calibrated = pred[pred["interval_lower"].notna()].copy()
     interval_metrics = []
@@ -545,16 +567,108 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                 (group["actual"] >= group["interval_lower"])
                 & (group["actual"] <= group["interval_upper"])
             )
+            coverage_pct = float(100 * covered.mean())
             interval_metrics.append({
                 "unit": str(unit), "family": str(family),
                 "horizon_months": int(h), "model": model,
+                "n": int(len(group)),
+                "empirical_coverage_pct": round(coverage_pct, 3),
+                "mean_interval_width_native_unit": round(
+                    float((group["interval_upper"] - group["interval_lower"]).mean()), 3
+                ),
+                "median_calibration_sample_n": int(group["calibration_n"].median()),
+                "target_coverage_pct": round(args.interval_level * 100, 1),
+                "coverage_status": (
+                    "under_coverage"
+                    if coverage_pct < args.interval_level * 100 - args.interval_coverage_tolerance_pct
+                    else "within_tolerance"
+                ),
+            })
+
+    interval_unit_metrics = []
+    if not calibrated.empty:
+        for (unit, h, model), group in calibrated.groupby(
+            ["unit_clean", "horizon", "model"], sort=True
+        ):
+            covered = (
+                (group["actual"] >= group["interval_lower"])
+                & (group["actual"] <= group["interval_upper"])
+            )
+            interval_unit_metrics.append({
+                "unit": str(unit), "horizon_months": int(h), "model": model,
                 "n": int(len(group)),
                 "empirical_coverage_pct": round(float(100 * covered.mean()), 3),
                 "mean_interval_width_native_unit": round(
                     float((group["interval_upper"] - group["interval_lower"]).mean()), 3
                 ),
-                "median_calibration_sample_n": int(group["calibration_n"].median()),
             })
+
+    expected_interval_groups = {
+        (str(unit), int(h))
+        for unit, h in pred[pred["model"] == "moving_average_3"][
+            ["unit_clean", "horizon"]
+        ].drop_duplicates().itertuples(index=False, name=None)
+    }
+    available_interval_groups = {
+        (item["unit"], item["horizon_months"])
+        for item in interval_unit_metrics if item["model"] == "moving_average_3"
+    }
+    missing_interval_groups = sorted(expected_interval_groups - available_interval_groups)
+    interval_undercoverage = any(
+        item["model"] == "moving_average_3"
+        and item["n"] >= args.min_interval_test_predictions
+        and item["empirical_coverage_pct"] < args.interval_level * 100 - args.interval_coverage_tolerance_pct
+        for item in interval_unit_metrics
+    )
+    intervals_publishable = bool(
+        expected_interval_groups
+        and not missing_interval_groups
+        and not interval_undercoverage
+    )
+
+    metrics_lookup = {
+        (item["unit"], item["horizon_months"], item["model"]): item["smape_pct"]
+        for item in by_unit_horizon
+    }
+    promotion_by_unit_horizon, promotion_summary = [], []
+    for unit in sorted(pred["unit_clean"].dropna().unique()):
+        horizons = sorted(pred.loc[pred["unit_clean"] == unit, "horizon"].unique())
+        wins = 0
+        relative_deltas = []
+        for h in horizons:
+            baseline = metrics_lookup.get((str(unit), int(h), "moving_average_3"))
+            ml_scores = {
+                model: metrics_lookup.get((str(unit), int(h), model))
+                for model in ("ridge", "hist_gradient_boosting")
+            }
+            ml_scores = {name: score for name, score in ml_scores.items() if score is not None}
+            if baseline is not None and ml_scores:
+                best_ml_name, best_ml_score = min(ml_scores.items(), key=lambda item: item[1])
+                beats_baseline = best_ml_score < baseline
+                wins += int(beats_baseline)
+                relative_deltas.append(100 * (best_ml_score / max(baseline, 1e-8) - 1))
+            else:
+                best_ml_name, best_ml_score, beats_baseline = None, None, False
+            promotion_by_unit_horizon.append({
+                "unit": str(unit), "horizon_months": int(h),
+                "moving_average_3_smape_pct": baseline,
+                "best_ml_model": best_ml_name,
+                "best_ml_smape_pct": best_ml_score,
+                "ml_beats_moving_average": bool(beats_baseline),
+            })
+        win_rate = 100 * wins / max(len(horizons), 1)
+        mean_delta = float(np.mean(relative_deltas)) if relative_deltas else None
+        promotion_summary.append({
+            "unit": str(unit), "horizons_tested": len(horizons),
+            "ml_winning_horizons": wins,
+            "ml_win_rate_pct": round(win_rate, 2),
+            "mean_best_ml_relative_smape_change_pct": round(mean_delta, 2) if mean_delta is not None else None,
+            "promotion_decision": (
+                "eligible_for_further_validation"
+                if win_rate >= 80 and mean_delta is not None and mean_delta <= -5
+                else "do_not_promote_ml_keep_statistical_baseline"
+            ),
+        })
 
     report = {
         "status": "completed", "read_only": True,
@@ -584,14 +698,23 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             "method": "rolling-origin absolute-residual quantile by unit/family/horizon/model",
             "nominal_level_pct": round(args.interval_level * 100, 1),
             "minimum_prior_calibration_errors": args.min_calibration_errors,
+            "coverage_tolerance_percentage_points": args.interval_coverage_tolerance_pct,
+            "publishable_for_forecast_ui": intervals_publishable,
             "uses_only_strictly_earlier_test_origins": True,
             "limitations": "Empirical time-series coverage only; non-stationarity prevents a formal exchangeability guarantee.",
         },
         "interval_metrics_by_family_unit_horizon": interval_metrics,
+        "interval_metrics_by_unit_horizon": interval_unit_metrics,
+        "intervals_publishable": intervals_publishable,
+        "missing_interval_groups": [list(x) for x in missing_interval_groups],
         "models": model_names + ["naive_last", "moving_average_3", "seasonal_naive_12"],
         "metrics_by_unit_horizon": by_unit_horizon,
         "metrics_by_family_unit_horizon": by_family,
         "metrics_by_product_unit_horizon": by_product,
+        "metrics_by_market_family_unit_horizon": by_market_family,
+        "metrics_by_origin_unit_horizon": by_origin,
+        "ml_promotion_by_unit_horizon": promotion_by_unit_horizon,
+        "ml_promotion_summary": promotion_summary,
         "metrics_by_market_product_unit_horizon": by_market_product,
         "limitations": [
             "Research benchmark only; not a production model or production forecast.",
@@ -620,6 +743,9 @@ def main() -> int:
     parser.add_argument("--min-history", type=int, default=18)
     parser.add_argument("--min-train-rows", type=int, default=100)
     parser.add_argument("--min-product-predictions", type=int, default=20)
+    parser.add_argument("--min-market-predictions", type=int, default=5)
+    parser.add_argument("--min-interval-test-predictions", type=int, default=20)
+    parser.add_argument("--interval-coverage-tolerance-pct", type=float, default=3.0)
     parser.add_argument("--interval-level", type=float, default=0.80)
     parser.add_argument("--min-calibration-errors", type=int, default=30)
     parser.add_argument("--output-dir", default="reports/forecast_horizon_benchmark")
