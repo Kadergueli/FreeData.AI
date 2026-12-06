@@ -117,6 +117,7 @@ class ForecastGroupingTests(unittest.TestCase):
                 })
         samples = _build_samples(pd.DataFrame(rows), max_horizon=1, min_history=18)
         self.assertEqual(len(samples), 2)
+        self.assertEqual(set(samples["product_family"]), {"cereals_and_flours"})
         self.assertEqual(
             set(samples["commodity_variant_key"]),
             {"rice (5% broken)", "rice (imported)"},
