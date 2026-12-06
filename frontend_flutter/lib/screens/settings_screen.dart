@@ -175,8 +175,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
         title: Text(tr('Effacer les conversations de cet appareil ?')),
         content: Text(
           signedIn
-              ? tr('Les discussions enregistrées sur cet appareil seront supprimées. Les copies synchronisées dans votre compte ne sont pas supprimées : elles pourront être rechargées à la prochaine synchronisation.')
-              : tr('Les discussions enregistrées sur cet appareil seront supprimées définitivement. Vous n’êtes pas connecté : aucune copie n’existe dans un compte.'),
+              ? tr(
+                  'Les discussions enregistrées sur cet appareil seront supprimées. Les copies synchronisées dans votre compte ne sont pas supprimées : elles pourront être rechargées à la prochaine synchronisation.')
+              : tr(
+                  'Les discussions enregistrées sur cet appareil seront supprimées définitivement. Vous n’êtes pas connecté : aucune copie n’existe dans un compte.'),
         ),
         actions: [
           TextButton(
@@ -248,8 +250,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
           const SizedBox(height: 6),
           Text(
             signedIn
-                ? tr('Vos discussions sont conservées sur cet appareil et synchronisées avec votre compte. Vous pouvez exporter vos données ou supprimer votre compte depuis la page Compte.')
-                : tr('Vous n’êtes pas connecté : vos discussions restent uniquement sur cet appareil. Aucune copie n’est envoyée dans un compte.'),
+                ? tr(
+                    'Vos discussions sont conservées sur cet appareil et synchronisées avec votre compte. Vous pouvez exporter vos données ou supprimer votre compte depuis la page Compte.')
+                : tr(
+                    'Vous n’êtes pas connecté : vos discussions restent uniquement sur cet appareil. Aucune copie n’est envoyée dans un compte.'),
             style: const TextStyle(
               fontSize: AppText.body,
               color: AppColors.muted,

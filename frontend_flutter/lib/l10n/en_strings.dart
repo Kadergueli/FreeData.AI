@@ -267,17 +267,26 @@ const Map<String, String> enStrings = {
   'Marché PRO': 'Market PRO',
   'Passeport crédit PRO': 'Credit Passport PRO',
   'Statut inconnu': 'Unknown status',
-  'Export RGPD téléchargé (freedata_rgpd_export.json).': 'GDPR export downloaded (freedata_rgpd_export.json).',
-  'Effacer les conversations de cet appareil ?': 'Erase conversations on this device?',
-  'Les discussions enregistrées sur cet appareil seront supprimées. Les copies synchronisées dans votre compte ne sont pas supprimées : elles pourront être rechargées à la prochaine synchronisation.': 'Conversations saved on this device will be deleted. Copies synchronized in your account are not deleted: they may be reloaded at the next synchronization.',
-  'Les discussions enregistrées sur cet appareil seront supprimées définitivement. Vous n’êtes pas connecté : aucune copie n’existe dans un compte.': 'Conversations saved on this device will be permanently deleted. You are not signed in: no copy exists in an account.',
+  'Export RGPD téléchargé (freedata_rgpd_export.json).':
+      'GDPR export downloaded (freedata_rgpd_export.json).',
+  'Effacer les conversations de cet appareil ?':
+      'Erase conversations on this device?',
+  'Les discussions enregistrées sur cet appareil seront supprimées. Les copies synchronisées dans votre compte ne sont pas supprimées : elles pourront être rechargées à la prochaine synchronisation.':
+      'Conversations saved on this device will be deleted. Copies synchronized in your account are not deleted: they may be reloaded at the next synchronization.',
+  'Les discussions enregistrées sur cet appareil seront supprimées définitivement. Vous n’êtes pas connecté : aucune copie n’existe dans un compte.':
+      'Conversations saved on this device will be permanently deleted. You are not signed in: no copy exists in an account.',
   'Effacer': 'Erase',
-  'Conversations de cet appareil effacées.': 'Conversations on this device erased.',
-  'Effacement impossible pour le moment. Réessayez.': 'Unable to erase right now. Please try again.',
+  'Conversations de cet appareil effacées.':
+      'Conversations on this device erased.',
+  'Effacement impossible pour le moment. Réessayez.':
+      'Unable to erase right now. Please try again.',
   'Confidentialité et données': 'Privacy and data',
-  'Vos discussions sont conservées sur cet appareil et synchronisées avec votre compte. Vous pouvez exporter vos données ou supprimer votre compte depuis la page Compte.': 'Your conversations are kept on this device and synchronized with your account. You can export your data or delete your account from the Account page.',
-  'Vous n’êtes pas connecté : vos discussions restent uniquement sur cet appareil. Aucune copie n’est envoyée dans un compte.': 'You are not signed in: your conversations stay on this device only. No copy is sent to an account.',
-  'Effacer les conversations de cet appareil': 'Erase conversations on this device',
+  'Vos discussions sont conservées sur cet appareil et synchronisées avec votre compte. Vous pouvez exporter vos données ou supprimer votre compte depuis la page Compte.':
+      'Your conversations are kept on this device and synchronized with your account. You can export your data or delete your account from the Account page.',
+  'Vous n’êtes pas connecté : vos discussions restent uniquement sur cet appareil. Aucune copie n’est envoyée dans un compte.':
+      'You are not signed in: your conversations stay on this device only. No copy is sent to an account.',
+  'Effacer les conversations de cet appareil':
+      'Erase conversations on this device',
   'Exporter ou supprimer mes données': 'Export or delete my data',
   'Vue d’ensemble': 'Overview',
   'Prévisions': 'Forecasts',
