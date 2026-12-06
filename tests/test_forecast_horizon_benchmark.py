@@ -1,0 +1,58 @@
+import unittest
+
+import numpy as np
+import pandas as pd
+
+from scripts.benchmark_forecast_horizons import (
+    _build_samples,
+    classify_family,
+    normalize_product,
+)
+
+
+class ForecastGroupingTests(unittest.TestCase):
+    def test_normalization_does_not_merge_semantic_variants(self):
+        self.assertEqual(normalize_product("  Wheat   Flour "), "wheat flour")
+        self.assertNotEqual(normalize_product("Millet"), normalize_product("Millet (Pearl)"))
+        self.assertNotEqual(normalize_product("Rice (local)"), normalize_product("Rice (imported)"))
+
+    def test_family_classification_is_separate_from_product_identity(self):
+        self.assertEqual(classify_family("millet (pearl)"), "cereals_and_flours")
+        self.assertEqual(classify_family("fish (dry)"), "fish")
+        self.assertEqual(classify_family("unmapped commodity xyz"), "unclassified")
+
+    def test_lags_and_rolling_windows_use_calendar_months(self):
+        months = pd.period_range("2024-01", periods=20, freq="M")
+        rows = []
+        for i, month in enumerate(months):
+            if i == 17:  # deliberate missing calendar month
+                continue
+            rows.append({
+                "source": "WFP", "province": "Province A", "market_name": "Market A",
+                "commodity_key": "millet", "unit_clean": "xaf/kg",
+                "year_month": month, "value": float(100 + i),
+            })
+        samples = _build_samples(pd.DataFrame(rows), max_horizon=1, min_history=18)
+        self.assertEqual(len(samples), 1)
+        row = samples.iloc[0]
+        self.assertEqual(row["price_at_origin"], 118.0)
+        self.assertTrue(np.isnan(row["lag_1"]))  # prior calendar month is missing
+        self.assertEqual(row["lag_2"], 116.0)
+        self.assertEqual(row["mean_3"], 117.0)  # observed values in last 3 calendar months
+        self.assertAlmostEqual(row["coverage_3"], 2 / 3)
+
+    def test_different_native_units_are_different_series(self):
+        rows = []
+        for unit in ("xaf/kg", "xaf/l"):
+            for i, month in enumerate(pd.period_range("2024-01", periods=19, freq="M")):
+                rows.append({
+                    "source": "WFP", "province": "Province A", "market_name": "Market A",
+                    "commodity_key": "oil", "unit_clean": unit,
+                    "year_month": month, "value": float(100 + i),
+                })
+        samples = _build_samples(pd.DataFrame(rows), max_horizon=1, min_history=18)
+        self.assertEqual(set(samples["unit_clean"]), {"xaf/kg", "xaf/l"})
+
+
+if __name__ == "__main__":
+    unittest.main()
