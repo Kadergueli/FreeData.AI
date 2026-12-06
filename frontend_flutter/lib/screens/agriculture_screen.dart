@@ -606,25 +606,25 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
                   label: _trendSummary(points),
                   image: true,
                   child: CustomPaint(
-                  key: const ValueKey('agro-trend-chart'),
-                  size: Size.infinite,
-                  painter: _TrendPainter(
-                    values: points
-                        .map((p) => (p['value'] as num?)?.toDouble())
-                        .toList(),
-                    normal: points
-                        .map((p) => (p['baseline_mean'] as num?)?.toDouble())
-                        .toList(),
-                    firstLabel:
-                        _monthYear(points.first['reference_date']?.toString()),
-                    lastLabel:
-                        _monthYear(points.last['reference_date']?.toString()),
-                    lineColor: AppColors.blue,
-                    normalColor: AppColors.subtle,
-                    gridColor: AppColors.line,
-                    textColor: AppColors.muted,
-                    formatter: _formatNumber,
-                  ),
+                    key: const ValueKey('agro-trend-chart'),
+                    size: Size.infinite,
+                    painter: _TrendPainter(
+                      values: points
+                          .map((p) => (p['value'] as num?)?.toDouble())
+                          .toList(),
+                      normal: points
+                          .map((p) => (p['baseline_mean'] as num?)?.toDouble())
+                          .toList(),
+                      firstLabel: _monthYear(
+                          points.first['reference_date']?.toString()),
+                      lastLabel:
+                          _monthYear(points.last['reference_date']?.toString()),
+                      lineColor: AppColors.blue,
+                      normalColor: AppColors.subtle,
+                      gridColor: AppColors.line,
+                      textColor: AppColors.muted,
+                      formatter: _formatNumber,
+                    ),
                   ),
                 ),
               ),

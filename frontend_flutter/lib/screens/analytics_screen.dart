@@ -734,13 +734,13 @@ class _PriceTrendLineChart extends StatelessWidget {
                 }),
             image: true,
             child: CustomPaint(
-            painter: _TrendPainter(
-              values: values,
-              forecastT1: forecastT1,
-              ciLow80: ciLow80,
-              ciHigh80: ciHigh80,
+              painter: _TrendPainter(
+                values: values,
+                forecastT1: forecastT1,
+                ciLow80: ciLow80,
+                ciHigh80: ciHigh80,
+              ),
             ),
-          ),
           ),
         ),
         const SizedBox(height: 6),
