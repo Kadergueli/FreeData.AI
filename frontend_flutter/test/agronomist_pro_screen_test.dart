@@ -122,6 +122,42 @@ class _AgroProFakeApi extends ApiService {
 
 void main() {
   testWidgets(
+      'AgronomistProScreen has no overflow on a 360 px phone with 130 % text',
+      (tester) async {
+    tester.view.physicalSize = const Size(360, 740);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    final api = _AgroProFakeApi()
+      ..setAuthSession(
+        token: 'jwt-pro',
+        user: {'user_id': 'u123', 'email': 'agro@tchad.td'},
+        isPro: true,
+      );
+    await tester.pumpWidget(
+      MaterialApp(
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: const TextScaler.linear(1.3)),
+          child: child!,
+        ),
+        home: AgronomistProScreen(apiService: api),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    for (var i = 0; i < 25; i++) {
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -500),
+          warnIfMissed: false);
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(tester.takeException(), isNull);
+    }
+  });
+
+  testWidgets(
       'AgronomistProScreen keeps the parcel map usable on a narrow mobile screen',
       (tester) async {
     tester.view.physicalSize = const Size(360, 800);
