@@ -275,28 +275,30 @@ class DecisionSummaryCard extends StatelessWidget {
           Icons.edit_note_outlined
         ),
     };
-    Widget section(String t, List<String> items, {String bullet = '•'}) => items
-            .isEmpty
-        ? const SizedBox.shrink()
-        : Padding(
-            padding: const EdgeInsets.only(top: 10),
-            child:
-                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(t,
-                  style: const TextStyle(
-                      fontSize: AppText.body,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.ink)),
-              const SizedBox(height: 3),
-              for (final i in items)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 2),
-                  child: Text('$bullet $i',
-                      style:
-                          const TextStyle(fontSize: AppText.caption, color: AppColors.body)),
-                ),
-            ]),
-          );
+    Widget section(String t, List<String> items, {String bullet = '•'}) =>
+        items.isEmpty
+            ? const SizedBox.shrink()
+            : Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(t,
+                          style: const TextStyle(
+                              fontSize: AppText.body,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.ink)),
+                      const SizedBox(height: 3),
+                      for (final i in items)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 2),
+                          child: Text('$bullet $i',
+                              style: const TextStyle(
+                                  fontSize: AppText.caption,
+                                  color: AppColors.body)),
+                        ),
+                    ]),
+              );
     return Container(
       key: const ValueKey('decision-summary'),
       width: double.infinity,
@@ -312,11 +314,14 @@ class DecisionSummaryCard extends StatelessWidget {
           Expanded(
               child: Text(summary.title,
                   style: TextStyle(
-                      fontSize: AppText.heading, fontWeight: FontWeight.w800, color: fg))),
+                      fontSize: AppText.heading,
+                      fontWeight: FontWeight.w800,
+                      color: fg))),
         ]),
         const SizedBox(height: 6),
         Text(summary.headline,
-            style: const TextStyle(fontSize: AppText.body, color: AppColors.inkSoft)),
+            style: const TextStyle(
+                fontSize: AppText.body, color: AppColors.inkSoft)),
         if (summary.facts.isNotEmpty) ...[
           const SizedBox(height: 10),
           for (final f in summary.facts)
@@ -327,7 +332,8 @@ class DecisionSummaryCard extends StatelessWidget {
                 Expanded(
                     child: Text(f.key,
                         style: const TextStyle(
-                            fontSize: AppText.caption, color: AppColors.muted))),
+                            fontSize: AppText.caption,
+                            color: AppColors.muted))),
                 const SizedBox(width: 8),
                 Flexible(
                     child: Text(f.value,
@@ -344,9 +350,9 @@ class DecisionSummaryCard extends StatelessWidget {
         section(tr('À vérifier avant de vous engager'), summary.checks,
             bullet: '☐'),
         const SizedBox(height: 8),
-        Text(
-            tr('Aide à la réflexion basée sur vos hypothèses et les prix observés — pas une garantie de gain.'),
-            style: TextStyle(fontSize: AppText.caption, color: AppColors.subtle)),
+        Text(tr('Aide à la réflexion basée sur vos hypothèses et les prix observés — pas une garantie de gain.'),
+            style:
+                TextStyle(fontSize: AppText.caption, color: AppColors.subtle)),
       ]),
     );
   }

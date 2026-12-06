@@ -122,7 +122,8 @@ Widget _statTile(String label, String value) {
       children: [
         Text(
           label,
-          style: const TextStyle(fontSize: AppText.caption, color: AppColors.subtle),
+          style: const TextStyle(
+              fontSize: AppText.caption, color: AppColors.subtle),
         ),
         const SizedBox(height: 4),
         Text(
@@ -146,7 +147,8 @@ Widget _row(String left, String right, {Color? rightColor}) {
         Expanded(
           child: Text(
             left,
-            style: const TextStyle(fontSize: AppText.body, color: AppColors.body),
+            style:
+                const TextStyle(fontSize: AppText.body, color: AppColors.body),
           ),
         ),
         Text(
@@ -603,7 +605,8 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
             const SizedBox(height: 10),
             Text(
               tr('Brief d’entrée marché (où, quand, risques), panier, contexte mondial et alertes.'),
-              style: TextStyle(fontSize: AppText.bodyLarge, color: AppColors.body),
+              style:
+                  TextStyle(fontSize: AppText.bodyLarge, color: AppColors.body),
             ),
             if (widget.onRequestPro != null) ...[
               const SizedBox(height: 14),
@@ -924,7 +927,8 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
           Expanded(
             child: Text(
               '${rule['message']}',
-              style: const TextStyle(fontSize: AppText.body, color: AppColors.body),
+              style: const TextStyle(
+                  fontSize: AppText.body, color: AppColors.body),
             ),
           ),
           if (triggered && rule['kind'] == 'new_data')

@@ -203,11 +203,14 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(label,
-              style: const TextStyle(fontSize: AppText.caption, color: AppColors.muted)),
+              style: const TextStyle(
+                  fontSize: AppText.caption, color: AppColors.muted)),
           const SizedBox(height: 2),
           Text(value,
               style: TextStyle(
-                  fontSize: AppText.bodyLarge, fontWeight: FontWeight.w700, color: color)),
+                  fontSize: AppText.bodyLarge,
+                  fontWeight: FontWeight.w700,
+                  color: color)),
         ],
       ),
     );
@@ -436,7 +439,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                 child: Text(
                                   tr('Prévision temporairement indisponible. Les prix historiques restent affichés.'),
                                   style: TextStyle(
-                                      fontSize: AppText.caption, color: AppColors.muted),
+                                      fontSize: AppText.caption,
+                                      color: AppColors.muted),
                                 ),
                               )
                             else if (_latestForecast == null)
@@ -451,7 +455,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                   key:
                                       const ValueKey('analytics-forecast-note'),
                                   style: const TextStyle(
-                                      fontSize: AppText.caption, color: AppColors.muted),
+                                      fontSize: AppText.caption,
+                                      color: AppColors.muted),
                                 ),
                               ),
                           ],
@@ -481,7 +486,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                               tr('Évaluation chronologique hors-échantillon sur {v1} mois observés (zéro fuite future).',
                                   {'v1': _benchmark?['observations'] ?? '—'}),
                               style: const TextStyle(
-                                  fontSize: AppText.body, color: AppColors.muted),
+                                  fontSize: AppText.body,
+                                  color: AppColors.muted),
                             ),
                             const SizedBox(height: 10),
                             ...benchModels.map((m) => Padding(
@@ -703,7 +709,8 @@ class _PriceTrendLineChart extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text('Min : ${minVal.toStringAsFixed(0)} XAF/kg',
-                style: const TextStyle(fontSize: AppText.caption, color: AppColors.muted)),
+                style: const TextStyle(
+                    fontSize: AppText.caption, color: AppColors.muted)),
             Text('Max : ${maxVal.toStringAsFixed(0)} XAF/kg',
                 style: const TextStyle(
                     fontSize: AppText.caption,
@@ -729,13 +736,15 @@ class _PriceTrendLineChart extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(firstMonth,
-                style: const TextStyle(fontSize: AppText.caption, color: AppColors.subtle)),
+                style: const TextStyle(
+                    fontSize: AppText.caption, color: AppColors.subtle)),
             Text(
               forecastT1 != null
                   ? tr('{v1} → t+1 ({v2})',
                       {'v1': lastMonth, 'v2': forecastT1!.toStringAsFixed(0)})
                   : lastMonth,
-              style: const TextStyle(fontSize: AppText.caption, color: AppColors.subtle),
+              style: const TextStyle(
+                  fontSize: AppText.caption, color: AppColors.subtle),
             ),
           ],
         ),
@@ -764,7 +773,8 @@ class _PriceTrendLineChart extends StatelessWidget {
                     'v1': ciLow80!.toStringAsFixed(0),
                     'v2': ciHigh80!.toStringAsFixed(0)
                   }),
-                  style: const TextStyle(fontSize: AppText.caption, color: AppColors.muted),
+                  style: const TextStyle(
+                      fontSize: AppText.caption, color: AppColors.muted),
                 ),
             ],
           ),

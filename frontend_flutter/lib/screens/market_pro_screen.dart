@@ -697,7 +697,8 @@ class _MarketProScreenState extends State<MarketProScreen> {
                       const SizedBox(height: 4),
                       Text(
                         tr('Ce calcul évalue une route précise avec le coût réel du transport et le tonnage saisis. L’écart brut affiché plus haut n’est pas un bénéfice net.'),
-                        style: TextStyle(fontSize: AppText.caption, color: AppColors.muted),
+                        style: TextStyle(
+                            fontSize: AppText.caption, color: AppColors.muted),
                       ),
                       const SizedBox(height: 8),
                       FDCard(
@@ -1010,7 +1011,8 @@ class _MarketProScreenState extends State<MarketProScreen> {
                       const SizedBox(height: 4),
                       Text(
                         tr('Le seuil est comparé au prix prévu (ou au dernier prix observé si la prévision manque). Pour surveiller des seuils sur les prix historiques, utilisez Intelligence → Alertes personnalisées.'),
-                        style: TextStyle(fontSize: AppText.caption, color: AppColors.muted),
+                        style: TextStyle(
+                            fontSize: AppText.caption, color: AppColors.muted),
                       ),
                       const SizedBox(height: 8),
                       FDCard(
@@ -1372,7 +1374,8 @@ class _MarketProScreenState extends State<MarketProScreen> {
           ),
           Text(
             tr('Province : {v1}', {'v1': hub['province'] ?? '—'}),
-            style: const TextStyle(fontSize: AppText.caption, color: AppColors.muted),
+            style: const TextStyle(
+                fontSize: AppText.caption, color: AppColors.muted),
           ),
           const Divider(height: 18),
           Wrap(
@@ -1419,7 +1422,8 @@ class _MarketProScreenState extends State<MarketProScreen> {
                 )
               else
                 Text(tr('Alerte : Normal'),
-                    style: TextStyle(fontSize: AppText.caption, color: AppColors.muted)),
+                    style: TextStyle(
+                        fontSize: AppText.caption, color: AppColors.muted)),
             ],
           ),
         ],

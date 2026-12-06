@@ -360,7 +360,8 @@ class _PassportScreenState extends State<PassportScreen> {
                         icon: const Icon(Icons.auto_awesome_outlined, size: 16),
                         label: Text(tr('Interpréter les résultats (IA)'),
                             style: TextStyle(
-                                fontSize: AppText.body, fontWeight: FontWeight.w600)),
+                                fontSize: AppText.body,
+                                fontWeight: FontWeight.w600)),
                         style: TextButton.styleFrom(
                           padding: const EdgeInsets.symmetric(
                               horizontal: 10, vertical: 6),
@@ -373,7 +374,8 @@ class _PassportScreenState extends State<PassportScreen> {
                       icon: const Icon(Icons.download_rounded, size: 16),
                       label: Text(tr('Copier CSV'),
                           style: TextStyle(
-                              fontSize: AppText.body, fontWeight: FontWeight.w600)),
+                              fontSize: AppText.body,
+                              fontWeight: FontWeight.w600)),
                       style: TextButton.styleFrom(
                         foregroundColor: FDTheme.subtle,
                         padding: const EdgeInsets.symmetric(
@@ -474,7 +476,8 @@ class _PassportScreenState extends State<PassportScreen> {
                                       tr('Repère indicatif de garantie'),
                                       textAlign: TextAlign.right,
                                       style: TextStyle(
-                                          fontSize: AppText.caption, color: FDTheme.muted),
+                                          fontSize: AppText.caption,
+                                          color: FDTheme.muted),
                                     ),
                                     const SizedBox(height: 3),
                                     Text(

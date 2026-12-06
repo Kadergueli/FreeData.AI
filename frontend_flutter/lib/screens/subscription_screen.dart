@@ -380,7 +380,8 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
             const SizedBox(width: 8),
             Expanded(
               child: Text(message,
-                  style: const TextStyle(fontSize: AppText.body, color: AppColors.ink)),
+                  style: const TextStyle(
+                      fontSize: AppText.body, color: AppColors.ink)),
             ),
             IconButton(
               tooltip: 'Réessayer',
@@ -452,7 +453,8 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                                   : _error!,
                               textAlign: TextAlign.center,
                               style: const TextStyle(
-                                  fontSize: AppText.bodyLarge, color: AppColors.ink),
+                                  fontSize: AppText.bodyLarge,
+                                  color: AppColors.ink),
                             ),
                             const SizedBox(height: 14),
                             FDPrimaryButton(
@@ -757,7 +759,8 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                               Text(
                                 tr('Interrogez l’IA sur 8 secteurs, consultez les prévisions de prix et simulez vos campagnes (Plan Campagne & Exploitation).'),
                                 style: TextStyle(
-                                    fontSize: AppText.body, color: AppColors.muted),
+                                    fontSize: AppText.body,
+                                    color: AppColors.muted),
                               ),
                               SizedBox(height: 10),
                               Text(
@@ -771,7 +774,8 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                               Text(
                                 tr('Testez la génération de vos 5 premiers rapports PDF et augmentez vos quotas d’analyse et de projets.'),
                                 style: TextStyle(
-                                    fontSize: AppText.body, color: AppColors.muted),
+                                    fontSize: AppText.body,
+                                    color: AppColors.muted),
                               ),
                               SizedBox(height: 10),
                               Text(
@@ -785,7 +789,8 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                               Text(
                                 tr('Exportez jusqu’à 50 bulletins PDF certifiés/mois (QR code), recevez les alertes Watchlist, auditez des parcelles (Agronome PRO) et débloquez l’analytique avancée.'),
                                 style: TextStyle(
-                                    fontSize: AppText.body, color: AppColors.muted),
+                                    fontSize: AppText.body,
+                                    color: AppColors.muted),
                               ),
                             ],
                           ),

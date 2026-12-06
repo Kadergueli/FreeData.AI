@@ -144,7 +144,8 @@ class DataTableCard extends StatelessWidget {
                               Text(
                                 r[h]?.toString() ?? '—',
                                 style: const TextStyle(
-                                    fontSize: AppText.caption, color: FDTheme.body),
+                                    fontSize: AppText.caption,
+                                    color: FDTheme.body),
                               ),
                             ),
                           )
@@ -244,7 +245,8 @@ class ChartCard extends StatelessWidget {
                                 ? '${e.key.substring(0, 9)}…'
                                 : e.key,
                             style: const TextStyle(
-                                fontSize: AppText.caption, color: FDTheme.subtle),
+                                fontSize: AppText.caption,
+                                color: FDTheme.subtle),
                             overflow: TextOverflow.ellipsis,
                           ),
                         ],

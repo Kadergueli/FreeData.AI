@@ -303,7 +303,8 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
                   Text(
                     tr('Le pré-diagnostic de zone sera disponible dès que les indicateurs auront été publiés.'),
                     textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: AppText.body, color: AppColors.muted),
+                    style: TextStyle(
+                        fontSize: AppText.body, color: AppColors.muted),
                   ),
                 ],
               ),
@@ -330,8 +331,8 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
             const SizedBox(height: 4),
             Text(
               tr('Humidité des sols, pluie et températures mensuelles issues de données satellitaires modélisées aux pôles régionaux. Ce n’est pas une analyse de parcelle.'),
-              style:
-                  TextStyle(fontSize: AppText.body, color: AppColors.muted, height: 1.4),
+              style: TextStyle(
+                  fontSize: AppText.body, color: AppColors.muted, height: 1.4),
             ),
             const SizedBox(height: 14),
             _buildZoneSelector(),
@@ -540,8 +541,8 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
                   const SizedBox(height: 2),
                   Text(
                     subtitle,
-                    style:
-                        const TextStyle(fontSize: AppText.caption, color: AppColors.muted),
+                    style: const TextStyle(
+                        fontSize: AppText.caption, color: AppColors.muted),
                   ),
                 ],
               ),
@@ -658,8 +659,8 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
                       'v1': cp['forecast_month'] ?? tr('mois non précisé'),
                       'v2': cp['predicted_xaf_kg'] ?? tr('indisponible')
                     }),
-                    style:
-                        const TextStyle(fontSize: AppText.body, color: AppColors.muted),
+                    style: const TextStyle(
+                        fontSize: AppText.body, color: AppColors.muted),
                   ),
                   trailing: FDBadge(
                     label: mape != null
@@ -695,7 +696,8 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
           Flexible(
             child: Text(text,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: AppText.caption, color: AppColors.muted)),
+                style: const TextStyle(
+                    fontSize: AppText.caption, color: AppColors.muted)),
           ),
         ],
       ),
@@ -761,7 +763,9 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
       Text(
         tr('Indicateurs agricoles nationaux (World Bank)'),
         style: TextStyle(
-            fontSize: AppText.heading, fontWeight: FontWeight.w700, color: AppColors.ink),
+            fontSize: AppText.heading,
+            fontWeight: FontWeight.w700,
+            color: AppColors.ink),
       ),
       const SizedBox(height: 4),
       Text(
@@ -809,8 +813,8 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
                     '${_unit(ind['unit']?.toString())} · ${_year(last['reference_date']?.toString())}',
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style:
-                        const TextStyle(fontSize: AppText.caption, color: AppColors.muted),
+                    style: const TextStyle(
+                        fontSize: AppText.caption, color: AppColors.muted),
                   ),
                 ],
               ),
@@ -860,7 +864,9 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
               Expanded(
                 child: Text(value,
                     style: const TextStyle(
-                        fontSize: AppText.body, color: AppColors.ink, height: 1.35)),
+                        fontSize: AppText.body,
+                        color: AppColors.ink,
+                        height: 1.35)),
               ),
             ],
           ),
@@ -906,7 +912,9 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
                 padding: const EdgeInsets.only(bottom: 3),
                 child: Text('• $l',
                     style: const TextStyle(
-                        fontSize: AppText.caption, color: AppColors.muted, height: 1.4)),
+                        fontSize: AppText.caption,
+                        color: AppColors.muted,
+                        height: 1.4)),
               ),
             ),
           ],
