@@ -13,12 +13,14 @@ from scripts.benchmark_forecast_horizons import (
 class ForecastGroupingTests(unittest.TestCase):
     def test_normalization_does_not_merge_semantic_variants(self):
         self.assertEqual(normalize_product("  Wheat   Flour "), "wheat flour")
+        self.assertEqual(normalize_product(None), "")
         self.assertNotEqual(normalize_product("Millet"), normalize_product("Millet (Pearl)"))
         self.assertNotEqual(normalize_product("Rice (local)"), normalize_product("Rice (imported)"))
 
     def test_family_classification_is_separate_from_product_identity(self):
         self.assertEqual(classify_family("millet (pearl)"), "cereals_and_flours")
         self.assertEqual(classify_family("fish (dry)"), "fish")
+        self.assertEqual(classify_family("groundnut oil"), "oils_and_energy")
         self.assertEqual(classify_family("unmapped commodity xyz"), "unclassified")
 
     def test_lags_and_rolling_windows_use_calendar_months(self):
