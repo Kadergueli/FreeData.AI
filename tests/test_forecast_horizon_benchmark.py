@@ -62,7 +62,7 @@ class ForecastGroupingTests(unittest.TestCase):
                 continue
             rows.append({
                 "source": "WFP", "province": "Province A", "market_name": "Market A",
-                "commodity_key": "millet", "unit_clean": "xaf/kg",
+                "commodity_key": "millet", "commodity_variant_key": "millet", "unit_clean": "xaf/kg",
                 "year_month": month, "value": float(100 + i),
             })
         samples = _build_samples(pd.DataFrame(rows), max_horizon=1, min_history=18)
@@ -104,13 +104,31 @@ class ForecastGroupingTests(unittest.TestCase):
         self.assertTrue((february["interval_lower"] == 80.0).all())
         self.assertTrue((february["interval_upper"] == 100.0).all())
 
+    def test_source_label_variants_remain_separate_series(self):
+        rows = []
+        months = pd.period_range("2024-01", periods=19, freq="M")
+        for variant, offset in (("rice (5% broken)", 0.0), ("rice (imported)", 10.0)):
+            for i, month in enumerate(months):
+                rows.append({
+                    "source": "WFP", "province": "Province A", "market_name": "Market A",
+                    "commodity_key": "rice (imported)", "commodity_variant_key": variant,
+                    "unit_clean": "xaf/kg", "year_month": month,
+                    "value": float(100 + i + offset),
+                })
+        samples = _build_samples(pd.DataFrame(rows), max_horizon=1, min_history=18)
+        self.assertEqual(len(samples), 2)
+        self.assertEqual(
+            set(samples["commodity_variant_key"]),
+            {"rice (5% broken)", "rice (imported)"},
+        )
+
     def test_different_native_units_are_different_series(self):
         rows = []
         for unit in ("xaf/kg", "xaf/l"):
             for i, month in enumerate(pd.period_range("2024-01", periods=19, freq="M")):
                 rows.append({
                     "source": "WFP", "province": "Province A", "market_name": "Market A",
-                    "commodity_key": "oil", "unit_clean": unit,
+                    "commodity_key": "oil", "commodity_variant_key": "oil", "unit_clean": unit,
                     "year_month": month, "value": float(100 + i),
                 })
         samples = _build_samples(pd.DataFrame(rows), max_horizon=1, min_history=18)
