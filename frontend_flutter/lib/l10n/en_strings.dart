@@ -2603,4 +2603,21 @@ const Map<String, String> enStrings = {
   'Domaine {v1} mis à jour.': 'Domain {v1} updated.',
   'Échec de la mise à jour du domaine : {v1}': 'Domain update failed: {v1}',
   'Projets': 'Projects',
+  'Passeport Crédit Agro (3 scénarios)': 'Agro Credit Passport (3 scenarios)',
+  'Plancher de stress (prix min observé)': 'Stress floor (min observed price)',
+  'Scénario central (prévision ML t+1)': 'Central scenario (ML t+1 forecast)',
+  'Arbitrage stockage 90 jours (médiane)': '90-day storage arbitrage (median)',
+  'Rendement World Bank': 'World Bank yield',
+  'Production estimée': 'Estimated production',
+  'Risque marché': 'Market risk',
+  'Ratio CA brut / Prêt par scénario (hors OPEX et intérêts)':
+      'Gross revenue / loan ratio by scenario (excl. OPEX & interest)',
+  'Couverture élevée': 'High coverage',
+  'CA brut estimé': 'Est. gross revenue',
+  'Ratio CA/Prêt': 'Rev./Loan ratio',
+  'Échéancier saisonnier indicatif (capital)':
+      'Indicative seasonal repayment schedule (principal)',
+  'Indicateur informatif basé sur le chiffre d’affaires brut estimé (hors charges OPEX et intérêts) et la volatilité des prix. Il ne constitue ni un DSCR bancaire certifié ni une décision de crédit.':
+      'Informational indicator based on estimated gross revenue (excluding OPEX and interest) and market price volatility. It is neither a certified bank DSCR nor a credit decision.',
+  'Simuler les 3 scénarios': 'Simulate 3 scenarios',
 };

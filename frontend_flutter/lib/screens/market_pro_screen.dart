@@ -366,183 +366,407 @@ class _MarketProScreenState extends State<MarketProScreen> {
     bool loading = false;
     String? err;
 
+    String fmtInt(dynamic v) {
+      if (v is num) {
+        final s = v.round().toString();
+        final buf = StringBuffer();
+        for (var i = 0; i < s.length; i++) {
+          final rev = s.length - i;
+          if (i > 0 && rev % 3 == 0) buf.write(' ');
+          buf.write(s[i]);
+        }
+        return buf.toString();
+      }
+      return '—';
+    }
+
+    String scenarioTitle(Map s) {
+      switch (s['scenario']?.toString()) {
+        case 'stress_floor':
+          return tr('Plancher de stress (prix min observé)');
+        case 'central_ml':
+          return tr('Scénario central (prévision ML t+1)');
+        case 'storage_90d':
+          return tr('Arbitrage stockage 90 jours (médiane)');
+        default:
+          return s['description']?.toString() ?? tr('Scénario');
+      }
+    }
+
     await showDialog<void>(
       context: context,
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setDialogState) => AlertDialog(
-          title: Text(tr('Credit Passport Agro (3 scénarios DSCR)')),
-          content: SizedBox(
-            width: 440,
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
+        builder: (ctx, setDialogState) {
+          final maxW = (MediaQuery.sizeOf(ctx).width - 48).clamp(280.0, 540.0);
+          final wideForm = maxW >= 440;
+          final cp = result?['market_credit_passport'] is Map
+              ? Map<String, dynamic>.from(
+                  result!['market_credit_passport'] as Map)
+              : null;
+          final scenarios = ((result?['scenarios'] as List?) ?? const [])
+              .whereType<Map>()
+              .toList();
+          final schedule =
+              ((result?['repayment_schedule'] as List?) ?? const [])
+                  .whereType<Map>()
+                  .toList();
+
+          Widget fieldPair(Widget a, Widget b) {
+            if (wideForm) {
+              return Row(
                 children: [
-                  TextField(
-                    controller: provCtrl,
-                    decoration: const InputDecoration(labelText: 'Province'),
+                  Expanded(child: a),
+                  const SizedBox(width: 10),
+                  Expanded(child: b),
+                ],
+              );
+            }
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [a, const SizedBox(height: 8), b],
+            );
+          }
+
+          return AlertDialog(
+            title: Row(
+              children: [
+                const Icon(Icons.verified_user_outlined,
+                    size: 20, color: AppColors.blue),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    tr('Passeport Crédit Agro (3 scénarios)'),
+                    style: const TextStyle(
+                        fontSize: 17, fontWeight: FontWeight.w700),
                   ),
-                  const SizedBox(height: 8),
-                  DropdownButtonFormField<String>(
-                    initialValue: cropId,
-                    decoration: const InputDecoration(labelText: 'Culture'),
-                    items: _cropLabels.entries
-                        .map((e) => DropdownMenuItem(
-                            value: e.key, child: Text(e.value)))
-                        .toList(),
-                    onChanged: (v) =>
-                        setDialogState(() => cropId = v ?? 'millet'),
-                  ),
-                  const SizedBox(height: 8),
-                  TextField(
-                    controller: areaCtrl,
-                    keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
-                    decoration:
-                        const InputDecoration(labelText: 'Superficie (ha)'),
-                  ),
-                  const SizedBox(height: 8),
-                  TextField(
-                    controller: loanCtrl,
-                    keyboardType: TextInputType.number,
-                    decoration: InputDecoration(
-                        labelText: tr('Montant du prêt demandé (XAF)')),
-                  ),
-                  if (err != null) ...[
-                    const SizedBox(height: 8),
-                    Text(err!, style: const TextStyle(color: AppColors.danger)),
-                  ],
-                  if (result != null) ...[
-                    const Divider(height: 20),
-                    Text(
-                      tr('Rendement réf. World Bank : {v1} kg/ha', {
-                        'v1':
-                            result!['cereal_yield_mean_2020_2024_kg_ha'] ?? '—'
-                      }),
-                      style: const TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                    if (result!['dry_years_count'] != null)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 4),
-                        child: Text(
-                          tr('Années sèches historiques : {v1} ({v2})', {
-                            'v1': result!['dry_years_count'],
-                            'v2': result!['dry_years_frequency'] ?? '—'
-                          }),
-                          style: const TextStyle(
-                              fontSize: AppText.body, color: AppColors.muted),
-                        ),
+                ),
+              ],
+            ),
+            content: SizedBox(
+              width: maxW,
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    fieldPair(
+                      TextField(
+                        controller: provCtrl,
+                        decoration: InputDecoration(labelText: tr('Province')),
                       ),
-                    const SizedBox(height: 6),
-                    ...(((result!['scenarios'] as List?) ?? const [])
-                        .whereType<Map>()
-                        .map((s) => Padding(
-                              padding: const EdgeInsets.only(bottom: 4),
-                              child: Text(
-                                tr('• {v1} : {v2} XAF/kg · DSCR {v3}', {
-                                  'v1': s['description'],
-                                  'v2': s['price_xaf_kg'] ?? '—',
-                                  'v3': s['dscr'] ?? '—'
-                                }),
-                                style: const TextStyle(fontSize: AppText.body),
-                              ),
-                            ))),
-                    if ((result!['disclaimer']?.toString() ?? '')
-                        .isNotEmpty) ...[
-                      const SizedBox(height: 8),
+                      DropdownButtonFormField<String>(
+                        initialValue: cropId,
+                        isExpanded: true,
+                        decoration: InputDecoration(labelText: tr('Culture')),
+                        items: _cropLabels.entries
+                            .map((e) => DropdownMenuItem(
+                                value: e.key, child: Text(tr(e.value))))
+                            .toList(),
+                        onChanged: (v) =>
+                            setDialogState(() => cropId = v ?? 'millet'),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    fieldPair(
+                      TextField(
+                        controller: areaCtrl,
+                        keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true),
+                        decoration:
+                            InputDecoration(labelText: tr('Superficie (ha)')),
+                      ),
+                      TextField(
+                        controller: loanCtrl,
+                        keyboardType: TextInputType.number,
+                        decoration: InputDecoration(
+                            labelText: tr('Montant du prêt demandé (XAF)')),
+                      ),
+                    ),
+                    if (err != null) ...[
+                      const SizedBox(height: 10),
+                      Text(err!,
+                          style: const TextStyle(
+                              color: AppColors.danger, fontSize: 13)),
+                    ],
+                    if (result != null) ...[
+                      const Divider(height: 22),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          _buildKpiPill(
+                            tr('Rendement World Bank'),
+                            '${result!['cereal_yield_mean_2020_2024_kg_ha'] ?? '—'} kg/ha',
+                          ),
+                          if (result!['estimated_production_kg'] != null)
+                            _buildKpiPill(
+                              tr('Production estimée'),
+                              '${fmtInt(result!['estimated_production_kg'])} kg',
+                            ),
+                          if (cp != null && cp['credit_score'] != null)
+                            _buildKpiPill(
+                              tr('Risque marché'),
+                              '${cp['credit_score']}/100 · ${cp['risk_grade'] ?? '—'}',
+                            ),
+                          if (result!['dry_years_count'] != null)
+                            _buildKpiPill(
+                              tr('Années sèches'),
+                              '${result!['dry_years_count']} (${result!['dry_years_frequency'] ?? '—'})',
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
                       Text(
-                        result!['disclaimer'].toString(),
+                        tr('Ratio CA brut / Prêt par scénario (hors OPEX et intérêts)'),
                         style: const TextStyle(
-                            fontSize: AppText.caption, color: AppColors.muted),
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.ink),
+                      ),
+                      const SizedBox(height: 6),
+                      ...scenarios.map((s) {
+                        final rawRatio =
+                            s['gross_revenue_to_loan_ratio'] ?? s['dscr'];
+                        final ratioNum =
+                            rawRatio is num ? rawRatio.toDouble() : null;
+                        final Color badgeColor;
+                        final String badgeLabel;
+                        if (ratioNum == null) {
+                          badgeColor = AppColors.muted;
+                          badgeLabel = tr('N/D');
+                        } else if (ratioNum < 1.2) {
+                          badgeColor = AppColors.danger;
+                          badgeLabel = tr('Fragile');
+                        } else if (ratioNum < 2.0) {
+                          badgeColor = const Color(0xFFB45309);
+                          badgeLabel = tr('Modéré');
+                        } else {
+                          badgeColor = AppColors.green;
+                          badgeLabel = tr('Couverture élevée');
+                        }
+                        return Container(
+                          margin: const EdgeInsets.only(bottom: 8),
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF8FAFC),
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: AppColors.line),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      scenarioTitle(s),
+                                      style: const TextStyle(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w700,
+                                          color: AppColors.ink),
+                                    ),
+                                  ),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 8, vertical: 3),
+                                    decoration: BoxDecoration(
+                                      color: badgeColor.withValues(alpha: 0.12),
+                                      borderRadius: BorderRadius.circular(99),
+                                    ),
+                                    child: Text(
+                                      ratioNum != null
+                                          ? '${ratioNum.toStringAsFixed(2)}× · $badgeLabel'
+                                          : badgeLabel,
+                                      style: TextStyle(
+                                          fontSize: 11.5,
+                                          fontWeight: FontWeight.w700,
+                                          color: badgeColor),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                '${tr('Prix')} : ${s['price_xaf_kg'] ?? '—'} XAF/kg  ·  ${tr('CA brut estimé')} : ${fmtInt(s['estimated_revenue_xaf'])} XAF',
+                                style: const TextStyle(
+                                    fontSize: 12, color: AppColors.muted),
+                              ),
+                            ],
+                          ),
+                        );
+                      }),
+                      if (schedule.isNotEmpty) ...[
+                        const SizedBox(height: 6),
+                        Text(
+                          tr('Échéancier saisonnier indicatif (capital)'),
+                          style: const TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.ink),
+                        ),
+                        const SizedBox(height: 6),
+                        Container(
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: AppColors.line),
+                          ),
+                          child: Column(
+                            children: schedule
+                                .map((row) => Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                          vertical: 3),
+                                      child: Row(
+                                        children: [
+                                          Expanded(
+                                            child: Text(
+                                              row['period']?.toString() ?? '',
+                                              style: const TextStyle(
+                                                  fontSize: 12,
+                                                  color: AppColors.ink),
+                                            ),
+                                          ),
+                                          Text(
+                                            '${row['share_pct'] ?? 0}% · ${fmtInt(row['installment_xaf'])} XAF',
+                                            style: const TextStyle(
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.w600,
+                                                color: AppColors.blue),
+                                          ),
+                                        ],
+                                      ),
+                                    ))
+                                .toList(),
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 10),
+                      Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFFFBEB),
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: const Color(0xFFFDE68A)),
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Icon(Icons.info_outline_rounded,
+                                size: 16, color: Color(0xFFB45309)),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                tr('Indicateur informatif basé sur le chiffre d’affaires brut estimé (hors charges OPEX et intérêts) et la volatilité des prix. Il ne constitue ni un DSCR bancaire certifié ni une décision de crédit.'),
+                                style: const TextStyle(
+                                    fontSize: 11.5,
+                                    color: Color(0xFF92400E),
+                                    height: 1.35),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   ],
-                ],
+                ),
               ),
             ),
-          ),
-          actions: [
-            if (result != null)
-              TextButton.icon(
-                icon: const Icon(Icons.copy_rounded, size: 17),
-                label: Text(tr('Copier le résumé')),
-                onPressed: () {
-                  final scenarios =
-                      ((result!['scenarios'] as List?) ?? const [])
-                          .whereType<Map>()
-                          .map((s) => tr('- {v1} : {v2} XAF/kg · DSCR {v3}', {
-                                'v1': s['description'],
-                                'v2': s['price_xaf_kg'] ?? '—',
-                                'v3': s['dscr'] ?? '—'
-                              }))
-                          .join('\n');
-                  final summary = tr(
-                      'Credit Passport Agro — {v1} ({v2}, {v3} ha, prêt {v4} XAF)\nRendement réf. World Bank : {v5} kg/ha\n{v6}\n{v7}',
-                      {
-                        'v1': provCtrl.text.trim(),
-                        'v2': cropId,
-                        'v3': areaCtrl.text.trim(),
-                        'v4': loanCtrl.text.trim(),
-                        'v5':
-                            result!['cereal_yield_mean_2020_2024_kg_ha'] ?? '—',
-                        'v6': scenarios,
-                        'v7': result!['disclaimer'] ?? ''
-                      });
-                  Clipboard.setData(ClipboardData(text: summary));
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                        content:
-                            Text(tr('Résumé Credit Passport Agro copié.'))),
-                  );
-                },
+            actions: [
+              if (result != null)
+                TextButton.icon(
+                  icon: const Icon(Icons.copy_rounded, size: 17),
+                  label: Text(tr('Copier le résumé')),
+                  onPressed: () {
+                    final scText = scenarios.map((s) {
+                      final r = s['gross_revenue_to_loan_ratio'] ?? s['dscr'];
+                      return '- ${scenarioTitle(s)} : ${s['price_xaf_kg'] ?? '—'} XAF/kg · ${tr('CA brut estimé')} ${fmtInt(s['estimated_revenue_xaf'])} XAF · ${tr('Ratio CA/Prêt')} ${r ?? '—'}×';
+                    }).join('\n');
+                    final summary =
+                        '${tr('Passeport Crédit Agro (3 scénarios)')} — ${provCtrl.text.trim()} ($cropId, ${areaCtrl.text.trim()} ha, ${loanCtrl.text.trim()} XAF)\n'
+                        '${tr('Rendement World Bank')} : ${result!['cereal_yield_mean_2020_2024_kg_ha'] ?? '—'} kg/ha\n'
+                        '$scText';
+                    Clipboard.setData(ClipboardData(text: summary));
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                          content:
+                              Text(tr('Résumé Credit Passport Agro copié.'))),
+                    );
+                  },
+                ),
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: Text(tr('Fermer')),
               ),
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: Text(tr('Fermer')),
-            ),
-            ElevatedButton(
-              onPressed: loading
-                  ? null
-                  : () async {
-                      final area = double.tryParse(
-                          areaCtrl.text.trim().replaceAll(',', '.'));
-                      final loan = double.tryParse(
-                          loanCtrl.text.trim().replaceAll(',', '.'));
-                      if (area == null ||
-                          area <= 0 ||
-                          loan == null ||
-                          loan <= 0) {
-                        setDialogState(() =>
-                            err = tr('Superficie et montant valides requis.'));
-                        return;
-                      }
-                      setDialogState(() {
-                        loading = true;
-                        err = null;
-                      });
-                      try {
-                        final res =
-                            await widget.apiService.computeAgroCreditPassport(
-                          province: provCtrl.text,
-                          cropId: cropId,
-                          areaHectares: area,
-                          loanAmountXaf: loan,
-                        );
+              ElevatedButton(
+                onPressed: loading
+                    ? null
+                    : () async {
+                        final area = double.tryParse(
+                            areaCtrl.text.trim().replaceAll(',', '.'));
+                        final loan = double.tryParse(
+                            loanCtrl.text.trim().replaceAll(',', '.'));
+                        if (area == null ||
+                            area <= 0 ||
+                            loan == null ||
+                            loan <= 0) {
+                          setDialogState(() => err =
+                              tr('Superficie et montant valides requis.'));
+                          return;
+                        }
                         setDialogState(() {
-                          result = res;
-                          loading = false;
+                          loading = true;
+                          err = null;
                         });
-                      } catch (e) {
-                        setDialogState(() {
-                          err = errText(e);
-                          loading = false;
-                        });
-                      }
-                    },
-              child: Text(loading ? tr('Calcul…') : tr('Calculer DSCR')),
-            ),
-          ],
-        ),
+                        try {
+                          final res =
+                              await widget.apiService.computeAgroCreditPassport(
+                            province: provCtrl.text,
+                            cropId: cropId,
+                            areaHectares: area,
+                            loanAmountXaf: loan,
+                          );
+                          setDialogState(() {
+                            result = res;
+                            loading = false;
+                          });
+                        } catch (e) {
+                          setDialogState(() {
+                            err = errText(e);
+                            loading = false;
+                          });
+                        }
+                      },
+                child: Text(
+                    loading ? tr('Calcul…') : tr('Simuler les 3 scénarios')),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildKpiPill(String label, String value) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF1F5F9),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(label,
+              style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+          const SizedBox(height: 1),
+          Text(value,
+              style: const TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.ink)),
+        ],
       ),
     );
   }
