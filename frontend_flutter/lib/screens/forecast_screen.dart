@@ -761,9 +761,12 @@ class _ForecastScreenState extends State<ForecastScreen> {
                                     item['commodity_source_label'];
                                 final variant = variantValue?.toString() ?? '';
                                 final reliability =
-                                    item['reliability_status']?.toString() ?? '';
+                                    item['reliability_status']?.toString() ??
+                                        '';
                                 final originCount =
-                                    parseNum(item['benchmark_origin_count'])?.toInt() ?? 0;
+                                    parseNum(item['benchmark_origin_count'])
+                                            ?.toInt() ??
+                                        0;
                                 final reliabilityLabel =
                                     reliability == 'caution'
                                         ? tr('Prudence')
