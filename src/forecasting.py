@@ -254,7 +254,7 @@ def build_six_month_ma3_forecasts(
     current_month = (
         pd.Period(as_of_month, freq="M")
         if as_of_month is not None
-        else pd.Timestamp.now(tz="UTC").to_period("M")
+        else pd.Period(pd.Timestamp.now(tz="UTC").strftime("%Y-%m"), freq="M")
     )
 
     pooled_smape = {
@@ -276,7 +276,7 @@ def build_six_month_ma3_forecasts(
         first_target = max(latest_month + 1, current_month + 1)
         first_horizon = int(first_target.ordinal - latest_month.ordinal)
         last_horizon = first_horizon + months_ahead - 1
-        if first_horizon < 1 or last_horizon > max_horizon:
+        if first_horizon < 1:
             continue
 
         recent_calendar = pd.period_range(end=latest_month, periods=3, freq="M")
@@ -293,7 +293,8 @@ def build_six_month_ma3_forecasts(
             base_identity,
             {**{key: identity[key] for key in base_keys}, "forecast_horizons": []},
         )
-        variant = identity.get(variant_col) if variant_col else identity["commodity_std"]
+        variant_value = identity.get(variant_col) if variant_col else identity["commodity_std"]
+        variant = str(variant_value) if pd.notna(variant_value) else str(identity["commodity_std"])
 
         for horizon in range(first_horizon, last_horizon + 1):
             origin_count = rolling_origins.get(horizon, 0)
@@ -303,7 +304,7 @@ def build_six_month_ma3_forecasts(
                 "forecast_month": str(target_month),
                 "predicted_price": round(ma3, 2),
                 "method": "MA3",
-                "commodity_source_label": str(variant),
+                "commodity_source_label": variant,
                 "history_observations": int(monthly.notna().sum()),
                 "recent_coverage_3m": int(len(recent)),
                 "benchmark_origin_count": int(origin_count),
