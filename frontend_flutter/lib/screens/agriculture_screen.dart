@@ -204,6 +204,27 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
   String _year(String? iso) =>
       (iso == null || iso.length < 4) ? '—' : iso.substring(0, 4);
 
+  /// Résumé textuel de la courbe pour les lecteurs d'écran.
+  String _trendSummary(List<Map<String, dynamic>> points) {
+    final vals = points
+        .map((p) => p['value'])
+        .whereType<num>()
+        .map((v) => v.toDouble())
+        .toList();
+    if (vals.isEmpty) return tr('Aucune donnée pour cet indicateur.');
+    final minV = vals.reduce((a, b) => a < b ? a : b);
+    final maxV = vals.reduce((a, b) => a > b ? a : b);
+    return tr(
+        'Évolution mensuelle de {v1} à {v2} : minimum {v3}, maximum {v4}, dernière valeur {v5}.',
+        {
+          'v1': _monthYear(points.first['reference_date']?.toString()),
+          'v2': _monthYear(points.last['reference_date']?.toString()),
+          'v3': _formatNumber(minV),
+          'v4': _formatNumber(maxV),
+          'v5': _formatNumber(vals.last),
+        });
+  }
+
   String _formatNumber(num value) {
     final abs = value.abs();
     String text;
@@ -581,25 +602,29 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
             else ...[
               SizedBox(
                 height: 220,
-                child: CustomPaint(
-                  key: const ValueKey('agro-trend-chart'),
-                  size: Size.infinite,
-                  painter: _TrendPainter(
-                    values: points
-                        .map((p) => (p['value'] as num?)?.toDouble())
-                        .toList(),
-                    normal: points
-                        .map((p) => (p['baseline_mean'] as num?)?.toDouble())
-                        .toList(),
-                    firstLabel:
-                        _monthYear(points.first['reference_date']?.toString()),
-                    lastLabel:
-                        _monthYear(points.last['reference_date']?.toString()),
-                    lineColor: AppColors.blue,
-                    normalColor: AppColors.subtle,
-                    gridColor: AppColors.line,
-                    textColor: AppColors.muted,
-                    formatter: _formatNumber,
+                child: Semantics(
+                  label: _trendSummary(points),
+                  image: true,
+                  child: CustomPaint(
+                    key: const ValueKey('agro-trend-chart'),
+                    size: Size.infinite,
+                    painter: _TrendPainter(
+                      values: points
+                          .map((p) => (p['value'] as num?)?.toDouble())
+                          .toList(),
+                      normal: points
+                          .map((p) => (p['baseline_mean'] as num?)?.toDouble())
+                          .toList(),
+                      firstLabel: _monthYear(
+                          points.first['reference_date']?.toString()),
+                      lastLabel:
+                          _monthYear(points.last['reference_date']?.toString()),
+                      lineColor: AppColors.blue,
+                      normalColor: AppColors.subtle,
+                      gridColor: AppColors.line,
+                      textColor: AppColors.muted,
+                      formatter: _formatNumber,
+                    ),
                   ),
                 ),
               ),

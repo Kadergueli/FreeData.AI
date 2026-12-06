@@ -722,12 +722,24 @@ class _PriceTrendLineChart extends StatelessWidget {
         SizedBox(
           height: 145,
           width: double.infinity,
-          child: CustomPaint(
-            painter: _TrendPainter(
-              values: values,
-              forecastT1: forecastT1,
-              ciLow80: ciLow80,
-              ciHigh80: ciHigh80,
+          child: Semantics(
+            label: tr(
+                'Courbe des prix de {v1} à {v2} : de {v3} à {v4} XAF/kg, dernier relevé {v5} XAF/kg.',
+                {
+                  'v1': firstMonth,
+                  'v2': lastMonth,
+                  'v3': minVal.toStringAsFixed(0),
+                  'v4': maxVal.toStringAsFixed(0),
+                  'v5': values.last.toStringAsFixed(0)
+                }),
+            image: true,
+            child: CustomPaint(
+              painter: _TrendPainter(
+                values: values,
+                forecastT1: forecastT1,
+                ciLow80: ciLow80,
+                ciHigh80: ciHigh80,
+              ),
             ),
           ),
         ),
