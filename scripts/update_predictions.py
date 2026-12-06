@@ -18,14 +18,14 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")
 
 from src.config import settings
 from src.data_loader import load_clean_markets
-from src.forecasting import run_forecasting_pipeline
+from src.forecasting import build_six_month_ma3_forecasts, run_forecasting_pipeline
 from src.credit_passport import compute_credit_passport
 
 FORECAST_SRC_COLS = [
     "source", "province", "market_name", "commodity_std",
     "last_observed_month", "value", "forecast_month",
     "forecast_t1", "ci_low_80", "ci_high_80", "hist_mae",
-    "predicted_price", "deviation_pct", "forecast_quality", "interval_status",
+    "predicted_price", "deviation_pct", "forecast_quality", "interval_status", "forecast_horizons",
 ]
 
 PASSPORT_COLS = [
@@ -66,6 +66,23 @@ def validate_pipeline_outputs(kg_df, forecast_df, passport_df):
     missing_passports = set(PASSPORT_COLS) - set(passport_df.columns)
     if missing_forecasts:
         raise ValueError(f"Publication annulée : colonnes prévisions absentes : {sorted(missing_forecasts)}")
+    for horizon_rows in forecast_df["forecast_horizons"]:
+        if not isinstance(horizon_rows, list):
+            raise ValueError("Publication annulée : forecast_horizons doit être une liste JSON.")
+        if horizon_rows and len(horizon_rows) != 6:
+            raise ValueError("Publication annulée : une projection publiée doit contenir exactement six mois.")
+        for item in horizon_rows:
+            if not isinstance(item, dict):
+                raise ValueError("Publication annulée : entrée de projection invalide.")
+            horizon = int(item.get("horizon", 0))
+            price = pd.to_numeric(item.get("predicted_price"), errors="coerce")
+            target_month = str(item.get("forecast_month", ""))
+            if horizon < 1 or horizon > 8 or not np.isfinite(price) or price <= 0:
+                raise ValueError("Publication annulée : horizon ou prix multi-mois invalide.")
+            if not pd.Series([target_month]).str.match(r"^\\d{4}-(0[1-9]|1[0-2])$").iloc[0]:
+                raise ValueError("Publication annulée : mois de prévision multi-mois invalide.")
+            if item.get("method") != "MA3" or item.get("reliability_status") not in ("caution", "limited_evidence"):
+                raise ValueError("Publication annulée : méthode ou fiabilité multi-mois non reconnue.")
     if missing_passports:
         raise ValueError(f"Publication annulée : colonnes Credit Passport absentes : {sorted(missing_passports)}")
 
@@ -179,6 +196,19 @@ def main():
     print(f"[FreeData.AI] {len(kg_df)} observations homogènes XAF/kg chargées.")
 
     _, forecast_df = run_forecasting_pipeline(kg_df)
+    # The six-month projection is derived only from the current source snapshot.
+    # Keep the deployed t+1 output untouched; publish the benchmarked MA3 path separately.
+    horizon_df = build_six_month_ma3_forecasts(kg_df, months_ahead=6, max_horizon=8, min_history=18)
+    forecast_keys = ["source", "province", "market_name", "commodity_std"]
+    if not horizon_df.empty:
+        forecast_df = forecast_df.merge(
+            horizon_df, on=forecast_keys, how="left", validate="one_to_one"
+        )
+    else:
+        forecast_df["forecast_horizons"] = [[] for _ in range(len(forecast_df))]
+    forecast_df["forecast_horizons"] = forecast_df["forecast_horizons"].apply(
+        lambda value: value if isinstance(value, list) else []
+    )
     passport_df = compute_credit_passport(kg_df)
     checks = validate_pipeline_outputs(kg_df, forecast_df, passport_df)
     print(f"[FreeData.AI] Pré-publication validée : {checks}")
