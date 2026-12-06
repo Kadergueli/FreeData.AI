@@ -226,7 +226,7 @@ def _transform_market_rows(raw_rows: list[dict[str, Any]]) -> pd.DataFrame:
                 raw_commodity = "Sorghum (red)"
         else:
             province = region
-            parts = indicator.split(" - ")
+            parts = indicator.split(" - ") if indicator is not None else []
             market_name = parts[1] if len(parts) > 1 and parts[1] != "" else (
                 f"{region} (Agrégé)" if region is not None else None
             )
