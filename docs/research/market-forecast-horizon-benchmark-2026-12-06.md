@@ -65,6 +65,15 @@ For MA3, observed coverage by horizon was:
 
 The intervals fail the publication gate: several horizons under-cover materially, and some longer horizons have too few prior residuals for calibration. Do not label these ranges as calibrated 80% intervals or display them as reliable production bounds.
 
+Coverage is also unstable across forecast origins, not merely low in aggregate. Examples for the MA3 interval:
+- XAF/kg, horizon 1: 83.9% at origin March 2026, then 47.9% at April 2026.
+- XAF/kg, horizon 2: 33.2% at March 2026.
+- XAF/kg, horizon 4: 62.4% at March and 60.1% at April 2026.
+- XAF/l, horizon 2: 15.0% at June and 25.0% at July 2026.
+- XAF/l, horizon 4: 56.7% at April and 70.0% at May 2026.
+
+The benchmark now reports interval coverage by origin as well as by unit, family and horizon. The UI publication gate fails if an adequately sized later-origin group materially under-covers.
+
 ## Market and product diagnostics
 
 - Product errors are heterogeneous. Wheat flour and rice variants are relatively stable in the pooled product metrics; dried fish, sweet potatoes, salt and some legumes show high errors.
