@@ -811,6 +811,26 @@ class _ForecastScreenState extends State<ForecastScreen> {
                                           fontSize: AppText.body,
                                         ),
                                       ),
+                                      const SizedBox(height: 3),
+                                      Text(
+                                        tr('Dernière observation de cette variante : {v1}', {
+                                          'v1': rows.first['last_observed_month'] ?? tr('indisponible'),
+                                        }),
+                                        style: const TextStyle(
+                                          color: FDTheme.muted,
+                                          fontSize: AppText.caption,
+                                        ),
+                                      ),
+                                      Text(
+                                        tr('Couverture récente : {v1}/3 mois · Historique : {v2} mois', {
+                                          'v1': parseNum(rows.first['recent_coverage_3m'])?.toInt() ?? 0,
+                                          'v2': parseNum(rows.first['history_observations'])?.toInt() ?? 0,
+                                        }),
+                                        style: const TextStyle(
+                                          color: FDTheme.muted,
+                                          fontSize: AppText.caption,
+                                        ),
+                                      ),
                                       const SizedBox(height: 8),
                                       ...rows.map((item) {
                                         final month = item['forecast_month'].toString();

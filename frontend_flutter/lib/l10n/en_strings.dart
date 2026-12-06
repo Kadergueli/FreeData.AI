@@ -812,6 +812,10 @@ const Map<String, String> enStrings = {
   'Estimations distinctes par variante, classées par mois.':
       'Separate estimates by product variant, ordered by month.',
   'Variante non précisée': 'Variant not specified',
+  'Dernière observation de cette variante : {v1}':
+      'Last observation for this variant: {v1}',
+  'Couverture récente : {v1}/3 mois · Historique : {v2} mois':
+      'Recent coverage: {v1}/3 months · History: {v2} months',
   'Horizon H{v1}': 'Horizon H{v1}',
   'Validation historique : {v1} origines':
       'Historical validation: {v1} origins',
