@@ -309,6 +309,55 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
     }
   }
 
+  /// Moyens de paiement réellement proposés par le serveur (jamais une liste figée).
+  static String _paymentTitleMethods(List<Map<String, dynamic>> methods) {
+    final labels = methods
+        .map((m) => m['label']?.toString() ?? '')
+        .where((l) => l.isNotEmpty)
+        .toList();
+    return labels.isEmpty ? tr('moyens de paiement indisponibles') : labels.join(' / ');
+  }
+
+  static Color _planColor(String planId) {
+    switch (planId.toLowerCase()) {
+      case 'premium':
+      case 'pro':
+        return AppColors.greenDark;
+      case 'trial':
+        return AppColors.blue;
+      default:
+        return AppColors.ink;
+    }
+  }
+
+  /// Résumé d'une offre construit uniquement à partir des limites renvoyées par l'API.
+  static String _planBlurb(Map<String, dynamic> plan) {
+    String n(dynamic v) => v is num ? '${v.toInt()}' : tr('non communiqué');
+    final features = ((plan['features'] as List?) ?? const [])
+        .map((e) => e.toString())
+        .toSet();
+    final parts = <String>[
+      tr('{v1} messages IA par jour', {'v1': n(plan['daily_chat_limit'])}),
+      tr('{v1} projets maximum', {'v1': n(plan['max_projects'])}),
+      tr('fichiers jusqu’à {v1} Mo', {'v1': n(plan['max_file_mb'])}),
+    ];
+    final pdf = plan['monthly_pdf_limit'];
+    if (pdf is num && pdf > 0) {
+      parts.add(tr('{v1} rapports PDF par mois', {'v1': pdf.toInt()}));
+    } else if (pdf is num) {
+      parts.add(tr('pas de rapport PDF'));
+    }
+    if (features.contains('advanced_analytics')) {
+      parts.add(tr('analytique avancée'));
+    }
+    if (features.contains('agro_pro')) parts.add(tr('Agronome PRO'));
+    if (features.contains('market_pro')) parts.add(tr('Marché PRO'));
+    if (features.contains('credit_passport_pro')) {
+      parts.add(tr('Passeport crédit PRO'));
+    }
+    return '${parts.join(' · ')}.';
+  }
+
   static String _planLabel(String planId) {
     switch (planId.toLowerCase()) {
       case 'premium':
@@ -332,8 +381,10 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
       case 'cancelled':
       case 'canceled':
         return tr('Annulé');
-      default:
+      case 'active':
         return tr('Actif');
+      default:
+        return tr('Statut inconnu');
     }
   }
 
@@ -359,7 +410,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
       case 'rejected':
         return tr('Refusée');
       default:
-        return 'En attente';
+        return tr('En attente');
     }
   }
 
@@ -498,7 +549,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                                 ),
                                 const SizedBox(height: 6),
                                 Text(
-                                  tr('Connectez-vous ou créez un compte gratuit pour suivre vos quotas en temps réel, activer l’offre PRO (Mobile Money, virement ou carte) et retrouver votre abonnement sur tous vos appareils.'),
+                                  tr('Connectez-vous ou créez un compte gratuit pour suivre vos quotas en temps réel, activer l’offre PRO et retrouver votre abonnement sur tous vos appareils.'),
                                   style: TextStyle(
                                     fontSize: AppText.body,
                                     color: AppColors.muted,
@@ -745,63 +796,49 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                         ),
                         const SizedBox(height: 8),
                         FDCard(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                tr('• Standard (Gratuit) — Explorer & Simuler'),
-                                style: TextStyle(
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: AppText.bodyLarge,
-                                    color: AppColors.ink),
-                              ),
-                              SizedBox(height: 2),
-                              Text(
-                                tr('Interrogez l’IA sur 8 secteurs, consultez les prévisions de prix et simulez vos campagnes (Plan Campagne & Exploitation).'),
-                                style: TextStyle(
+                          child: _plans.isEmpty
+                              ? Text(
+                                  tr('Le détail des offres est indisponible pour le moment. Réessayez plus tard.'),
+                                  style: const TextStyle(
                                     fontSize: AppText.body,
-                                    color: AppColors.muted),
-                              ),
-                              SizedBox(height: 10),
-                              Text(
-                                tr('• Essai PRO — Valider sur vos premiers dossiers'),
-                                style: TextStyle(
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: AppText.bodyLarge,
-                                    color: AppColors.blue),
-                              ),
-                              SizedBox(height: 2),
-                              Text(
-                                tr('Testez la génération de vos 5 premiers rapports PDF et augmentez vos quotas d’analyse et de projets.'),
-                                style: TextStyle(
-                                    fontSize: AppText.body,
-                                    color: AppColors.muted),
-                              ),
-                              SizedBox(height: 10),
-                              Text(
-                                tr('• FreeData PRO — Production, Certification & Alertes'),
-                                style: TextStyle(
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: AppText.bodyLarge,
-                                    color: AppColors.greenDark),
-                              ),
-                              SizedBox(height: 2),
-                              Text(
-                                tr('Exportez jusqu’à 50 bulletins PDF certifiés/mois (QR code), recevez les alertes Watchlist, auditez des parcelles (Agronome PRO) et débloquez l’analytique avancée.'),
-                                style: TextStyle(
-                                    fontSize: AppText.body,
-                                    color: AppColors.muted),
-                              ),
-                            ],
-                          ),
+                                    color: AppColors.muted,
+                                  ),
+                                )
+                              : Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    for (final plan in _plans) ...[
+                                      Text(
+                                        '• ${plan['label'] ?? _planLabel(plan['plan_id']?.toString() ?? '')}',
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.w700,
+                                          fontSize: AppText.bodyLarge,
+                                          color: _planColor(
+                                              plan['plan_id']?.toString() ??
+                                                  ''),
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        _planBlurb(plan),
+                                        style: const TextStyle(
+                                          fontSize: AppText.body,
+                                          color: AppColors.muted,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 10),
+                                    ],
+                                  ],
+                                ),
                         ),
                         const SizedBox(height: 14),
                         Text(
                           isPro
                               ? tr(
                                   'Renouveler ou prolonger votre abonnement PRO')
-                              : tr(
-                                  'Activer PRO — Mobile Money (Tchad) / Virement / Carte'),
+                              : tr('Activer PRO — {v1}', {
+                                  'v1': _paymentTitleMethods(methods),
+                                }),
                           style: const TextStyle(
                             fontSize: AppText.heading,
                             fontWeight: FontWeight.w700,
@@ -1037,7 +1074,9 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                           final price = p['price_xaf_month'];
                           final priceText = (price is num && price > 0)
                               ? tr('{v1} XAF / mois', {'v1': formatXaf(price)})
-                              : 'Gratuit';
+                              : (pid == 'free'
+                                  ? tr('Gratuit')
+                                  : tr('Tarif non communiqué'));
                           return Padding(
                             padding: const EdgeInsets.only(bottom: 10),
                             child: FDCard(
