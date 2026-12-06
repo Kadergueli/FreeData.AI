@@ -490,7 +490,7 @@ class _MainShellState extends State<MainShell> {
                   size: 18, color: Colors.white70),
               tooltip: tr('Fermer'),
               padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+              constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
               onPressed: () =>
                   ScaffoldMessenger.maybeOf(context)?.hideCurrentSnackBar(),
             ),
@@ -1951,7 +1951,7 @@ class _SidebarContentState extends State<_SidebarContent> {
                           : tr('Rechercher dans l’historique'),
                       padding: EdgeInsets.zero,
                       constraints:
-                          const BoxConstraints(minWidth: 28, minHeight: 28),
+                          const BoxConstraints(minWidth: 44, minHeight: 44),
                       onPressed: () {
                         setState(() {
                           _searching = !_searching;

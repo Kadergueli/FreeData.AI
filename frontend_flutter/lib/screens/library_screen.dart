@@ -271,7 +271,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                       hintText:
                           tr('Rechercher dans les conversations et analyses…'),
                       hintStyle: const TextStyle(
-                          fontSize: AppText.heading, color: AppColors.faint),
+                          fontSize: AppText.heading, color: AppColors.subtle),
                       prefixIcon: const Icon(Icons.search_rounded,
                           size: 22, color: AppColors.subtle),
                       suffixIcon: _searchQuery.isEmpty
@@ -556,7 +556,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                                             }),
                                         style: const TextStyle(
                                             fontSize: AppText.body,
-                                            color: AppColors.faint),
+                                            color: AppColors.subtle),
                                         overflow: TextOverflow.ellipsis,
                                       ),
                                     ),
