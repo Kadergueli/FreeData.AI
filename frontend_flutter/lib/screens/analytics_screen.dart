@@ -384,7 +384,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                               children: [
                                 Expanded(
                                   child: Text(
-                                    tr('Historique + prévision t+1 (XAF/kg)'),
+                                    tr('Historique + prévision du mois suivant (XAF/kg)'),
                                     style: TextStyle(
                                         fontSize: AppText.heading,
                                         fontWeight: FontWeight.w700,
@@ -740,7 +740,7 @@ class _PriceTrendLineChart extends StatelessWidget {
                     fontSize: AppText.caption, color: AppColors.subtle)),
             Text(
               forecastT1 != null
-                  ? tr('{v1} → t+1 ({v2})',
+                  ? tr('{v1} → mois suivant ({v2})',
                       {'v1': lastMonth, 'v2': forecastT1!.toStringAsFixed(0)})
                   : lastMonth,
               style: const TextStyle(
@@ -760,7 +760,7 @@ class _PriceTrendLineChart extends StatelessWidget {
                       color: AppColors.blue,
                       fontWeight: FontWeight.w600)),
               Text(
-                tr('● Prévision t+1 : {v1} XAF/kg',
+                tr('● Prévision mois suivant : {v1} XAF/kg',
                     {'v1': forecastT1!.toStringAsFixed(0)}),
                 style: const TextStyle(
                     fontSize: AppText.caption,

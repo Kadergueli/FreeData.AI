@@ -462,7 +462,7 @@ void main() {
     expect(find.text('3 (25 %)'), findsOneWidget);
     expect(find.text('Meilleure Culture'), findsOneWidget);
     expect(find.text('Sorgho rouge'), findsOneWidget);
-    expect(find.text('CA / ha (ML t+1)'), findsOneWidget);
+    expect(find.text('CA / ha (mois suivant)'), findsOneWidget);
     expect(find.text('420000 F'), findsOneWidget);
     expect(find.text('Risque Crédit : Élevé'), findsOneWidget);
     expect(find.text('DOUBLE VULNÉRABILITÉ'), findsOneWidget);

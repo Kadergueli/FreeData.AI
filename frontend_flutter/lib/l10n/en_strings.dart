@@ -624,8 +624,8 @@ const Map<String, String> enStrings = {
   '1. Paramètres de la parcelle & rendement': '1. Plot parameters & yield',
   'Province': 'Province',
   'Rendement cible (kg/ha, opt.)': 'Target yield (kg/ha, opt.)',
-  '2. Charges opérationnelles OPEX (FCFA / hectare)':
-      '2. Operating costs OPEX (XAF / hectare)',
+  '2. Charges d’exploitation (OPEX), FCFA / hectare':
+      '2. Operating costs (OPEX), FCFA / hectare',
   'Renseignez vos montants réels par hectare. Un champ vide bloque le calcul ; saisissez 0 uniquement si ce poste ne vous coûte réellement rien.':
       'Enter your real amounts per hectare. An empty field blocks the calculation; enter 0 only if this item truly costs you nothing.',
   '3. Investissement et financement (si applicable)':
@@ -649,12 +649,12 @@ const Map<String, String> enStrings = {
       'Forecast Income Statement — {v1} · {v2} ({v3} ha)',
   'Production : {v1} kg ({v2} kg/ha · {v3})':
       'Production: {v1} kg ({v2} kg/ha · {v3})',
-  'OPEX Total': 'Total OPEX',
+  'Charges d’exploitation (OPEX)': 'Operating costs (OPEX)',
   'CAPEX Initial': 'Initial CAPEX',
   'Invest. Total': 'Total invest.',
-  'Point Mort OPEX': 'OPEX break-even',
+  'Seuil de rentabilité (prix min.)': 'Break-even price (min.)',
   'Rendement Point Mort': 'Break-even yield',
-  'Structure des coûts OPEX': 'OPEX cost structure',
+  'Répartition des charges d’exploitation': 'Breakdown of operating costs',
   'Résultat Net sous 3 Scénarios de Marché':
       'Net Result under 3 Market Scenarios',
   '{v1} · Bord-champ : {v2} F/kg': '{v1} · Farm-gate: {v2} F/kg',
@@ -738,7 +738,7 @@ const Map<String, String> enStrings = {
   'non disponible': 'not available',
   'non précisée': 'not specified',
   'Net': 'Net',
-  'Net indicatif (OPEX incomplet)': 'Indicative net (incomplete OPEX)',
+  'Net indicatif (charges incomplètes)': 'Indicative net (incomplete costs)',
   ' · DSCR : {v1}': ' · DSCR: {v1}',
   'Intervalle prévisionnel 80 % (calibré)':
       '80 % forecast interval (calibrated)',
@@ -1012,7 +1012,8 @@ const Map<String, String> enStrings = {
   'Provinces': 'Provinces',
   'Produits': 'Products',
   'Dernier mois': 'Last month',
-  'Historique + prévision t+1 (XAF/kg)': 'History + t+1 forecast (XAF/kg)',
+  'Historique + prévision du mois suivant (XAF/kg)':
+      'History + next-month forecast (XAF/kg)',
   '12m : {v1} %': '12m: {v1} %',
   'Prévision temporairement indisponible. Les prix historiques restent affichés.':
       'Forecast temporarily unavailable. Historical prices are still displayed.',
@@ -1043,9 +1044,10 @@ const Map<String, String> enStrings = {
   'Méthode & Formules Mathématiques': 'Method & Mathematical Formulas',
   '1. Normalisation : tous les relevés WFP / FEWS NET sont convertis en XAF/kg.\n2. Backtest chronologique 70/30 : MAE = moyenne(|y - ŷ|), RMSE = √(moyenne((y - ŷ)²)), MAPE = moyenne(|y - ŷ| / y) × 100.\n3. Intervalles 80 % : calibration conforme hors-échantillon (ci_low_80, ci_high_80) avec mention explicite si l’historique est lacunaire.\n4. Moteur financier 80/8/12 : sépare données observées, simulées et hypothèses promoteur sans jamais forcer la rentabilité.':
       '1. Normalization: all WFP / FEWS NET readings are converted to XAF/kg.\n2. 70/30 chronological backtest: MAE = mean(|y - ŷ|), RMSE = √(mean((y - ŷ)²)), MAPE = mean(|y - ŷ| / y) × 100.\n3. 80 % intervals: out-of-sample conformal calibration (ci_low_80, ci_high_80) with explicit mention when the history is incomplete.\n4. 80/8/12 financial engine: separates observed data, simulated data and sponsor assumptions without ever forcing profitability.',
-  '{v1} → t+1 ({v2})': '{v1} → t+1 ({v2})',
+  '{v1} → mois suivant ({v2})': '{v1} → next month ({v2})',
   '● Historique (XAF/kg)': '● History (XAF/kg)',
-  '● Prévision t+1 : {v1} XAF/kg': '● Forecast t+1: {v1} XAF/kg',
+  '● Prévision mois suivant : {v1} XAF/kg':
+      '● Next-month forecast: {v1} XAF/kg',
   '▒ Intervalle 80 % : [{v1} – {v2}]': '▒ 80 % interval: [{v1} – {v2}]',
   'indisponible': 'unavailable',
   'Sorgho rouge': 'Red sorghum',
@@ -1066,7 +1068,8 @@ const Map<String, String> enStrings = {
   'Coût de transport déclaré : {v1}.': 'Declared transport cost: {v1}.',
   '{v1} tonne(s)': '{v1} tonne(s)',
   'Tonnage déclaré : {v1}.': 'Declared tonnage: {v1}.',
-  'MAPE historique affichée : {v1} %.': 'Displayed historical MAPE: {v1} %.',
+  'Écart moyen constaté sur le passé affiché : ± {v1} % (MAPE).':
+      'Average past error shown: ± {v1} % (MAPE).',
   'Résultats du simulateur :': 'Simulator results:',
   'Prépare un business plan agricole professionnel pour la commercialisation de {v1}, sur le corridor {v2} vers {v3}.':
       'Prepare a professional agricultural business plan for marketing {v1}, on the {v2} to {v3} corridor.',
@@ -1118,8 +1121,8 @@ const Map<String, String> enStrings = {
   'Chargement de l’espace Marché PRO…': 'Loading the Market PRO workspace…',
   'Prévisions et écarts indicatifs : ce ne sont pas des promesses de prix. Vérifiez sur le terrain avant de décider.':
       'Indicative forecasts and gaps: these are not price promises. Verify in the field before deciding.',
-  'Prévisions Delta-Ridge ML (4 cultures validées)':
-      'Delta-Ridge ML forecasts (4 validated crops)',
+  'Prévisions de prix (4 cultures validées)':
+      'Price forecasts (4 validated crops)',
   'Export…': 'Exporting…',
   'Export CSV institutionnel': 'Institutional CSV export',
   'Générer Credit Passport Agro': 'Generate Agro Credit Passport',
@@ -1137,7 +1140,8 @@ const Map<String, String> enStrings = {
   'Période commune de comparaison : {v1}': 'Common comparison period: {v1}',
   'Données insuffisantes pour établir une comparaison interprovinciale fiable sur une période commune. Aucune opportunité n’est affichée.':
       'Insufficient data to build a reliable inter-province comparison over a common period. No opportunity is shown.',
-  'MAPE historique modèle : {v1} %': 'Historical model MAPE: {v1} %',
+  'Écart moyen du modèle sur le passé : ± {v1} % (MAPE)':
+      'Model average past error: ± {v1} % (MAPE)',
   'marge après transport saisi': 'margin after entered transport',
   'signal non évalué': 'signal not assessed',
   '• {v1} → {v2} : {v3} {v4} XAF/kg · Résultat total {v5} XAF · ROI {v6} · {v7}':
@@ -1179,7 +1183,7 @@ const Map<String, String> enStrings = {
   'Anomalie Eau': 'Water anomaly',
   'Années sèches': 'Dry years',
   'Meilleure Culture': 'Best crop',
-  'CA / ha (ML t+1)': 'Revenue / ha (ML t+1)',
+  'CA / ha (mois suivant)': 'Revenue / ha (next month)',
   'Risque Crédit': 'Credit risk',
   'Alerte': 'Alert',
   'Élevé': 'High',
@@ -1970,7 +1974,8 @@ const Map<String, String> enStrings = {
   'Calculer': 'Calculate',
   'Credit Passport · {v1} ({v2})': 'Credit Passport · {v1} ({v2})',
   'Code dossier : {v1} · Surface : {v2} ha': 'File code: {v1} · Area: {v2} ha',
-  'Scénarios DSCR :': 'DSCR scenarios:',
+  'Capacité de remboursement (DSCR) par scénario :':
+      'Repayment capacity (DSCR) by scenario:',
   '• {v1} : CA {v2} FCFA | DSCR {v3}': '• {v1}: Revenue {v2} FCFA | DSCR {v3}',
   'Échéancier saisonnier indicatif :': 'Indicative seasonal schedule:',
   '• {v1} : {v2} FCFA ({v3}%)': '• {v1}: {v2} FCFA ({v3}%)',
@@ -2649,13 +2654,14 @@ const Map<String, String> enStrings = {
   'Projets': 'Projects',
   'Passeport Crédit Agro (3 scénarios)': 'Agro Credit Passport (3 scenarios)',
   'Plancher de stress (prix min observé)': 'Stress floor (min observed price)',
-  'Scénario central (prévision ML t+1)': 'Central scenario (ML t+1 forecast)',
+  'Scénario central (prévision du mois suivant)':
+      'Central scenario (next-month forecast)',
   'Arbitrage stockage 90 jours (médiane)': '90-day storage arbitrage (median)',
   'Rendement World Bank': 'World Bank yield',
   'Production estimée': 'Estimated production',
   'Risque marché': 'Market risk',
-  'Ratio CA brut / Prêt par scénario (hors OPEX et intérêts)':
-      'Gross revenue / loan ratio by scenario (excl. OPEX & interest)',
+  'Ratio CA brut / prêt par scénario (hors charges d’exploitation et intérêts)':
+      'Gross revenue / loan ratio by scenario (excl. operating costs and interest)',
   'Couverture élevée': 'High coverage',
   'CA brut estimé': 'Est. gross revenue',
   'Ratio CA/Prêt': 'Rev./Loan ratio',

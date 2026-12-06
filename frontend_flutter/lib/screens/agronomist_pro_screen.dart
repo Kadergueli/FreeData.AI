@@ -585,7 +585,7 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                         fontSize: AppText.body, fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: 10),
-                  Text(tr('Scénarios DSCR :'),
+                  Text(tr('Capacité de remboursement (DSCR) par scénario :'),
                       style: TextStyle(fontWeight: FontWeight.w700)),
                   const SizedBox(height: 4),
                   for (final s in scenarios.whereType<Map>())

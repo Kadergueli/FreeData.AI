@@ -644,7 +644,7 @@ class _FarmOperatingAccountScreenState
                     ),
                     const SizedBox(height: 14),
                     Text(
-                      tr('2. Charges opérationnelles OPEX (FCFA / hectare)'),
+                      tr('2. Charges d’exploitation (OPEX), FCFA / hectare'),
                       style: TextStyle(
                         fontSize: AppText.body,
                         fontWeight: FontWeight.w700,
@@ -845,13 +845,13 @@ class _FarmOperatingAccountScreenState
                         spacing: 10,
                         runSpacing: 8,
                         children: [
-                          _kpiChip(
-                              tr('OPEX Total'), _fmtXaf(res['opex_total_xaf'])),
+                          _kpiChip(tr('Charges d’exploitation (OPEX)'),
+                              _fmtXaf(res['opex_total_xaf'])),
                           _kpiChip(tr('CAPEX Initial'),
                               _fmtXaf(res['capex_total_xaf'])),
                           _kpiChip(tr('Invest. Total'),
                               _fmtXaf(res['total_investment_xaf'])),
-                          _kpiChip(tr('Point Mort OPEX'),
+                          _kpiChip(tr('Seuil de rentabilité (prix min.)'),
                               '${res['breakeven_price_opex_xaf_kg'] ?? '—'} F/kg'),
                           _kpiChip(tr('Rendement Point Mort'),
                               '${res['breakeven_yield_kg_ha'] ?? '—'} kg/ha'),
@@ -860,7 +860,7 @@ class _FarmOperatingAccountScreenState
                       if (breakdown.isNotEmpty && opexTotal > 0) ...[
                         const SizedBox(height: 14),
                         Text(
-                          tr('Structure des coûts OPEX'),
+                          tr('Répartition des charges d’exploitation'),
                           style: TextStyle(
                             fontSize: AppText.bodyLarge,
                             fontWeight: FontWeight.w700,
@@ -949,7 +949,7 @@ class _FarmOperatingAccountScreenState
                                     ),
                                   ),
                                   Text(
-                                    '${opexTotal > 0 ? tr('Net') : tr('Net indicatif (OPEX incomplet)')} : ${_fmtXaf(sc['net_profit_after_capex_xaf'])}',
+                                    '${opexTotal > 0 ? tr('Net') : tr('Net indicatif (charges incomplètes)')} : ${_fmtXaf(sc['net_profit_after_capex_xaf'])}',
                                     style: TextStyle(
                                       fontSize: AppText.body,
                                       fontWeight: FontWeight.w800,
@@ -1069,7 +1069,8 @@ class _FarmOperatingAccountScreenState
                                     'v9': _fmtXaf(cScen['gross_revenue_xaf']),
                                     'v10': opexTotal > 0
                                         ? tr('Net')
-                                        : tr('Net indicatif (OPEX incomplet)'),
+                                        : tr(
+                                            'Net indicatif (charges incomplètes)'),
                                     'v11': _fmtXaf(
                                         cScen['net_profit_after_capex_xaf']),
                                     'v12': cScen['roi_on_opex_pct'] ?? '—'
