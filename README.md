@@ -30,6 +30,7 @@ Dans l'éditeur SQL, exécuter les scripts dans l'ordre exact pour une installat
 8. `sql/08_harden_grants.sql` *(optionnel — vérifier d'abord qu'aucune app tierce n'écrit en `anon`/`authenticated`)*
 9. `sql/09_lock_premium_tables_rls.sql` *(retire la lecture directe `anon`/`authenticated` sur les tables PRO ; requiert `SUPABASE_SERVICE_ROLE_KEY` sur l'API)*
 10. `sql/10_projects_and_study_versions.sql` *(projets persistants, StudyContext, conversations, versions d'études & RLS)*
+11. `sql/16_gold_forecast_horizons.sql` *(ajoute le payload JSONB des prévisions des six prochains mois à la table Gold existante)*
 
 ## Documentation & Base de Connaissances
 
