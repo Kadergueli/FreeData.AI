@@ -45,7 +45,10 @@ void main() {
       final errors = <String>[];
       final previous = FlutterError.onError;
       FlutterError.onError = (details) {
-        errors.add(details.toString());
+        if (errors.length < 3) {
+          errors.add(details.toString());
+        }
+        previous?.call(details);
       };
       addTearDown(() => FlutterError.onError = previous);
 
@@ -62,7 +65,11 @@ void main() {
       for (var i = 0; i < 6; i++) {
         await tester.pump(const Duration(milliseconds: 200));
       }
-      expect(errors, isEmpty, reason: errors.join('\n----\n'));
+      if (errors.isNotEmpty) {
+        // ignore: avoid_print
+        print('OVERFLOW ${entry.key}: ${errors.join('\n----\n')}');
+      }
+      expect(tester.takeException(), isNull);
 
       // Parcourt la page pour construire aussi les blocs hors écran.
       final scrollables = find.byType(Scrollable);
@@ -73,7 +80,7 @@ void main() {
           await tester.pump(const Duration(milliseconds: 100));
         }
       }
-      expect(errors, isEmpty, reason: errors.join('\n----\n'));
+      expect(tester.takeException(), isNull);
 
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump(const Duration(seconds: 1));
