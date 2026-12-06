@@ -21,8 +21,9 @@ from sklearn.linear_model import Ridge
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
-# Case/whitespace normalization only. Qualifiers such as fresh/dry, red/white,
-# imported/local and pearl/ordinary remain distinct product identities.
+# Taxonomy is versioned independently from this benchmark.
+TAXONOMY_PATH = Path(__file__).resolve().parents[1] / "config" / "market_product_taxonomy.json"
+TAXONOMY = json.loads(TAXONOMY_PATH.read_text(encoding="utf-8"))
 SERIES_KEYS = ["source", "province", "market_name", "commodity_key", "unit_clean"]
 NUMERIC = [
     "horizon", "month_sin", "month_cos", "price_at_origin",
@@ -43,26 +44,11 @@ def normalize_product(value: Any) -> str:
 
 
 def classify_family(product_key: str) -> str:
-    """Small explicit taxonomy; unknown labels remain unclassified, never guessed."""
-    p = product_key
-    if any(x in p for x in ("millet", "sorghum", "maize", "rice", "wheat", "flour")):
-        return "cereals_and_flours"
-    if any(x in p for x in ("beans", "cowpeas", "groundnut", "peanut", "sesame")):
-        return "legumes_and_oilseeds"
-    if any(x in p for x in ("cattle", "goat", "sheep", "camel", "chicken", "livestock")):
-        return "livestock"
-    if any(x in p for x in ("cassava", "sweet potato", "potato", "okra", "onion", "tomato", "mango", "garlic", "dates")):
-        return "roots_tubers_and_produce"
-    if any(x in p for x in ("oil", "diesel", "gasoline")):
-        return "oils_and_energy"
-    if any(x in p for x in ("fish",)):
-        return "fish"
-    if any(x in p for x in ("pasta", "macaroni", "spaghetti")):
-        return "processed_foods"
-    if any(x in p for x in ("sugar", "salt")):
-        return "basic_food_commodities"
-    return "unclassified"
-
+    """Use ordered, versioned rules; unknown labels remain unclassified."""
+    for family in TAXONOMY["families"]:
+        if any(keyword in product_key for keyword in family["keywords"]):
+            return family["name"]
+    return TAXONOMY["unclassified_family"]
 
 def _metrics(actual: pd.Series, predicted: pd.Series) -> dict[str, float]:
     a = actual.to_numpy(dtype=float)
@@ -352,12 +338,14 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     report = {
         "status": "completed", "read_only": True,
         "source": "public.v_clean_markets via Supabase REST GET",
-        "taxonomy_version": "1.0.0",
+        "taxonomy_version": TAXONOMY["schema_version"],
         "grouping": {
             "series_identity": SERIES_KEYS,
             "product_family_is_evaluation_dimension": True,
             "raw_source_label_is_provenance_not_series_identity": True,
-            "product_normalization": "casefold and whitespace only; no fuzzy alias merges",
+            "product_normalization": TAXONOMY["normalization"],
+            "taxonomy_file": "config/market_product_taxonomy.json",
+            "identity_policy": TAXONOMY["identity_policy"],
             "variants": "qualifiers in commodity_std remain distinct",
         },
         "unit_coverage": unit_coverage,
