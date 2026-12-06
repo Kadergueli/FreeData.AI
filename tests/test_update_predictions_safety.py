@@ -4,6 +4,8 @@ import pytest
 from scripts.update_predictions import (
     FORECAST_SRC_COLS,
     PASSPORT_COLS,
+    _records,
+    build_exports,
     validate_pipeline_outputs,
 )
 
@@ -127,3 +129,17 @@ def test_validate_pipeline_outputs_rejects_inconsistent_multi_month_target():
 
     with pytest.raises(ValueError, match="mois cible incohérent"):
         validate_pipeline_outputs(kg, forecast, passport)
+
+
+
+def test_build_exports_and_json_records_preserve_nested_forecast_horizons():
+    kg, forecast, passport = _valid_frames()
+    payload = _six_month_payload()
+    forecast.loc[0, "forecast_horizons"] = payload
+
+    forecast_export, _ = build_exports(forecast, passport)
+    records = _records(forecast_export)
+
+    assert records[0]["forecast_horizons"] == payload
+    assert records[0]["last_observed_price"] == 100.0
+    assert "value" not in records[0]
