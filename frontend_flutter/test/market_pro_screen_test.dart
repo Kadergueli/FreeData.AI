@@ -282,7 +282,8 @@ class _InsufficientArbitrageApi extends _MarketRadarApi {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('Market PRO has no overflow on a 360 px phone with 130 % text', (tester) async {
+  testWidgets('Market PRO has no overflow on a 360 px phone with 130 % text',
+      (tester) async {
     tester.view.physicalSize = const Size(360, 740);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(() {
