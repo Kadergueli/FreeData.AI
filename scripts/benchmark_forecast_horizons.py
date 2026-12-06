@@ -17,7 +17,7 @@ import pandas as pd
 # Taxonomy is versioned independently from this benchmark.
 TAXONOMY_PATH = Path(__file__).resolve().parents[1] / "config" / "market_product_taxonomy.json"
 TAXONOMY = json.loads(TAXONOMY_PATH.read_text(encoding="utf-8"))
-SERIES_KEYS = ["source", "province", "market_name", "commodity_key", "unit_clean"]
+SERIES_KEYS = ["source", "province", "market_name", "commodity_key", "commodity_variant_key", "unit_clean"]
 NUMERIC = [
     "horizon", "month_sin", "month_cos", "price_at_origin",
     "lag_1", "lag_2", "lag_3", "lag_6", "lag_12",
@@ -26,7 +26,7 @@ NUMERIC = [
 ]
 CATEGORICAL = [
     "source", "province", "market_name", "product_family",
-    "commodity_key", "unit_clean",
+    "commodity_key", "commodity_variant_key", "unit_clean",
 ]
 TRANSIENT_HTTP = {408, 425, 429, 500, 502, 503, 504}
 
@@ -397,6 +397,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     df["value"] = pd.to_numeric(df["value"], errors="coerce")
     df["unit_clean"] = df["unit_clean"].astype(str).str.strip().str.lower()
     df["commodity_key"] = df["commodity_std"].map(normalize_product)
+    df["commodity_variant_key"] = df["commodity_source_label"].map(normalize_product)
     df["product_family"] = df["commodity_key"].map(classify_family)
     df = df.dropna(subset=SERIES_KEYS + ["year_month", "value"])
     df = df[(df["value"] > 0) & (df["is_flagged_outlier"].fillna(0).astype(int) == 0)]
@@ -487,7 +488,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             "unit": str(unit), "rows": int(len(group)),
             "products": int(group["commodity_key"].nunique()),
             "families": sorted(group["product_family"].unique().tolist()),
-            "source_product_labels": int(group["commodity_source_label"].nunique()),
+            "source_product_labels": int(group["commodity_variant_key"].nunique()),
             "series_count": int(len(series)),
             "series_with_minimum_history": int((observed >= args.min_history).sum()),
             "series_below_minimum_history": int((observed < args.min_history).sum()),
@@ -509,24 +510,24 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             "unit": str(unit), "family": str(family), "horizon_months": int(h),
             "model": model, **_metrics(group["actual"], group["predicted"]),
         })
-    for (unit, product, family, h, model), group in pred.groupby(
-        ["unit_clean", "commodity_key", "product_family", "horizon", "model"], sort=True
+    for (unit, product, variant, family, h, model), group in pred.groupby(
+        ["unit_clean", "commodity_key", "commodity_variant_key", "product_family", "horizon", "model"], sort=True
     ):
         if len(group) >= args.min_product_predictions:
             by_product.append({
-                "unit": str(unit), "commodity": str(product), "family": str(family),
+                "unit": str(unit), "commodity": str(product), "variant": str(variant), "family": str(family),
                 "horizon_months": int(h), "model": model,
                 **_metrics(group["actual"], group["predicted"]),
             })
 
-    for (unit, province, market, product, family, h, model), group in pred.groupby(
-        ["unit_clean", "province", "market_name", "commodity_key", "product_family", "horizon", "model"],
+    for (unit, province, market, product, variant, family, h, model), group in pred.groupby(
+        ["unit_clean", "province", "market_name", "commodity_key", "commodity_variant_key", "product_family", "horizon", "model"],
         sort=True,
     ):
         if len(group) >= args.min_product_predictions:
             by_market_product.append({
                 "unit": str(unit), "province": str(province), "market": str(market),
-                "commodity": str(product), "family": str(family),
+                "commodity": str(product), "variant": str(variant), "family": str(family),
                 "horizon_months": int(h), "model": model,
                 "origins": int(group["origin_month"].nunique()),
                 **_metrics(group["actual"], group["predicted"]),
@@ -560,11 +561,11 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "grouping": {
             "series_identity": SERIES_KEYS,
             "product_family_is_evaluation_dimension": True,
-            "raw_source_label_is_provenance_not_series_identity": True,
+            "raw_source_label_is_variant_identity_and_provenance": True,
             "product_normalization": TAXONOMY["normalization"],
             "taxonomy_file": "config/market_product_taxonomy.json",
             "identity_policy": TAXONOMY["identity_policy"],
-            "variants": "qualifiers in commodity_std remain distinct",
+            "variants": "qualifiers in commodity_std and commodity_source_label remain distinct even when the clean view maps them to the same canonical product",
         },
         "unit_coverage": unit_coverage,
         "units_benchmarked": sorted(pred["unit_clean"].dropna().unique().tolist()),
