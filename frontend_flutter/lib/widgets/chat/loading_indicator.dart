@@ -17,33 +17,36 @@ class LoadingIndicator extends StatelessWidget {
         children: [
           const FDLogoBadge(size: 26, radius: 6),
           const SizedBox(width: 12),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            decoration: BoxDecoration(
-              color: FDTheme.canvas,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: FDTheme.line),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const SizedBox(
-                  width: 14,
-                  height: 14,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    valueColor: AlwaysStoppedAnimation<Color>(FDTheme.blue),
+          Semantics(
+            liveRegion: true,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              decoration: BoxDecoration(
+                color: FDTheme.canvas,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: FDTheme.line),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const SizedBox(
+                    width: 14,
+                    height: 14,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      valueColor: AlwaysStoppedAnimation<Color>(FDTheme.blue),
+                    ),
                   ),
-                ),
-                const SizedBox(width: 10),
-                Text(
-                  label ?? tr('FreeData.AI analyse les données...'),
-                  style: const TextStyle(
-                    fontSize: AppText.body,
-                    color: FDTheme.subtle,
+                  const SizedBox(width: 10),
+                  Text(
+                    label ?? tr('FreeData.AI analyse les données...'),
+                    style: const TextStyle(
+                      fontSize: AppText.body,
+                      color: FDTheme.subtle,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ],
