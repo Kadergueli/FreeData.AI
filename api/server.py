@@ -1424,7 +1424,10 @@ def get_forecasts(
         "source", "province", "market_name", "commodity_std",
         "last_observed_month", "value", "forecast_month",
         "forecast_t1", "ci_low_80", "ci_high_80", "hist_mae", "forecast_quality", "interval_status",
+        "forecast_horizons",
     ]
+    if "forecast_horizons" not in df.columns:
+        df["forecast_horizons"] = [[] for _ in range(len(df))]
     if "forecast_quality" not in df.columns:  # Gold ancien (sql/06 pas encore appliqué)
         df["forecast_quality"] = "standard"
     if "interval_status" not in df.columns:
