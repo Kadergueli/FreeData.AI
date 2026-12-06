@@ -111,10 +111,67 @@ def _pipeline(estimator: Any, *, scale: bool) -> Pipeline:
     return Pipeline([("prep", prep), ("model", estimator)])
 
 
-def run(args: argparse.Namespace) -> dict[str, Any]:
-    from src.data_loader import load_clean_markets
+def _load_all_market_units() -> pd.DataFrame:
+    """Read all measurement units directly from the clean view for research only.
 
-    raw = load_clean_markets()
+    The production loader intentionally restricts its output to XAF/kg. This
+    research reader is isolated from that loader and performs GET requests only.
+    """
+    import requests
+    from src.config import settings
+
+    if not settings.supabase_url or not settings.read_key:
+        raise RuntimeError("SUPABASE_URL and a read-capable Supabase key are required.")
+
+    endpoint = f"{settings.supabase_url.rstrip('/')}/rest/v1/v_clean_markets"
+    headers = {
+        "apikey": settings.read_key,
+        "Authorization": f"Bearer {settings.read_key}",
+        "Accept": "application/json",
+    }
+    fields = [
+        "id", "month_date", "source", "province", "market_name",
+        "commodity_source_label", "commodity_std", "price_value",
+        "unit_clean", "is_flagged_outlier",
+    ]
+    rows: list[dict[str, Any]] = []
+    offset = 0
+    batch_size = 1000
+    while True:
+        params = {
+            "select": ",".join(fields),
+            "order": "id.asc",
+            "limit": batch_size,
+            "offset": offset,
+        }
+        response = requests.get(endpoint, headers=headers, params=params, timeout=45)
+        if response.status_code >= 400 and "commodity_source_label" in response.text:
+            # Compatibility with a legacy view; preserve the standardized label
+            # as a fallback but mark that original source labels were unavailable.
+            fields.remove("commodity_source_label")
+            fields.insert(fields.index("commodity_std"), "commodity_std")
+            params["select"] = ",".join(fields)
+            response = requests.get(endpoint, headers=headers, params=params, timeout=45)
+        response.raise_for_status()
+        batch = response.json()
+        if not batch:
+            break
+        rows.extend(batch)
+        if len(batch) < batch_size:
+            break
+        offset += batch_size
+
+    if not rows:
+        raise RuntimeError("Supabase returned no market observations.")
+    frame = pd.DataFrame(rows).rename(columns={"price_value": "value"})
+    if "commodity_source_label" not in frame.columns:
+        frame["commodity_source_label"] = frame["commodity_std"]
+    frame["year_month"] = pd.to_datetime(frame["month_date"]).dt.to_period("M")
+    return frame
+
+
+def run(args: argparse.Namespace) -> dict[str, Any]:
+    raw = _load_all_market_units()
     if raw.empty:
         raise RuntimeError("Supabase returned no eligible market observations.")
     df = raw.copy()
