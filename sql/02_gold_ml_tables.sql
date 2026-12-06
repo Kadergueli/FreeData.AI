@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS public.table_ml_forecasts (
     last_observed_price DOUBLE PRECISION NOT NULL,
     forecast_month VARCHAR(10) NOT NULL,
     forecast_t1 DOUBLE PRECISION NOT NULL,
+    forecast_horizons JSONB NOT NULL DEFAULT '[]'::jsonb,
     ci_low_80 DOUBLE PRECISION NOT NULL,
     ci_high_80 DOUBLE PRECISION NOT NULL,
     hist_mae DOUBLE PRECISION NOT NULL,
