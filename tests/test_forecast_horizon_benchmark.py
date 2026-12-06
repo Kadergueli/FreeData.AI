@@ -4,6 +4,7 @@ import numpy as np
 import pandas as pd
 
 from scripts.benchmark_forecast_horizons import (
+    _add_rolling_residual_intervals,
     _build_samples,
     _metrics,
     classify_family,
@@ -52,6 +53,27 @@ class ForecastGroupingTests(unittest.TestCase):
         self.assertIn("smape_p90_pct", metrics)
         self.assertIn("wape_pct", metrics)
         self.assertNotIn("mae_xaf_kg", metrics)
+
+    def test_intervals_use_only_earlier_origins(self):
+        rows = []
+        for origin in ("2026-01", "2026-02", "2026-03"):
+            for _ in range(35):
+                rows.append({
+                    "unit_clean": "xaf/kg", "product_family": "cereals_and_flours",
+                    "horizon": 1, "model": "naive_last", "origin_month": origin,
+                    "actual": 100.0, "predicted": 90.0, "abs_error": 10.0,
+                })
+        result = _add_rolling_residual_intervals(
+            pd.DataFrame(rows), level=0.80, min_calibration_errors=30
+        )
+        january = result[result["origin_month"] == "2026-01"]
+        february = result[result["origin_month"] == "2026-02"]
+        march = result[result["origin_month"] == "2026-03"]
+        self.assertTrue(january["interval_lower"].isna().all())
+        self.assertTrue((february["calibration_n"] == 35).all())
+        self.assertTrue((march["calibration_n"] == 70).all())
+        self.assertTrue((february["interval_lower"] == 80.0).all())
+        self.assertTrue((february["interval_upper"] == 100.0).all())
 
     def test_different_native_units_are_different_series(self):
         rows = []
