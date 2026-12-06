@@ -423,6 +423,7 @@ class _SupportScreenState extends State<SupportScreen> {
                           ...List.generate(5, (i) {
                             final star = i + 1;
                             return IconButton(
+                              tooltip: tr('{v1} sur 5', {'v1': star}),
                               icon: Icon(
                                 star <= _fbRating
                                     ? Icons.star_rounded

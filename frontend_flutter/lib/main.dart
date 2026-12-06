@@ -985,44 +985,41 @@ class _MainShellState extends State<MainShell> {
 
   Widget _buildWatchlistNotificationButton() {
     final count = _triggeredWatchlistCount;
-    return Tooltip(
-      message: count > 0
+    return IconButton(
+      tooltip: count > 0
           ? tr('{v1} alerte(s) Watchlist déclenchée(s)', {'v1': count})
           : tr('Notifications Watchlist'),
-      child: IconButton(
-        onPressed: _openWatchlistNotificationsDialog,
-        icon: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Icon(
-              count > 0
-                  ? Icons.notifications_active_rounded
-                  : Icons.notifications_outlined,
-              color: count > 0 ? FDTheme.danger : FDTheme.ink,
-            ),
-            if (count > 0)
-              Positioned(
-                right: -4,
-                top: -4,
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                  decoration: BoxDecoration(
-                    color: FDTheme.danger,
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: Text(
-                    count > 9 ? '9+' : '$count',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700,
-                    ),
+      onPressed: _openWatchlistNotificationsDialog,
+      icon: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Icon(
+            count > 0
+                ? Icons.notifications_active_rounded
+                : Icons.notifications_outlined,
+            color: count > 0 ? FDTheme.danger : FDTheme.ink,
+          ),
+          if (count > 0)
+            Positioned(
+              right: -4,
+              top: -4,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                decoration: BoxDecoration(
+                  color: FDTheme.danger,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Text(
+                  count > 9 ? '9+' : '$count',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
-          ],
-        ),
+            ),
+        ],
       ),
     );
   }
@@ -1445,6 +1442,7 @@ class _MainShellState extends State<MainShell> {
         ),
         leading: Builder(
           builder: (context) => IconButton(
+            tooltip: tr('Ouvrir le menu'),
             icon: const Icon(Icons.menu_rounded, color: Color(0xFF0F172A)),
             onPressed: () => Scaffold.of(context).openDrawer(),
           ),

@@ -321,38 +321,42 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                   SizedBox(
                     width: mapWidth,
                     height: mapHeight,
-                    child: GestureDetector(
-                      onTapDown: (details) {
-                        final dx =
-                            details.localPosition.dx.clamp(0.0, mapWidth);
-                        final dy =
-                            details.localPosition.dy.clamp(0.0, mapHeight);
-                        final lon =
-                            minLon + (dx / mapWidth) * (maxLon - minLon);
-                        final lat =
-                            maxLat - (dy / mapHeight) * (maxLat - minLat);
-                        setDlgState(() {
-                          selLat = double.parse(lat.toStringAsFixed(4));
-                          selLon = double.parse(lon.toStringAsFixed(4));
-                        });
-                      },
-                      child: Container(
-                        width: mapWidth,
-                        height: mapHeight,
-                        decoration: BoxDecoration(
-                          color: AppColors.infoSoft,
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: AppColors.infoBorder),
-                        ),
-                        child: CustomPaint(
-                          painter: _ChadHubMapPainter(
-                            hubs: _chadHubCoords,
-                            selectedLat: selLat,
-                            selectedLon: selLon,
-                            minLat: minLat,
-                            maxLat: maxLat,
-                            minLon: minLon,
-                            maxLon: maxLon,
+                    child: Semantics(
+                      label: tr(
+                          'Carte du Tchad : touchez pour pointer la parcelle'),
+                      child: GestureDetector(
+                        onTapDown: (details) {
+                          final dx =
+                              details.localPosition.dx.clamp(0.0, mapWidth);
+                          final dy =
+                              details.localPosition.dy.clamp(0.0, mapHeight);
+                          final lon =
+                              minLon + (dx / mapWidth) * (maxLon - minLon);
+                          final lat =
+                              maxLat - (dy / mapHeight) * (maxLat - minLat);
+                          setDlgState(() {
+                            selLat = double.parse(lat.toStringAsFixed(4));
+                            selLon = double.parse(lon.toStringAsFixed(4));
+                          });
+                        },
+                        child: Container(
+                          width: mapWidth,
+                          height: mapHeight,
+                          decoration: BoxDecoration(
+                            color: AppColors.infoSoft,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: AppColors.infoBorder),
+                          ),
+                          child: CustomPaint(
+                            painter: _ChadHubMapPainter(
+                              hubs: _chadHubCoords,
+                              selectedLat: selLat,
+                              selectedLon: selLon,
+                              minLat: minLat,
+                              maxLat: maxLat,
+                              minLon: minLon,
+                              maxLon: maxLon,
+                            ),
                           ),
                         ),
                       ),
@@ -2393,6 +2397,7 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                                     ),
                                   ),
                                   IconButton(
+                                    tooltip: tr('Fermer'),
                                     onPressed: () => Navigator.of(ctx).pop(),
                                     icon: const Icon(Icons.close_rounded),
                                   ),

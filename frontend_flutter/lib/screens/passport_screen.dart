@@ -522,36 +522,40 @@ class _PassportScreenState extends State<PassportScreen> {
                               return Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  GestureDetector(
-                                    behavior: HitTestBehavior.opaque,
-                                    onTap: () =>
-                                        setLocal(() => expanded = !expanded),
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                          vertical: 4),
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Flexible(
-                                            child: Text(
-                                              tr('Détails du calcul'),
-                                              style: TextStyle(
-                                                  fontSize: AppText.body,
-                                                  fontWeight: FontWeight.w600,
-                                                  color: FDTheme.blue),
+                                  Semantics(
+                                    button: true,
+                                    expanded: expanded,
+                                    child: GestureDetector(
+                                      behavior: HitTestBehavior.opaque,
+                                      onTap: () =>
+                                          setLocal(() => expanded = !expanded),
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                            vertical: 4),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Flexible(
+                                              child: Text(
+                                                tr('Détails du calcul'),
+                                                style: TextStyle(
+                                                    fontSize: AppText.body,
+                                                    fontWeight: FontWeight.w600,
+                                                    color: FDTheme.blue),
+                                              ),
                                             ),
-                                          ),
-                                          const SizedBox(width: 4),
-                                          Icon(
-                                            expanded
-                                                ? Icons
-                                                    .keyboard_arrow_up_rounded
-                                                : Icons
-                                                    .keyboard_arrow_down_rounded,
-                                            size: 16,
-                                            color: FDTheme.blue,
-                                          ),
-                                        ],
+                                            const SizedBox(width: 4),
+                                            Icon(
+                                              expanded
+                                                  ? Icons
+                                                      .keyboard_arrow_up_rounded
+                                                  : Icons
+                                                      .keyboard_arrow_down_rounded,
+                                              size: 16,
+                                              color: FDTheme.blue,
+                                            ),
+                                          ],
+                                        ),
                                       ),
                                     ),
                                   ),
