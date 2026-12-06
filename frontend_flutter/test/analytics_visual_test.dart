@@ -184,7 +184,8 @@ void main() {
         find.byKey(const ValueKey('analytics-forecast-note')), findsOneWidget);
     await _selectScope(tester);
 
-    expect(find.text('Historique + prévision du mois suivant (XAF/kg)'), findsOneWidget);
+    expect(find.text('Historique + prévision du mois suivant (XAF/kg)'),
+        findsOneWidget);
     expect(find.textContaining('Prévision mois suivant : 276'), findsOneWidget);
     expect(
         find.textContaining('Intervalle 80 % : [245 – 308]'), findsOneWidget);

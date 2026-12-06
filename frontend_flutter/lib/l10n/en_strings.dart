@@ -649,15 +649,12 @@ const Map<String, String> enStrings = {
       'Forecast Income Statement — {v1} · {v2} ({v3} ha)',
   'Production : {v1} kg ({v2} kg/ha · {v3})':
       'Production: {v1} kg ({v2} kg/ha · {v3})',
-  'Charges d’exploitation (OPEX)':
-      'Operating costs (OPEX)',
+  'Charges d’exploitation (OPEX)': 'Operating costs (OPEX)',
   'CAPEX Initial': 'Initial CAPEX',
   'Invest. Total': 'Total invest.',
-  'Seuil de rentabilité (prix min.)':
-      'Break-even price (min.)',
+  'Seuil de rentabilité (prix min.)': 'Break-even price (min.)',
   'Rendement Point Mort': 'Break-even yield',
-  'Répartition des charges d’exploitation':
-      'Breakdown of operating costs',
+  'Répartition des charges d’exploitation': 'Breakdown of operating costs',
   'Résultat Net sous 3 Scénarios de Marché':
       'Net Result under 3 Market Scenarios',
   '{v1} · Bord-champ : {v2} F/kg': '{v1} · Farm-gate: {v2} F/kg',
@@ -741,8 +738,7 @@ const Map<String, String> enStrings = {
   'non disponible': 'not available',
   'non précisée': 'not specified',
   'Net': 'Net',
-  'Net indicatif (charges incomplètes)':
-      'Indicative net (incomplete costs)',
+  'Net indicatif (charges incomplètes)': 'Indicative net (incomplete costs)',
   ' · DSCR : {v1}': ' · DSCR: {v1}',
   'Intervalle prévisionnel 80 % (calibré)':
       '80 % forecast interval (calibrated)',
@@ -1048,8 +1044,7 @@ const Map<String, String> enStrings = {
   'Méthode & Formules Mathématiques': 'Method & Mathematical Formulas',
   '1. Normalisation : tous les relevés WFP / FEWS NET sont convertis en XAF/kg.\n2. Backtest chronologique 70/30 : MAE = moyenne(|y - ŷ|), RMSE = √(moyenne((y - ŷ)²)), MAPE = moyenne(|y - ŷ| / y) × 100.\n3. Intervalles 80 % : calibration conforme hors-échantillon (ci_low_80, ci_high_80) avec mention explicite si l’historique est lacunaire.\n4. Moteur financier 80/8/12 : sépare données observées, simulées et hypothèses promoteur sans jamais forcer la rentabilité.':
       '1. Normalization: all WFP / FEWS NET readings are converted to XAF/kg.\n2. 70/30 chronological backtest: MAE = mean(|y - ŷ|), RMSE = √(mean((y - ŷ)²)), MAPE = mean(|y - ŷ| / y) × 100.\n3. 80 % intervals: out-of-sample conformal calibration (ci_low_80, ci_high_80) with explicit mention when the history is incomplete.\n4. 80/8/12 financial engine: separates observed data, simulated data and sponsor assumptions without ever forcing profitability.',
-  '{v1} → mois suivant ({v2})':
-      '{v1} → next month ({v2})',
+  '{v1} → mois suivant ({v2})': '{v1} → next month ({v2})',
   '● Historique (XAF/kg)': '● History (XAF/kg)',
   '● Prévision mois suivant : {v1} XAF/kg':
       '● Next-month forecast: {v1} XAF/kg',
@@ -1188,8 +1183,7 @@ const Map<String, String> enStrings = {
   'Anomalie Eau': 'Water anomaly',
   'Années sèches': 'Dry years',
   'Meilleure Culture': 'Best crop',
-  'CA / ha (mois suivant)':
-      'Revenue / ha (next month)',
+  'CA / ha (mois suivant)': 'Revenue / ha (next month)',
   'Risque Crédit': 'Credit risk',
   'Alerte': 'Alert',
   'Élevé': 'High',

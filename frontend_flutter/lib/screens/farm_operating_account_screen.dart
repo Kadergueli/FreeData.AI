@@ -845,8 +845,8 @@ class _FarmOperatingAccountScreenState
                         spacing: 10,
                         runSpacing: 8,
                         children: [
-                          _kpiChip(
-                              tr('Charges d’exploitation (OPEX)'), _fmtXaf(res['opex_total_xaf'])),
+                          _kpiChip(tr('Charges d’exploitation (OPEX)'),
+                              _fmtXaf(res['opex_total_xaf'])),
                           _kpiChip(tr('CAPEX Initial'),
                               _fmtXaf(res['capex_total_xaf'])),
                           _kpiChip(tr('Invest. Total'),
@@ -1069,7 +1069,8 @@ class _FarmOperatingAccountScreenState
                                     'v9': _fmtXaf(cScen['gross_revenue_xaf']),
                                     'v10': opexTotal > 0
                                         ? tr('Net')
-                                        : tr('Net indicatif (charges incomplètes)'),
+                                        : tr(
+                                            'Net indicatif (charges incomplètes)'),
                                     'v11': _fmtXaf(
                                         cScen['net_profit_after_capex_xaf']),
                                     'v12': cScen['roi_on_opex_pct'] ?? '—'

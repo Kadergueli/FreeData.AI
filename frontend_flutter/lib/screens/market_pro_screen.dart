@@ -1044,10 +1044,13 @@ class _MarketProScreenState extends State<MarketProScreen> {
                                 ),
                               ],
                               Text(
-                                tr('Écart moyen du modèle sur le passé : ± {v1} % (MAPE)', {
-                                  'v1': _arbResult!['historical_mape_pct'] ??
-                                      'N/D'
-                                }),
+                                tr(
+                                    'Écart moyen du modèle sur le passé : ± {v1} % (MAPE)',
+                                    {
+                                      'v1':
+                                          _arbResult!['historical_mape_pct'] ??
+                                              'N/D'
+                                    }),
                                 style: const TextStyle(
                                     fontSize: AppText.body,
                                     fontWeight: FontWeight.w600,
