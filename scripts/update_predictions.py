@@ -66,23 +66,38 @@ def validate_pipeline_outputs(kg_df, forecast_df, passport_df):
     missing_passports = set(PASSPORT_COLS) - set(passport_df.columns)
     if missing_forecasts:
         raise ValueError(f"Publication annulée : colonnes prévisions absentes : {sorted(missing_forecasts)}")
-    for horizon_rows in forecast_df["forecast_horizons"]:
+    for last_month, horizon_rows in zip(forecast_df["last_observed_month"], forecast_df["forecast_horizons"]):
         if not isinstance(horizon_rows, list):
             raise ValueError("Publication annulée : forecast_horizons doit être une liste JSON.")
-        if horizon_rows and len(horizon_rows) != 6:
-            raise ValueError("Publication annulée : une projection publiée doit contenir exactement six mois.")
+        by_variant = {}
         for item in horizon_rows:
             if not isinstance(item, dict):
                 raise ValueError("Publication annulée : entrée de projection invalide.")
             horizon = int(item.get("horizon", 0))
             price = pd.to_numeric(item.get("predicted_price"), errors="coerce")
             target_month = str(item.get("forecast_month", ""))
-            if horizon < 1 or horizon > 8 or not np.isfinite(price) or price <= 0:
+            if horizon < 1 or not np.isfinite(price) or price <= 0:
                 raise ValueError("Publication annulée : horizon ou prix multi-mois invalide.")
-            if not pd.Series([target_month]).str.match(r"^\\d{4}-(0[1-9]|1[0-2])$").iloc[0]:
+            try:
+                expected_month = pd.Period(str(last_month), freq="M") + horizon
+                actual_month = pd.Period(target_month, freq="M")
+            except (TypeError, ValueError):
                 raise ValueError("Publication annulée : mois de prévision multi-mois invalide.")
+            if actual_month != expected_month or str(actual_month) != target_month:
+                raise ValueError("Publication annulée : mois cible incohérent avec l'horizon.")
             if item.get("method") != "MA3" or item.get("reliability_status") not in ("caution", "limited_evidence"):
                 raise ValueError("Publication annulée : méthode ou fiabilité multi-mois non reconnue.")
+            variant = str(item.get("commodity_source_label") or "")
+            by_variant.setdefault(variant, []).append((horizon, target_month))
+        for variant, items in by_variant.items():
+            if len(items) != 6:
+                raise ValueError(f"Publication annulée : la variante {variant} ne contient pas six horizons.")
+            horizons = [item[0] for item in items]
+            months = [item[1] for item in items]
+            if horizons != list(range(horizons[0], horizons[0] + 6)):
+                raise ValueError("Publication annulée : horizons non consécutifs.")
+            if any(pd.Period(months[i], freq="M") + 1 != pd.Period(months[i + 1], freq="M") for i in range(5)):
+                raise ValueError("Publication annulée : mois cibles non consécutifs.")
     if missing_passports:
         raise ValueError(f"Publication annulée : colonnes Credit Passport absentes : {sorted(missing_passports)}")
 
