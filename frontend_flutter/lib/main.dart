@@ -985,11 +985,10 @@ class _MainShellState extends State<MainShell> {
 
   Widget _buildWatchlistNotificationButton() {
     final count = _triggeredWatchlistCount;
-    return Tooltip(
-      message: count > 0
-          ? tr('{v1} alerte(s) Watchlist déclenchée(s)', {'v1': count})
-          : tr('Notifications Watchlist'),
-      child: IconButton(
+    return IconButton(
+        tooltip: count > 0
+            ? tr('{v1} alerte(s) Watchlist déclenchée(s)', {'v1': count})
+            : tr('Notifications Watchlist'),
         onPressed: _openWatchlistNotificationsDialog,
         icon: Stack(
           clipBehavior: Clip.none,
@@ -1023,8 +1022,7 @@ class _MainShellState extends State<MainShell> {
               ),
           ],
         ),
-      ),
-    );
+      );
   }
 
   Widget _buildUtilityMenu({
@@ -1445,6 +1443,7 @@ class _MainShellState extends State<MainShell> {
         ),
         leading: Builder(
           builder: (context) => IconButton(
+            tooltip: tr('Ouvrir le menu'),
             icon: const Icon(Icons.menu_rounded, color: Color(0xFF0F172A)),
             onPressed: () => Scaffold.of(context).openDrawer(),
           ),

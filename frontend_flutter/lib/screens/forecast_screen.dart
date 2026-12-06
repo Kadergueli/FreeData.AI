@@ -760,7 +760,10 @@ class _ForecastScreenState extends State<ForecastScreen> {
                                 return Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    GestureDetector(
+                                    Semantics(
+ button: true,
+ expanded: expanded,
+ child: GestureDetector(
                                       behavior: HitTestBehavior.opaque,
                                       onTap: () =>
                                           setLocal(() => expanded = !expanded),
@@ -793,6 +796,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
                                         ),
                                       ),
                                     ),
+),
                                     if (expanded)
                                       Padding(
                                         padding: const EdgeInsets.only(top: 4),

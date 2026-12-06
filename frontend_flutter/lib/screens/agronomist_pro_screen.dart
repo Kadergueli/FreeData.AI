@@ -321,7 +321,9 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                   SizedBox(
                     width: mapWidth,
                     height: mapHeight,
-                    child: GestureDetector(
+                    child: Semantics(
+ label: tr('Carte du Tchad : touchez pour pointer la parcelle'),
+ child: GestureDetector(
                       onTapDown: (details) {
                         final dx =
                             details.localPosition.dx.clamp(0.0, mapWidth);
@@ -357,6 +359,7 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                         ),
                       ),
                     ),
+),
                   ),
                   const SizedBox(height: 10),
                   Text(
@@ -2393,6 +2396,7 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                                     ),
                                   ),
                                   IconButton(
+                                    tooltip: tr('Fermer'),
                                     onPressed: () => Navigator.of(ctx).pop(),
                                     icon: const Icon(Icons.close_rounded),
                                   ),

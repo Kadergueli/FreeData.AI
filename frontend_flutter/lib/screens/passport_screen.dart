@@ -522,7 +522,10 @@ class _PassportScreenState extends State<PassportScreen> {
                               return Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  GestureDetector(
+                                  Semantics(
+ button: true,
+ expanded: expanded,
+ child: GestureDetector(
                                     behavior: HitTestBehavior.opaque,
                                     onTap: () =>
                                         setLocal(() => expanded = !expanded),
@@ -555,6 +558,7 @@ class _PassportScreenState extends State<PassportScreen> {
                                       ),
                                     ),
                                   ),
+),
                                   if (expanded)
                                     Padding(
                                       padding: const EdgeInsets.only(top: 4),

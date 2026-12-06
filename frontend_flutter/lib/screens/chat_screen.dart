@@ -1340,14 +1340,17 @@ class _ChatScreenState extends State<ChatScreen> {
                                   ),
                                 ),
                                 const SizedBox(width: 2),
-                                InkWell(
-                                  borderRadius: BorderRadius.circular(99),
-                                  onTap: () =>
-                                      _deleteUserDocument(docId, fname),
-                                  child: const Padding(
-                                    padding: EdgeInsets.all(2),
-                                    child: Icon(Icons.close_rounded,
-                                        size: 14, color: FDTheme.blueDark),
+                                Tooltip(
+                                  message: tr('Supprimer le document'),
+                                  child: InkWell(
+                                    borderRadius: BorderRadius.circular(99),
+                                    onTap: () =>
+                                        _deleteUserDocument(docId, fname),
+                                    child: const Padding(
+                                      padding: EdgeInsets.all(10),
+                                      child: Icon(Icons.close_rounded,
+                                          size: 14, color: FDTheme.blueDark),
+                                    ),
                                   ),
                                 ),
                               ],

@@ -1350,6 +1350,7 @@ class _MarketProScreenState extends State<MarketProScreen> {
                                     ),
                                   ),
                                   trailing: IconButton(
+                                    tooltip: tr('Supprimer cette surveillance'),
                                     icon: const Icon(
                                         Icons.delete_outline_rounded,
                                         color: AppColors.danger,

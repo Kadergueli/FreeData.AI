@@ -558,6 +558,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                       ),
                     ),
                     IconButton(
+                      tooltip: tr('Fermer'),
                       onPressed: () => Navigator.of(ctx).pop(),
                       icon: const Icon(Icons.close_rounded),
                     ),
@@ -1018,6 +1019,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                     subtitle: Text(v['created_at']?.toString() ?? ''),
                     trailing: avail
                         ? IconButton(
+                            tooltip: tr('Télécharger le PDF'),
                             icon: const Icon(Icons.picture_as_pdf_rounded,
                                 color: FDTheme.blue),
                             onPressed: () => _guard(() async {
@@ -1875,6 +1877,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                                 const Icon(Icons.search_rounded, size: 19),
                             suffixIcon: _searchQuery.isNotEmpty
                                 ? IconButton(
+                                    tooltip: tr('Effacer la recherche'),
                                     icon: const Icon(Icons.clear_rounded,
                                         size: 18),
                                     onPressed: () {

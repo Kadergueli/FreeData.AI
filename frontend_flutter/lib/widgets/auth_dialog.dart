@@ -452,6 +452,9 @@ class _AuthDialogState extends State<AuthDialog> {
                 helperText: _registerMode ? tr('Minimum 8 caractères') : null,
                 prefixIcon: const Icon(Icons.key_outlined, size: 19),
                 suffixIcon: IconButton(
+                  tooltip: _obscurePassword
+                      ? tr('Afficher le mot de passe')
+                      : tr('Masquer le mot de passe'),
                   icon: Icon(
                     _obscurePassword
                         ? Icons.visibility_outlined
