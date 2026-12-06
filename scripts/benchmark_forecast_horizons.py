@@ -149,7 +149,6 @@ def _load_all_market_units() -> pd.DataFrame:
             # Compatibility with a legacy view; preserve the standardized label
             # as a fallback but mark that original source labels were unavailable.
             fields.remove("commodity_source_label")
-            fields.insert(fields.index("commodity_std"), "commodity_std")
             params["select"] = ",".join(fields)
             response = requests.get(endpoint, headers=headers, params=params, timeout=45)
         response.raise_for_status()
