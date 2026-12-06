@@ -81,11 +81,12 @@ def validate_pipeline_outputs(kg_df, forecast_df, passport_df):
             target_month = str(item.get("forecast_month", ""))
             if horizon < 1 or not np.isfinite(price) or price <= 0:
                 raise ValueError("Publication annulée : horizon ou prix multi-mois invalide.")
+            source_month = str(item.get("last_observed_month", ""))
             try:
-                expected_month = pd.Period(str(last_month), freq="M") + horizon
+                expected_month = pd.Period(source_month, freq="M") + horizon
                 actual_month = pd.Period(target_month, freq="M")
             except (TypeError, ValueError):
-                raise ValueError("Publication annulée : mois de prévision multi-mois invalide.")
+                raise ValueError("Publication annulée : mois source ou cible multi-mois invalide.")
             if actual_month != expected_month or str(actual_month) != target_month:
                 raise ValueError("Publication annulée : mois cible incohérent avec l'horizon.")
             if item.get("method") != "MA3" or item.get("reliability_status") not in ("caution", "limited_evidence"):
