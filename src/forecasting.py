@@ -302,6 +302,7 @@ def build_six_month_ma3_forecasts(
             target["forecast_horizons"].append({
                 "horizon": int(horizon),
                 "forecast_month": str(target_month),
+                "last_observed_month": str(latest_month),
                 "predicted_price": round(ma3, 2),
                 "method": "MA3",
                 "commodity_source_label": variant,
