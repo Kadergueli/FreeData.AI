@@ -19,13 +19,13 @@ from sklearn.linear_model import Ridge
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
-KEYS = ["source", "province", "market_name", "commodity_std"]
+KEYS = ["source", "province", "market_name", "commodity_std", "commodity_source_label", "unit_clean"]
 NUMERIC = [
     "horizon", "month_sin", "month_cos",
     "lag_1", "lag_2", "lag_3", "lag_6", "lag_12",
     "mean_3", "mean_6", "mean_12", "std_3",
 ]
-CATEGORICAL = ["source", "province", "commodity_std"]
+CATEGORICAL = ["source", "province", "commodity_std", "commodity_source_label", "unit_clean"]
 
 
 def _metrics(actual: pd.Series, predicted: pd.Series) -> dict[str, float]:
@@ -123,9 +123,9 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     df["value"] = pd.to_numeric(df["value"], errors="coerce")
     df = df.dropna(subset=KEYS + ["year_month", "value"])
     df = df[(df["value"] > 0) & (df["is_flagged_outlier"].fillna(0).astype(int) == 0)]
-    df = df[df.get("unit_clean", pd.Series("xaf/kg", index=df.index)).eq("xaf/kg")]
     if df.empty:
-        raise RuntimeError("No positive, non-flagged XAF/kg observations remain.")
+        raise RuntimeError("No positive, non-flagged observations remain.")
+    df["unit_clean"] = df["unit_clean"].astype(str).str.strip().str.lower()
 
     samples = _build_samples(df, args.max_horizon, args.min_history)
     if samples.empty:
@@ -145,43 +145,52 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     model_names = ["ridge", "hist_gradient_boosting"]
     for origin in eligible_origins:
         origin_period = pd.Period(origin, freq="M")
-        train = samples[
+        train_all = samples[
             (samples["origin_month"] < origin)
             & (samples["target_month"].map(lambda x: pd.Period(x, freq="M")) <= origin_period)
         ].copy()
-        test = samples[samples["origin_month"] == origin].copy()
-        if len(train) < args.min_train_rows or test.empty:
+        test_all = samples[samples["origin_month"] == origin].copy()
+        if train_all.empty or test_all.empty:
             continue
 
-        x_train, y_train = train[NUMERIC + CATEGORICAL], train["actual"]
-        x_test = test[NUMERIC + CATEGORICAL]
-        models = {
-            "ridge": _pipeline(Ridge(alpha=25.0), scale=True),
-            "hist_gradient_boosting": _pipeline(
-                HistGradientBoostingRegressor(
-                    max_iter=120, max_leaf_nodes=15, learning_rate=0.06,
-                    l2_regularization=2.0, random_state=42,
-                ),
-                scale=False,
-            ),
-        }
-        for name, model in models.items():
-            model.fit(x_train, y_train)
-            pred = np.maximum(0.01, model.predict(x_test))
-            part = test[KEYS + ["origin_month", "target_month", "horizon", "actual"]].copy()
-            part["model"] = name
-            part["predicted"] = pred
-            predictions.append(part)
+        # Train and score each measurement unit independently. XAF/kg, XAF/l,
+        # XAF/head and XAF/ea are different populations and must never share
+        # a target scale or be collapsed into one training pool.
+        for unit in sorted(test_all["unit_clean"].dropna().unique()):
+            train = train_all[train_all["unit_clean"] == unit].copy()
+            test = test_all[test_all["unit_clean"] == unit].copy()
+            if len(train) < args.min_train_rows or test.empty:
+                continue
 
-        for col, name in [
-            ("baseline_last", "naive_last"),
-            ("baseline_ma3", "moving_average_3"),
-            ("baseline_seasonal", "seasonal_naive_12"),
-        ]:
-            part = test[KEYS + ["origin_month", "target_month", "horizon", "actual"]].copy()
-            part["model"] = name
-            part["predicted"] = np.maximum(0.01, test[col].to_numpy(dtype=float))
-            predictions.append(part)
+            x_train, y_train = train[NUMERIC + CATEGORICAL], train["actual"]
+            x_test = test[NUMERIC + CATEGORICAL]
+            models = {
+                "ridge": _pipeline(Ridge(alpha=25.0), scale=True),
+                "hist_gradient_boosting": _pipeline(
+                    HistGradientBoostingRegressor(
+                        max_iter=120, max_leaf_nodes=15, learning_rate=0.06,
+                        l2_regularization=2.0, random_state=42,
+                    ),
+                    scale=False,
+                ),
+            }
+            for name, model in models.items():
+                model.fit(x_train, y_train)
+                pred = np.maximum(0.01, model.predict(x_test))
+                part = test[KEYS + ["origin_month", "target_month", "horizon", "actual"]].copy()
+                part["model"] = name
+                part["predicted"] = pred
+                predictions.append(part)
+
+            for col, name in [
+                ("baseline_last", "naive_last"),
+                ("baseline_ma3", "moving_average_3"),
+                ("baseline_seasonal", "seasonal_naive_12"),
+            ]:
+                part = test[KEYS + ["origin_month", "target_month", "horizon", "actual"]].copy()
+                part["model"] = name
+                part["predicted"] = np.maximum(0.01, test[col].to_numpy(dtype=float))
+                predictions.append(part)
 
     if not predictions:
         raise RuntimeError("No origins had enough leakage-safe training rows.")
@@ -191,14 +200,20 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         200 * pred["abs_error"] / (pred["actual"].abs() + pred["predicted"].abs()).clip(lower=1e-8)
     )
 
-    by_horizon = []
-    for (h, model), group in pred.groupby(["horizon", "model"], sort=True):
-        by_horizon.append({"horizon_months": int(h), "model": model, **_metrics(group["actual"], group["predicted"])})
+    by_unit_horizon = []
+    for (unit, h, model), group in pred.groupby(["unit_clean", "horizon", "model"], sort=True):
+        by_unit_horizon.append({
+            "unit": str(unit), "horizon_months": int(h), "model": model,
+            **_metrics(group["actual"], group["predicted"]),
+        })
     by_product = []
-    for (commodity, h, model), group in pred.groupby(["commodity_std", "horizon", "model"], sort=True):
+    for (unit, commodity, label, h, model), group in pred.groupby(
+        ["unit_clean", "commodity_std", "commodity_source_label", "horizon", "model"], sort=True
+    ):
         if len(group) >= args.min_product_predictions:
             by_product.append({
-                "commodity": str(commodity), "horizon_months": int(h), "model": model,
+                "unit": str(unit), "commodity": str(commodity), "source_product_label": str(label),
+                "horizon_months": int(h), "model": model,
                 **_metrics(group["actual"], group["predicted"]),
             })
 
@@ -206,7 +221,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "status": "completed",
         "read_only": True,
         "source": "public.v_clean_markets via Supabase REST",
-        "unit": "XAF/kg",
+        "units_benchmarked": sorted(pred["unit_clean"].dropna().unique().tolist()),
         "latest_observation_month": str(max_month),
         "rows_loaded_after_filters": int(len(df)),
         "eligible_supervised_rows": int(len(samples)),
@@ -214,13 +229,15 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "horizon_months": args.max_horizon,
         "minimum_history_months": args.min_history,
         "models": model_names + ["naive_last", "moving_average_3", "seasonal_naive_12"],
-        "metrics_by_horizon": by_horizon,
-        "metrics_by_product": by_product,
+        "metrics_by_unit_horizon": by_unit_horizon,
+        "metrics_by_product_and_unit": by_product,
         "limitations": [
             "Direct multi-horizon pooled benchmark; not a production model.",
             "Only observed target months are scored; missing months are not imputed as actuals.",
             "Origin coverage differs by horizon because later horizons have fewer observed targets.",
-            "Source-specific series are kept separate; no cross-source deduplication.",
+            "Source, source product label, market, province, standardized commodity and measurement unit define separate series.",
+            "Each measurement unit is trained and evaluated independently; unlike units are never pooled.",
+            "Only units with enough historical training rows are benchmarked; short-history unit families remain excluded.",
             "Prediction intervals are not calibrated by this benchmark.",
         ],
     }
@@ -248,7 +265,8 @@ def main() -> int:
         "rows_loaded_after_filters": report["rows_loaded_after_filters"],
         "eligible_supervised_rows": report["eligible_supervised_rows"],
         "rolling_origins_tested": report["rolling_origins_tested"],
-        "metrics_by_horizon": report["metrics_by_horizon"],
+        "units_benchmarked": report["units_benchmarked"],
+        "metrics_by_unit_horizon": report["metrics_by_unit_horizon"],
     }, ensure_ascii=False, indent=2))
     return 0
 
