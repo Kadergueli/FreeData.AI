@@ -90,7 +90,13 @@ def _build_samples(df: pd.DataFrame, max_horizon: int, min_history: int) -> pd.D
                 row["actual"] = float(target)
                 row["baseline_last"] = float(current)
                 row["baseline_ma3"] = features["mean_3"]
-                row["baseline_seasonal"] = features["lag_12"] if np.isfinite(features["lag_12"]) else float(current)
+                seasonal_idx = target_idx - 12
+                seasonal_value = values.iloc[seasonal_idx] if seasonal_idx >= 0 else np.nan
+                row["baseline_seasonal"] = (
+                    float(seasonal_value)
+                    if pd.notna(seasonal_value) and np.isfinite(seasonal_value)
+                    else float(current)
+                )
                 records.append(row)
     return pd.DataFrame.from_records(records)
 
@@ -256,6 +262,19 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         200 * pred["abs_error"] / (pred["actual"].abs() + pred["predicted"].abs()).clip(lower=1e-8)
     )
 
+    unit_coverage = []
+    for unit, group in df.groupby("unit_clean", dropna=False, sort=True):
+        series_count = group[KEYS].drop_duplicates().shape[0]
+        unit_coverage.append({
+            "unit": str(unit),
+            "rows": int(len(group)),
+            "products": int(group["commodity_std"].nunique()),
+            "source_product_labels": int(group["commodity_source_label"].nunique()),
+            "series_count": int(series_count),
+            "first_month": str(group["year_month"].min()),
+            "last_month": str(group["year_month"].max()),
+        })
+
     by_unit_horizon = []
     for (unit, h, model), group in pred.groupby(["unit_clean", "horizon", "model"], sort=True):
         by_unit_horizon.append({
@@ -277,6 +296,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "status": "completed",
         "read_only": True,
         "source": "public.v_clean_markets via Supabase REST",
+        "unit_coverage": unit_coverage,
         "units_benchmarked": sorted(pred["unit_clean"].dropna().unique().tolist()),
         "latest_observation_month": str(max_month),
         "rows_loaded_after_filters": int(len(df)),
