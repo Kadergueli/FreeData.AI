@@ -309,6 +309,8 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             "families": sorted(group["product_family"].unique().tolist()),
             "source_product_labels": int(group["commodity_source_label"].nunique()),
             "series_count": int(len(series)),
+            "series_with_minimum_history": int((observed >= args.min_history).sum()),
+            "series_below_minimum_history": int((observed < args.min_history).sum()),
             "median_calendar_coverage": round(float((observed / span).median()), 3),
             "first_month": str(group["year_month"].min()),
             "last_month": str(group["year_month"].max()),
