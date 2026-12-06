@@ -121,7 +121,9 @@ class _AgroProFakeApi extends ApiService {
 }
 
 void main() {
-  testWidgets('AgronomistProScreen has no overflow on a 360 px phone with 130 % text', (tester) async {
+  testWidgets(
+      'AgronomistProScreen has no overflow on a 360 px phone with 130 % text',
+      (tester) async {
     tester.view.physicalSize = const Size(360, 740);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(() {
