@@ -1,6 +1,9 @@
 name: Read-only Forecast Horizon Benchmark
 
 on:
+  pull_request:
+    branches:
+      - main
   push:
     branches:
       - research/forecast-horizon-benchmark-2026-12-06
