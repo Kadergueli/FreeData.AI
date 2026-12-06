@@ -400,6 +400,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     df["commodity_variant_key"] = df["commodity_source_label"].map(normalize_product)
     df["product_family"] = df["commodity_key"].map(classify_family)
     df = df.dropna(subset=SERIES_KEYS + ["year_month", "value"])
+    df = df[(df["commodity_key"] != "") & (df["commodity_variant_key"] != "")]
     df = df[(df["value"] > 0) & (df["is_flagged_outlier"].fillna(0).astype(int) == 0)]
     if df.empty:
         raise RuntimeError("No positive, non-flagged observations remain.")
