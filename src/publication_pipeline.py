@@ -388,10 +388,13 @@ def run_publication_pipeline(
     stages_completed.append("validate")
 
     # 3. Cleaning / déduplication chronologique
+    clean_keys = ["source", "province", "market_name", "commodity_std", "year_month"]
+    if "commodity_source_label" in raw_df.columns:
+        clean_keys.append("commodity_source_label")
     clean_df = (
         raw_df.dropna(subset=["source", "province", "market_name", "commodity_std", "year_month", "value"])
-        .sort_values(["source", "province", "market_name", "commodity_std", "year_month"])
-        .drop_duplicates(["source", "province", "market_name", "commodity_std", "year_month"], keep="last")
+        .sort_values(clean_keys)
+        .drop_duplicates(clean_keys, keep="last")
         .reset_index(drop=True)
     )
     rows_processed["observations"] = len(clean_df)
