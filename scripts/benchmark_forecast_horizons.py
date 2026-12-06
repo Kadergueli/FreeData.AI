@@ -304,6 +304,8 @@ def _load_all_market_units() -> pd.DataFrame:
         end_date = (month + 1).start_time.date()
         month_rows = fetch_date_range(start_date, end_date)
         month_ids = {int(row["id"]) for row in month_rows}
+        if len(month_ids) != len(month_rows):
+            raise RuntimeError(f"Duplicate ids detected inside monthly partition {month}.")
         if global_ids.intersection(month_ids):
             raise RuntimeError(f"Duplicate ids detected across monthly partition {month}.")
         global_ids.update(month_ids)
