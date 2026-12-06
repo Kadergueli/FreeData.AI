@@ -276,7 +276,10 @@ def build_six_month_ma3_forecasts(
         first_target = max(latest_month + 1, current_month + 1)
         first_horizon = int(first_target.ordinal - latest_month.ordinal)
         last_horizon = first_horizon + months_ahead - 1
-        if first_horizon < 1:
+        # Do not publish any part of a six-month path beyond the benchmarked
+        # maximum horizon. Older source snapshots are omitted rather than
+        # presenting unsupported H9+ projections as production candidates.
+        if first_horizon < 1 or last_horizon > max_horizon:
             continue
 
         recent_calendar = pd.period_range(end=latest_month, periods=3, freq="M")
