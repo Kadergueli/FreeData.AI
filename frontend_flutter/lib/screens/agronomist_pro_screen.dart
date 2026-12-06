@@ -2135,8 +2135,7 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: DataTable(
-                  headingRowColor:
-                      WidgetStateProperty.all(AppColors.infoSoft),
+                  headingRowColor: WidgetStateProperty.all(AppColors.infoSoft),
                   columnSpacing: 16,
                   horizontalMargin: 12,
                   columns: [
@@ -2165,9 +2164,7 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                         label: st,
                         color: isOk
                             ? AppColors.greenDark
-                            : (isBad
-                                ? AppColors.danger
-                                : AppColors.warningInk),
+                            : (isBad ? AppColors.danger : AppColors.warningInk),
                         backgroundColor: isOk
                             ? AppColors.greenSoft
                             : (isBad
@@ -2196,8 +2193,7 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                 borderRadius: BorderRadius.circular(8),
               ),
               child: DataTable(
-                headingRowColor:
-                    WidgetStateProperty.all(AppColors.infoSoft),
+                headingRowColor: WidgetStateProperty.all(AppColors.infoSoft),
                 columnSpacing: 16,
                 horizontalMargin: 12,
                 columns: [
