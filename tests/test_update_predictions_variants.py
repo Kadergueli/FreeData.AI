@@ -71,3 +71,40 @@ def test_variant_tie_break_is_deterministic():
         })
     legacy_df, _ = prepare_market_forecast_inputs(pd.DataFrame(rows))
     assert set(legacy_df["commodity_source_label"]) == {"Millet (dry)"}
+
+
+
+def test_six_month_input_preserves_multiple_records_for_monthly_median():
+    months = pd.period_range("2025-01", periods=22, freq="M")
+    rows = [{
+        "source": "WFP",
+        "province": "Salamat",
+        "market_name": "Am-Timan",
+        "commodity_std": "Millet",
+        "commodity_source_label": "Millet (dry)",
+        "year_month": month,
+        "value": 300.0,
+    } for month in months]
+    # Each of the latest three months has two source observations.
+    for month in months[-3:]:
+        rows.append({
+            "source": "WFP",
+            "province": "Salamat",
+            "market_name": "Am-Timan",
+            "commodity_std": "Millet",
+            "commodity_source_label": "Millet (dry)",
+            "year_month": month,
+            "value": 500.0,
+        })
+
+    _, variant_df = prepare_market_forecast_inputs(pd.DataFrame(rows))
+
+    assert len(variant_df) == len(rows)
+    result = build_six_month_ma3_forecasts(
+        variant_df, as_of_month="2026-10", months_ahead=6, max_horizon=8
+    )
+    assert len(result) == 1
+    forecasts = result.iloc[0]["forecast_horizons"]
+    assert len(forecasts) == 6
+    # Monthly medians are 400, 400, 400; MA3 must therefore be 400.
+    assert all(item["predicted_price"] == 400.0 for item in forecasts)

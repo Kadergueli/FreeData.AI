@@ -180,6 +180,9 @@ def prepare_market_forecast_inputs(raw_df: pd.DataFrame) -> tuple[pd.DataFrame, 
             dominant_variants, on=series_keys + ["commodity_source_label"], how="inner"
         )
         horizon_keys = clean_keys + ["commodity_source_label"]
+        # Keep every valid source record for six-month MA3. The forecaster
+        # computes a monthly median; deduplicating here would silently replace
+        # that robust aggregation with an arbitrary last-row selection.
         horizon_clean_df = (
             horizon_clean_df.assign(
                 commodity_source_label=horizon_clean_df["commodity_source_label"].fillna(
@@ -187,7 +190,6 @@ def prepare_market_forecast_inputs(raw_df: pd.DataFrame) -> tuple[pd.DataFrame, 
                 ).astype(str)
             )
             .sort_values(horizon_keys, kind="mergesort")
-            .drop_duplicates(horizon_keys, keep="last")
             .reset_index(drop=True)
         )
 
