@@ -352,10 +352,12 @@ class FDErrorState extends StatelessWidget {
             children: [
               const Icon(Icons.info_outline_rounded, color: AppColors.subtle),
               const SizedBox(width: 10),
-              Text(
-                tr('Une erreur est survenue'),
-                style: TextStyle(
-                    fontWeight: FontWeight.w700, color: AppColors.ink),
+              Expanded(
+                child: Text(
+                  tr('Une erreur est survenue'),
+                  style: TextStyle(
+                      fontWeight: FontWeight.w700, color: AppColors.ink),
+                ),
               ),
             ],
           ),
