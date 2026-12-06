@@ -23,6 +23,21 @@ String forecastIntervalLabelForStatus(String status) {
 }
 
 /// Explique ce que le statut permet réellement d'affirmer.
+String forecastTrackRecordSampleLabel(Map<String, dynamic> trackRecord) {
+  final comparisons = parseNum(trackRecord['n'])?.toInt() ?? 0;
+  final origins = parseNum(trackRecord['months'])?.toInt() ?? 0;
+  if (comparisons <= 0) {
+    return tr('Échantillon de validation non communiqué.');
+  }
+  if (origins > 0) {
+    return tr(
+      'Évaluation sur {v1} comparaisons issues de {v2} origines.',
+      {'v1': comparisons, 'v2': origins},
+    );
+  }
+  return tr('Évaluation sur {v1} comparaisons.', {'v1': comparisons});
+}
+
 String forecastIntervalEvidenceForStatus(String status) {
   switch (status) {
     case 'calibrated_80':
@@ -1982,6 +1997,7 @@ class _TrackRecordBanner extends StatelessWidget {
     final verdict = trackRecord['verdict']?.toString() ?? 'equivalent';
     final vsNaive = parseNum(trackRecord['vs_naive_pct'])?.toDouble() ?? 0.0;
     final months = parseNum(trackRecord['months'])?.toInt() ?? 12;
+    final sampleNote = forecastTrackRecordSampleLabel(trackRecord);
 
     final Color bg;
     final Color border;
@@ -2057,7 +2073,7 @@ class _TrackRecordBanner extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  subtitle,
+                  '$subtitle $sampleNote',
                   style: TextStyle(
                     fontSize: AppText.caption,
                     color: fg.withValues(alpha: 0.85),
