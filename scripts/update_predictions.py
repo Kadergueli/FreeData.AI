@@ -38,7 +38,10 @@ PASSPORT_COLS = [
 
 def build_exports(forecast_df, passport_df):
     """Sélectionne/renomme les colonnes à publier. Fonction pure (testable)."""
-    fc_export = forecast_df[FORECAST_SRC_COLS].rename(columns={"value": "last_observed_price"})
+    forecast_export = forecast_df.copy()
+    if "forecast_horizons" not in forecast_export.columns:
+        forecast_export["forecast_horizons"] = [[] for _ in range(len(forecast_export))]
+    fc_export = forecast_export[FORECAST_SRC_COLS].rename(columns={"value": "last_observed_price"})
     cp_export = passport_df[PASSPORT_COLS].copy()
     return fc_export, cp_export
 
