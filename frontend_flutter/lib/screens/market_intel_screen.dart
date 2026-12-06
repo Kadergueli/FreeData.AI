@@ -593,31 +593,16 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
   Widget _proLock() {
     return Padding(
       padding: const EdgeInsets.only(top: 20),
-      child: FDCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const FDBadge(
-              label: 'FONCTIONNALITÉ PRO',
-              color: AppColors.blue,
-              backgroundColor: AppColors.blueSoft,
-            ),
-            const SizedBox(height: 10),
-            Text(
-              tr('Brief d’entrée marché (où, quand, risques), panier, contexte mondial et alertes.'),
-              style:
-                  TextStyle(fontSize: AppText.bodyLarge, color: AppColors.body),
-            ),
-            if (widget.onRequestPro != null) ...[
-              const SizedBox(height: 14),
-              FDPrimaryButton(
-                label: 'Activer l’accès PRO',
-                icon: Icons.workspace_premium_outlined,
-                onPressed: widget.onRequestPro,
-              ),
-            ],
-          ],
-        ),
+      child: FDProLockCard(
+        title: tr('Intelligence marché PRO'),
+        description: tr(
+            'Brief d’entrée marché (où, quand, risques), panier, contexte mondial et alertes.'),
+        preview: [
+          FDPreviewRow(tr('Prix médian national'), '285 FCFA/kg'),
+          FDPreviewRow(tr('Sur 3 mois'), '+ 6 %'),
+          FDPreviewRow(tr('Mois d’entrée favorable'), tr('Octobre')),
+        ],
+        onUnlock: widget.onRequestPro,
       ),
     );
   }
