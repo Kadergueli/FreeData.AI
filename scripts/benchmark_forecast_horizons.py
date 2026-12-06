@@ -71,6 +71,42 @@ def _metrics(actual: pd.Series, predicted: pd.Series) -> dict[str, float]:
     }
 
 
+def _add_rolling_residual_intervals(
+    predictions: pd.DataFrame,
+    *,
+    level: float = 0.80,
+    min_calibration_errors: int = 30,
+) -> pd.DataFrame:
+    """Build empirical intervals using only errors from strictly earlier origins.
+
+    These are rolling-origin residual intervals, not a formal guarantee under
+    non-stationary time series. Coverage is measured on later held-out origins.
+    """
+    result = predictions.copy()
+    result["interval_lower"] = np.nan
+    result["interval_upper"] = np.nan
+    result["calibration_n"] = 0
+    keys = ["unit_clean", "product_family", "horizon", "model"]
+    for _, group in result.groupby(keys, sort=False, dropna=False):
+        past_errors: list[float] = []
+        for origin in sorted(group["origin_month"].unique()):
+            current_idx = group.index[group["origin_month"] == origin]
+            n_calibration = len(past_errors)
+            if n_calibration >= min_calibration_errors:
+                # Finite-sample upper order statistic, using no current-origin labels.
+                quantile_level = min(1.0, np.ceil((n_calibration + 1) * level) / n_calibration)
+                radius = float(np.quantile(past_errors, quantile_level, method="higher"))
+                point = result.loc[current_idx, "predicted"].astype(float)
+                result.loc[current_idx, "interval_lower"] = (point - radius).clip(lower=0.0)
+                result.loc[current_idx, "interval_upper"] = point + radius
+                result.loc[current_idx, "calibration_n"] = n_calibration
+            # Only after scoring this origin do its residuals enter calibration.
+            past_errors.extend(
+                group.loc[group["origin_month"] == origin, "abs_error"].astype(float).tolist()
+            )
+    return result
+
+
 def _calendar_stats(values: pd.Series, end_idx: int, window: int) -> tuple[float, float, int]:
     start = max(0, end_idx - window + 1)
     window_values = values.iloc[start:end_idx + 1]
@@ -302,6 +338,11 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         200 * pred["abs_error"] / (pred["actual"].abs() + pred["predicted"].abs()).clip(lower=1e-8)
     )
 
+    pred = _add_rolling_residual_intervals(
+        pred, level=args.interval_level,
+        min_calibration_errors=args.min_calibration_errors,
+    )
+
     unit_coverage = []
     for unit, group in df.groupby("unit_clean", dropna=False, sort=True):
         series = group.groupby(SERIES_KEYS)["year_month"].agg(["min", "max", "nunique"])
@@ -356,6 +397,27 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                 **_metrics(group["actual"], group["predicted"]),
             })
 
+    calibrated = pred[pred["interval_lower"].notna()].copy()
+    interval_metrics = []
+    if not calibrated.empty:
+        for (unit, family, h, model), group in calibrated.groupby(
+            ["unit_clean", "product_family", "horizon", "model"], sort=True
+        ):
+            covered = (
+                (group["actual"] >= group["interval_lower"])
+                & (group["actual"] <= group["interval_upper"])
+            )
+            interval_metrics.append({
+                "unit": str(unit), "family": str(family),
+                "horizon_months": int(h), "model": model,
+                "n": int(len(group)),
+                "empirical_coverage_pct": round(float(100 * covered.mean()), 3),
+                "mean_interval_width_native_unit": round(
+                    float((group["interval_upper"] - group["interval_lower"]).mean()), 3
+                ),
+                "median_calibration_sample_n": int(group["calibration_n"].median()),
+            })
+
     report = {
         "status": "completed", "read_only": True,
         "source": "public.v_clean_markets via Supabase REST GET",
@@ -380,6 +442,14 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "rolling_origins_tested": eligible_origins,
         "horizon_months": args.max_horizon,
         "minimum_history_observations": args.min_history,
+        "interval_calibration": {
+            "method": "rolling-origin absolute-residual quantile by unit/family/horizon/model",
+            "nominal_level_pct": round(args.interval_level * 100, 1),
+            "minimum_prior_calibration_errors": args.min_calibration_errors,
+            "uses_only_strictly_earlier_test_origins": True,
+            "limitations": "Empirical time-series coverage only; non-stationarity prevents a formal exchangeability guarantee.",
+        },
+        "interval_metrics_by_family_unit_horizon": interval_metrics,
         "models": model_names + ["naive_last", "moving_average_3", "seasonal_naive_12"],
         "metrics_by_unit_horizon": by_unit_horizon,
         "metrics_by_family_unit_horizon": by_family,
@@ -412,6 +482,8 @@ def main() -> int:
     parser.add_argument("--min-history", type=int, default=18)
     parser.add_argument("--min-train-rows", type=int, default=100)
     parser.add_argument("--min-product-predictions", type=int, default=20)
+    parser.add_argument("--interval-level", type=float, default=0.80)
+    parser.add_argument("--min-calibration-errors", type=int, default=30)
     parser.add_argument("--output-dir", default="reports/forecast_horizon_benchmark")
     args = parser.parse_args()
     report = run(args)
