@@ -806,6 +806,9 @@ const Map<String, String> enStrings = {
   'Intervalle de prévision : indisponible': 'Forecast interval: unavailable',
   'Estimation indicative, pas une promesse de prix.':
       'Indicative estimate, not a price promise.',
+  'Prudence': 'Use caution',
+  'Preuves limitées': 'Limited evidence',
+  'origines': 'origins',
   'Projection indicative MA3 — six prochains mois':
       'Indicative MA3 projection — next six months',
   'Projection ponctuelle sans intervalle de confiance calibré. Les horizons longs ont moins de validations historiques.':
