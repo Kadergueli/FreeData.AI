@@ -56,14 +56,18 @@ def _metrics(actual: pd.Series, predicted: pd.Series) -> dict[str, float]:
     a = actual.to_numpy(dtype=float)
     p = predicted.to_numpy(dtype=float)
     err = a - p
-    smape = np.mean(200.0 * np.abs(err) / np.maximum(np.abs(a) + np.abs(p), 1e-8))
+    smape_values = 200.0 * np.abs(err) / np.maximum(np.abs(a) + np.abs(p), 1e-8)
+    smape = float(np.mean(smape_values))
     return {
         "n": int(len(a)),
         # MAE/RMSE are expressed in the row's native unit. Never compare them
         # across xaf/kg, xaf/l, xaf/ea or xaf/head.
         "mae_native_unit": round(float(np.mean(np.abs(err))), 3),
         "rmse_native_unit": round(float(np.sqrt(np.mean(err ** 2))), 3),
-        "smape_pct": round(float(smape), 3),
+        "smape_pct": round(smape, 3),
+        "smape_median_pct": round(float(np.median(smape_values)), 3),
+        "smape_p90_pct": round(float(np.quantile(smape_values, 0.90)), 3),
+        "wape_pct": round(float(100.0 * np.abs(err).sum() / max(np.abs(a).sum(), 1e-8)), 3),
     }
 
 
@@ -316,7 +320,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             "last_month": str(group["year_month"].max()),
         })
 
-    by_unit_horizon, by_family, by_product = [], [], []
+    by_unit_horizon, by_family, by_product, by_market_product = [], [], [], []
     for (unit, h, model), group in pred.groupby(["unit_clean", "horizon", "model"], sort=True):
         by_unit_horizon.append({
             "unit": str(unit), "horizon_months": int(h), "model": model,
@@ -336,6 +340,19 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             by_product.append({
                 "unit": str(unit), "commodity": str(product), "family": str(family),
                 "horizon_months": int(h), "model": model,
+                **_metrics(group["actual"], group["predicted"]),
+            })
+
+    for (unit, province, market, product, family, h, model), group in pred.groupby(
+        ["unit_clean", "province", "market_name", "commodity_key", "product_family", "horizon", "model"],
+        sort=True,
+    ):
+        if len(group) >= args.min_product_predictions:
+            by_market_product.append({
+                "unit": str(unit), "province": str(province), "market": str(market),
+                "commodity": str(product), "family": str(family),
+                "horizon_months": int(h), "model": model,
+                "origins": int(group["origin_month"].nunique()),
                 **_metrics(group["actual"], group["predicted"]),
             })
 
@@ -367,6 +384,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "metrics_by_unit_horizon": by_unit_horizon,
         "metrics_by_family_unit_horizon": by_family,
         "metrics_by_product_unit_horizon": by_product,
+        "metrics_by_market_product_unit_horizon": by_market_product,
         "limitations": [
             "Research benchmark only; not a production model or production forecast.",
             "Only actually observed target months are scored; no missing target is imputed.",
