@@ -757,9 +757,9 @@ class _ForecastScreenState extends State<ForecastScreen> {
                                 final month =
                                     item['forecast_month']?.toString() ?? '';
                                 final price = parseNum(item['predicted_price']);
-                                final variant =
-                                    item['commodity_source_label']?.toString() ??
-                                        '';
+                                final variantValue =
+                                    item['commodity_source_label'];
+                                final variant = variantValue?.toString() ?? '';
                                 final canonical =
                                     r['commodity_std']?.toString() ?? '';
                                 if (month.isEmpty ||
