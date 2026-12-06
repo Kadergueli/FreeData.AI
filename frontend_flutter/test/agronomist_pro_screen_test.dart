@@ -148,6 +148,8 @@ void main() {
       180,
       scrollable: find.byType(Scrollable).first,
     );
+    await tester.ensureVisible(mapButton);
+    await tester.pumpAndSettle();
     await tester.tap(mapButton);
     await tester.pumpAndSettle();
 
