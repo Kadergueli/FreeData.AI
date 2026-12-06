@@ -201,7 +201,8 @@ def _transform_market_rows(raw_rows: list[dict[str, Any]]) -> pd.DataFrame:
         if row.get("valeur") is None:
             continue
         source = row.get("source_api")
-        indicator = str(row.get("indicateur") or "")
+        indicator_value = row.get("indicateur")
+        indicator = str(indicator_value) if indicator_value is not None else None
         region_value = row.get("region")
         region = str(region_value) if region_value is not None else None
         raw_unit_value = row.get("unite")
@@ -217,10 +218,10 @@ def _transform_market_rows(raw_rows: list[dict[str, Any]]) -> pd.DataFrame:
             price_value, unit_clean = raw_value, raw_unit
 
         if source == "WFP":
-            match = re.search(r"\\(([^()]+)\\)$", region or "")
+            match = re.search(r"\(([^()]+)\)$", region or "")
             province = match.group(1) if match else None
-            market_name = re.sub(r"\\s*\\([^()]+\\)$", "", region) if region is not None else None
-            raw_commodity = re.sub(r"\\s+retail price \\(WFP\\)$", "", indicator)
+            market_name = re.sub(r"\s*\([^()]+\)$", "", region) if region is not None else None
+            raw_commodity = re.sub(r"\s+retail price \(WFP\)$", "", indicator) if indicator is not None else None
             if raw_commodity == "Sorghum":
                 raw_commodity = "Sorghum (red)"
         else:
@@ -229,7 +230,7 @@ def _transform_market_rows(raw_rows: list[dict[str, Any]]) -> pd.DataFrame:
             market_name = parts[1] if len(parts) > 1 and parts[1] != "" else (
                 f"{region} (Agrégé)" if region is not None else None
             )
-            raw_commodity = re.sub(r"\\s+price\\s+\\(retail\\)$", "", parts[0])
+            raw_commodity = re.sub(r"\s+price\s+\(retail\)$", "", parts[0]) if indicator is not None else None
 
         commodity_std = {
             "Millet (Pearl)": "Millet",
@@ -304,7 +305,7 @@ def _load_all_market_units() -> pd.DataFrame:
 
     base_filters = {
         "secteur": "eq.markets",
-        "source_api": "in.(WFP,FEWS NET)",
+        "source_api": "in.(WFP,\"FEWS NET\")",
         "valeur": "not.is.null",
     }
     first_rows = get_json({
