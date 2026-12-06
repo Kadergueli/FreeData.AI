@@ -293,7 +293,8 @@ const Map<String, String> enStrings = {
   '{v1} sur 5': '{v1} out of 5',
   'Afficher le mot de passe': 'Show password',
   'Masquer le mot de passe': 'Hide password',
-  'Carte du Tchad : touchez pour pointer la parcelle': 'Map of Chad: tap to pin the plot',
+  'Carte du Tchad : touchez pour pointer la parcelle':
+      'Map of Chad: tap to pin the plot',
   'Supprimer le document': 'Delete the document',
   'Ouvrir le menu': 'Open menu',
   'Vue d’ensemble': 'Overview',

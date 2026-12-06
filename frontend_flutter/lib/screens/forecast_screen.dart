@@ -761,42 +761,43 @@ class _ForecastScreenState extends State<ForecastScreen> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Semantics(
- button: true,
- expanded: expanded,
- child: GestureDetector(
-                                      behavior: HitTestBehavior.opaque,
-                                      onTap: () =>
-                                          setLocal(() => expanded = !expanded),
-                                      child: Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                            vertical: 3),
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            Flexible(
-                                              child: Text(
-                                                tr('Preuve & Détails du calcul'),
-                                                style: TextStyle(
-                                                    fontSize: AppText.caption,
-                                                    fontWeight: FontWeight.w600,
-                                                    color: FDTheme.blue),
+                                      button: true,
+                                      expanded: expanded,
+                                      child: GestureDetector(
+                                        behavior: HitTestBehavior.opaque,
+                                        onTap: () => setLocal(
+                                            () => expanded = !expanded),
+                                        child: Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                              vertical: 3),
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Flexible(
+                                                child: Text(
+                                                  tr('Preuve & Détails du calcul'),
+                                                  style: TextStyle(
+                                                      fontSize: AppText.caption,
+                                                      fontWeight:
+                                                          FontWeight.w600,
+                                                      color: FDTheme.blue),
+                                                ),
                                               ),
-                                            ),
-                                            const SizedBox(width: 4),
-                                            Icon(
-                                              expanded
-                                                  ? Icons
-                                                      .keyboard_arrow_up_rounded
-                                                  : Icons
-                                                      .keyboard_arrow_down_rounded,
-                                              size: 16,
-                                              color: FDTheme.blue,
-                                            ),
-                                          ],
+                                              const SizedBox(width: 4),
+                                              Icon(
+                                                expanded
+                                                    ? Icons
+                                                        .keyboard_arrow_up_rounded
+                                                    : Icons
+                                                        .keyboard_arrow_down_rounded,
+                                                size: 16,
+                                                color: FDTheme.blue,
+                                              ),
+                                            ],
+                                          ),
                                         ),
                                       ),
                                     ),
-),
                                     if (expanded)
                                       Padding(
                                         padding: const EdgeInsets.only(top: 4),
