@@ -760,23 +760,17 @@ class _ForecastScreenState extends State<ForecastScreen> {
                                 final variantValue =
                                     item['commodity_source_label'];
                                 final variant = variantValue?.toString() ?? '';
-                                final canonical =
-                                    r['commodity_std']?.toString() ?? '';
                                 if (month.isEmpty ||
                                     price == null ||
                                     price <= 0) {
                                   return const SizedBox.shrink();
                                 }
-                                final label =
-                                    variant.isNotEmpty && variant != canonical
-                                        ? '$variant · $month · ${formatXaf(price)} XAF/kg'
-                                        : '$month · ${formatXaf(price)} XAF/kg';
                                 return Chip(
                                   visualDensity: VisualDensity.compact,
                                   materialTapTargetSize:
                                       MaterialTapTargetSize.shrinkWrap,
                                   label: Text(
-                                    label,
+                                    '$variant · $month · ${formatXaf(price)} XAF/kg',
                                     style: const TextStyle(
                                       fontSize: AppText.caption,
                                       fontWeight: FontWeight.w600,
