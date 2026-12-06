@@ -17,7 +17,9 @@ class LoadingIndicator extends StatelessWidget {
         children: [
           const FDLogoBadge(size: 26, radius: 6),
           const SizedBox(width: 12),
-          Container(
+          Semantics(
+            liveRegion: true,
+            child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
               color: FDTheme.canvas,
@@ -45,6 +47,7 @@ class LoadingIndicator extends StatelessWidget {
                 ),
               ],
             ),
+          ),
           ),
         ],
       ),

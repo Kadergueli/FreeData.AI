@@ -1,6 +1,8 @@
 import 'dart:io';
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:freedata_ai/widgets/chat/loading_indicator.dart';
 
 /// Garde-fou d'accessibilité : tout IconButton doit avoir un `tooltip`
 /// (libellé pour les lecteurs d'écran et info-bulle pour tous).
@@ -36,5 +38,17 @@ void main() {
       }
     }
     expect(missing, isEmpty, reason: 'IconButton sans tooltip : $missing');
+  });
+
+  testWidgets('chat loading indicator is announced as a live region',
+      (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: Scaffold(body: LoadingIndicator())),
+    );
+    expect(
+      find.byWidgetPredicate(
+          (w) => w is Semantics && w.properties.liveRegion == true),
+      findsOneWidget,
+    );
   });
 }
