@@ -760,6 +760,16 @@ class _ForecastScreenState extends State<ForecastScreen> {
                                 final variantValue =
                                     item['commodity_source_label'];
                                 final variant = variantValue?.toString() ?? '';
+                                final reliability =
+                                    item['reliability_status']?.toString() ?? '';
+                                final originCount =
+                                    parseNum(item['benchmark_origin_count'])
+                                            ?.toInt() ??
+                                        0;
+                                final reliabilityLabel =
+                                    reliability == 'caution'
+                                        ? tr('Prudence')
+                                        : tr('Preuves limitées');
                                 if (month.isEmpty ||
                                     price == null ||
                                     price <= 0) {
@@ -770,7 +780,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
                                   materialTapTargetSize:
                                       MaterialTapTargetSize.shrinkWrap,
                                   label: Text(
-                                    '$variant · $month · ${formatXaf(price)} XAF/kg',
+                                    '$variant · $month · ${formatXaf(price)} XAF/kg · $reliabilityLabel ($originCount ${tr('origines')})',
                                     style: const TextStyle(
                                       fontSize: AppText.caption,
                                       fontWeight: FontWeight.w600,
@@ -782,7 +792,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
                             const SizedBox(height: 4),
                             Text(
                               tr(
-                                'Projection ponctuelle sans intervalle de confiance calibré. Les horizons longs ont moins de validations historiques.',
+                                'Projection ponctuelle sans intervalle calibré. La MA3 prolonge la moyenne des trois dernières observations ; elle ne modélise pas une trajectoire mensuelle dynamique.',
                               ),
                               style: const TextStyle(
                                 color: FDTheme.muted,
