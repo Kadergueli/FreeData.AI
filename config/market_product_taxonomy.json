@@ -86,10 +86,11 @@
       "province",
       "market_name",
       "commodity_key",
+      "commodity_variant_key",
       "unit_clean"
     ],
-    "raw_source_label": "provenance_only_not_series_identity",
-    "variant_policy": "Preserve qualifiers in commodity_std such as fresh/dry, red/white, imported/local, pearl/ordinary, quality and animal description.",
+    "raw_source_label": "variant_identity_and_provenance",
+    "variant_policy": "Preserve qualifiers in commodity_std and commodity_source_label, including when the clean view maps multiple source labels to one canonical product.",
     "alias_policy": "No fuzzy or inferred semantic merges. Add aliases only after documented human review.",
     "unit_policy": "Never combine xaf/kg, xaf/l, xaf/ea or xaf/head; verify equivalence before any future unit conversion."
   }
