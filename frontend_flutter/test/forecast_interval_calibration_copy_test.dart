@@ -2,6 +2,22 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:freedata_ai/screens/forecast_screen.dart';
 
 void main() {
+  group('forecast track-record evidence', () {
+    test('shows the number of comparisons and forecast origins', () {
+      expect(
+        forecastTrackRecordSampleLabel({'n': 140, 'months': 8}),
+        'Évaluation sur 140 comparaisons issues de 8 origines.',
+      );
+    });
+
+    test('does not invent a sample size when the API omits it', () {
+      expect(
+        forecastTrackRecordSampleLabel({'months': 8}),
+        'Échantillon de validation non communiqué.',
+      );
+    });
+  });
+
   group('forecast interval calibration wording', () {
     test('calibrated intervals are identified explicitly', () {
       expect(
