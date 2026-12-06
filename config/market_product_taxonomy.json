@@ -16,6 +16,14 @@
       ]
     },
     {
+      "name": "oils_and_energy",
+      "keywords": [
+        "oil",
+        "diesel",
+        "gasoline"
+      ]
+    },
+    {
       "name": "legumes_and_oilseeds",
       "keywords": [
         "beans",
@@ -62,14 +70,6 @@
         "pasta",
         "macaroni",
         "spaghetti"
-      ]
-    },
-    {
-      "name": "oils_and_energy",
-      "keywords": [
-        "oil",
-        "diesel",
-        "gasoline"
       ]
     },
     {
