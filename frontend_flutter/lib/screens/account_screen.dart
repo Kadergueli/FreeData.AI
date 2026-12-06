@@ -1,8 +1,8 @@
+import 'dart:typed_data';
 import 'dart:convert';
 import '../l10n/app_locale.dart';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../core/design_system/fd_design_system.dart';
 import '../core/theme/app_theme.dart';
@@ -428,12 +428,11 @@ class _AccountScreenState extends State<AccountScreen> {
         'freedata_rgpd_export.json',
         'application/json',
       );
-      await Clipboard.setData(ClipboardData(text: jsonStr));
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-            content: Text(tr(
-                'Export RGPD téléchargé (freedata_rgpd_export.json) et copié.'))),
+            content: Text(
+                tr('Export RGPD téléchargé (freedata_rgpd_export.json).'))),
       );
     } catch (e) {
       if (!mounted) return;
