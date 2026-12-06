@@ -2317,14 +2317,11 @@ class ApiService {
             ? (data['roles'] as List).map((e) => e.toString())
             : null,
       );
-      try {
-        await refreshFeatureEntitlements();
-      } catch (_) {}
-      if (!hasInlinePro) {
-        try {
-          await getAuthMe();
-        } catch (_) {}
-      }
+      await Future.wait<void>([
+        refreshFeatureEntitlements().then((_) {}).catchError((_) {}),
+        if (!hasInlinePro)
+          getAuthMe(refreshEntitlements: false).then((_) {}).catchError((_) {}),
+      ]);
       return data;
     }
     throw ApiHttpException(
@@ -2364,11 +2361,10 @@ class ApiService {
         _extractErrorDetail(resp, tr('Réinitialisation impossible')));
   }
 
-  Future<Map<String, dynamic>> getAuthMe() async {
+  Future<Map<String, dynamic>> getAuthMe(
+      {bool refreshEntitlements = true}) async {
     final uri = Uri.parse('$baseUrl/api/v1/auth/me');
-    final resp = await _client
-        .get(uri, headers: _projectHeaders())
-        .timeout(const Duration(seconds: 20));
+    final resp = await _getWithRetry(uri, headers: _projectHeaders());
     if (resp.statusCode == 200) {
       final data = Map<String, dynamic>.from(
           jsonDecode(utf8.decode(resp.bodyBytes)) as Map);
@@ -2376,7 +2372,7 @@ class ApiService {
         token: _authToken,
         user: data['user'] is Map
             ? Map<String, dynamic>.from(data['user'] as Map)
-            : null,
+            : _authUser,
         isPro: _isPremiumSubscription(data),
         entitlements: data['entitlements'] is List
             ? (data['entitlements'] as List).map((e) => e.toString())
@@ -2385,9 +2381,11 @@ class ApiService {
             ? (data['roles'] as List).map((e) => e.toString())
             : null,
       );
-      try {
-        await refreshFeatureEntitlements();
-      } catch (_) {}
+      if (refreshEntitlements) {
+        try {
+          await refreshFeatureEntitlements();
+        } catch (_) {}
+      }
       return data;
     }
     _notifyIfSessionExpired(resp.statusCode);

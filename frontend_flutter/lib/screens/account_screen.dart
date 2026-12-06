@@ -48,7 +48,7 @@ class _AccountLoadError extends StatelessWidget {
           ),
           TextButton(
             onPressed: onRetry,
-            child: const Text('Réessayer'),
+            child: Text(tr('Réessayer')),
           ),
         ],
       ),
@@ -136,6 +136,10 @@ class _AccountScreenState extends State<AccountScreen> {
           return null;
         },
       ),
+      if (widget.apiService.authUser == null)
+        widget.apiService
+            .getAuthMe(refreshEntitlements: false)
+            .then<Object?>((v) => v, onError: (_) => null),
     ]);
 
     if (!mounted) return;
