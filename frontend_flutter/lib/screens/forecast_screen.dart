@@ -740,7 +740,9 @@ class _ForecastScreenState extends State<ForecastScreen> {
                           if (horizonRows.isNotEmpty) ...[
                             const SizedBox(height: 12),
                             Text(
-                              tr('Projection indicative MA3 — six prochains mois'),
+                              tr(
+                                'Projection indicative MA3 — six prochains mois',
+                              ),
                               style: const TextStyle(
                                 color: FDTheme.ink,
                                 fontWeight: FontWeight.w700,
@@ -756,10 +758,12 @@ class _ForecastScreenState extends State<ForecastScreen> {
                                     item['forecast_month']?.toString() ?? '';
                                 final price = parseNum(item['predicted_price']);
                                 final variant =
-                                    item['commodity_source_label']?.toString() ?? '';
-                                final canonical =
-                                    r['commodity_std']?.toString() ?? '';
-                                if (month.isEmpty || price == null || price <= 0) {
+                                    item['commodity_source_label']?.toString() ??
+                                        '';
+                                final canonical = r['commodity_std']?.toString() ?? '';
+                                if (month.isEmpty ||
+                                    price == null ||
+                                    price <= 0) {
                                   return const SizedBox.shrink();
                                 }
                                 final label =
@@ -782,7 +786,9 @@ class _ForecastScreenState extends State<ForecastScreen> {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              tr('Projection ponctuelle sans intervalle de confiance calibré. Les horizons longs ont moins de validations historiques.'),
+                              tr(
+                                'Projection ponctuelle sans intervalle de confiance calibré. Les horizons longs ont moins de validations historiques.',
+                              ),
                               style: const TextStyle(
                                 color: FDTheme.muted,
                                 fontSize: AppText.caption,
