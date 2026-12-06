@@ -40,7 +40,9 @@ TRANSIENT_HTTP = {408, 425, 429, 500, 502, 503, 504}
 
 def normalize_product(value: Any) -> str:
     """Conservative canonical key: lowercase + whitespace only, no fuzzy merges."""
-    return re.sub(r"\\s+", " ", str(value or "").strip().casefold())
+    if pd.isna(value):
+        return ""
+    return re.sub(r"\s+", " ", str(value).strip().casefold())
 
 
 def classify_family(product_key: str) -> str:
