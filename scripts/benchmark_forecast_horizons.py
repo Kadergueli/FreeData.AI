@@ -195,8 +195,14 @@ def _pipeline(estimator: Any, *, scale: bool):
 
 
 def _load_all_market_units() -> pd.DataFrame:
-    """Read all rows with bounded keyset pagination; GET only."""
+    """Read all units through bounded monthly partitions; GET only.
+
+    Each month is paged by unique integer id. Persistent server errors trigger
+    recursive date-range subdivision down to one day, isolating problematic
+    partitions instead of repeatedly retrying a large view scan.
+    """
     import requests
+    from datetime import timedelta
     from src.config import settings
 
     if not settings.supabase_url or not settings.read_key:
@@ -213,50 +219,101 @@ def _load_all_market_units() -> pd.DataFrame:
         "commodity_source_label", "commodity_std", "price_value",
         "unit_clean", "is_flagged_outlier",
     ]
-    rows: list[dict[str, Any]] = []
-    last_id = 0
-    batch_size = 1000
-    while True:
-        params = {
-            "select": ",".join(fields),
-            "id": f"gt.{last_id}",
-            "order": "id.asc",
-            "limit": batch_size,
-        }
-        response = None
+    batch_size = 250
+
+    def get_json(params: dict[str, Any]) -> list[dict[str, Any]]:
         for attempt in range(4):
             try:
                 response = requests.get(endpoint, headers=headers, params=params, timeout=60)
-                if response.status_code not in TRANSIENT_HTTP:
-                    break
-                if attempt == 3:
-                    response.raise_for_status()
-                time.sleep(min(2 ** attempt, 8))
+                if response.status_code in TRANSIENT_HTTP and attempt < 3:
+                    time.sleep(min(2 ** attempt, 8))
+                    continue
+                response.raise_for_status()
+                payload = response.json()
+                if not isinstance(payload, list):
+                    raise RuntimeError("Supabase REST returned a non-list payload.")
+                return payload
             except requests.RequestException:
                 if attempt == 3:
                     raise
                 time.sleep(min(2 ** attempt, 8))
-        assert response is not None
-        response.raise_for_status()
-        batch = response.json()
-        if not batch:
-            break
-        batch_ids = [int(row["id"]) for row in batch]
-        if batch_ids != sorted(batch_ids) or batch_ids[0] <= last_id:
-            raise RuntimeError("Keyset pagination integrity check failed: ids are not strictly increasing.")
-        if len(set(batch_ids)) != len(batch_ids):
-            raise RuntimeError("Keyset pagination returned duplicate ids.")
-        rows.extend(batch)
-        last_id = batch_ids[-1]
-        if len(batch) < batch_size:
-            break
+        raise RuntimeError("Supabase REST request exhausted retries.")
 
-    if not rows:
+    # Discover the actual data range; never hard-code the latest observation month.
+    first_rows = get_json({"select": "month_date", "order": "month_date.asc", "limit": 1})
+    last_rows = get_json({"select": "month_date", "order": "month_date.desc", "limit": 1})
+    if not first_rows or not last_rows:
+        raise RuntimeError("Supabase returned no market observation dates.")
+    first_month = pd.Period(pd.to_datetime(first_rows[0]["month_date"]), freq="M")
+    last_month = pd.Period(pd.to_datetime(last_rows[0]["month_date"]), freq="M")
+
+    def fetch_date_range(start_date: Any, end_date: Any) -> list[dict[str, Any]]:
+        rows: list[dict[str, Any]] = []
+        last_id = 0
+        seen_ids: set[int] = set()
+        while True:
+            params = {
+                "select": ",".join(fields),
+                "and": f"(month_date.gte.{start_date.isoformat()},month_date.lt.{end_date.isoformat()})",
+                "id": f"gt.{last_id}",
+                "order": "id.asc",
+                "limit": batch_size,
+            }
+            try:
+                batch = get_json(params)
+            except requests.HTTPError as exc:
+                status = exc.response.status_code if exc.response is not None else None
+                span_days = (end_date - start_date).days
+                if status in {500, 502, 503, 504} and span_days > 1:
+                    midpoint = start_date + timedelta(days=span_days // 2)
+                    return (
+                        fetch_date_range(start_date, midpoint)
+                        + fetch_date_range(midpoint, end_date)
+                    )
+                raise RuntimeError(
+                    f"Supabase REST failed for month-date partition "
+                    f"[{start_date}, {end_date}) after retries; last_id={last_id}"
+                ) from exc
+
+            if not batch:
+                break
+            ids = [int(row["id"]) for row in batch]
+            if ids != sorted(ids) or ids[0] <= last_id:
+                raise RuntimeError(
+                    f"Keyset pagination integrity failure in [{start_date}, {end_date})."
+                )
+            if len(set(ids)) != len(ids) or seen_ids.intersection(ids):
+                raise RuntimeError(
+                    f"Duplicate ids returned in date partition [{start_date}, {end_date})."
+                )
+            for row in batch:
+                row_date = pd.to_datetime(row["month_date"]).date()
+                if not (start_date <= row_date < end_date):
+                    raise RuntimeError("Supabase returned a row outside its requested date partition.")
+            seen_ids.update(ids)
+            rows.extend(batch)
+            last_id = ids[-1]
+            if len(batch) < batch_size:
+                break
+        return rows
+
+    all_rows: list[dict[str, Any]] = []
+    global_ids: set[int] = set()
+    for month in pd.period_range(first_month, last_month, freq="M"):
+        start_date = month.start_time.date()
+        end_date = (month + 1).start_time.date()
+        month_rows = fetch_date_range(start_date, end_date)
+        month_ids = {int(row["id"]) for row in month_rows}
+        if global_ids.intersection(month_ids):
+            raise RuntimeError(f"Duplicate ids detected across monthly partition {month}.")
+        global_ids.update(month_ids)
+        all_rows.extend(month_rows)
+
+    if not all_rows:
         raise RuntimeError("Supabase returned no market observations.")
-    frame = pd.DataFrame(rows).rename(columns={"price_value": "value"})
+    frame = pd.DataFrame(all_rows).rename(columns={"price_value": "value"})
     frame["year_month"] = pd.to_datetime(frame["month_date"]).dt.to_period("M")
     return frame
-
 
 def run(args: argparse.Namespace) -> dict[str, Any]:
     raw = _load_all_market_units()
