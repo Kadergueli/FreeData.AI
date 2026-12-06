@@ -213,3 +213,107 @@ def run_forecasting_pipeline(kg_df: pd.DataFrame) -> tuple[pd.DataFrame, pd.Data
     latest["ci_high_80"] = np.round(latest["forecast_t1"] + width_arr, 2)
 
     return train_full, latest
+
+
+
+def build_six_month_ma3_forecasts(
+    kg_df: pd.DataFrame,
+    *,
+    months_ahead: int = 6,
+    max_horizon: int = 8,
+    min_history: int = 18,
+    as_of_month: Optional[str] = None,
+) -> pd.DataFrame:
+    """Build six forward monthly MA3 forecasts from the current source snapshot.
+
+    This is the benchmark-winning XAF/kg baseline, not a replacement for the
+    deployed t+1 Ridge/mean-reversion forecast. It emits no confidence intervals:
+    the rolling-origin evidence is too sparse to publish calibrated ranges.
+
+    Targets start after the current calendar month (or after the latest
+    observation when that is newer), so stale source publications do not cause
+    already elapsed months to be presented as future forecasts.
+    """
+    base_keys = ["source", "province", "market_name", "commodity_std"]
+    required = set(base_keys + ["year_month", "value"])
+    if kg_df is None or kg_df.empty or not required.issubset(kg_df.columns):
+        return pd.DataFrame(columns=base_keys + ["forecast_horizons"])
+    if months_ahead < 1 or max_horizon < 1 or min_history < 3:
+        raise ValueError("Forecast horizon and minimum history must be positive.")
+
+    frame = kg_df.copy()
+    frame["value"] = pd.to_numeric(frame["value"], errors="coerce")
+    frame = frame.dropna(subset=base_keys + ["year_month", "value"])
+    frame = frame[np.isfinite(frame["value"]) & (frame["value"] > 0)].copy()
+    if frame.empty:
+        return pd.DataFrame(columns=base_keys + ["forecast_horizons"])
+
+    frame["year_month"] = frame["year_month"].map(lambda value: pd.Period(value, freq="M"))
+    variant_col = "commodity_source_label" if "commodity_source_label" in frame.columns else None
+    group_keys = base_keys + ([variant_col] if variant_col else [])
+    current_month = (
+        pd.Period(as_of_month, freq="M")
+        if as_of_month is not None
+        else pd.Timestamp.now(tz="UTC").to_period("M")
+    )
+
+    pooled_smape = {
+        1: 13.10, 2: 13.74, 3: 14.14, 4: 14.45,
+        5: 16.04, 6: 17.12, 7: 16.14, 8: 17.53,
+    }
+    rolling_origins = {1: 8, 2: 8, 3: 8, 4: 8, 5: 8, 6: 3, 7: 2, 8: 1}
+    by_series: dict[tuple, dict] = {}
+
+    for group_key, group in frame.groupby(group_keys, sort=False, dropna=False):
+        if not isinstance(group_key, tuple):
+            group_key = (group_key,)
+        monthly = group.groupby("year_month", sort=True)["value"].median().sort_index()
+        monthly = monthly[np.isfinite(monthly) & (monthly > 0)]
+        if int(monthly.notna().sum()) < min_history:
+            continue
+
+        latest_month = monthly.index.max()
+        first_target = max(latest_month + 1, current_month + 1)
+        first_horizon = int(first_target.ordinal - latest_month.ordinal)
+        last_horizon = first_horizon + months_ahead - 1
+        if first_horizon < 1 or last_horizon > max_horizon:
+            continue
+
+        recent_calendar = pd.period_range(end=latest_month, periods=3, freq="M")
+        recent = monthly.reindex(recent_calendar).dropna()
+        if len(recent) < 2:
+            continue
+        ma3 = float(recent.mean())
+        if not np.isfinite(ma3) or ma3 <= 0:
+            continue
+
+        identity = dict(zip(group_keys, group_key))
+        base_identity = tuple(identity[key] for key in base_keys)
+        target = by_series.setdefault(
+            base_identity,
+            {**{key: identity[key] for key in base_keys}, "forecast_horizons": []},
+        )
+        variant = identity.get(variant_col) if variant_col else identity["commodity_std"]
+
+        for horizon in range(first_horizon, last_horizon + 1):
+            origin_count = rolling_origins.get(horizon, 0)
+            target_month = latest_month + horizon
+            target["forecast_horizons"].append({
+                "horizon": int(horizon),
+                "forecast_month": str(target_month),
+                "predicted_price": round(ma3, 2),
+                "method": "MA3",
+                "commodity_source_label": str(variant),
+                "history_observations": int(monthly.notna().sum()),
+                "recent_coverage_3m": int(len(recent)),
+                "benchmark_origin_count": int(origin_count),
+                "pooled_benchmark_smape_pct": pooled_smape.get(horizon),
+                "reliability_status": "caution" if origin_count >= 5 else "limited_evidence",
+            })
+
+    records = list(by_series.values())
+    for record in records:
+        record["forecast_horizons"].sort(
+            key=lambda item: (item["horizon"], item["commodity_source_label"])
+        )
+    return pd.DataFrame.from_records(records, columns=base_keys + ["forecast_horizons"])
