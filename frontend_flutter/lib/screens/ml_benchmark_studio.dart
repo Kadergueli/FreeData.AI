@@ -1175,8 +1175,8 @@ class _MLBenchmarkStudioState extends State<MLBenchmarkStudio> {
             const SizedBox(height: 8),
             Text(
               tr('Tous les candidats ont été enregistrés dans le Registre ML au statut EVALUATION (aucun déploiement automatique).'),
-              style:
-                  TextStyle(fontSize: AppText.caption, color: AppColors.greenDark),
+              style: TextStyle(
+                  fontSize: AppText.caption, color: AppColors.greenDark),
             ),
             const SizedBox(height: 10),
             _buildCandidatesTable(_activeJob),

@@ -196,7 +196,8 @@ void main() {
     expect(find.byKey(const ValueKey('agro-trend-chart')), findsOneWidget);
     // Le graphique expose un résumé textuel aux lecteurs d'écran.
     expect(
-      find.bySemanticsLabel(RegExp('Évolution mensuelle de .* minimum .* maximum')),
+      find.bySemanticsLabel(
+          RegExp('Évolution mensuelle de .* minimum .* maximum')),
       findsOneWidget,
     );
     expect(find.text('Rendement céréalier'), findsOneWidget);
