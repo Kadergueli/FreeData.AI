@@ -41,7 +41,7 @@ class _AccountLoadError extends StatelessWidget {
             child: Text(
               message,
               style: const TextStyle(
-                fontSize: 12.5,
+                fontSize: AppText.body,
                 color: AppColors.danger,
               ),
             ),
@@ -483,7 +483,8 @@ class _AccountScreenState extends State<AccountScreen> {
             children: [
               Text(
                 tr('Cette action supprime définitivement votre compte, vos projets et vos conversations cloud.'),
-                style: TextStyle(fontSize: 13, color: AppColors.muted),
+                style:
+                    TextStyle(fontSize: AppText.body, color: AppColors.muted),
               ),
               const SizedBox(height: 12),
               TextField(
@@ -572,7 +573,7 @@ class _AccountScreenState extends State<AccountScreen> {
               Text(
                 tr('Profil officiel Agronome / Cabinet (PDF)'),
                 style: TextStyle(
-                  fontSize: 15,
+                  fontSize: AppText.heading,
                   fontWeight: FontWeight.w700,
                   color: AppColors.ink,
                 ),
@@ -587,7 +588,7 @@ class _AccountScreenState extends State<AccountScreen> {
           const SizedBox(height: 6),
           Text(
             tr('Renseignez vos informations officielles et soumettez-les à l’administrateur. Une fois validées, elles seront automatiquement pré-remplies sur vos rapports PDF Agronome PRO.'),
-            style: TextStyle(fontSize: 12.5, color: AppColors.muted),
+            style: TextStyle(fontSize: AppText.body, color: AppColors.muted),
           ),
           if (prof != null) ...[
             const SizedBox(height: 10),
@@ -603,7 +604,8 @@ class _AccountScreenState extends State<AccountScreen> {
                 (prof['contact']?.toString() ?? '').isNotEmpty)
               Text(
                 '${prof['address'] ?? ''}${(prof['address']?.toString().isNotEmpty ?? false) && (prof['contact']?.toString().isNotEmpty ?? false) ? ' · ' : ''}${prof['contact'] ?? ''}',
-                style: const TextStyle(fontSize: 12.5, color: AppColors.muted),
+                style: const TextStyle(
+                    fontSize: AppText.body, color: AppColors.muted),
               ),
             if (isRejected &&
                 (prof['admin_note']?.toString().isNotEmpty ?? false))
@@ -612,7 +614,7 @@ class _AccountScreenState extends State<AccountScreen> {
                 child: Text(
                   tr('Motif : {v1}', {'v1': prof['admin_note']}),
                   style: const TextStyle(
-                    fontSize: 12.5,
+                    fontSize: AppText.body,
                     color: AppColors.danger,
                     fontWeight: FontWeight.w600,
                   ),
@@ -782,7 +784,7 @@ class _AccountScreenState extends State<AccountScreen> {
                       Text(
                         tr('Connectez-vous à votre espace FreeData.AI'),
                         style: TextStyle(
-                            fontSize: 16,
+                            fontSize: AppText.title,
                             fontWeight: FontWeight.w800,
                             color: AppColors.ink),
                       ),
@@ -790,7 +792,7 @@ class _AccountScreenState extends State<AccountScreen> {
                       Text(
                         tr('Créez un compte gratuit pour discuter avec l’assistant IA, synchroniser vos conversations entre mobile et ordinateur, et gérer votre abonnement PRO.'),
                         style: TextStyle(
-                            fontSize: 13.5,
+                            fontSize: AppText.bodyLarge,
                             color: AppColors.muted,
                             height: 1.45),
                       ),
@@ -830,7 +832,7 @@ class _AccountScreenState extends State<AccountScreen> {
                               style: const TextStyle(
                                   color: Colors.white,
                                   fontWeight: FontWeight.w800,
-                                  fontSize: 16),
+                                  fontSize: AppText.title),
                             ),
                           ),
                           const SizedBox(width: 14),
@@ -841,14 +843,14 @@ class _AccountScreenState extends State<AccountScreen> {
                                 Text(
                                   name.isNotEmpty ? name : email,
                                   style: const TextStyle(
-                                      fontSize: 16,
+                                      fontSize: AppText.title,
                                       fontWeight: FontWeight.w800,
                                       color: AppColors.ink),
                                 ),
                                 if (name.isNotEmpty)
                                   Text(email,
                                       style: const TextStyle(
-                                          fontSize: 13,
+                                          fontSize: AppText.body,
                                           color: AppColors.muted)),
                                 const SizedBox(height: 6),
                                 FDBadge(
@@ -928,7 +930,7 @@ class _AccountScreenState extends State<AccountScreen> {
                     children: [
                       Text(tr('Informations personnelles'),
                           style: TextStyle(
-                              fontSize: 15,
+                              fontSize: AppText.heading,
                               fontWeight: FontWeight.w700,
                               color: AppColors.ink)),
                       const SizedBox(height: 8),
@@ -937,13 +939,13 @@ class _AccountScreenState extends State<AccountScreen> {
                         contentPadding: EdgeInsets.zero,
                         title: Text(
                           tr('Nom affiché'),
-                          style:
-                              TextStyle(fontSize: 12.5, color: AppColors.muted),
+                          style: TextStyle(
+                              fontSize: AppText.body, color: AppColors.muted),
                         ),
                         subtitle: Text(
                           name.isNotEmpty ? name : tr('Non renseigné'),
                           style: const TextStyle(
-                              fontSize: 14.5,
+                              fontSize: AppText.heading,
                               fontWeight: FontWeight.w600,
                               color: AppColors.ink),
                         ),
@@ -963,12 +965,12 @@ class _AccountScreenState extends State<AccountScreen> {
                         title: Text(
                           tr('Adresse e-mail'),
                           style: const TextStyle(
-                              fontSize: 12.5, color: AppColors.muted),
+                              fontSize: AppText.body, color: AppColors.muted),
                         ),
                         subtitle: Text(
                           email,
                           style: const TextStyle(
-                              fontSize: 14.5,
+                              fontSize: AppText.heading,
                               fontWeight: FontWeight.w600,
                               color: AppColors.ink),
                         ),
@@ -989,7 +991,7 @@ class _AccountScreenState extends State<AccountScreen> {
                     children: [
                       Text(tr('Sécurité du compte'),
                           style: TextStyle(
-                              fontSize: 15,
+                              fontSize: AppText.heading,
                               fontWeight: FontWeight.w700,
                               color: AppColors.ink)),
                       const SizedBox(height: 8),
@@ -998,13 +1000,13 @@ class _AccountScreenState extends State<AccountScreen> {
                         contentPadding: EdgeInsets.zero,
                         title: Text(
                           tr('Mot de passe'),
-                          style:
-                              TextStyle(fontSize: 12.5, color: AppColors.muted),
+                          style: TextStyle(
+                              fontSize: AppText.body, color: AppColors.muted),
                         ),
                         subtitle: const Text(
                           '••••••••••••',
                           style: TextStyle(
-                              fontSize: 15,
+                              fontSize: AppText.heading,
                               fontWeight: FontWeight.w700,
                               letterSpacing: 1.5,
                               color: AppColors.ink),
@@ -1030,14 +1032,15 @@ class _AccountScreenState extends State<AccountScreen> {
                       Text(
                         tr('Coffre-fort de documents privés'),
                         style: TextStyle(
-                            fontSize: 15,
+                            fontSize: AppText.heading,
                             fontWeight: FontWeight.w700,
                             color: AppColors.ink),
                       ),
                       const SizedBox(height: 6),
                       Text(
                         tr('Vos documents (PDF, CSV, TXT, MD, JSON) joints depuis le chat sont indexés pour la recherche sémantique IA et restent strictement isolés sur votre compte.'),
-                        style: TextStyle(fontSize: 13, color: AppColors.muted),
+                        style: TextStyle(
+                            fontSize: AppText.body, color: AppColors.muted),
                       ),
                       const SizedBox(height: 10),
                       if (_documentsError != null)
@@ -1056,7 +1059,7 @@ class _AccountScreenState extends State<AccountScreen> {
                         Text(
                           tr('Aucun document privé téléversé pour le moment.'),
                           style: TextStyle(
-                              fontSize: 12.5, color: AppColors.subtle),
+                              fontSize: AppText.body, color: AppColors.subtle),
                         )
                       else
                         ..._myDocs.map((d) {
@@ -1083,7 +1086,8 @@ class _AccountScreenState extends State<AccountScreen> {
                                       : tr('Partielle')
                                 }),
                                 style: const TextStyle(
-                                    fontSize: 12, color: AppColors.muted)),
+                                    fontSize: AppText.caption,
+                                    color: AppColors.muted)),
                             trailing: IconButton(
                               icon: const Icon(Icons.delete_outline_rounded,
                                   color: AppColors.danger, size: 19),
@@ -1103,7 +1107,7 @@ class _AccountScreenState extends State<AccountScreen> {
                     children: [
                       Text(tr('Synchronisation & Données (RGPD)'),
                           style: TextStyle(
-                              fontSize: 15,
+                              fontSize: AppText.heading,
                               fontWeight: FontWeight.w700,
                               color: AppColors.ink)),
                       const SizedBox(height: 6),
@@ -1122,8 +1126,8 @@ class _AccountScreenState extends State<AccountScreen> {
                       else
                         Text(
                           tr('Vos conversations, projets et préférences sont associés à votre compte sécurisé.'),
-                          style:
-                              TextStyle(fontSize: 13, color: AppColors.muted),
+                          style: TextStyle(
+                              fontSize: AppText.body, color: AppColors.muted),
                         ),
                       const SizedBox(height: 12),
                       Wrap(

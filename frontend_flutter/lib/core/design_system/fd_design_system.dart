@@ -180,7 +180,7 @@ class FDBadge extends StatelessWidget {
         label,
         style: TextStyle(
           color: color,
-          fontSize: 10,
+          fontSize: AppText.caption,
           fontWeight: FontWeight.w800,
           letterSpacing: .6,
         ),
@@ -233,14 +233,14 @@ class FDMetricCard extends StatelessWidget {
                   value,
                   style: const TextStyle(
                     fontWeight: FontWeight.w800,
-                    fontSize: 18,
+                    fontSize: AppText.display,
                     color: AppColors.ink,
                   ),
                 ),
                 Text(
                   label,
                   style: const TextStyle(
-                    fontSize: 11,
+                    fontSize: AppText.caption,
                     color: AppColors.muted,
                   ),
                 ),
@@ -311,7 +311,7 @@ class FDEmptyState extends StatelessWidget {
             title,
             textAlign: TextAlign.center,
             style: const TextStyle(
-                fontSize: 16,
+                fontSize: AppText.title,
                 fontWeight: FontWeight.w700,
                 color: AppColors.ink),
           ),
@@ -409,7 +409,7 @@ class FDSoftNotice extends StatelessWidget {
             child: Text(
               message,
               style: const TextStyle(
-                fontSize: 12.5,
+                fontSize: AppText.body,
                 height: 1.4,
                 color: AppColors.muted,
               ),
@@ -455,7 +455,7 @@ class FDSectionTitle extends StatelessWidget {
               Text(
                 title,
                 style: const TextStyle(
-                  fontSize: 17,
+                  fontSize: AppText.title,
                   fontWeight: FontWeight.w700,
                   color: AppColors.ink,
                 ),
@@ -464,7 +464,8 @@ class FDSectionTitle extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   subtitle!,
-                  style: const TextStyle(fontSize: 13, color: AppColors.muted),
+                  style: const TextStyle(
+                      fontSize: AppText.body, color: AppColors.muted),
                 ),
               ],
             ],

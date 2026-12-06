@@ -95,7 +95,7 @@ class _ForgotPasswordDialogState extends State<ForgotPasswordDialog> {
                     Text(_error!,
                         key: const ValueKey('forgot-error'),
                         style: const TextStyle(
-                            color: AppColors.muted, fontSize: 12.5)),
+                            color: AppColors.muted, fontSize: AppText.body)),
                   ],
                 ],
               ),
@@ -232,7 +232,7 @@ class _ResetPasswordDialogState extends State<ResetPasswordDialog> {
                 Text(_error!,
                     key: const ValueKey('reset-error'),
                     style: const TextStyle(
-                        color: AppColors.muted, fontSize: 12.5)),
+                        color: AppColors.muted, fontSize: AppText.body)),
               ],
             ],
           ),

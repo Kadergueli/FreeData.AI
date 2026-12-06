@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/theme/app_theme.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 
 import '../../core/fd_theme.dart';
@@ -21,7 +22,7 @@ class MarkdownRenderer extends StatelessWidget {
       styleSheet: MarkdownStyleSheet.fromTheme(theme).copyWith(
         p: const TextStyle(
           color: FDTheme.ink,
-          fontSize: 16,
+          fontSize: AppText.title,
           height: 1.6,
         ),
         h1: const TextStyle(
@@ -32,21 +33,21 @@ class MarkdownRenderer extends StatelessWidget {
         ),
         h2: const TextStyle(
           color: FDTheme.ink,
-          fontSize: 18.5,
+          fontSize: AppText.display,
           fontWeight: FontWeight.w700,
           height: 1.35,
         ),
         h2Padding: const EdgeInsets.only(top: 10, bottom: 2),
         h3: const TextStyle(
           color: FDTheme.ink,
-          fontSize: 17,
+          fontSize: AppText.title,
           fontWeight: FontWeight.w700,
           height: 1.35,
         ),
         h3Padding: const EdgeInsets.only(top: 8, bottom: 2),
         h4: const TextStyle(
           color: FDTheme.inkSoft,
-          fontSize: 15.5,
+          fontSize: AppText.heading,
           fontWeight: FontWeight.w700,
           height: 1.35,
         ),
@@ -55,13 +56,13 @@ class MarkdownRenderer extends StatelessWidget {
         strong: const TextStyle(
           color: FDTheme.ink,
           fontWeight: FontWeight.w700,
-          fontSize: 15.5,
+          fontSize: AppText.heading,
         ),
         code: const TextStyle(
           backgroundColor: FDTheme.canvasSoft,
           color: FDTheme.blueDark,
           fontWeight: FontWeight.w600,
-          fontSize: 14,
+          fontSize: AppText.bodyLarge,
           fontFamily: 'monospace',
         ),
         codeblockDecoration: BoxDecoration(
@@ -87,12 +88,12 @@ class MarkdownRenderer extends StatelessWidget {
         tableHead: const TextStyle(
           color: FDTheme.ink,
           fontWeight: FontWeight.w700,
-          fontSize: 13.5,
+          fontSize: AppText.bodyLarge,
           height: 1.3,
         ),
         tableBody: const TextStyle(
           color: FDTheme.inkSoft,
-          fontSize: 13.5,
+          fontSize: AppText.bodyLarge,
           height: 1.35,
         ),
         tableBorder: TableBorder.all(

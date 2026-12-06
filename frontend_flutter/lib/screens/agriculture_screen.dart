@@ -295,7 +295,7 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
                     tr('Données agro-climatiques en cours de chargement'),
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                        fontSize: 15.5,
+                        fontSize: AppText.heading,
                         fontWeight: FontWeight.w700,
                         color: AppColors.ink),
                   ),
@@ -303,7 +303,8 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
                   Text(
                     tr('Le pré-diagnostic de zone sera disponible dès que les indicateurs auront été publiés.'),
                     textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 13, color: AppColors.muted),
+                    style: TextStyle(
+                        fontSize: AppText.body, color: AppColors.muted),
                   ),
                 ],
               ),
@@ -322,7 +323,7 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
             Text(
               _screenTitle,
               style: const TextStyle(
-                  fontSize: 20,
+                  fontSize: AppText.display,
                   fontWeight: FontWeight.w800,
                   letterSpacing: -0.2,
                   color: AppColors.ink),
@@ -330,8 +331,8 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
             const SizedBox(height: 4),
             Text(
               tr('Humidité des sols, pluie et températures mensuelles issues de données satellitaires modélisées aux pôles régionaux. Ce n’est pas une analyse de parcelle.'),
-              style:
-                  TextStyle(fontSize: 13, color: AppColors.muted, height: 1.4),
+              style: TextStyle(
+                  fontSize: AppText.body, color: AppColors.muted, height: 1.4),
             ),
             const SizedBox(height: 14),
             _buildZoneSelector(),
@@ -525,7 +526,7 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
                   Text(
                     labels[k]?.toString() ?? item['label']?.toString() ?? k,
                     style: const TextStyle(
-                        fontSize: 12.5,
+                        fontSize: AppText.body,
                         fontWeight: FontWeight.w600,
                         color: AppColors.muted),
                   ),
@@ -540,8 +541,8 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
                   const SizedBox(height: 2),
                   Text(
                     subtitle,
-                    style:
-                        const TextStyle(fontSize: 12, color: AppColors.muted),
+                    style: const TextStyle(
+                        fontSize: AppText.caption, color: AppColors.muted),
                   ),
                 ],
               ),
@@ -557,7 +558,7 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
             Text(
               tr('Évolution mensuelle'),
               style: TextStyle(
-                  fontSize: 15,
+                  fontSize: AppText.heading,
                   fontWeight: FontWeight.w700,
                   color: AppColors.ink),
             ),
@@ -617,7 +618,7 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
                       child: Text(
                         tr('Normale 2020–2023 indisponible pour cette source/période.'),
                         style: TextStyle(
-                          fontSize: 11.5,
+                          fontSize: AppText.caption,
                           color: AppColors.muted,
                         ),
                       ),
@@ -637,7 +638,7 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
               Text(
                 tr('Prévisions de prix — 4 cultures validées'),
                 style: TextStyle(
-                    fontSize: 15,
+                    fontSize: AppText.heading,
                     fontWeight: FontWeight.w700,
                     color: AppColors.ink),
               ),
@@ -658,8 +659,8 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
                       'v1': cp['forecast_month'] ?? tr('mois non précisé'),
                       'v2': cp['predicted_xaf_kg'] ?? tr('indisponible')
                     }),
-                    style:
-                        const TextStyle(fontSize: 12.5, color: AppColors.muted),
+                    style: const TextStyle(
+                        fontSize: AppText.body, color: AppColors.muted),
                   ),
                   trailing: FDBadge(
                     label: mape != null
@@ -695,7 +696,8 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
           Flexible(
             child: Text(text,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                style: const TextStyle(
+                    fontSize: AppText.caption, color: AppColors.muted)),
           ),
         ],
       ),
@@ -718,7 +720,7 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
           Expanded(
             child: Text(text,
                 style: const TextStyle(
-                    fontSize: 13, color: AppColors.ink, height: 1.4)),
+                    fontSize: AppText.body, color: AppColors.ink, height: 1.4)),
           ),
         ],
       ),
@@ -761,12 +763,14 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
       Text(
         tr('Indicateurs agricoles nationaux (World Bank)'),
         style: TextStyle(
-            fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.ink),
+            fontSize: AppText.heading,
+            fontWeight: FontWeight.w700,
+            color: AppColors.ink),
       ),
       const SizedBox(height: 4),
       Text(
         tr('Dernière année disponible, valeurs annuelles pour l’ensemble du Tchad.'),
-        style: TextStyle(fontSize: 12.5, color: AppColors.muted),
+        style: TextStyle(fontSize: AppText.body, color: AppColors.muted),
       ),
       const SizedBox(height: 10),
       Wrap(
@@ -792,7 +796,7 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                        fontSize: 12.5,
+                        fontSize: AppText.body,
                         fontWeight: FontWeight.w600,
                         color: AppColors.muted),
                   ),
@@ -800,7 +804,7 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
                   Text(
                     value is num ? _formatNumber(value) : '—',
                     style: const TextStyle(
-                        fontSize: 20,
+                        fontSize: AppText.display,
                         fontWeight: FontWeight.w800,
                         color: AppColors.ink),
                   ),
@@ -809,8 +813,8 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
                     '${_unit(ind['unit']?.toString())} · ${_year(last['reference_date']?.toString())}',
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style:
-                        const TextStyle(fontSize: 12, color: AppColors.muted),
+                    style: const TextStyle(
+                        fontSize: AppText.caption, color: AppColors.muted),
                   ),
                 ],
               ),
@@ -853,14 +857,16 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
                 width: 130,
                 child: Text(label,
                     style: const TextStyle(
-                        fontSize: 12.5,
+                        fontSize: AppText.body,
                         fontWeight: FontWeight.w600,
                         color: AppColors.muted)),
               ),
               Expanded(
                 child: Text(value,
                     style: const TextStyle(
-                        fontSize: 12.5, color: AppColors.ink, height: 1.35)),
+                        fontSize: AppText.body,
+                        color: AppColors.ink,
+                        height: 1.35)),
               ),
             ],
           ),
@@ -873,7 +879,7 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
           Text(
             tr('Sources, licences et limites'),
             style: TextStyle(
-                fontSize: 15,
+                fontSize: AppText.heading,
                 fontWeight: FontWeight.w700,
                 color: AppColors.ink),
           ),
@@ -897,7 +903,7 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
             const SizedBox(height: 10),
             Text(tr('Limites méthodologiques & portée d’utilisation'),
                 style: TextStyle(
-                    fontSize: 12.5,
+                    fontSize: AppText.body,
                     fontWeight: FontWeight.w700,
                     color: AppColors.ink)),
             const SizedBox(height: 4),
@@ -906,7 +912,9 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
                 padding: const EdgeInsets.only(bottom: 3),
                 child: Text('• $l',
                     style: const TextStyle(
-                        fontSize: 12, color: AppColors.muted, height: 1.4)),
+                        fontSize: AppText.caption,
+                        color: AppColors.muted,
+                        height: 1.4)),
               ),
             ),
           ],

@@ -96,7 +96,7 @@ class _MarketsHubScreenState extends State<MarketsHubScreen>
                               Text(
                                 'Marchés & Crédit',
                                 style: TextStyle(
-                                  fontSize: 16.5,
+                                  fontSize: AppText.title,
                                   fontWeight: FontWeight.w800,
                                   color: AppColors.ink,
                                 ),
@@ -104,7 +104,7 @@ class _MarketsHubScreenState extends State<MarketsHubScreen>
                               Text(
                                 tr('Prévisions de prix, investissement, exploitation et financement agricole'),
                                 style: TextStyle(
-                                  fontSize: 12,
+                                  fontSize: AppText.caption,
                                   color: AppColors.muted,
                                 ),
                               ),
@@ -129,7 +129,7 @@ class _MarketsHubScreenState extends State<MarketsHubScreen>
                       indicatorColor: AppColors.blue,
                       labelStyle: const TextStyle(
                         fontWeight: FontWeight.w700,
-                        fontSize: 13.5,
+                        fontSize: AppText.bodyLarge,
                       ),
                       tabs: [
                         Tab(
@@ -261,7 +261,7 @@ class _ProLockView extends StatelessWidget {
                 Text(
                   title,
                   style: const TextStyle(
-                    fontSize: 16,
+                    fontSize: AppText.title,
                     fontWeight: FontWeight.w800,
                     color: AppColors.ink,
                   ),
@@ -270,7 +270,7 @@ class _ProLockView extends StatelessWidget {
                 Text(
                   description,
                   style: const TextStyle(
-                    fontSize: 13.5,
+                    fontSize: AppText.bodyLarge,
                     color: AppColors.muted,
                     height: 1.45,
                   ),
@@ -315,7 +315,7 @@ class _MarketWorkflowOverview extends StatelessWidget {
                     Text(
                       tr('Votre parcours de décision agricole'),
                       style: TextStyle(
-                        fontSize: 18,
+                        fontSize: AppText.display,
                         fontWeight: FontWeight.w800,
                         color: AppColors.ink,
                       ),
@@ -324,7 +324,7 @@ class _MarketWorkflowOverview extends StatelessWidget {
                     Text(
                       tr('Partez des marchés et des prix, simulez votre besoin de financement, puis vérifiez la rentabilité de votre activité. Chaque résultat dépend des données disponibles et des hypothèses que vous renseignez.'),
                       style: TextStyle(
-                        fontSize: 13,
+                        fontSize: AppText.body,
                         height: 1.45,
                         color: AppColors.muted,
                       ),
@@ -420,7 +420,7 @@ class _MarketWorkflowOverview extends StatelessWidget {
               Text(
                 tr('Important : investissement commercial et compte d’exploitation agricole sont complémentaires, mais leurs coûts, revenus et indicateurs ne doivent pas être additionnés sans un plan de trésorerie consolidé.'),
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: AppText.caption,
                   height: 1.4,
                   color: AppColors.muted,
                 ),
@@ -462,7 +462,7 @@ class _WorkflowStep extends StatelessWidget {
             child: Text(
               number,
               style: const TextStyle(
-                fontSize: 12,
+                fontSize: AppText.caption,
                 fontWeight: FontWeight.w800,
                 color: AppColors.blue,
               ),
@@ -476,7 +476,7 @@ class _WorkflowStep extends StatelessWidget {
                 Text(
                   title,
                   style: const TextStyle(
-                    fontSize: 13,
+                    fontSize: AppText.body,
                     fontWeight: FontWeight.w700,
                     color: AppColors.ink,
                   ),
@@ -485,7 +485,7 @@ class _WorkflowStep extends StatelessWidget {
                 Text(
                   description,
                   style: const TextStyle(
-                    fontSize: 12,
+                    fontSize: AppText.caption,
                     height: 1.35,
                     color: AppColors.muted,
                   ),
@@ -525,7 +525,7 @@ class _WorkflowActionCard extends StatelessWidget {
           Text(
             title,
             style: const TextStyle(
-              fontSize: 13,
+              fontSize: AppText.body,
               fontWeight: FontWeight.w800,
               color: AppColors.ink,
             ),
@@ -535,7 +535,7 @@ class _WorkflowActionCard extends StatelessWidget {
             child: Text(
               description,
               style: const TextStyle(
-                fontSize: 11.5,
+                fontSize: AppText.caption,
                 height: 1.35,
                 color: AppColors.muted,
               ),

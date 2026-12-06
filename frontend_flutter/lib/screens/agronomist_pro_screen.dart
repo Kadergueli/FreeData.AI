@@ -295,7 +295,8 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                 children: [
                   Text(
                     tr('Cliquez sur la carte ou sur un pôle pour remplir automatiquement la latitude et la longitude.'),
-                    style: TextStyle(fontSize: 12.5, color: AppColors.muted),
+                    style: TextStyle(
+                        fontSize: AppText.body, color: AppColors.muted),
                   ),
                   const SizedBox(height: 10),
                   SizedBox(
@@ -346,7 +347,7 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                       'v3': nearest
                     }),
                     style: const TextStyle(
-                        fontSize: 12.5,
+                        fontSize: AppText.body,
                         fontWeight: FontWeight.w600,
                         color: AppColors.ink),
                   ),
@@ -502,7 +503,8 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
               const SizedBox(height: 10),
               Text(
                 tr('Résultat indicatif : il ne constitue ni une décision de crédit ni une promesse de financement.'),
-                style: TextStyle(fontSize: 12, color: AppColors.muted),
+                style: TextStyle(
+                    fontSize: AppText.caption, color: AppColors.muted),
               ),
             ],
           ),
@@ -557,7 +559,7 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                       'v2': cp['area_hectares']
                     }),
                     style: const TextStyle(
-                        fontSize: 12.5, fontWeight: FontWeight.w600),
+                        fontSize: AppText.body, fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: 10),
                   Text(tr('Scénarios DSCR :'),
@@ -572,7 +574,7 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                           'v2': s['estimated_revenue_xaf'] ?? '—',
                           'v3': s['dscr'] ?? '—'
                         }),
-                        style: const TextStyle(fontSize: 12.5),
+                        style: const TextStyle(fontSize: AppText.body),
                       ),
                     ),
                   if (schedule.isNotEmpty) ...[
@@ -589,7 +591,7 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                             'v2': step['installment_xaf'],
                             'v3': step['share_pct']
                           }),
-                          style: const TextStyle(fontSize: 12.5),
+                          style: const TextStyle(fontSize: AppText.body),
                         ),
                       ),
                   ],
@@ -1258,7 +1260,7 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                     Text(
                       tr('Diagnostic de terrain (pré-achat) & Rapport PDF co-brandé'),
                       style: TextStyle(
-                        fontSize: 16,
+                        fontSize: AppText.title,
                         fontWeight: FontWeight.w800,
                         color: AppColors.ink,
                       ),
@@ -1267,7 +1269,7 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                     Text(
                       tr('Saisissez vos mesures de sol laboratoire (pH, texture, NPK, matière organique), croisez-les avec l’humidité zonale NASA POWER et les prix de marché, et générez un rapport PDF signé avec code de vérification unique.'),
                       style: TextStyle(
-                        fontSize: 13.5,
+                        fontSize: AppText.bodyLarge,
                         color: AppColors.muted,
                         height: 1.45,
                       ),
@@ -1322,7 +1324,7 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                     Text(
                       tr('1. Localisation & Mesures laboratoire de la parcelle'),
                       style: TextStyle(
-                        fontSize: 15,
+                        fontSize: AppText.heading,
                         fontWeight: FontWeight.w700,
                         color: AppColors.ink,
                       ),
@@ -1330,7 +1332,8 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                     const SizedBox(height: 6),
                     Text(
                       tr('Renseignez uniquement les mesures réellement disponibles. Les valeurs déclarées sans justificatif de laboratoire sont signalées comme non vérifiées ; sans mesure, le résultat reste un pré-diagnostic régional.'),
-                      style: TextStyle(fontSize: 12.5, color: AppColors.muted),
+                      style: TextStyle(
+                          fontSize: AppText.body, color: AppColors.muted),
                     ),
                     const SizedBox(height: 12),
                     DropdownButtonFormField<String>(
@@ -1349,13 +1352,14 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                     const SizedBox(height: 6),
                     Text(
                       tr('Les deux coordonnées GPS permettent de demander les indicateurs satellitaires au point de la parcelle. Sans GPS, le système utilise les données régionales disponibles et l’indique dans le PDF.'),
-                      style: TextStyle(fontSize: 11.5, color: AppColors.muted),
+                      style: TextStyle(
+                          fontSize: AppText.caption, color: AppColors.muted),
                     ),
                     const SizedBox(height: 10),
                     Text(
                       tr('2. Superficie et localisation GPS'),
                       style: TextStyle(
-                        fontSize: 13.5,
+                        fontSize: AppText.bodyLarge,
                         fontWeight: FontWeight.w700,
                         color: AppColors.blue,
                       ),
@@ -1424,7 +1428,7 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                     Text(
                       tr('3. Mesures de sol laboratoire (priment sur la moyenne zonale)'),
                       style: TextStyle(
-                          fontSize: 13.5,
+                          fontSize: AppText.bodyLarge,
                           fontWeight: FontWeight.w700,
                           color: AppColors.blue),
                     ),
@@ -1490,7 +1494,7 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                     Text(
                       tr('Nutriments NPK — reprenez les unités indiquées sur le bulletin du laboratoire.'),
                       style: TextStyle(
-                          fontSize: 13.5,
+                          fontSize: AppText.bodyLarge,
                           fontWeight: FontWeight.w700,
                           color: AppColors.blue),
                     ),
@@ -1545,7 +1549,7 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                     Text(
                       tr('Cultures cibles (4 cultures avec modèles prix validés)'),
                       style: TextStyle(
-                          fontSize: 12.5,
+                          fontSize: AppText.body,
                           fontWeight: FontWeight.w600,
                           color: AppColors.muted),
                     ),
@@ -1572,7 +1576,7 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                     Text(
                       tr('4. Inspection terrain & Co-branding officiel du cabinet'),
                       style: TextStyle(
-                          fontSize: 13.5,
+                          fontSize: AppText.bodyLarge,
                           fontWeight: FontWeight.w700,
                           color: AppColors.blue),
                     ),
@@ -1613,7 +1617,7 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                                     {'v1': _profileError}),
                                 style: const TextStyle(
                                   color: AppColors.danger,
-                                  fontSize: 12.5,
+                                  fontSize: AppText.body,
                                 ),
                               ),
                             ),
@@ -1643,7 +1647,7 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                                 : tr(
                                     'Pour générer des rapports PDF certifiés, soumettez vos informations officielles depuis « Mon compte » pour validation administrateur.')),
                         style: const TextStyle(
-                            fontSize: 12.5,
+                            fontSize: AppText.body,
                             color: AppColors.ink,
                             fontWeight: FontWeight.w600),
                       ),
@@ -1760,7 +1764,7 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                       Text(
                         tr('Mes diagnostics enregistrés'),
                         style: TextStyle(
-                          fontSize: 15,
+                          fontSize: AppText.heading,
                           fontWeight: FontWeight.w700,
                           color: AppColors.ink,
                         ),
@@ -1787,7 +1791,7 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                               {'v1': _historyError}),
                           style: const TextStyle(
                             color: AppColors.danger,
-                            fontSize: 12.5,
+                            fontSize: AppText.body,
                           ),
                         ),
                         Align(
@@ -1813,7 +1817,7 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                       Text(
                         tr('Mes diagnostics enregistrés'),
                         style: TextStyle(
-                          fontSize: 15,
+                          fontSize: AppText.heading,
                           fontWeight: FontWeight.w700,
                           color: AppColors.ink,
                         ),
@@ -1837,7 +1841,8 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                               'v2': item['created_at'] ?? ''
                             }),
                             style: const TextStyle(
-                                fontSize: 12, color: AppColors.muted),
+                                fontSize: AppText.caption,
+                                color: AppColors.muted),
                           ),
                           trailing: Row(
                             mainAxisSize: MainAxisSize.min,
@@ -1980,7 +1985,7 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
             scores['title']?.toString() ??
                 tr('Bulletin d’Analyse Agronomique & Pédologique'),
             style: const TextStyle(
-              fontSize: 15.5,
+              fontSize: AppText.heading,
               fontWeight: FontWeight.w800,
               color: AppColors.ink,
             ),
@@ -2173,7 +2178,8 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                       )),
                       DataCell(Text(p['source']?.toString() ?? '—',
                           style: const TextStyle(
-                              fontSize: 12, color: AppColors.muted))),
+                              fontSize: AppText.caption,
+                              color: AppColors.muted))),
                     ]);
                   }).toList(),
                 ),
@@ -2254,7 +2260,7 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                       : ''
                 }),
                 style: const TextStyle(
-                    fontSize: 12,
+                    fontSize: AppText.caption,
                     fontWeight: FontWeight.w600,
                     color: AppColors.ink),
               ),
@@ -2280,7 +2286,8 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                           padding: const EdgeInsets.only(bottom: 4),
                           child: Text('• $rx',
                               style: const TextStyle(
-                                  fontSize: 12.5, color: AppColors.ink)),
+                                  fontSize: AppText.body,
+                                  color: AppColors.ink)),
                         ))
                     .toList(),
               ),
@@ -2297,7 +2304,8 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
               ),
               child: Text(
                 tr('Porte QA PDF : {v1}', {'v1': blockers.join(' ')}),
-                style: const TextStyle(fontSize: 12.5, color: AppColors.ink),
+                style: const TextStyle(
+                    fontSize: AppText.body, color: AppColors.ink),
               ),
             ),
           ],
@@ -2361,7 +2369,7 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                                     child: Text(
                                       tr('Simulateur Compte d’Exploitation (OPEX / CAPEX)'),
                                       style: TextStyle(
-                                          fontSize: 15,
+                                          fontSize: AppText.heading,
                                           fontWeight: FontWeight.w800),
                                     ),
                                   ),
@@ -2423,7 +2431,7 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
         child: Text(
           title,
           style: const TextStyle(
-            fontSize: 13,
+            fontSize: AppText.body,
             fontWeight: FontWeight.w800,
             color: AppColors.info,
           ),
@@ -2446,7 +2454,7 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
               child: Text(
                 label,
                 style: const TextStyle(
-                    fontSize: 12.5,
+                    fontSize: AppText.body,
                     fontWeight: FontWeight.w700,
                     color: AppColors.ink),
               ),
@@ -2455,7 +2463,8 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
             Expanded(
               child: Text(
                 value,
-                style: const TextStyle(fontSize: 12.5, color: AppColors.ink),
+                style: const TextStyle(
+                    fontSize: AppText.body, color: AppColors.ink),
               ),
             ),
           ],
@@ -2508,7 +2517,8 @@ class _ChadHubMapPainter extends CustomPainter {
       final tp = TextPainter(
         text: TextSpan(
           text: name,
-          style: const TextStyle(fontSize: 9.5, color: AppColors.body),
+          style:
+              const TextStyle(fontSize: AppText.caption, color: AppColors.body),
         ),
         textDirection: TextDirection.ltr,
       )..layout();

@@ -529,7 +529,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
         child: Text(
           '$label : $value',
           style: const TextStyle(
-            fontSize: 12,
+            fontSize: AppText.caption,
             fontWeight: FontWeight.w600,
             color: FDTheme.blueDark,
           ),
@@ -553,7 +553,8 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                       child: Text(
                         title,
                         style: const TextStyle(
-                            fontSize: 15, fontWeight: FontWeight.w800),
+                            fontSize: AppText.heading,
+                            fontWeight: FontWeight.w800),
                       ),
                     ),
                     IconButton(
@@ -646,13 +647,13 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                 Text(
                   tr('Ce lien donne un accès en lecture seule au projet « {v1} » jusqu\'au {v2}.',
                       {'v1': proj['name'] ?? '', 'v2': exp}),
-                  style: const TextStyle(fontSize: 12.5),
+                  style: const TextStyle(fontSize: AppText.body),
                 ),
                 const SizedBox(height: 10),
                 SelectableText(
                   fullUrl,
                   style: const TextStyle(
-                      fontSize: 12, fontWeight: FontWeight.w600),
+                      fontSize: AppText.caption, fontWeight: FontWeight.w600),
                 ),
               ],
             ),
@@ -931,7 +932,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
               children: [
                 Text(tr('Études & Versions — {v1}', {'v1': full['name']}),
                     style: const TextStyle(
-                        fontSize: 16, fontWeight: FontWeight.bold)),
+                        fontSize: AppText.title, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 12),
                 if (studies.isEmpty)
                   Text(tr('Aucune étude générée pour ce projet.'))
@@ -1028,8 +1029,9 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                             }),
                           )
                         : Text(tr('PDF absent'),
-                            style:
-                                TextStyle(fontSize: 11, color: FDTheme.muted)),
+                            style: TextStyle(
+                                fontSize: AppText.caption,
+                                color: FDTheme.muted)),
                   );
                 }),
                 if (versions.length >= 2) ...[
@@ -1240,7 +1242,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                                   child: Text(
                                     name,
                                     style: const TextStyle(
-                                      fontSize: 18,
+                                      fontSize: AppText.display,
                                       fontWeight: FontWeight.w700,
                                       color: AppColors.ink,
                                     ),
@@ -1252,7 +1254,8 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                               const SizedBox(height: 6),
                               Text(desc,
                                   style: const TextStyle(
-                                      fontSize: 13.5, color: AppColors.muted)),
+                                      fontSize: AppText.bodyLarge,
+                                      color: AppColors.muted)),
                             ],
                             const SizedBox(height: 10),
                             Wrap(
@@ -1318,7 +1321,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                               Text(
                                 tr('Audits parcellaires rattachés'),
                                 style: TextStyle(
-                                  fontSize: 13,
+                                  fontSize: AppText.body,
                                   fontWeight: FontWeight.w700,
                                   color: AppColors.ink,
                                 ),
@@ -1341,7 +1344,8 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                                               '—'
                                         }),
                                     style: const TextStyle(
-                                        fontSize: 12.5, color: AppColors.muted),
+                                        fontSize: AppText.body,
+                                        color: AppColors.muted),
                                   ),
                                 ),
                             ],
@@ -1362,7 +1366,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                                           child: Text(
                                             c,
                                             style: const TextStyle(
-                                              fontSize: 12,
+                                              fontSize: AppText.caption,
                                               fontWeight: FontWeight.w600,
                                               color: FDTheme.blue,
                                             ),
@@ -1377,7 +1381,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                                 tr('Consignes IA : {v1}',
                                     {'v1': instructions.join(' · ')}),
                                 style: const TextStyle(
-                                    fontSize: 12.5,
+                                    fontSize: AppText.body,
                                     color: AppColors.muted,
                                     fontStyle: FontStyle.italic),
                               ),
@@ -1394,7 +1398,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                             Text(
                               tr('Nouvelle discussion dans ce projet'),
                               style: TextStyle(
-                                fontSize: 14,
+                                fontSize: AppText.bodyLarge,
                                 fontWeight: FontWeight.w700,
                                 color: AppColors.ink,
                               ),
@@ -1454,7 +1458,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                             tr('Discussions du projet ({v1})',
                                 {'v1': _projectConversations.length}),
                             style: const TextStyle(
-                              fontSize: 14.5,
+                              fontSize: AppText.heading,
                               fontWeight: FontWeight.w700,
                               color: AppColors.ink,
                             ),
@@ -1477,8 +1481,8 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                         FDCard(
                           child: Text(
                             tr('Aucune discussion enregistrée dans ce projet pour le moment. Saisissez une question ci-dessus pour démarrer avec le contexte du projet.'),
-                            style:
-                                TextStyle(fontSize: 13, color: AppColors.muted),
+                            style: TextStyle(
+                                fontSize: AppText.body, color: AppColors.muted),
                           ),
                         )
                       else
@@ -1510,7 +1514,8 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
-                                        fontSize: 12.5, color: AppColors.muted),
+                                        fontSize: AppText.body,
+                                        color: AppColors.muted),
                                   ),
                                   trailing: const Icon(
                                       Icons.chevron_right_rounded,
@@ -1527,7 +1532,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                         tr('Études PDF & Versions ({v1})',
                             {'v1': studies.length}),
                         style: const TextStyle(
-                          fontSize: 14.5,
+                          fontSize: AppText.heading,
                           fontWeight: FontWeight.w700,
                           color: AppColors.ink,
                         ),
@@ -1537,8 +1542,8 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                         FDCard(
                           child: Text(
                             tr('Aucune étude PDF générée dans ce dossier.'),
-                            style:
-                                TextStyle(fontSize: 13, color: AppColors.muted),
+                            style: TextStyle(
+                                fontSize: AppText.body, color: AppColors.muted),
                           ),
                         )
                       else
@@ -1586,7 +1591,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                             tr('Documents privés du projet ({v1})',
                                 {'v1': _projectDocuments.length}),
                             style: const TextStyle(
-                              fontSize: 14.5,
+                              fontSize: AppText.heading,
                               fontWeight: FontWeight.w700,
                               color: AppColors.ink,
                             ),
@@ -1624,8 +1629,8 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                         FDCard(
                           child: Text(
                             tr('Aucun document privé attaché à ce projet. Ajoutez un devis, contrat ou rapport PDF : seuls les chats de ce projet l’utiliseront.'),
-                            style:
-                                TextStyle(fontSize: 13, color: AppColors.muted),
+                            style: TextStyle(
+                                fontSize: AppText.body, color: AppColors.muted),
                           ),
                         )
                       else
@@ -1650,7 +1655,8 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                                   tr('{v1} segment(s) · Document privé indexé',
                                       {'v1': chunks}),
                                   style: const TextStyle(
-                                      fontSize: 12, color: AppColors.muted),
+                                      fontSize: AppText.caption,
+                                      color: AppColors.muted),
                                 ),
                                 trailing: IconButton(
                                   icon: const Icon(Icons.delete_outline_rounded,
@@ -1728,7 +1734,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                         Text(
                           tr('Vos projets & études enregistrées'),
                           style: TextStyle(
-                            fontSize: 16,
+                            fontSize: AppText.title,
                             fontWeight: FontWeight.w800,
                             color: AppColors.ink,
                           ),
@@ -1737,7 +1743,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                         Text(
                           tr('Connectez-vous ou créez un compte gratuit pour créer des dossiers projets, conserver vos discussions associées et générer des études PDF versionnées.'),
                           style: TextStyle(
-                            fontSize: 13.5,
+                            fontSize: AppText.bodyLarge,
                             color: AppColors.muted,
                             height: 1.45,
                           ),
@@ -1829,7 +1835,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                               Text(
                                 tr('Aucun projet enregistré'),
                                 style: TextStyle(
-                                  fontSize: 15.5,
+                                  fontSize: AppText.heading,
                                   fontWeight: FontWeight.w700,
                                   color: AppColors.ink,
                                 ),
@@ -1839,7 +1845,8 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                                 tr('Créez un dossier projet pour conserver vos paramètres métier, vos discussions et vos études PDF versionnées.'),
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
-                                    fontSize: 13, color: AppColors.muted),
+                                    fontSize: AppText.body,
+                                    color: AppColors.muted),
                               ),
                               const SizedBox(height: 14),
                               FDPrimaryButton(
@@ -1899,7 +1906,8 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                               child: Text(
                                 tr('Aucun projet ne correspond à votre recherche.'),
                                 style: TextStyle(
-                                    fontSize: 13, color: AppColors.muted),
+                                    fontSize: AppText.body,
+                                    color: AppColors.muted),
                               ),
                             );
                           }
@@ -1935,7 +1943,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                                               'v3': p['updated_at']
                                             }),
                                         style: const TextStyle(
-                                            fontSize: 12.5,
+                                            fontSize: AppText.body,
                                             color: AppColors.muted),
                                       ),
                                       trailing: PopupMenuButton<String>(

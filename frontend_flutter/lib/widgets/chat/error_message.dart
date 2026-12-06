@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/fd_theme.dart';
 import '../../l10n/app_locale.dart';
 
@@ -60,14 +61,14 @@ class _ErrorMessageState extends State<ErrorMessage> {
                   style: const TextStyle(
                     fontWeight: FontWeight.w600,
                     color: FDTheme.ink,
-                    fontSize: 13.5,
+                    fontSize: AppText.bodyLarge,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   widget.message,
                   style: const TextStyle(
-                    fontSize: 13,
+                    fontSize: AppText.body,
                     color: FDTheme.subtle,
                     height: 1.45,
                   ),
@@ -87,7 +88,7 @@ class _ErrorMessageState extends State<ErrorMessage> {
                     label: Text(
                       _retrying ? tr('Nouvelle tentative…') : tr('Réessayer'),
                       style: const TextStyle(
-                        fontSize: 13,
+                        fontSize: AppText.body,
                         fontWeight: FontWeight.w600,
                         color: FDTheme.blue,
                       ),

@@ -256,7 +256,7 @@ class _PassportScreenState extends State<PassportScreen> {
                         _resolveDisclaimer(),
                         style: const TextStyle(
                           color: AppColors.subtle,
-                          fontSize: 12,
+                          fontSize: AppText.caption,
                           height: 1.45,
                         ),
                       ),
@@ -281,7 +281,7 @@ class _PassportScreenState extends State<PassportScreen> {
                       style: TextStyle(
                         color: Color(0xFF1E3A8A),
                         fontWeight: FontWeight.w700,
-                        fontSize: 13,
+                        fontSize: AppText.body,
                       ),
                     ),
                     const SizedBox(height: 5),
@@ -289,7 +289,7 @@ class _PassportScreenState extends State<PassportScreen> {
                       tr('Il évalue la stabilité historique des prix d’un produit par province. Il ne constitue pas une note de crédit, une évaluation de l’emprunteur ou une prédiction de défaut.'),
                       style: TextStyle(
                         color: AppColors.blueDark,
-                        fontSize: 12,
+                        fontSize: AppText.caption,
                         height: 1.45,
                       ),
                     ),
@@ -299,7 +299,7 @@ class _PassportScreenState extends State<PassportScreen> {
                           {'v1': formatXaf(_collateralValue)}),
                       style: const TextStyle(
                         color: AppColors.blueDark,
-                        fontSize: 12,
+                        fontSize: AppText.caption,
                         height: 1.45,
                       ),
                     ),
@@ -343,7 +343,7 @@ class _PassportScreenState extends State<PassportScreen> {
                             {'v1': _passports.length}),
                         style: const TextStyle(
                           color: FDTheme.muted,
-                          fontSize: 12,
+                          fontSize: AppText.caption,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -360,7 +360,8 @@ class _PassportScreenState extends State<PassportScreen> {
                         icon: const Icon(Icons.auto_awesome_outlined, size: 16),
                         label: Text(tr('Interpréter les résultats (IA)'),
                             style: TextStyle(
-                                fontSize: 12.5, fontWeight: FontWeight.w600)),
+                                fontSize: AppText.body,
+                                fontWeight: FontWeight.w600)),
                         style: TextButton.styleFrom(
                           padding: const EdgeInsets.symmetric(
                               horizontal: 10, vertical: 6),
@@ -373,7 +374,8 @@ class _PassportScreenState extends State<PassportScreen> {
                       icon: const Icon(Icons.download_rounded, size: 16),
                       label: Text(tr('Copier CSV'),
                           style: TextStyle(
-                              fontSize: 12.5, fontWeight: FontWeight.w600)),
+                              fontSize: AppText.body,
+                              fontWeight: FontWeight.w600)),
                       style: TextButton.styleFrom(
                         foregroundColor: FDTheme.subtle,
                         padding: const EdgeInsets.symmetric(
@@ -427,7 +429,7 @@ class _PassportScreenState extends State<PassportScreen> {
                                       score.toStringAsFixed(0),
                                       style: TextStyle(
                                         color: color,
-                                        fontSize: 18,
+                                        fontSize: AppText.display,
                                         fontWeight: FontWeight.w900,
                                       ),
                                     ),
@@ -444,7 +446,7 @@ class _PassportScreenState extends State<PassportScreen> {
                                       style: const TextStyle(
                                         fontWeight: FontWeight.w700,
                                         color: FDTheme.ink,
-                                        fontSize: 15,
+                                        fontSize: AppText.heading,
                                       ),
                                     ),
                                     const SizedBox(height: 4),
@@ -456,7 +458,7 @@ class _PassportScreenState extends State<PassportScreen> {
                                           }),
                                       style: const TextStyle(
                                         color: FDTheme.muted,
-                                        fontSize: 13.5,
+                                        fontSize: AppText.bodyLarge,
                                         height: 1.4,
                                       ),
                                     ),
@@ -474,14 +476,15 @@ class _PassportScreenState extends State<PassportScreen> {
                                       tr('Repère indicatif de garantie'),
                                       textAlign: TextAlign.right,
                                       style: TextStyle(
-                                          fontSize: 10.5, color: FDTheme.muted),
+                                          fontSize: AppText.caption,
+                                          color: FDTheme.muted),
                                     ),
                                     const SizedBox(height: 3),
                                     Text(
                                       maxLoanLabel,
                                       style: const TextStyle(
                                         fontWeight: FontWeight.w800,
-                                        fontSize: 15,
+                                        fontSize: AppText.heading,
                                         color: FDTheme.ink,
                                       ),
                                     ),
@@ -533,7 +536,7 @@ class _PassportScreenState extends State<PassportScreen> {
                                             child: Text(
                                               tr('Détails du calcul'),
                                               style: TextStyle(
-                                                  fontSize: 12.5,
+                                                  fontSize: AppText.body,
                                                   fontWeight: FontWeight.w600,
                                                   color: FDTheme.blue),
                                             ),
@@ -566,7 +569,7 @@ class _PassportScreenState extends State<PassportScreen> {
                                               'v5': maxLoanLabel
                                             }),
                                         style: const TextStyle(
-                                            fontSize: 12,
+                                            fontSize: AppText.caption,
                                             height: 1.45,
                                             color: FDTheme.muted),
                                       ),
@@ -668,7 +671,7 @@ class _MetricBadge extends StatelessWidget {
       child: Text(
         text,
         style: const TextStyle(
-          fontSize: 11.5,
+          fontSize: AppText.caption,
           fontWeight: FontWeight.w600,
           color: AppColors.muted,
         ),

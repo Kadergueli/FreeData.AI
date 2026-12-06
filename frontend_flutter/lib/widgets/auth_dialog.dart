@@ -164,7 +164,7 @@ class _AuthDialogState extends State<AuthDialog> {
                     'FreeData.AI',
                     style: TextStyle(
                       color: Colors.white,
-                      fontSize: 17,
+                      fontSize: AppText.title,
                       fontWeight: FontWeight.w800,
                       letterSpacing: -0.2,
                     ),
@@ -174,7 +174,7 @@ class _AuthDialogState extends State<AuthDialog> {
                     'by FreeData.td',
                     style: TextStyle(
                       color: AppColors.faint,
-                      fontSize: 11,
+                      fontSize: AppText.caption,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -187,7 +187,7 @@ class _AuthDialogState extends State<AuthDialog> {
             tr('Transformez vos données en décisions intelligentes.'),
             style: TextStyle(
               color: Colors.white,
-              fontSize: 20,
+              fontSize: AppText.display,
               fontWeight: FontWeight.w800,
               height: 1.28,
             ),
@@ -197,7 +197,7 @@ class _AuthDialogState extends State<AuthDialog> {
             tr('Exploitez les données sectorielles et vos propres documents grâce à l’intelligence artificielle et à l’analyse prédictive.'),
             style: TextStyle(
               color: AppColors.faint,
-              fontSize: 13,
+              fontSize: AppText.body,
               height: 1.45,
             ),
           ),
@@ -224,7 +224,7 @@ class _AuthDialogState extends State<AuthDialog> {
             tr('FreeData.AI · Un produit de FreeData.td'),
             style: TextStyle(
               color: AppColors.subtle,
-              fontSize: 11.5,
+              fontSize: AppText.caption,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -255,7 +255,7 @@ class _AuthDialogState extends State<AuthDialog> {
                 title,
                 style: const TextStyle(
                   color: Colors.white,
-                  fontSize: 13,
+                  fontSize: AppText.body,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -264,7 +264,7 @@ class _AuthDialogState extends State<AuthDialog> {
                 subtitle,
                 style: const TextStyle(
                   color: AppColors.faint,
-                  fontSize: 12,
+                  fontSize: AppText.caption,
                   height: 1.35,
                 ),
               ),
@@ -305,7 +305,7 @@ class _AuthDialogState extends State<AuthDialog> {
                             ? tr('Créer votre compte')
                             : tr('Connexion à votre espace'),
                         style: const TextStyle(
-                          fontSize: 18,
+                          fontSize: AppText.display,
                           fontWeight: FontWeight.w800,
                           color: AppColors.ink,
                         ),
@@ -318,7 +318,7 @@ class _AuthDialogState extends State<AuthDialog> {
                             : tr(
                                 'Retrouvez vos conversations, projets et analyses sauvegardés.'),
                         style: const TextStyle(
-                            fontSize: 12.5, color: AppColors.muted),
+                            fontSize: AppText.body, color: AppColors.muted),
                       ),
                     ],
                   ),
@@ -355,7 +355,7 @@ class _AuthDialogState extends State<AuthDialog> {
                       child: Text(
                         widget.reasonBanner!,
                         style: const TextStyle(
-                          fontSize: 12.5,
+                          fontSize: AppText.body,
                           color: AppColors.blueDark,
                           height: 1.35,
                         ),
@@ -500,7 +500,7 @@ class _AuthDialogState extends State<AuthDialog> {
                   Text(
                     strengthLabel,
                     style: TextStyle(
-                      fontSize: 11.5,
+                      fontSize: AppText.caption,
                       fontWeight: FontWeight.w700,
                       color: strengthColor,
                     ),
@@ -528,7 +528,7 @@ class _AuthDialogState extends State<AuthDialog> {
                         _error!,
                         style: const TextStyle(
                           color: AppColors.dangerDark,
-                          fontSize: 12.5,
+                          fontSize: AppText.body,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -560,7 +560,8 @@ class _AuthDialogState extends State<AuthDialog> {
                   child: Text(
                     tr('Espace sécurisé · Accès Standard immédiat, évolutif vers PRO'),
                     textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 11.5, color: AppColors.subtle),
+                    style: TextStyle(
+                        fontSize: AppText.caption, color: AppColors.subtle),
                   ),
                 ),
               ],
@@ -598,7 +599,7 @@ class _AuthDialogState extends State<AuthDialog> {
         child: Text(
           label,
           style: TextStyle(
-            fontSize: 13,
+            fontSize: AppText.body,
             fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
             color: selected ? AppColors.ink : AppColors.muted,
           ),

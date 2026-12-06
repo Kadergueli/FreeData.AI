@@ -67,7 +67,7 @@ Widget _sectionTitle(String text) {
     child: Text(
       text,
       style: const TextStyle(
-        fontSize: 15.5,
+        fontSize: AppText.heading,
         fontWeight: FontWeight.w800,
         color: AppColors.ink,
       ),
@@ -81,7 +81,7 @@ Widget _note(String text) {
     child: Text(
       text,
       style: const TextStyle(
-        fontSize: 12.5,
+        fontSize: AppText.body,
         color: AppColors.muted,
         height: 1.4,
       ),
@@ -99,7 +99,7 @@ Widget _bullets(List<dynamic> items) {
           child: Text(
             '• $item',
             style: const TextStyle(
-              fontSize: 13,
+              fontSize: AppText.body,
               color: AppColors.body,
               height: 1.4,
             ),
@@ -122,13 +122,14 @@ Widget _statTile(String label, String value) {
       children: [
         Text(
           label,
-          style: const TextStyle(fontSize: 11.5, color: AppColors.subtle),
+          style: const TextStyle(
+              fontSize: AppText.caption, color: AppColors.subtle),
         ),
         const SizedBox(height: 4),
         Text(
           value,
           style: const TextStyle(
-            fontSize: 15,
+            fontSize: AppText.heading,
             fontWeight: FontWeight.w800,
             color: AppColors.ink,
           ),
@@ -146,13 +147,14 @@ Widget _row(String left, String right, {Color? rightColor}) {
         Expanded(
           child: Text(
             left,
-            style: const TextStyle(fontSize: 13, color: AppColors.body),
+            style:
+                const TextStyle(fontSize: AppText.body, color: AppColors.body),
           ),
         ),
         Text(
           right,
           style: TextStyle(
-            fontSize: 13,
+            fontSize: AppText.body,
             fontWeight: FontWeight.w700,
             color: rightColor ?? AppColors.ink,
           ),
@@ -491,7 +493,7 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
       Text(
         tr('Comprendre le marché avant de s’y engager'),
         style: TextStyle(
-          fontSize: 18,
+          fontSize: AppText.display,
           fontWeight: FontWeight.w800,
           color: AppColors.ink,
         ),
@@ -603,7 +605,8 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
             const SizedBox(height: 10),
             Text(
               tr('Brief d’entrée marché (où, quand, risques), panier, contexte mondial et alertes.'),
-              style: TextStyle(fontSize: 13.5, color: AppColors.body),
+              style:
+                  TextStyle(fontSize: AppText.bodyLarge, color: AppColors.body),
             ),
             if (widget.onRequestPro != null) ...[
               const SizedBox(height: 14),
@@ -924,7 +927,8 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
           Expanded(
             child: Text(
               '${rule['message']}',
-              style: const TextStyle(fontSize: 13, color: AppColors.body),
+              style: const TextStyle(
+                  fontSize: AppText.body, color: AppColors.body),
             ),
           ),
           if (triggered && rule['kind'] == 'new_data')
