@@ -430,8 +430,8 @@ class _AccountScreenState extends State<AccountScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-            content: Text(tr(
-                'Export RGPD téléchargé (freedata_rgpd_export.json).'))),
+            content: Text(
+                tr('Export RGPD téléchargé (freedata_rgpd_export.json).'))),
       );
     } catch (e) {
       if (!mounted) return;
