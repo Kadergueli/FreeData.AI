@@ -30,6 +30,8 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
           pip install "scikit-learn>=1.5,<2"
+      - name: Test grouping, units and calendar features
+        run: python -m unittest discover -s tests -p 'test_forecast_horizon_benchmark.py' -v
       - name: Verify read-only data credentials
         shell: bash
         run: |
