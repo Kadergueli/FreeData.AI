@@ -380,7 +380,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
             const SizedBox(width: 8),
             Expanded(
               child: Text(message,
-                  style: const TextStyle(fontSize: 12.5, color: AppColors.ink)),
+                  style: const TextStyle(fontSize: AppText.body, color: AppColors.ink)),
             ),
             IconButton(
               tooltip: 'Réessayer',
@@ -452,7 +452,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                                   : _error!,
                               textAlign: TextAlign.center,
                               style: const TextStyle(
-                                  fontSize: 13.5, color: AppColors.ink),
+                                  fontSize: AppText.bodyLarge, color: AppColors.ink),
                             ),
                             const SizedBox(height: 14),
                             FDPrimaryButton(
@@ -489,7 +489,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                                 Text(
                                   tr('Passez à FreeData.AI PRO'),
                                   style: TextStyle(
-                                    fontSize: 16,
+                                    fontSize: AppText.title,
                                     fontWeight: FontWeight.w800,
                                     color: AppColors.ink,
                                   ),
@@ -498,7 +498,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                                 Text(
                                   tr('Connectez-vous ou créez un compte gratuit pour suivre vos quotas en temps réel, activer l’offre PRO (Mobile Money, virement ou carte) et retrouver votre abonnement sur tous vos appareils.'),
                                   style: TextStyle(
-                                    fontSize: 13,
+                                    fontSize: AppText.body,
                                     color: AppColors.muted,
                                     height: 1.45,
                                   ),
@@ -557,7 +557,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                                           Text(
                                             _planLabel(effectivePlanId),
                                             style: const TextStyle(
-                                              fontSize: 16,
+                                              fontSize: AppText.title,
                                               fontWeight: FontWeight.w800,
                                               color: AppColors.ink,
                                             ),
@@ -585,7 +585,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                                                 : tr(
                                                     'Activez PRO par Mobile Money (Tchad), virement bancaire, carte ou clé partenaire.')),
                                         style: const TextStyle(
-                                          fontSize: 13,
+                                          fontSize: AppText.body,
                                           color: AppColors.muted,
                                           height: 1.4,
                                         ),
@@ -616,7 +616,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                             Text(
                               tr('Utilisation & quotas restants'),
                               style: TextStyle(
-                                fontSize: 15,
+                                fontSize: AppText.heading,
                                 fontWeight: FontWeight.w700,
                                 color: AppColors.ink,
                               ),
@@ -682,7 +682,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                         Text(
                           tr('Activer une clé PRO unique'),
                           style: TextStyle(
-                            fontSize: 15,
+                            fontSize: AppText.heading,
                             fontWeight: FontWeight.w700,
                             color: AppColors.ink,
                           ),
@@ -695,7 +695,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                               Text(
                                 tr('Si vous avez reçu une clé d’activation unique (ex. FDPRO-XXXX-XXXX-XXXX), liez-la définitivement à votre compte personnel.'),
                                 style: TextStyle(
-                                  fontSize: 13,
+                                  fontSize: AppText.body,
                                   color: AppColors.muted,
                                   height: 1.4,
                                 ),
@@ -736,7 +736,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                         Text(
                           tr('Comprendre nos Offres'),
                           style: TextStyle(
-                            fontSize: 15,
+                            fontSize: AppText.heading,
                             fontWeight: FontWeight.w700,
                             color: AppColors.ink,
                           ),
@@ -750,42 +750,42 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                                 tr('• Standard (Gratuit) — Explorer & Simuler'),
                                 style: TextStyle(
                                     fontWeight: FontWeight.w700,
-                                    fontSize: 13.5,
+                                    fontSize: AppText.bodyLarge,
                                     color: AppColors.ink),
                               ),
                               SizedBox(height: 2),
                               Text(
                                 tr('Interrogez l’IA sur 8 secteurs, consultez les prévisions de prix et simulez vos campagnes (Plan Campagne & Exploitation).'),
                                 style: TextStyle(
-                                    fontSize: 12.5, color: AppColors.muted),
+                                    fontSize: AppText.body, color: AppColors.muted),
                               ),
                               SizedBox(height: 10),
                               Text(
                                 tr('• Essai PRO — Valider sur vos premiers dossiers'),
                                 style: TextStyle(
                                     fontWeight: FontWeight.w700,
-                                    fontSize: 13.5,
+                                    fontSize: AppText.bodyLarge,
                                     color: AppColors.blue),
                               ),
                               SizedBox(height: 2),
                               Text(
                                 tr('Testez la génération de vos 5 premiers rapports PDF et augmentez vos quotas d’analyse et de projets.'),
                                 style: TextStyle(
-                                    fontSize: 12.5, color: AppColors.muted),
+                                    fontSize: AppText.body, color: AppColors.muted),
                               ),
                               SizedBox(height: 10),
                               Text(
                                 tr('• FreeData PRO — Production, Certification & Alertes'),
                                 style: TextStyle(
                                     fontWeight: FontWeight.w700,
-                                    fontSize: 13.5,
+                                    fontSize: AppText.bodyLarge,
                                     color: AppColors.greenDark),
                               ),
                               SizedBox(height: 2),
                               Text(
                                 tr('Exportez jusqu’à 50 bulletins PDF certifiés/mois (QR code), recevez les alertes Watchlist, auditez des parcelles (Agronome PRO) et débloquez l’analytique avancée.'),
                                 style: TextStyle(
-                                    fontSize: 12.5, color: AppColors.muted),
+                                    fontSize: AppText.body, color: AppColors.muted),
                               ),
                             ],
                           ),
@@ -798,7 +798,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                               : tr(
                                   'Activer PRO — Mobile Money (Tchad) / Virement / Carte'),
                           style: const TextStyle(
-                            fontSize: 15,
+                            fontSize: AppText.heading,
                             fontWeight: FontWeight.w700,
                             color: AppColors.ink,
                           ),
@@ -830,7 +830,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                                 Text(
                                   tr('Connectez-vous à votre compte FreeData.AI pour soumettre votre preuve de paiement (Airtel Money, Moov Money ou virement) et activer votre abonnement en toute sécurité.'),
                                   style: TextStyle(
-                                    fontSize: 13,
+                                    fontSize: AppText.body,
                                     color: AppColors.muted,
                                     height: 1.45,
                                   ),
@@ -872,7 +872,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                                   Text(
                                     selectedMeta!['instructions'].toString(),
                                     style: const TextStyle(
-                                      fontSize: 12.5,
+                                      fontSize: AppText.body,
                                       color: AppColors.muted,
                                     ),
                                   ),
@@ -958,7 +958,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                           Text(
                             tr('Mes demandes d’activation'),
                             style: TextStyle(
-                              fontSize: 15,
+                              fontSize: AppText.heading,
                               fontWeight: FontWeight.w700,
                               color: AppColors.ink,
                             ),
@@ -999,7 +999,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                                   subtitle: Text(
                                     '${formatXaf((r['amount_xaf'] as num?) ?? 0)} XAF · ${r['created_at'] ?? ''}',
                                     style: const TextStyle(
-                                      fontSize: 12,
+                                      fontSize: AppText.caption,
                                       color: AppColors.muted,
                                     ),
                                   ),
@@ -1019,7 +1019,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                         Text(
                           tr('Comparatif des offres'),
                           style: TextStyle(
-                            fontSize: 15,
+                            fontSize: AppText.heading,
                             fontWeight: FontWeight.w700,
                             color: AppColors.ink,
                           ),
@@ -1072,7 +1072,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                                           'v5': p['max_projects']
                                         }),
                                     style: const TextStyle(
-                                      fontSize: 13,
+                                      fontSize: AppText.body,
                                       color: AppColors.muted,
                                       height: 1.4,
                                     ),

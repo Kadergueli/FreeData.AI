@@ -144,7 +144,7 @@ class _DocsScreenState extends State<DocsScreen> {
                                       {'v1': _query}),
                                   textAlign: TextAlign.center,
                                   style: const TextStyle(
-                                    fontSize: 13.5,
+                                    fontSize: AppText.bodyLarge,
                                     color: AppColors.muted,
                                   ),
                                 ),
@@ -173,7 +173,7 @@ class _DocsScreenState extends State<DocsScreen> {
                                 Text(
                                   item['title']!,
                                   style: const TextStyle(
-                                    fontSize: 15,
+                                    fontSize: AppText.heading,
                                     fontWeight: FontWeight.w700,
                                     color: AppColors.ink,
                                   ),
@@ -182,7 +182,7 @@ class _DocsScreenState extends State<DocsScreen> {
                                 Text(
                                   item['body']!,
                                   style: const TextStyle(
-                                    fontSize: 13.5,
+                                    fontSize: AppText.bodyLarge,
                                     height: 1.5,
                                     color: AppColors.body,
                                   ),

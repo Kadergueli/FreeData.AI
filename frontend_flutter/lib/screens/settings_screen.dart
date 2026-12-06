@@ -192,7 +192,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     Text(
                       tr('Langue de l’interface'),
                       style: const TextStyle(
-                        fontSize: 15,
+                        fontSize: AppText.heading,
                         fontWeight: FontWeight.w700,
                         color: AppColors.ink,
                       ),
@@ -213,7 +213,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           child: Text(
                             tr('Compte FreeData.AI'),
                             style: TextStyle(
-                              fontSize: 15,
+                              fontSize: AppText.heading,
                               fontWeight: FontWeight.w700,
                               color: AppColors.ink,
                             ),
@@ -250,7 +250,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             : tr(
                                 'Votre espace, vos discussions et vos documents privés sont synchronisés sur tous vos appareils.'),
                         style: const TextStyle(
-                          fontSize: 13,
+                          fontSize: AppText.body,
                           color: AppColors.muted,
                           height: 1.4,
                         ),
@@ -295,7 +295,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       Text(
                         tr('Connectez-vous ou créez un compte gratuit pour synchroniser vos discussions, vos projets, vos documents privés et votre abonnement PRO.'),
                         style: TextStyle(
-                          fontSize: 13,
+                          fontSize: AppText.body,
                           color: AppColors.muted,
                           height: 1.45,
                         ),
@@ -329,7 +329,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     Text(
                       tr('Assistant IA — Préférences d’analyse'),
                       style: TextStyle(
-                        fontSize: 15,
+                        fontSize: AppText.heading,
                         fontWeight: FontWeight.w700,
                         color: AppColors.ink,
                       ),
@@ -338,7 +338,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     Text(
                       tr('Choisissez le domaine prioritaire appliqué à l’ouverture d’une nouvelle discussion sur le Tchad.'),
                       style: TextStyle(
-                        fontSize: 13,
+                        fontSize: AppText.body,
                         color: AppColors.muted,
                         height: 1.4,
                       ),

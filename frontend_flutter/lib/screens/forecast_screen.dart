@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../core/theme/app_theme.dart';
 import 'package:flutter/services.dart';
 import '../core/fd_theme.dart';
 import '../core/utils/error_text.dart';
@@ -529,7 +530,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
                         tr('{v1} résultat(s)', {'v1': _items.length}),
                         style: const TextStyle(
                           color: FDTheme.muted,
-                          fontSize: 12,
+                          fontSize: AppText.caption,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -553,7 +554,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
                                   size: 16),
                               label: Text(tr('Simuler marge (IA)'),
                                   style: TextStyle(
-                                      fontSize: 12.5,
+                                      fontSize: AppText.body,
                                       fontWeight: FontWeight.w600)),
                               style: TextButton.styleFrom(
                                 padding: const EdgeInsets.symmetric(
@@ -576,7 +577,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
                                   ? tr('Vue simple')
                                   : tr('Détails'),
                               style: const TextStyle(
-                                  fontSize: 12.5, fontWeight: FontWeight.w600),
+                                  fontSize: AppText.body, fontWeight: FontWeight.w600),
                             ),
                             style: TextButton.styleFrom(
                               foregroundColor: FDTheme.subtle,
@@ -591,7 +592,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
                             icon: const Icon(Icons.download_rounded, size: 16),
                             label: Text(tr('Copier CSV'),
                                 style: TextStyle(
-                                    fontSize: 12.5,
+                                    fontSize: AppText.body,
                                     fontWeight: FontWeight.w600)),
                             style: TextButton.styleFrom(
                               foregroundColor: FDTheme.subtle,
@@ -626,7 +627,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
                               }),
                           style: const TextStyle(
                             color: FDTheme.muted,
-                            fontSize: 13,
+                            fontSize: AppText.body,
                           ),
                         ),
                       ),
@@ -662,7 +663,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
                                   style: const TextStyle(
                                     fontWeight: FontWeight.w700,
                                     color: FDTheme.ink,
-                                    fontSize: 15,
+                                    fontSize: AppText.heading,
                                   ),
                                 ),
                               ),
@@ -680,7 +681,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
                                     style: TextStyle(
                                       color: FDTheme.warningDark,
                                       fontWeight: FontWeight.w700,
-                                      fontSize: 11,
+                                      fontSize: AppText.caption,
                                     ),
                                   ),
                                 ),
@@ -725,7 +726,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
                                       r['forecast_month'] ?? tr('indisponible')
                                 }),
                             style: const TextStyle(
-                                color: FDTheme.muted, fontSize: 11.5),
+                                color: FDTheme.muted, fontSize: AppText.caption),
                           ),
                           const SizedBox(height: 3),
                           Text(
@@ -738,7 +739,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
                                 : tr('Intervalle de prévision : indisponible'),
                             key: const ValueKey('forecast-interval'),
                             style: const TextStyle(
-                                color: FDTheme.muted, fontSize: 11.5),
+                                color: FDTheme.muted, fontSize: AppText.caption),
                           ),
                           const SizedBox(height: 3),
                           Text(
@@ -746,7 +747,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
                             key: ValueKey('forecast-indicative'),
                             style: TextStyle(
                                 color: FDTheme.muted,
-                                fontSize: 11.5,
+                                fontSize: AppText.caption,
                                 fontStyle: FontStyle.italic),
                           ),
                           if (_showTechnicalDetails) ...[
@@ -770,7 +771,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
                                               child: Text(
                                                 tr('Preuve & Détails du calcul'),
                                                 style: TextStyle(
-                                                    fontSize: 12,
+                                                    fontSize: AppText.caption,
                                                     fontWeight: FontWeight.w600,
                                                     color: FDTheme.blue),
                                               ),
@@ -808,7 +809,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
                                                         intervalStatus)
                                               }),
                                           style: const TextStyle(
-                                              fontSize: 11.5,
+                                              fontSize: AppText.caption,
                                               height: 1.45,
                                               color: FDTheme.muted),
                                         ),
@@ -836,7 +837,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
                                 icon: const Icon(Icons.auto_awesome_outlined,
                                     size: 15),
                                 label: Text(tr('Analyser / Business Plan (IA)'),
-                                    style: TextStyle(fontSize: 12)),
+                                    style: TextStyle(fontSize: AppText.caption)),
                                 style: TextButton.styleFrom(
                                   padding: const EdgeInsets.symmetric(
                                       horizontal: 8, vertical: 4),
@@ -866,7 +867,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
                                 'Signaux statistiques à vérifier sur le terrain avant engagement commercial ou décision de financement.')
                             : tr(
                                 'Une prévision est une estimation issue du modèle, et non un prix observé ou garanti.'))),
-                style: const TextStyle(color: FDTheme.muted, fontSize: 11.5),
+                style: const TextStyle(color: FDTheme.muted, fontSize: AppText.caption),
               ),
             ],
           ),
@@ -887,7 +888,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
         tr('{v1} alerte(s) active(s)', {'v1': _alerts.length}),
         style: const TextStyle(
           color: FDTheme.muted,
-          fontSize: 12,
+          fontSize: AppText.caption,
           fontWeight: FontWeight.w600,
         ),
       ),
@@ -914,7 +915,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
                         style: const TextStyle(
                           fontWeight: FontWeight.w700,
                           color: FDTheme.ink,
-                          fontSize: 15,
+                          fontSize: AppText.heading,
                         ),
                       ),
                     ),
@@ -930,7 +931,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
                         style: const TextStyle(
                           color: FDTheme.danger,
                           fontWeight: FontWeight.w800,
-                          fontSize: 12,
+                          fontSize: AppText.caption,
                         ),
                       ),
                     ),
@@ -940,7 +941,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
                 Text(
                   commodityLabelFr(commRaw),
                   style: const TextStyle(
-                    fontSize: 13,
+                    fontSize: AppText.body,
                     fontWeight: FontWeight.w600,
                     color: FDTheme.blue,
                   ),
@@ -966,7 +967,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
                     'v1': r['source'] ?? tr('Non précisée'),
                     'v2': r['month'] ?? '—'
                   }),
-                  style: const TextStyle(color: FDTheme.muted, fontSize: 11.5),
+                  style: const TextStyle(color: FDTheme.muted, fontSize: AppText.caption),
                 ),
               ],
             ),
@@ -1045,7 +1046,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
             selected: selected,
             selectedColor: FDTheme.blueSoft,
             labelStyle: TextStyle(
-              fontSize: 12.5,
+              fontSize: AppText.body,
               color: selected ? FDTheme.blue : FDTheme.body,
               fontWeight: FontWeight.w600,
             ),
@@ -1076,7 +1077,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
                   child: Text(
                     '$commName · $scope',
                     style: const TextStyle(
-                      fontSize: 16,
+                      fontSize: AppText.title,
                       fontWeight: FontWeight.w800,
                       color: FDTheme.ink,
                     ),
@@ -1124,7 +1125,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
                   tr('Historique propre à {v1} insuffisant : étude établie sur la tendance nationale (toutes provinces suivies).',
                       {'v1': requestedProvince}),
                   style: const TextStyle(
-                      fontSize: 12, color: FDTheme.blueDark, height: 1.35),
+                      fontSize: AppText.caption, color: FDTheme.blueDark, height: 1.35),
                 ),
               ),
             ],
@@ -1160,7 +1161,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
                 tr('Historique court : chaque mois n’a été observé que sur {v1} année(s).',
                     {'v1': minYearsObserved}),
                 style: const TextStyle(
-                  fontSize: 12,
+                  fontSize: AppText.caption,
                   fontWeight: FontWeight.w600,
                   color: FDTheme.warningDark,
                 ),
@@ -1184,7 +1185,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
                           : ''
                     }),
                 style: const TextStyle(
-                  fontSize: 13.5,
+                  fontSize: AppText.bodyLarge,
                   fontWeight: FontWeight.w600,
                   color: FDTheme.inkSoft,
                   height: 1.45,
@@ -1202,7 +1203,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
                         'v4': p90Return.toStringAsFixed(0)
                       }),
                   style: const TextStyle(
-                    fontSize: 12.5,
+                    fontSize: AppText.body,
                     color: FDTheme.muted,
                     height: 1.4,
                   ),
@@ -1225,7 +1226,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
                             .toStringAsFixed(1)
                       }),
                   style: const TextStyle(
-                    fontSize: 13,
+                    fontSize: AppText.body,
                     fontWeight: FontWeight.w600,
                     color: FDTheme.greenDark,
                     height: 1.4,
@@ -1247,7 +1248,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
                           : ''
                     }),
                 style: const TextStyle(
-                    fontSize: 12.5, color: FDTheme.muted, height: 1.4),
+                    fontSize: AppText.body, color: FDTheme.muted, height: 1.4),
               ),
             ],
             if (caveats.isNotEmpty) ...[
@@ -1258,7 +1259,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
                       child: Text(
                         '• $c',
                         style: const TextStyle(
-                            fontSize: 12, color: FDTheme.muted, height: 1.4),
+                            fontSize: AppText.caption, color: FDTheme.muted, height: 1.4),
                       ),
                     ),
                   ),
@@ -1276,14 +1277,14 @@ class _ForecastScreenState extends State<ForecastScreen> {
               Text(
                 tr('Profil saisonnier sur 12 mois'),
                 style: TextStyle(
-                    fontSize: 14.5,
+                    fontSize: AppText.heading,
                     fontWeight: FontWeight.w800,
                     color: FDTheme.ink),
               ),
               const SizedBox(height: 3),
               Text(
                 tr('Écart mensuel moyen par rapport à la moyenne annuelle et régularité historique.'),
-                style: TextStyle(fontSize: 12, color: FDTheme.muted),
+                style: TextStyle(fontSize: AppText.caption, color: FDTheme.muted),
               ),
               const SizedBox(height: 12),
               ...profile.map((row) {
@@ -1307,7 +1308,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
                         child: Text(
                           label,
                           style: const TextStyle(
-                            fontSize: 12.5,
+                            fontSize: AppText.body,
                             fontWeight: FontWeight.w600,
                             color: FDTheme.inkSoft,
                           ),
@@ -1332,7 +1333,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
                           '${pct >= 0 ? '+' : ''}${pct.toStringAsFixed(1)} %',
                           textAlign: TextAlign.right,
                           style: TextStyle(
-                            fontSize: 12,
+                            fontSize: AppText.caption,
                             fontWeight: FontWeight.w700,
                             color:
                                 isLow ? FDTheme.greenDark : FDTheme.warningDark,
@@ -1346,7 +1347,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
                           '$cons %',
                           textAlign: TextAlign.right,
                           style: const TextStyle(
-                              fontSize: 11.5, color: FDTheme.muted),
+                              fontSize: AppText.caption, color: FDTheme.muted),
                         ),
                       ),
                     ],
@@ -1367,14 +1368,14 @@ class _ForecastScreenState extends State<ForecastScreen> {
               Text(
                 tr('Comparaison des provinces'),
                 style: TextStyle(
-                    fontSize: 14.5,
+                    fontSize: AppText.heading,
                     fontWeight: FontWeight.w800,
                     color: FDTheme.ink),
               ),
               const SizedBox(height: 3),
               Text(
                 tr('Provinces classées par fiabilité et amplitude saisonnière (achat bas / vente haute).'),
-                style: TextStyle(fontSize: 12, color: FDTheme.muted),
+                style: TextStyle(fontSize: AppText.caption, color: FDTheme.muted),
               ),
               const SizedBox(height: 12),
               ...provincesComp.map((p) {
@@ -1400,7 +1401,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
                               Text(
                                 provName,
                                 style: const TextStyle(
-                                  fontSize: 13.5,
+                                  fontSize: AppText.bodyLarge,
                                   fontWeight: FontWeight.w700,
                                   color: FDTheme.ink,
                                 ),
@@ -1412,7 +1413,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
                                   'v2': _formatMonthList(p['sell_months'])
                                 }),
                                 style: const TextStyle(
-                                    fontSize: 12, color: FDTheme.muted),
+                                    fontSize: AppText.caption, color: FDTheme.muted),
                               ),
                             ],
                           ),
@@ -1529,7 +1530,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
                       }),
                   style: const TextStyle(
                       color: FDTheme.ink,
-                      fontSize: 13.5,
+                      fontSize: AppText.bodyLarge,
                       fontWeight: FontWeight.w600),
                 ),
               ),
@@ -1674,7 +1675,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
             selected: _anomaliesAllProvinces,
             selectedColor: FDTheme.greenSoft,
             labelStyle: TextStyle(
-              fontSize: 12.5,
+              fontSize: AppText.body,
               color: _anomaliesAllProvinces ? FDTheme.greenDark : FDTheme.body,
               fontWeight: FontWeight.w600,
             ),
@@ -1690,7 +1691,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
               selected: selected,
               selectedColor: FDTheme.blueSoft,
               labelStyle: TextStyle(
-                fontSize: 12.5,
+                fontSize: AppText.body,
                 color: selected ? FDTheme.blue : FDTheme.body,
                 fontWeight: FontWeight.w600,
               ),
@@ -1713,7 +1714,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
           tr('{v1} signal(aux) détecté(s)', {'v1': filtered.length}),
           style: const TextStyle(
             color: FDTheme.muted,
-            fontSize: 12,
+            fontSize: AppText.caption,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -1754,7 +1755,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
                           style: const TextStyle(
                             fontWeight: FontWeight.w700,
                             color: FDTheme.ink,
-                            fontSize: 15,
+                            fontSize: AppText.heading,
                           ),
                         ),
                       ),
@@ -1777,7 +1778,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
                       Text(
                         '$commLabel · ${r['month'] ?? '—'}',
                         style: const TextStyle(
-                          fontSize: 13,
+                          fontSize: AppText.body,
                           fontWeight: FontWeight.w600,
                           color: FDTheme.blue,
                         ),
@@ -1793,7 +1794,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
                         child: Text(
                           kindLabel,
                           style: const TextStyle(
-                            fontSize: 11,
+                            fontSize: AppText.caption,
                             fontWeight: FontWeight.w600,
                             color: FDTheme.body,
                           ),
@@ -1810,7 +1811,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
                           child: Text(
                             source == 'multi' ? tr('Multi-marchés') : source,
                             style: const TextStyle(
-                              fontSize: 11,
+                              fontSize: AppText.caption,
                               fontWeight: FontWeight.w600,
                               color: FDTheme.blueDark,
                             ),
@@ -1862,7 +1863,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
                     child: Text(
                       b2bHint,
                       style: const TextStyle(
-                        fontSize: 12,
+                        fontSize: AppText.caption,
                         color: FDTheme.inkSoft,
                         height: 1.4,
                       ),
@@ -2031,7 +2032,7 @@ class _TrackRecordBanner extends StatelessWidget {
                 Text(
                   title,
                   style: TextStyle(
-                    fontSize: 13,
+                    fontSize: AppText.body,
                     fontWeight: FontWeight.w700,
                     color: fg,
                   ),
@@ -2040,7 +2041,7 @@ class _TrackRecordBanner extends StatelessWidget {
                 Text(
                   subtitle,
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: AppText.caption,
                     color: fg.withValues(alpha: 0.85),
                     height: 1.35,
                   ),
@@ -2064,12 +2065,12 @@ class _PriceValue extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(label,
-              style: const TextStyle(fontSize: 11.5, color: FDTheme.muted)),
+              style: const TextStyle(fontSize: AppText.caption, color: FDTheme.muted)),
           const SizedBox(height: 3),
           Text(
             value,
             style: const TextStyle(
-              fontSize: 17,
+              fontSize: AppText.title,
               fontWeight: FontWeight.w800,
               color: FDTheme.ink,
             ),
@@ -2095,7 +2096,7 @@ class _ChangeBadge extends StatelessWidget {
       child: Text(
         text,
         style:
-            TextStyle(color: color, fontWeight: FontWeight.w800, fontSize: 12),
+            TextStyle(color: color, fontWeight: FontWeight.w800, fontSize: AppText.caption),
       ),
     );
   }

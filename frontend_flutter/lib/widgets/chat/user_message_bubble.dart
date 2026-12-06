@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/fd_theme.dart';
 import '../../core/models/chat_models.dart';
 
@@ -24,7 +25,7 @@ class UserMessageBubble extends StatelessWidget {
             message.text,
             style: const TextStyle(
               color: FDTheme.ink,
-              fontSize: 16,
+              fontSize: AppText.title,
               height: 1.5,
               fontWeight: FontWeight.w400,
             ),

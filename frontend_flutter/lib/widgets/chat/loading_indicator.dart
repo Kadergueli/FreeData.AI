@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/fd_theme.dart';
 import '../../l10n/app_locale.dart';
 
@@ -38,7 +39,7 @@ class LoadingIndicator extends StatelessWidget {
                 Text(
                   label ?? tr('FreeData.AI analyse les données...'),
                   style: const TextStyle(
-                    fontSize: 13,
+                    fontSize: AppText.body,
                     color: FDTheme.subtle,
                   ),
                 ),

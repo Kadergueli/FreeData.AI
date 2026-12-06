@@ -256,7 +256,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                     tr('Retrouvez vos conversations, vos favoris et les éléments placés dans la corbeille.'),
                     style: TextStyle(
                       color: FDTheme.muted,
-                      fontSize: 15,
+                      fontSize: AppText.heading,
                       height: 1.5,
                     ),
                   ),
@@ -266,12 +266,12 @@ class _LibraryScreenState extends State<LibraryScreen> {
                     controller: _searchController,
                     onChanged: (v) => setState(() => _searchQuery = v.trim()),
                     style:
-                        const TextStyle(fontSize: 15.5, color: AppColors.ink),
+                        const TextStyle(fontSize: AppText.heading, color: AppColors.ink),
                     decoration: InputDecoration(
                       hintText:
                           tr('Rechercher dans les conversations et analyses…'),
                       hintStyle:
-                          const TextStyle(fontSize: 15, color: AppColors.faint),
+                          const TextStyle(fontSize: AppText.heading, color: AppColors.faint),
                       prefixIcon: const Icon(Icons.search_rounded,
                           size: 22, color: AppColors.subtle),
                       suffixIcon: _searchQuery.isEmpty
@@ -322,7 +322,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                                 ? AppColors.blue
                                 : AppColors.body,
                             fontWeight: FontWeight.w600,
-                            fontSize: 14,
+                            fontSize: AppText.bodyLarge,
                           ),
                           padding: const EdgeInsets.symmetric(
                               horizontal: 4, vertical: 6),
@@ -351,7 +351,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                                 ? AppColors.blue
                                 : AppColors.body,
                             fontWeight: FontWeight.w600,
-                            fontSize: 14,
+                            fontSize: AppText.bodyLarge,
                           ),
                           padding: const EdgeInsets.symmetric(
                               horizontal: 4, vertical: 6),
@@ -380,7 +380,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                                 ? AppColors.danger
                                 : AppColors.subtle,
                             fontWeight: FontWeight.w600,
-                            fontSize: 14,
+                            fontSize: AppText.bodyLarge,
                           ),
                           padding: const EdgeInsets.symmetric(
                               horizontal: 4, vertical: 6),
@@ -473,7 +473,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                                         conv.title,
                                         style: const TextStyle(
                                           fontWeight: FontWeight.w700,
-                                          fontSize: 16.5,
+                                          fontSize: AppText.title,
                                           color: FDTheme.ink,
                                         ),
                                         overflow: TextOverflow.ellipsis,
@@ -508,7 +508,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                                         label: const Text('Restaurer',
                                             style: TextStyle(
                                                 color: FDTheme.green,
-                                                fontSize: 13,
+                                                fontSize: AppText.body,
                                                 fontWeight: FontWeight.w600)),
                                       ),
                                       IconButton(
@@ -530,7 +530,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                                 Text(
                                   stripMarkdown(conv.previewText),
                                   style: const TextStyle(
-                                    fontSize: 14.5,
+                                    fontSize: AppText.heading,
                                     color: FDTheme.muted,
                                     height: 1.5,
                                   ),
@@ -555,7 +555,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                                               'v4': conv.updatedAt.year
                                             }),
                                         style: const TextStyle(
-                                            fontSize: 13,
+                                            fontSize: AppText.body,
                                             color: AppColors.faint),
                                         overflow: TextOverflow.ellipsis,
                                       ),
@@ -570,7 +570,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                                             size: 16),
                                         label: Text(tr('Ouvrir l’échange'),
                                             style: TextStyle(
-                                                fontSize: 13.5,
+                                                fontSize: AppText.bodyLarge,
                                                 fontWeight: FontWeight.w600)),
                                         style: TextButton.styleFrom(
                                           padding: const EdgeInsets.symmetric(
@@ -616,7 +616,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                                           style: TextStyle(
                                               fontWeight: FontWeight.w700,
                                               color: FDTheme.ink,
-                                              fontSize: 17),
+                                              fontSize: AppText.title),
                                           overflow: TextOverflow.ellipsis,
                                         ),
                                       ),
@@ -626,7 +626,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                                   Text(
                                     tr('Synthèses et comparaisons de prix extraites de vos échanges.'),
                                     style: TextStyle(
-                                        fontSize: 14,
+                                        fontSize: AppText.bodyLarge,
                                         color: FDTheme.muted,
                                         height: 1.5),
                                   ),
@@ -667,7 +667,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                                           style: const TextStyle(
                                               fontWeight: FontWeight.w700,
                                               color: FDTheme.ink,
-                                              fontSize: 17),
+                                              fontSize: AppText.title),
                                           overflow: TextOverflow.ellipsis,
                                         ),
                                       ),
@@ -681,7 +681,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                                         : tr(
                                             'Vos conversations sont enregistrées uniquement sur cet appareil. Connectez-vous pour activer la synchronisation cloud multi-appareils.'),
                                     style: const TextStyle(
-                                        fontSize: 14,
+                                        fontSize: AppText.bodyLarge,
                                         color: FDTheme.muted,
                                         height: 1.5),
                                   ),

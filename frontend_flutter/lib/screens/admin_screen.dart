@@ -132,7 +132,7 @@ class _AdminScreenState extends State<AdminScreen> {
             const SizedBox(width: 8),
             Expanded(
               child: Text(message,
-                  style: const TextStyle(fontSize: 12.5, color: AppColors.ink)),
+                  style: const TextStyle(fontSize: AppText.body, color: AppColors.ink)),
             ),
             IconButton(
               tooltip: tr('Réessayer'),
@@ -248,7 +248,7 @@ class _AdminScreenState extends State<AdminScreen> {
               children: [
                 Text(
                   tr('Copiez et transmettez cette clé au client. Elle ne sera plus affichée en clair et ne pourra être activée que par un seul compte connecté.'),
-                  style: TextStyle(fontSize: 13, color: AppColors.muted),
+                  style: TextStyle(fontSize: AppText.body, color: AppColors.muted),
                 ),
                 const SizedBox(height: 12),
                 Container(
@@ -261,7 +261,7 @@ class _AdminScreenState extends State<AdminScreen> {
                   child: SelectableText(
                     plainKey,
                     style: const TextStyle(
-                      fontSize: 16,
+                      fontSize: AppText.title,
                       fontWeight: FontWeight.w800,
                       letterSpacing: 1.1,
                       color: AppColors.blueDark,
@@ -583,11 +583,11 @@ class _AdminScreenState extends State<AdminScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(label,
-              style: const TextStyle(fontSize: 11.5, color: AppColors.muted)),
+              style: const TextStyle(fontSize: AppText.caption, color: AppColors.muted)),
           const SizedBox(height: 2),
           Text(value,
               style: TextStyle(
-                  fontSize: 14, fontWeight: FontWeight.w700, color: color)),
+                  fontSize: AppText.bodyLarge, fontWeight: FontWeight.w700, color: color)),
         ],
       ),
     );
@@ -673,7 +673,7 @@ class _AdminScreenState extends State<AdminScreen> {
                         ),
                         child: Text(tr('Lecture seule'),
                             style: TextStyle(
-                                fontSize: 11.5,
+                                fontSize: AppText.caption,
                                 color: AppColors.muted,
                                 fontWeight: FontWeight.w600)),
                       ),
@@ -741,7 +741,7 @@ class _AdminScreenState extends State<AdminScreen> {
                   children: [
                     Text(tr('Santé & Opérations'),
                         style: TextStyle(
-                            fontSize: 15,
+                            fontSize: AppText.heading,
                             fontWeight: FontWeight.w700,
                             color: AppColors.ink)),
                     const SizedBox(height: 10),
@@ -817,7 +817,7 @@ class _AdminScreenState extends State<AdminScreen> {
                       const SizedBox(height: 10),
                       Text(tr('Erreurs récentes (IDs de corrélation)'),
                           style: TextStyle(
-                              fontSize: 12.5,
+                              fontSize: AppText.body,
                               fontWeight: FontWeight.w600,
                               color: AppColors.muted)),
                       const SizedBox(height: 4),
@@ -832,7 +832,7 @@ class _AdminScreenState extends State<AdminScreen> {
                             '${err['status_code'] ?? ''} [${err['category'] ?? 'error'}] '
                             '${err['path'] ?? ''} · req=${err['request_id'] ?? '—'}',
                             style: const TextStyle(
-                                fontSize: 11.5, color: AppColors.danger),
+                                fontSize: AppText.caption, color: AppColors.danger),
                           ),
                         );
                       }),
@@ -874,7 +874,7 @@ class _AdminScreenState extends State<AdminScreen> {
                     children: [
                       Text(tr('Alertes opérationnelles'),
                           style: TextStyle(
-                              fontSize: 15,
+                              fontSize: AppText.heading,
                               fontWeight: FontWeight.w700,
                               color: AppColors.danger)),
                       const SizedBox(height: 8),
@@ -905,7 +905,7 @@ class _AdminScreenState extends State<AdminScreen> {
                                 child: Text(
                                   '[${item['code'] ?? 'ALERT'}] ${item['message'] ?? ''}',
                                   style: TextStyle(
-                                    fontSize: 13,
+                                    fontSize: AppText.body,
                                     color: isError
                                         ? AppColors.danger
                                         : AppColors.ink,
@@ -935,7 +935,7 @@ class _AdminScreenState extends State<AdminScreen> {
                         children: [
                           Text(tr('Santé IA (Groq / Jina) & Services'),
                               style: TextStyle(
-                                  fontSize: 15,
+                                  fontSize: AppText.heading,
                                   fontWeight: FontWeight.w700,
                                   color: AppColors.ink)),
                           FDSecondaryButton(
@@ -1005,7 +1005,7 @@ class _AdminScreenState extends State<AdminScreen> {
                                       : tr('État passif')
                                 }),
                                 style: const TextStyle(
-                                    fontSize: 11.5, color: AppColors.muted),
+                                    fontSize: AppText.caption, color: AppColors.muted),
                               ),
                               const SizedBox(height: 8),
                             ],
@@ -1052,7 +1052,7 @@ class _AdminScreenState extends State<AdminScreen> {
                     children: [
                       Text(tr('Centre de contrôle IA (Domaines & Registre ML)'),
                           style: TextStyle(
-                              fontSize: 15,
+                              fontSize: AppText.heading,
                               fontWeight: FontWeight.w700,
                               color: AppColors.ink)),
                       const SizedBox(height: 8),
@@ -1115,7 +1115,7 @@ class _AdminScreenState extends State<AdminScreen> {
                                   title: Text(
                                     '${m['model_id'] ?? m['name']} v${m['version'] ?? 1} (${m['algorithm'] ?? '—'})',
                                     style: const TextStyle(
-                                        fontSize: 13,
+                                        fontSize: AppText.body,
                                         fontWeight: FontWeight.w600),
                                   ),
                                   subtitle: Text(
@@ -1126,12 +1126,12 @@ class _AdminScreenState extends State<AdminScreen> {
                                           'v2': m['task_type'] ?? '—',
                                           'v3': m['training_dataset_ref'] ?? '—'
                                         }),
-                                    style: const TextStyle(fontSize: 11.5),
+                                    style: const TextStyle(fontSize: AppText.caption),
                                   ),
                                   trailing: Text(
                                     st,
                                     style: TextStyle(
-                                      fontSize: 11.5,
+                                      fontSize: AppText.caption,
                                       fontWeight: FontWeight.w700,
                                       color: _statusColor(
                                           st == 'DEPLOYED' ? 'CONNECTED' : st),
@@ -1155,7 +1155,7 @@ class _AdminScreenState extends State<AdminScreen> {
                     children: [
                       Text(tr('Profils Modèles IA'),
                           style: TextStyle(
-                              fontSize: 15,
+                              fontSize: AppText.heading,
                               fontWeight: FontWeight.w700,
                               color: AppColors.ink)),
                       const SizedBox(height: 6),
@@ -1204,7 +1204,7 @@ class _AdminScreenState extends State<AdminScreen> {
                   children: [
                     Text(tr('Jeux de données & Licences'),
                         style: TextStyle(
-                            fontSize: 15,
+                            fontSize: AppText.heading,
                             fontWeight: FontWeight.w700,
                             color: AppColors.ink)),
                     const SizedBox(height: 6),
@@ -1229,7 +1229,7 @@ class _AdminScreenState extends State<AdminScreen> {
                   children: [
                     Text(tr('Journal d’audit récent'),
                         style: TextStyle(
-                            fontSize: 15,
+                            fontSize: AppText.heading,
                             fontWeight: FontWeight.w700,
                             color: AppColors.ink)),
                     const SizedBox(height: 6),
@@ -1389,7 +1389,7 @@ class _AdminScreenState extends State<AdminScreen> {
                   children: [
                     Text(tr('Tickets Support Utilisateurs'),
                         style: TextStyle(
-                            fontSize: 15,
+                            fontSize: AppText.heading,
                             fontWeight: FontWeight.w700,
                             color: AppColors.ink)),
                     const SizedBox(height: 8),
@@ -1444,7 +1444,7 @@ class _AdminScreenState extends State<AdminScreen> {
                           child: Text(
                             tr('Clés d’activation PRO uniques (1 clé = 1 compte)'),
                             style: TextStyle(
-                              fontSize: 15,
+                              fontSize: AppText.heading,
                               fontWeight: FontWeight.w700,
                               color: AppColors.ink,
                             ),
@@ -1545,7 +1545,7 @@ class _AdminScreenState extends State<AdminScreen> {
                     Text(
                       tr('Demandes de paiement PRO (Mobile Money / Virement)'),
                       style: TextStyle(
-                          fontSize: 15,
+                          fontSize: AppText.heading,
                           fontWeight: FontWeight.w700,
                           color: AppColors.ink),
                     ),
@@ -1648,7 +1648,7 @@ class _AdminScreenState extends State<AdminScreen> {
                     Text(
                       tr('Certifications officielles Agronome PRO'),
                       style: TextStyle(
-                        fontSize: 15.5,
+                        fontSize: AppText.heading,
                         fontWeight: FontWeight.w800,
                         color: AppColors.ink,
                       ),
@@ -1656,7 +1656,7 @@ class _AdminScreenState extends State<AdminScreen> {
                     const SizedBox(height: 4),
                     Text(
                       tr('Vérifiez l’identité et le numéro d’agrément/RCCM des agronomes avant de débloquer la génération de bulletins PDF co-brandés.'),
-                      style: TextStyle(fontSize: 12.5, color: AppColors.muted),
+                      style: TextStyle(fontSize: AppText.body, color: AppColors.muted),
                     ),
                     const SizedBox(height: 12),
                     if (_agroProfilesError != null)
@@ -1726,7 +1726,7 @@ class _AdminScreenState extends State<AdminScreen> {
                                         p['firm_name']?.toString() ?? '—',
                                         style: const TextStyle(
                                           fontWeight: FontWeight.w800,
-                                          fontSize: 14.5,
+                                          fontSize: AppText.heading,
                                           color: AppColors.ink,
                                         ),
                                       ),
@@ -1755,7 +1755,7 @@ class _AdminScreenState extends State<AdminScreen> {
                                         {'v1': p['license_number'] ?? '—'}),
                                     style: const TextStyle(
                                       fontWeight: FontWeight.w600,
-                                      fontSize: 13,
+                                      fontSize: AppText.body,
                                       color: AppColors.ink,
                                     ),
                                   ),
@@ -1776,7 +1776,7 @@ class _AdminScreenState extends State<AdminScreen> {
                                           : '—'
                                     }),
                                     style: const TextStyle(
-                                        fontSize: 12.5, color: AppColors.muted),
+                                        fontSize: AppText.body, color: AppColors.muted),
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
@@ -1785,7 +1785,7 @@ class _AdminScreenState extends State<AdminScreen> {
                                       'v2': p['submitted_at'] ?? '—'
                                     }),
                                     style: const TextStyle(
-                                        fontSize: 11.5, color: AppColors.muted),
+                                        fontSize: AppText.caption, color: AppColors.muted),
                                   ),
                                   if ((p['admin_note']?.toString().isNotEmpty ??
                                       false))
@@ -1795,7 +1795,7 @@ class _AdminScreenState extends State<AdminScreen> {
                                         tr('Motif : {v1}',
                                             {'v1': p['admin_note']}),
                                         style: const TextStyle(
-                                          fontSize: 12,
+                                          fontSize: AppText.caption,
                                           color: AppColors.danger,
                                           fontWeight: FontWeight.w600,
                                         ),

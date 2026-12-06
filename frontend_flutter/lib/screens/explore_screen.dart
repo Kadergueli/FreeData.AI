@@ -343,7 +343,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                           Text(
                             tr('Aucune donnée de marché exploitable n’est actuellement renvoyée par le catalogue. Réessayez plus tard.'),
                             style: TextStyle(
-                              fontSize: 12.5,
+                              fontSize: AppText.body,
                               color: FDTheme.muted,
                               height: 1.4,
                             ),
@@ -353,7 +353,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                         Text(
                           tr('Périmètre : séries actives des 3 derniers mois (prévisions temps réel) · L’onglet Credit Passport couvre l’historique multi-annuel complet.'),
                           style: TextStyle(
-                              fontSize: 12, color: FDTheme.subtle, height: 1.4),
+                              fontSize: AppText.caption, color: FDTheme.subtle, height: 1.4),
                         ),
                       ],
                     ),
@@ -475,7 +475,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                                 style: TextStyle(
                                     fontWeight: FontWeight.w800,
                                     color: FDTheme.ink,
-                                    fontSize: 16),
+                                    fontSize: AppText.title),
                               ),
                               const SizedBox(height: 3),
                               Text(
@@ -492,7 +492,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                                         'Aucune date de mise à jour fournie par le backend.'),
                                 style: const TextStyle(
                                     color: FDTheme.muted,
-                                    fontSize: 13,
+                                    fontSize: AppText.body,
                                     height: 1.4),
                               ),
                             ],
@@ -505,7 +505,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                   Text(
                     tr('Domaines actifs'),
                     style: TextStyle(
-                        fontSize: 18.5,
+                        fontSize: AppText.display,
                         fontWeight: FontWeight.w800,
                         color: FDTheme.ink),
                   ),
@@ -536,7 +536,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                                 Text(
                                   'Agriculture',
                                   style: TextStyle(
-                                      fontSize: 16,
+                                      fontSize: AppText.title,
                                       fontWeight: FontWeight.w800,
                                       color: FDTheme.ink),
                                 ),
@@ -544,7 +544,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                                 Text(
                                   tr('Pré-diagnostic agro-climatique : humidité des sols, rayonnement, précipitations et températures mensuelles NASA POWER/Copernicus sur 23 pôles et régions, plus indicateurs agricoles nationaux.'),
                                   style: TextStyle(
-                                      fontSize: 13,
+                                      fontSize: AppText.body,
                                       color: FDTheme.muted,
                                       height: 1.4),
                                 ),
@@ -561,7 +561,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                   Text(
                     tr('Architecture Multidomaine Extensible'),
                     style: TextStyle(
-                        fontSize: 18.5,
+                        fontSize: AppText.display,
                         fontWeight: FontWeight.w800,
                         color: FDTheme.ink),
                   ),
@@ -569,7 +569,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                   Text(
                     tr('Les domaines ci-dessous constituent la feuille de route d’extension de FreeData.AI. Le raccordement de chaque pipeline est documenté de manière transparente.'),
                     style: TextStyle(
-                        color: FDTheme.muted, fontSize: 13, height: 1.45),
+                        color: FDTheme.muted, fontSize: AppText.body, height: 1.45),
                   ),
                   const SizedBox(height: 14),
                   LayoutBuilder(
@@ -762,7 +762,7 @@ class _MetadataSection extends StatelessWidget {
               Text(
                 '(${values.length})',
                 style: const TextStyle(
-                    fontSize: 13,
+                    fontSize: AppText.body,
                     fontWeight: FontWeight.w600,
                     color: FDTheme.muted),
               ),
@@ -811,14 +811,14 @@ class _InfoPanelCard extends StatelessWidget {
               style: const TextStyle(
                   fontWeight: FontWeight.w800,
                   color: FDTheme.ink,
-                  fontSize: 17)),
+                  fontSize: AppText.title)),
           const SizedBox(height: 4),
           Text(subtitle,
-              style: const TextStyle(color: FDTheme.muted, fontSize: 12)),
+              style: const TextStyle(color: FDTheme.muted, fontSize: AppText.caption)),
           const SizedBox(height: 12),
           if (values.isEmpty)
             Text(tr('Aucune donnée liée à ce critère.'),
-                style: TextStyle(color: FDTheme.muted, fontSize: 12))
+                style: TextStyle(color: FDTheme.muted, fontSize: AppText.caption))
           else
             _ExpandablePillList(
               values: values,
@@ -846,7 +846,7 @@ class _Pill extends StatelessWidget {
       child: Text(
         text,
         style:
-            TextStyle(color: color, fontWeight: FontWeight.w700, fontSize: 12),
+            TextStyle(color: color, fontWeight: FontWeight.w700, fontSize: AppText.caption),
       ),
     );
 
@@ -907,7 +907,7 @@ class _TogglePill extends StatelessWidget {
               style: const TextStyle(
                 color: FDTheme.muted,
                 fontWeight: FontWeight.w700,
-                fontSize: 12,
+                fontSize: AppText.caption,
               ),
             ),
           ),
@@ -955,7 +955,7 @@ class _ComingCard extends StatelessWidget {
           const SizedBox(height: 4),
           Text(desc,
               style: const TextStyle(
-                  fontSize: 12, color: FDTheme.muted, height: 1.4)),
+                  fontSize: AppText.caption, color: FDTheme.muted, height: 1.4)),
         ],
       ),
     );

@@ -284,7 +284,7 @@ class DecisionSummaryCard extends StatelessWidget {
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(t,
                   style: const TextStyle(
-                      fontSize: 12.5,
+                      fontSize: AppText.body,
                       fontWeight: FontWeight.w700,
                       color: AppColors.ink)),
               const SizedBox(height: 3),
@@ -293,7 +293,7 @@ class DecisionSummaryCard extends StatelessWidget {
                   padding: const EdgeInsets.only(bottom: 2),
                   child: Text('$bullet $i',
                       style:
-                          const TextStyle(fontSize: 12, color: AppColors.body)),
+                          const TextStyle(fontSize: AppText.caption, color: AppColors.body)),
                 ),
             ]),
           );
@@ -312,11 +312,11 @@ class DecisionSummaryCard extends StatelessWidget {
           Expanded(
               child: Text(summary.title,
                   style: TextStyle(
-                      fontSize: 15, fontWeight: FontWeight.w800, color: fg))),
+                      fontSize: AppText.heading, fontWeight: FontWeight.w800, color: fg))),
         ]),
         const SizedBox(height: 6),
         Text(summary.headline,
-            style: const TextStyle(fontSize: 13, color: AppColors.inkSoft)),
+            style: const TextStyle(fontSize: AppText.body, color: AppColors.inkSoft)),
         if (summary.facts.isNotEmpty) ...[
           const SizedBox(height: 10),
           for (final f in summary.facts)
@@ -327,13 +327,13 @@ class DecisionSummaryCard extends StatelessWidget {
                 Expanded(
                     child: Text(f.key,
                         style: const TextStyle(
-                            fontSize: 12, color: AppColors.muted))),
+                            fontSize: AppText.caption, color: AppColors.muted))),
                 const SizedBox(width: 8),
                 Flexible(
                     child: Text(f.value,
                         textAlign: TextAlign.right,
                         style: const TextStyle(
-                            fontSize: 12,
+                            fontSize: AppText.caption,
                             fontWeight: FontWeight.w700,
                             color: AppColors.ink))),
               ]),
@@ -346,7 +346,7 @@ class DecisionSummaryCard extends StatelessWidget {
         const SizedBox(height: 8),
         Text(
             tr('Aide à la réflexion basée sur vos hypothèses et les prix observés — pas une garantie de gain.'),
-            style: TextStyle(fontSize: 11, color: AppColors.subtle)),
+            style: TextStyle(fontSize: AppText.caption, color: AppColors.subtle)),
       ]),
     );
   }

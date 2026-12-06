@@ -482,7 +482,7 @@ class _MLBenchmarkStudioState extends State<MLBenchmarkStudio> {
                             .map((e) => '${e.key}=${e.value}')
                             .join(' · ')
                   }),
-                  style: const TextStyle(fontSize: 12.5),
+                  style: const TextStyle(fontSize: AppText.body),
                 ),
                 const SizedBox(height: 8),
                 Text(
@@ -496,7 +496,7 @@ class _MLBenchmarkStudioState extends State<MLBenchmarkStudio> {
                       : tr(
                           'Aucun modèle actif actuellement pour cet identifiant.'),
                   style: TextStyle(
-                      fontSize: 12.5,
+                      fontSize: AppText.body,
                       color: currentProd != null
                           ? Colors.orange.shade800
                           : AppColors.muted),
@@ -507,22 +507,22 @@ class _MLBenchmarkStudioState extends State<MLBenchmarkStudio> {
                   Text(
                     tr('Éligibilité non vérifiable (serveur injoignable) : le serveur refusera le déploiement si les conditions ne sont pas remplies.'),
                     style: TextStyle(
-                        fontSize: 12.5, color: Colors.orange.shade800),
+                        fontSize: AppText.body, color: Colors.orange.shade800),
                   )
                 else if (blockers.isEmpty)
                   Text(
                       tr('✓ Éligible : toutes les conditions de mise en production sont remplies.'),
-                      style: TextStyle(fontSize: 12.5, color: Colors.green))
+                      style: TextStyle(fontSize: AppText.body, color: Colors.green))
                 else ...[
                   Text(tr('Non éligible à la production :'),
                       style: TextStyle(
-                          fontSize: 12.5,
+                          fontSize: AppText.body,
                           fontWeight: FontWeight.w700,
                           color: Colors.red)),
                   ...blockers.map((b) => Padding(
                         padding: const EdgeInsets.only(top: 2),
                         child: Text(tr('• {v1}', {'v1': b}),
-                            style: const TextStyle(fontSize: 12.5)),
+                            style: const TextStyle(fontSize: AppText.body)),
                       )),
                   const SizedBox(height: 8),
                   TextField(
@@ -540,7 +540,7 @@ class _MLBenchmarkStudioState extends State<MLBenchmarkStudio> {
                 const SizedBox(height: 8),
                 Text(
                   tr('Conséquence : cette version deviendra la version active sélectionnée par le registre ML. L’action est enregistrée dans le journal d’audit.'),
-                  style: TextStyle(fontSize: 12, color: AppColors.muted),
+                  style: TextStyle(fontSize: AppText.caption, color: AppColors.muted),
                 ),
               ],
             ),
@@ -661,11 +661,11 @@ class _MLBenchmarkStudioState extends State<MLBenchmarkStudio> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(label,
-              style: const TextStyle(fontSize: 11.5, color: AppColors.muted)),
+              style: const TextStyle(fontSize: AppText.caption, color: AppColors.muted)),
           const SizedBox(height: 2),
           Text(value,
               style: TextStyle(
-                  fontSize: 14, fontWeight: FontWeight.w700, color: color)),
+                  fontSize: AppText.bodyLarge, fontWeight: FontWeight.w700, color: color)),
         ],
       ),
     );
@@ -695,7 +695,7 @@ class _MLBenchmarkStudioState extends State<MLBenchmarkStudio> {
                     child: Text(
                       tr('ML Benchmark Studio & Centre de Contrôle IA'),
                       style: TextStyle(
-                          fontSize: 16,
+                          fontSize: AppText.title,
                           fontWeight: FontWeight.w700,
                           color: AppColors.ink),
                     ),
@@ -711,7 +711,7 @@ class _MLBenchmarkStudioState extends State<MLBenchmarkStudio> {
                       ),
                       child: Text(tr('Lecture seule'),
                           style:
-                              TextStyle(fontSize: 11, color: AppColors.muted)),
+                              TextStyle(fontSize: AppText.caption, color: AppColors.muted)),
                     ),
                 ],
               ),
@@ -771,7 +771,7 @@ class _MLBenchmarkStudioState extends State<MLBenchmarkStudio> {
             children: [
               Text(tr('Indicateurs Opérationnels du Studio'),
                   style: TextStyle(
-                      fontSize: 15,
+                      fontSize: AppText.heading,
                       fontWeight: FontWeight.w700,
                       color: AppColors.ink)),
               const SizedBox(height: 10),
@@ -818,7 +818,7 @@ class _MLBenchmarkStudioState extends State<MLBenchmarkStudio> {
             children: [
               Text(tr('Activité récente des benchmarks'),
                   style: TextStyle(
-                      fontSize: 15,
+                      fontSize: AppText.heading,
                       fontWeight: FontWeight.w700,
                       color: AppColors.ink)),
               const SizedBox(height: 8),
@@ -838,7 +838,7 @@ class _MLBenchmarkStudioState extends State<MLBenchmarkStudio> {
                         (j['status'] ?? '').toString().toUpperCase(),
                         style: TextStyle(
                           fontWeight: FontWeight.w700,
-                          fontSize: 11.5,
+                          fontSize: AppText.caption,
                           color: widget.statusColor(j['status'] == 'completed'
                               ? 'CONNECTED'
                               : (j['status'] ?? '').toString()),
@@ -900,11 +900,11 @@ class _MLBenchmarkStudioState extends State<MLBenchmarkStudio> {
           const SizedBox(height: 14),
           if (_expStep == 0) ...[
             Text(tr('Étape 1 — Jeu de données CSV (platform_public, ≤ 5 Mo)'),
-                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5)),
+                style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppText.heading)),
             const SizedBox(height: 6),
             Text(
               tr('Seuls les datasets autorisés (platform_public) sont acceptés. Aucun fichier privé utilisateur ne peut entraîner un modèle global.'),
-              style: TextStyle(fontSize: 12, color: AppColors.muted),
+              style: TextStyle(fontSize: AppText.caption, color: AppColors.muted),
             ),
             const SizedBox(height: 10),
             FDSecondaryButton(
@@ -938,7 +938,7 @@ class _MLBenchmarkStudioState extends State<MLBenchmarkStudio> {
           ],
           if (_expStep == 1) ...[
             Text(tr('Étape 2 — Configuration de l’expérience'),
-                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5)),
+                style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppText.heading)),
             const SizedBox(height: 10),
             TextField(
               controller: _expNameCtrl,
@@ -1048,7 +1048,7 @@ class _MLBenchmarkStudioState extends State<MLBenchmarkStudio> {
               const SizedBox(height: 10),
               Text(tr('Colonnes explicatives (features) :'),
                   style:
-                      TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
+                      TextStyle(fontSize: AppText.body, fontWeight: FontWeight.w600)),
               const SizedBox(height: 6),
               Wrap(
                 spacing: 6,
@@ -1076,7 +1076,7 @@ class _MLBenchmarkStudioState extends State<MLBenchmarkStudio> {
             Text(
               tr('Algorithmes compatibles évalués : {v1}',
                   {'v1': algos.join(', ')}),
-              style: const TextStyle(fontSize: 12, color: AppColors.blue),
+              style: const TextStyle(fontSize: AppText.caption, color: AppColors.blue),
             ),
             const SizedBox(height: 12),
             FDPrimaryButton(
@@ -1087,7 +1087,7 @@ class _MLBenchmarkStudioState extends State<MLBenchmarkStudio> {
           ],
           if (_expStep == 2) ...[
             Text(tr('Étape 3 — Revue avant exécution'),
-                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5)),
+                style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppText.heading)),
             const SizedBox(height: 8),
             Text(tr('Dataset : {v1} (portée : platform_public)',
                 {'v1': _pickedCsv?.name ?? 'Aucun'})),
@@ -1115,7 +1115,7 @@ class _MLBenchmarkStudioState extends State<MLBenchmarkStudio> {
           ],
           if (_expStep == 3) ...[
             Text(tr('Étape 4 — Exécution en arrière-plan'),
-                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5)),
+                style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppText.heading)),
             const SizedBox(height: 10),
             if (_activeJob == null)
               const LinearProgressIndicator()
@@ -1159,11 +1159,11 @@ class _MLBenchmarkStudioState extends State<MLBenchmarkStudio> {
           ],
           if (_expStep == 4) ...[
             Text(tr('Étape 5 — Résultats du benchmark'),
-                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5)),
+                style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppText.heading)),
             const SizedBox(height: 8),
             Text(
               tr('Tous les candidats ont été enregistrés dans le Registre ML au statut EVALUATION (aucun déploiement automatique).'),
-              style: TextStyle(fontSize: 12, color: AppColors.green),
+              style: TextStyle(fontSize: AppText.caption, color: AppColors.green),
             ),
             const SizedBox(height: 10),
             _buildCandidatesTable(_activeJob),
@@ -1191,7 +1191,7 @@ class _MLBenchmarkStudioState extends State<MLBenchmarkStudio> {
         children: [
           Text(tr('Comparaison des Modèles Candidats'),
               style: TextStyle(
-                  fontSize: 15,
+                  fontSize: AppText.heading,
                   fontWeight: FontWeight.w700,
                   color: AppColors.ink)),
           const SizedBox(height: 8),
@@ -1213,7 +1213,7 @@ class _MLBenchmarkStudioState extends State<MLBenchmarkStudio> {
                         ((job['dataset_hash'] ?? '').toString().length)
                             .clamp(0, 12))
                   }),
-              style: const TextStyle(fontSize: 12, color: AppColors.muted),
+              style: const TextStyle(fontSize: AppText.caption, color: AppColors.muted),
             ),
             const SizedBox(height: 10),
             _buildCandidatesTable(job),
@@ -1294,7 +1294,7 @@ class _MLBenchmarkStudioState extends State<MLBenchmarkStudio> {
         children: [
           Text(tr('Registre ML & Approbation Humaine'),
               style: TextStyle(
-                  fontSize: 15,
+                  fontSize: AppText.heading,
                   fontWeight: FontWeight.w700,
                   color: AppColors.ink)),
           const SizedBox(height: 8),
@@ -1391,7 +1391,7 @@ class _MLBenchmarkStudioState extends State<MLBenchmarkStudio> {
                                 ? tr('{v1} · ACTIF PROD', {'v1': status})
                                 : status,
                             style: TextStyle(
-                              fontSize: 11.5,
+                              fontSize: AppText.caption,
                               fontWeight: FontWeight.w700,
                               color: widget.statusColor(
                                   status == 'DEPLOYED' ? 'CONNECTED' : status),
@@ -1407,7 +1407,7 @@ class _MLBenchmarkStudioState extends State<MLBenchmarkStudio> {
                           'v3': m['training_dataset_ref'] ?? '—'
                         }),
                         style: const TextStyle(
-                            fontSize: 12, color: AppColors.muted),
+                            fontSize: AppText.caption, color: AppColors.muted),
                       ),
                       if (metrics.isNotEmpty) ...[
                         const SizedBox(height: 4),
@@ -1417,7 +1417,7 @@ class _MLBenchmarkStudioState extends State<MLBenchmarkStudio> {
                               .map((e) => '${e.key}: ${e.value}')
                               .join(' · '),
                           style: const TextStyle(
-                              fontSize: 11.5,
+                              fontSize: AppText.caption,
                               fontWeight: FontWeight.w600,
                               color: AppColors.blue),
                         ),
@@ -1503,7 +1503,7 @@ class _MLBenchmarkStudioState extends State<MLBenchmarkStudio> {
               Expanded(
                 child: Text(tr('Historique des Expériences'),
                     style: TextStyle(
-                        fontSize: 15,
+                        fontSize: AppText.heading,
                         fontWeight: FontWeight.w700,
                         color: AppColors.ink)),
               ),
@@ -1576,7 +1576,7 @@ class _MLBenchmarkStudioState extends State<MLBenchmarkStudio> {
                   trailing: Text(
                     (j['status'] ?? '').toString().toUpperCase(),
                     style: const TextStyle(
-                        fontWeight: FontWeight.w700, fontSize: 11.5),
+                        fontWeight: FontWeight.w700, fontSize: AppText.caption),
                   ),
                   onTap: () => setState(() {
                     _activeJob = j;
@@ -1604,7 +1604,7 @@ class _MLBenchmarkStudioState extends State<MLBenchmarkStudio> {
             children: [
               Text(tr('Infrastructure IA'),
                   style: TextStyle(
-                      fontSize: 15,
+                      fontSize: AppText.heading,
                       fontWeight: FontWeight.w700,
                       color: AppColors.ink)),
               const SizedBox(height: 8),
@@ -1631,7 +1631,7 @@ class _MLBenchmarkStudioState extends State<MLBenchmarkStudio> {
                 tr('Gestion des Domaines IA ({v1})',
                     {'v1': _availableDomains.length}),
                 style: const TextStyle(
-                    fontSize: 15,
+                    fontSize: AppText.heading,
                     fontWeight: FontWeight.w700,
                     color: AppColors.ink),
               ),

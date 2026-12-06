@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/fd_theme.dart';
 import '../../core/utils/open_url.dart';
 import '../../l10n/app_locale.dart';
@@ -59,7 +60,7 @@ class SourceCard extends StatelessWidget {
                       child: Text(
                         name,
                         style: const TextStyle(
-                          fontSize: 12.5,
+                          fontSize: AppText.body,
                           fontWeight: FontWeight.w600,
                           color: FDTheme.ink,
                         ),
@@ -73,7 +74,7 @@ class SourceCard extends StatelessWidget {
                   Text(
                     details,
                     style: const TextStyle(
-                      fontSize: 11.5,
+                      fontSize: AppText.caption,
                       color: FDTheme.subtle,
                     ),
                   ),

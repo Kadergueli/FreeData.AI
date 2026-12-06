@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/fd_theme.dart';
 import '../../l10n/app_locale.dart';
 
@@ -35,7 +36,7 @@ class AnalysisSummary extends StatelessWidget {
                   style: const TextStyle(
                     fontWeight: FontWeight.w700,
                     color: FDTheme.greenDark,
-                    fontSize: 13,
+                    fontSize: AppText.body,
                   ),
                 ),
               ),
@@ -56,7 +57,7 @@ class AnalysisSummary extends StatelessWidget {
                         child: Text(
                           item.toString(),
                           style: const TextStyle(
-                              fontSize: 12.5,
+                              fontSize: AppText.body,
                               color: FDTheme.greenDark,
                               height: 1.4),
                         ),
@@ -106,7 +107,7 @@ class DataTableCard extends StatelessWidget {
                 Text(
                   tr('Données structurées'),
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: AppText.caption,
                     fontWeight: FontWeight.w600,
                     color: FDTheme.muted,
                   ),
@@ -126,7 +127,7 @@ class DataTableCard extends StatelessWidget {
                       label: Text(
                         h,
                         style: const TextStyle(
-                          fontSize: 12,
+                          fontSize: AppText.caption,
                           fontWeight: FontWeight.w700,
                           color: FDTheme.ink,
                         ),
@@ -143,7 +144,7 @@ class DataTableCard extends StatelessWidget {
                               Text(
                                 r[h]?.toString() ?? '—',
                                 style: const TextStyle(
-                                    fontSize: 12, color: FDTheme.body),
+                                    fontSize: AppText.caption, color: FDTheme.body),
                               ),
                             ),
                           )
@@ -196,7 +197,7 @@ class ChartCard extends StatelessWidget {
               Text(
                 tr('Aperçu comparatif'),
                 style: TextStyle(
-                  fontSize: 12.5,
+                  fontSize: AppText.body,
                   fontWeight: FontWeight.w600,
                   color: FDTheme.ink,
                 ),
@@ -224,7 +225,7 @@ class ChartCard extends StatelessWidget {
                           Text(
                             val.toStringAsFixed(0),
                             style: const TextStyle(
-                                fontSize: 10,
+                                fontSize: AppText.caption,
                                 fontWeight: FontWeight.w600,
                                 color: FDTheme.subtle),
                           ),
@@ -243,7 +244,7 @@ class ChartCard extends StatelessWidget {
                                 ? '${e.key.substring(0, 9)}…'
                                 : e.key,
                             style: const TextStyle(
-                                fontSize: 10, color: FDTheme.subtle),
+                                fontSize: AppText.caption, color: FDTheme.subtle),
                             overflow: TextOverflow.ellipsis,
                           ),
                         ],

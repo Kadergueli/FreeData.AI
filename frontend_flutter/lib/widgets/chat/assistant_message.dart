@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/theme/app_theme.dart';
 import 'package:flutter/services.dart';
 import '../../core/fd_theme.dart';
 import '../../core/models/chat_models.dart';
@@ -90,7 +91,7 @@ class AssistantMessage extends StatelessWidget {
               const Text(
                 'FreeData.AI',
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: AppText.caption,
                   fontWeight: FontWeight.w600,
                   color: FDTheme.subtle,
                 ),
@@ -135,7 +136,7 @@ class AssistantMessage extends StatelessWidget {
                 child: Text(
                   parsed.disclaimer!,
                   style: const TextStyle(
-                    fontSize: 12,
+                    fontSize: AppText.caption,
                     height: 1.45,
                     color: FDTheme.subtle,
                   ),
@@ -156,7 +157,7 @@ class AssistantMessage extends StatelessWidget {
                             : tr(
                                 'Réponse interrompue : le texte ci-dessus est incomplet.'),
                         style: const TextStyle(
-                          fontSize: 12.5,
+                          fontSize: AppText.body,
                           color: FDTheme.subtle,
                         ),
                       ),
@@ -170,7 +171,7 @@ class AssistantMessage extends StatelessWidget {
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         ),
                         child: Text(tr('Réessayer'),
-                            style: TextStyle(fontSize: 12.5)),
+                            style: TextStyle(fontSize: AppText.body)),
                       ),
                   ],
                 ),
@@ -210,7 +211,7 @@ class AssistantMessage extends StatelessWidget {
                       label: Text(
                         tr('Régénérer'),
                         style: TextStyle(
-                          fontSize: 13.5,
+                          fontSize: AppText.bodyLarge,
                           fontWeight: FontWeight.w500,
                           color: FDTheme.subtle,
                         ),
@@ -237,7 +238,7 @@ class AssistantMessage extends StatelessWidget {
                             ? tr('Enregistrée dans Library')
                             : tr('Sauvegarder dans Library'),
                         style: TextStyle(
-                          fontSize: 13.5,
+                          fontSize: AppText.bodyLarge,
                           fontWeight: FontWeight.w500,
                           color:
                               isSavedInLibrary ? FDTheme.blue : FDTheme.subtle,

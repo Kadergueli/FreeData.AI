@@ -430,7 +430,7 @@ class _MarketProScreenState extends State<MarketProScreen> {
                             'v2': result!['dry_years_frequency'] ?? '—'
                           }),
                           style: const TextStyle(
-                              fontSize: 12.5, color: AppColors.muted),
+                              fontSize: AppText.body, color: AppColors.muted),
                         ),
                       ),
                     const SizedBox(height: 6),
@@ -444,7 +444,7 @@ class _MarketProScreenState extends State<MarketProScreen> {
                                   'v2': s['price_xaf_kg'] ?? '—',
                                   'v3': s['dscr'] ?? '—'
                                 }),
-                                style: const TextStyle(fontSize: 12.5),
+                                style: const TextStyle(fontSize: AppText.body),
                               ),
                             ))),
                     if ((result!['disclaimer']?.toString() ?? '')
@@ -453,7 +453,7 @@ class _MarketProScreenState extends State<MarketProScreen> {
                       Text(
                         result!['disclaimer'].toString(),
                         style: const TextStyle(
-                            fontSize: 11.5, color: AppColors.muted),
+                            fontSize: AppText.caption, color: AppColors.muted),
                       ),
                     ],
                   ],
@@ -595,7 +595,7 @@ class _MarketProScreenState extends State<MarketProScreen> {
                           Text(
                             tr('Prévisions Delta-Ridge ML (4 cultures validées)'),
                             style: TextStyle(
-                              fontSize: 15,
+                              fontSize: AppText.heading,
                               fontWeight: FontWeight.w700,
                               color: AppColors.ink,
                             ),
@@ -656,7 +656,7 @@ class _MarketProScreenState extends State<MarketProScreen> {
                                               tr('indisponible')
                                         }),
                                         style: const TextStyle(
-                                          fontSize: 18,
+                                          fontSize: AppText.display,
                                           fontWeight: FontWeight.w800,
                                           color: AppColors.blue,
                                         ),
@@ -672,7 +672,7 @@ class _MarketProScreenState extends State<MarketProScreen> {
                                             : tr(
                                                 'Écart moyen passé : indisponible'),
                                         style: const TextStyle(
-                                          fontSize: 12,
+                                          fontSize: AppText.caption,
                                           fontWeight: FontWeight.w600,
                                           color: AppColors.muted,
                                         ),
@@ -689,7 +689,7 @@ class _MarketProScreenState extends State<MarketProScreen> {
                       Text(
                         tr('Analyse d’arbitrage interprovincial (écart brut et rentabilité conditionnelle)'),
                         style: TextStyle(
-                          fontSize: 15,
+                          fontSize: AppText.heading,
                           fontWeight: FontWeight.w700,
                           color: AppColors.ink,
                         ),
@@ -697,7 +697,7 @@ class _MarketProScreenState extends State<MarketProScreen> {
                       const SizedBox(height: 4),
                       Text(
                         tr('Ce calcul évalue une route précise avec le coût réel du transport et le tonnage saisis. L’écart brut affiché plus haut n’est pas un bénéfice net.'),
-                        style: TextStyle(fontSize: 12, color: AppColors.muted),
+                        style: TextStyle(fontSize: AppText.caption, color: AppColors.muted),
                       ),
                       const SizedBox(height: 8),
                       FDCard(
@@ -775,7 +775,7 @@ class _MarketProScreenState extends State<MarketProScreen> {
                                     tr('Période commune de comparaison : {v1}',
                                         {'v1': _arbResult!['forecast_month']}),
                                     style: const TextStyle(
-                                      fontSize: 12.5,
+                                      fontSize: AppText.body,
                                       fontWeight: FontWeight.w700,
                                       color: AppColors.ink,
                                     ),
@@ -807,7 +807,7 @@ class _MarketProScreenState extends State<MarketProScreen> {
                                               : tr(
                                                   'Données insuffisantes pour établir une comparaison interprovinciale fiable sur une période commune. Aucune opportunité n’est affichée.'),
                                           style: const TextStyle(
-                                            fontSize: 12.5,
+                                            fontSize: AppText.body,
                                             color: AppColors.muted,
                                             height: 1.4,
                                           ),
@@ -823,7 +823,7 @@ class _MarketProScreenState extends State<MarketProScreen> {
                                       'N/D'
                                 }),
                                 style: const TextStyle(
-                                    fontSize: 12.5,
+                                    fontSize: AppText.body,
                                     fontWeight: FontWeight.w600,
                                     color: AppColors.muted),
                               ),
@@ -857,7 +857,7 @@ class _MarketProScreenState extends State<MarketProScreen> {
                                                     tr('signal non évalué')
                                               }),
                                           style: const TextStyle(
-                                              fontSize: 12.5,
+                                              fontSize: AppText.body,
                                               color: AppColors.ink),
                                         ),
                                       ))),
@@ -867,7 +867,7 @@ class _MarketProScreenState extends State<MarketProScreen> {
                                 Text(
                                   tr('L’écart de prix est un indicateur brut. Il ne constitue pas un bénéfice garanti : stockage, pertes, manutention, taxes, financement et disponibilité réelle des marchandises doivent être vérifiés séparément.'),
                                   style: TextStyle(
-                                    fontSize: 11.5,
+                                    fontSize: AppText.caption,
                                     color: AppColors.muted,
                                     height: 1.4,
                                   ),
@@ -882,7 +882,7 @@ class _MarketProScreenState extends State<MarketProScreen> {
                                           .take(3))
                                       .join(' '),
                                   style: const TextStyle(
-                                    fontSize: 11.5,
+                                    fontSize: AppText.caption,
                                     color: AppColors.muted,
                                   ),
                                 ),
@@ -923,7 +923,7 @@ class _MarketProScreenState extends State<MarketProScreen> {
                       Text(
                         tr('Arbitrage inter-provinces (écarts bruts)'),
                         style: TextStyle(
-                          fontSize: 15,
+                          fontSize: AppText.heading,
                           fontWeight: FontWeight.w700,
                           color: AppColors.ink,
                         ),
@@ -968,7 +968,7 @@ class _MarketProScreenState extends State<MarketProScreen> {
                                                       a['dest_predicted_xaf_kg']
                                                 }),
                                             style: const TextStyle(
-                                              fontSize: 12.5,
+                                              fontSize: AppText.body,
                                               color: AppColors.muted,
                                             ),
                                           ),
@@ -981,7 +981,7 @@ class _MarketProScreenState extends State<MarketProScreen> {
                                                       tr('période non précisée')
                                                 }),
                                             style: const TextStyle(
-                                              fontSize: 11.5,
+                                              fontSize: AppText.caption,
                                               color: AppColors.muted,
                                             ),
                                           ),
@@ -1002,7 +1002,7 @@ class _MarketProScreenState extends State<MarketProScreen> {
                       Text(
                         tr('Surveillance des prix prévisionnels · Watchlists'),
                         style: TextStyle(
-                          fontSize: 15,
+                          fontSize: AppText.heading,
                           fontWeight: FontWeight.w700,
                           color: AppColors.ink,
                         ),
@@ -1010,7 +1010,7 @@ class _MarketProScreenState extends State<MarketProScreen> {
                       const SizedBox(height: 4),
                       Text(
                         tr('Le seuil est comparé au prix prévu (ou au dernier prix observé si la prévision manque). Pour surveiller des seuils sur les prix historiques, utilisez Intelligence → Alertes personnalisées.'),
-                        style: TextStyle(fontSize: 12, color: AppColors.muted),
+                        style: TextStyle(fontSize: AppText.caption, color: AppColors.muted),
                       ),
                       const SizedBox(height: 8),
                       FDCard(
@@ -1115,7 +1115,7 @@ class _MarketProScreenState extends State<MarketProScreen> {
                                           : 'Sous surveillance'
                                     }),
                                     style: TextStyle(
-                                      fontSize: 12,
+                                      fontSize: AppText.caption,
                                       color: trig
                                           ? AppColors.danger
                                           : AppColors.muted,
@@ -1148,7 +1148,7 @@ class _MarketProScreenState extends State<MarketProScreen> {
                         child: Text(
                           tr('Sources & Licences : WFP (CC BY-IGO 3.0) · FEWS NET (Attribution Required) · NASA POWER Agro (Public Domain) · World Bank (CC BY 4.0)'),
                           style: TextStyle(
-                            fontSize: 12,
+                            fontSize: AppText.caption,
                             color: AppColors.muted,
                             height: 1.4,
                           ),
@@ -1193,7 +1193,7 @@ class _MarketProScreenState extends State<MarketProScreen> {
               Text(
                 tr('Radar National Agro-Marché (Alerte Précoce & Campagne)'),
                 style: TextStyle(
-                  fontSize: 15,
+                  fontSize: AppText.heading,
                   fontWeight: FontWeight.w700,
                   color: AppColors.ink,
                 ),
@@ -1344,13 +1344,13 @@ class _MarketProScreenState extends State<MarketProScreen> {
           children: [
             Text(label,
                 style: const TextStyle(
-                    fontSize: 11.5,
+                    fontSize: AppText.caption,
                     color: AppColors.muted,
                     fontWeight: FontWeight.w500)),
             const SizedBox(height: 2),
             Text(value,
                 style: const TextStyle(
-                    fontSize: 13,
+                    fontSize: AppText.body,
                     color: AppColors.ink,
                     fontWeight: FontWeight.w600)),
           ],
@@ -1366,13 +1366,13 @@ class _MarketProScreenState extends State<MarketProScreen> {
           Text(
             '${hub['region'] ?? tr('Pôle non renseigné')}',
             style: const TextStyle(
-                fontSize: 14,
+                fontSize: AppText.bodyLarge,
                 fontWeight: FontWeight.w700,
                 color: AppColors.ink),
           ),
           Text(
             tr('Province : {v1}', {'v1': hub['province'] ?? '—'}),
-            style: const TextStyle(fontSize: 12, color: AppColors.muted),
+            style: const TextStyle(fontSize: AppText.caption, color: AppColors.muted),
           ),
           const Divider(height: 18),
           Wrap(
@@ -1408,7 +1408,7 @@ class _MarketProScreenState extends State<MarketProScreen> {
             children: [
               Text(tr('Risque Crédit : {v1}', {'v1': risk}),
                   style: TextStyle(
-                      fontSize: 12.5,
+                      fontSize: AppText.body,
                       fontWeight: FontWeight.w700,
                       color: riskColor)),
               if (doubleVulnerability)
@@ -1419,7 +1419,7 @@ class _MarketProScreenState extends State<MarketProScreen> {
                 )
               else
                 Text(tr('Alerte : Normal'),
-                    style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                    style: TextStyle(fontSize: AppText.caption, color: AppColors.muted)),
             ],
           ),
         ],

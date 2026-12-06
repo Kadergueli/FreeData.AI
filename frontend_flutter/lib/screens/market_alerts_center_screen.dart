@@ -163,7 +163,7 @@ class _MarketAlertsCenterScreenState extends State<MarketAlertsCenterScreen> {
             Text(
               title,
               style: const TextStyle(
-                fontSize: 15,
+                fontSize: AppText.heading,
                 fontWeight: FontWeight.w800,
                 color: AppColors.ink,
               ),
@@ -172,7 +172,7 @@ class _MarketAlertsCenterScreenState extends State<MarketAlertsCenterScreen> {
             Text(
               description,
               style: const TextStyle(
-                fontSize: 12,
+                fontSize: AppText.caption,
                 color: AppColors.muted,
               ),
             ),
@@ -195,7 +195,7 @@ class _MarketAlertsCenterScreenState extends State<MarketAlertsCenterScreen> {
               Text(
                 tr('Aucun élément pour le moment.'),
                 style: TextStyle(
-                  fontSize: 12.5,
+                  fontSize: AppText.body,
                   color: AppColors.muted,
                 ),
               ),
@@ -238,7 +238,7 @@ class _MarketAlertsCenterScreenState extends State<MarketAlertsCenterScreen> {
                 child: Text(
                   tr('Surveillance des marchés'),
                   style: TextStyle(
-                      fontSize: 17,
+                      fontSize: AppText.title,
                       fontWeight: FontWeight.w800,
                       color: AppColors.ink),
                 ),
@@ -259,7 +259,7 @@ class _MarketAlertsCenterScreenState extends State<MarketAlertsCenterScreen> {
           ),
           Text(
             tr('Un point d’accès commun, sans mélanger les règles ni les sources de calcul.'),
-            style: TextStyle(fontSize: 12.5, color: AppColors.muted),
+            style: TextStyle(fontSize: AppText.body, color: AppColors.muted),
           ),
           const SizedBox(height: 14),
           _section(

@@ -265,7 +265,7 @@ class _SupportScreenState extends State<SupportScreen> {
                       Text(
                         tr('Besoin d’aide ou envie de partager un avis ?'),
                         style: TextStyle(
-                          fontSize: 16,
+                          fontSize: AppText.title,
                           fontWeight: FontWeight.w800,
                           color: AppColors.ink,
                         ),
@@ -274,7 +274,7 @@ class _SupportScreenState extends State<SupportScreen> {
                       Text(
                         tr('Connectez-vous à votre compte FreeData.AI pour contacter le support technique, suivre le traitement de vos demandes et évaluer nos fonctionnalités.'),
                         style: TextStyle(
-                          fontSize: 13.5,
+                          fontSize: AppText.bodyLarge,
                           color: AppColors.muted,
                           height: 1.45,
                         ),
@@ -307,7 +307,7 @@ class _SupportScreenState extends State<SupportScreen> {
                       Text(
                         tr('Signaler un problème ou proposer une amélioration'),
                         style: TextStyle(
-                          fontSize: 15,
+                          fontSize: AppText.heading,
                           fontWeight: FontWeight.w700,
                           color: AppColors.ink,
                         ),
@@ -373,7 +373,7 @@ class _SupportScreenState extends State<SupportScreen> {
                       Text(
                         tr('Évaluer une fonctionnalité'),
                         style: TextStyle(
-                          fontSize: 15,
+                          fontSize: AppText.heading,
                           fontWeight: FontWeight.w700,
                           color: AppColors.ink,
                         ),
@@ -459,7 +459,7 @@ class _SupportScreenState extends State<SupportScreen> {
                       Text(
                         tr('Mes demandes récentes'),
                         style: TextStyle(
-                          fontSize: 15,
+                          fontSize: AppText.heading,
                           fontWeight: FontWeight.w700,
                           color: AppColors.ink,
                         ),
@@ -522,7 +522,7 @@ class _SupportScreenState extends State<SupportScreen> {
                                           'v2': _priorityLabel(rawPriority)
                                         }),
                                         style: const TextStyle(
-                                          fontSize: 12.5,
+                                          fontSize: AppText.body,
                                           color: AppColors.muted,
                                         ),
                                       ),

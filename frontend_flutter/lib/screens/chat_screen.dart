@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../core/theme/app_theme.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../core/fd_theme.dart';
@@ -974,7 +975,7 @@ class _ChatScreenState extends State<ChatScreen> {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
-                fontSize: 12.5,
+                fontSize: AppText.body,
                 fontWeight: FontWeight.w600,
                 color: FDTheme.ink,
               ),
@@ -990,7 +991,7 @@ class _ChatScreenState extends State<ChatScreen> {
               ),
               child: Text(
                 tr('Ouvrir le dossier'),
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                style: TextStyle(fontSize: AppText.caption, fontWeight: FontWeight.w600),
               ),
             ),
         ],
@@ -1051,7 +1052,7 @@ class _ChatScreenState extends State<ChatScreen> {
                   tr('Vos paramètres métier et documents de ce dossier sont pris en compte automatiquement.'),
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: 13.5,
+                    fontSize: AppText.bodyLarge,
                     color: FDTheme.muted,
                     height: 1.4,
                   ),
@@ -1102,7 +1103,7 @@ class _ChatScreenState extends State<ChatScreen> {
                   action.label,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 13.5,
+                    fontSize: AppText.bodyLarge,
                     fontWeight: FontWeight.w500,
                     color: isPro ? FDTheme.greenDark : FDTheme.ink,
                   ),
@@ -1331,7 +1332,7 @@ class _ChatScreenState extends State<ChatScreen> {
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
-                                      fontSize: 11.5,
+                                      fontSize: AppText.caption,
                                       fontWeight: FontWeight.w600,
                                       color: FDTheme.blueDark,
                                     ),
@@ -1366,7 +1367,7 @@ class _ChatScreenState extends State<ChatScreen> {
                             _documentsError!,
                             style: const TextStyle(
                               color: FDTheme.danger,
-                              fontSize: 11.5,
+                              fontSize: AppText.caption,
                             ),
                           ),
                         ),
@@ -1387,7 +1388,7 @@ class _ChatScreenState extends State<ChatScreen> {
                   ],
                   style: const TextStyle(
                     color: FDTheme.ink,
-                    fontSize: 15.5,
+                    fontSize: AppText.heading,
                     height: 1.45,
                   ),
                   onSubmitted: (_) {
@@ -1397,7 +1398,7 @@ class _ChatScreenState extends State<ChatScreen> {
                     hintText: tr('Posez une question ou joignez un document…'),
                     hintStyle: TextStyle(
                       color: FDTheme.subtle,
-                      fontSize: 15,
+                      fontSize: AppText.heading,
                     ),
                     filled: false,
                     hoverColor: Colors.transparent,
@@ -1456,7 +1457,7 @@ class _ChatScreenState extends State<ChatScreen> {
                                 Text(
                                   '${_userDocuments.length}',
                                   style: const TextStyle(
-                                    fontSize: 11.5,
+                                    fontSize: AppText.caption,
                                     fontWeight: FontWeight.w700,
                                     color: FDTheme.blue,
                                   ),
@@ -1508,7 +1509,7 @@ class _ChatScreenState extends State<ChatScreen> {
                             Text(
                               _selectedDomainLabel(),
                               style: const TextStyle(
-                                  fontSize: 12.5,
+                                  fontSize: AppText.body,
                                   fontWeight: FontWeight.w600,
                                   color: FDTheme.ink),
                             ),
@@ -1547,7 +1548,7 @@ class _ChatScreenState extends State<ChatScreen> {
                               SizedBox(width: 4),
                               Text(tr('Suite'),
                                   style: TextStyle(
-                                      fontSize: 12.5,
+                                      fontSize: AppText.body,
                                       fontWeight: FontWeight.w600,
                                       color: FDTheme.ink)),
                             ],
@@ -1575,7 +1576,7 @@ class _ChatScreenState extends State<ChatScreen> {
                               SizedBox(width: 4),
                               Text(tr('PDF PRO'),
                                   style: TextStyle(
-                                      fontSize: 12.5,
+                                      fontSize: AppText.body,
                                       fontWeight: FontWeight.w700,
                                       color: FDTheme.blue)),
                             ],
@@ -1615,7 +1616,7 @@ class _ChatScreenState extends State<ChatScreen> {
                     alignment: Alignment.centerLeft,
                     child: Text(
                       tr('Domaine Tchad en préparation : analyse basée sur vos documents privés et les données Marchés & Prix disponibles.'),
-                      style: TextStyle(fontSize: 10.5, color: FDTheme.subtle),
+                      style: TextStyle(fontSize: AppText.caption, color: FDTheme.subtle),
                     ),
                   ),
                 ],

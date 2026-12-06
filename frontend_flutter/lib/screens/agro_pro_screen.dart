@@ -104,7 +104,7 @@ class _AgroProScreenState extends State<AgroProScreen>
                                       ? 'Agriculture · Agro PRO'
                                       : 'Agriculture',
                                   style: const TextStyle(
-                                    fontSize: 16.5,
+                                    fontSize: AppText.title,
                                     fontWeight: FontWeight.w800,
                                     color: AppColors.ink,
                                   ),
@@ -119,7 +119,7 @@ class _AgroProScreenState extends State<AgroProScreen>
                                       : tr(
                                           'Pré-diagnostic agro-climatique (12 pôles), terrain & crédit agricole'),
                                   style: const TextStyle(
-                                    fontSize: 12,
+                                    fontSize: AppText.caption,
                                     color: AppColors.muted,
                                   ),
                                 ),
@@ -146,7 +146,7 @@ class _AgroProScreenState extends State<AgroProScreen>
                       indicatorColor: AppColors.greenDark,
                       labelStyle: const TextStyle(
                         fontWeight: FontWeight.w700,
-                        fontSize: 13.5,
+                        fontSize: AppText.bodyLarge,
                       ),
                       tabs: [
                         Tab(
@@ -244,7 +244,7 @@ class _AgroProLockCard extends StatelessWidget {
                 Text(
                   tr('Arbitrage Spatial, Watchlists & Credit Passport Agro'),
                   style: TextStyle(
-                    fontSize: 16,
+                    fontSize: AppText.title,
                     fontWeight: FontWeight.w800,
                     color: AppColors.ink,
                   ),
@@ -253,7 +253,7 @@ class _AgroProLockCard extends StatelessWidget {
                 Text(
                   tr('Accédez aux prévisions ML sur les 4 cultures validées (avec MAPE), au simulateur d’arbitrage inter-provinces, aux 3 scénarios DSCR du Credit Passport Agro et à l’export CSV institutionnel.'),
                   style: TextStyle(
-                    fontSize: 13.5,
+                    fontSize: AppText.bodyLarge,
                     color: AppColors.muted,
                     height: 1.45,
                   ),
