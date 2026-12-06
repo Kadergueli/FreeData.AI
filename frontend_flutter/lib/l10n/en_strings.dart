@@ -255,7 +255,8 @@ const Map<String, String> enStrings = {
   'non communiqué': 'not communicated',
   'Activer PRO — {v1}': 'Enable PRO — {v1}',
   'moyens de paiement indisponibles': 'payment methods unavailable',
-  'Le détail des offres est indisponible pour le moment. Réessayez plus tard.': 'Plan details are unavailable right now. Please try again later.',
+  'Le détail des offres est indisponible pour le moment. Réessayez plus tard.':
+      'Plan details are unavailable right now. Please try again later.',
   '{v1} messages IA par jour': '{v1} AI messages per day',
   '{v1} projets maximum': '{v1} projects maximum',
   'fichiers jusqu’à {v1} Mo': 'files up to {v1} MB',
