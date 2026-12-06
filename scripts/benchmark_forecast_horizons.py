@@ -194,12 +194,76 @@ def _pipeline(estimator: Any, *, scale: bool):
     return Pipeline([("prep", prep), ("model", estimator)])
 
 
-def _load_all_market_units() -> pd.DataFrame:
-    """Read all units through bounded monthly partitions; GET only.
+def _transform_market_rows(raw_rows: list[dict[str, Any]]) -> pd.DataFrame:
+    """Mirror public.v_clean_markets transformations from its base source rows."""
+    records: list[dict[str, Any]] = []
+    for row in raw_rows:
+        if row.get("valeur") is None:
+            continue
+        source = row.get("source_api")
+        indicator = str(row.get("indicateur") or "")
+        region_value = row.get("region")
+        region = str(region_value) if region_value is not None else None
+        raw_unit_value = row.get("unite")
+        raw_unit = str(raw_unit_value).strip().lower() if raw_unit_value is not None else None
+        raw_value = float(row["valeur"])
 
-    Each month is paged by unique integer id. Persistent server errors trigger
-    recursive date-range subdivision down to one day, isolating problematic
-    partitions instead of repeatedly retrying a large view scan.
+        is_flagged = 1 if "OUTLIER" in str(row.get("notes_publiques") or "") else 0
+        if raw_unit == "xaf/500_g":
+            price_value, unit_clean = raw_value * 2.0, "xaf/kg"
+        elif raw_unit == "xaf/400_g":
+            price_value, unit_clean = raw_value * 2.5, "xaf/kg"
+        else:
+            price_value, unit_clean = raw_value, raw_unit
+
+        if source == "WFP":
+            match = re.search(r"\\(([^()]+)\\)$", region or "")
+            province = match.group(1) if match else None
+            market_name = re.sub(r"\\s*\\([^()]+\\)$", "", region) if region is not None else None
+            raw_commodity = re.sub(r"\\s+retail price \\(WFP\\)$", "", indicator)
+            if raw_commodity == "Sorghum":
+                raw_commodity = "Sorghum (red)"
+        else:
+            province = region
+            parts = indicator.split(" - ")
+            market_name = parts[1] if len(parts) > 1 and parts[1] != "" else (
+                f"{region} (Agrégé)" if region is not None else None
+            )
+            raw_commodity = re.sub(r"\\s+price\\s+\\(retail\\)$", "", parts[0])
+
+        commodity_std = {
+            "Millet (Pearl)": "Millet",
+            "Sorghum (Red)": "Sorghum (red)",
+            "Rice (5% Broken)": "Rice (imported)",
+        }.get(raw_commodity, raw_commodity)
+        date_period = pd.Period(pd.to_datetime(row["date_reference"]), freq="M")
+        records.append({
+            "id": int(row["id"]),
+            "month_date": date_period.start_time.date(),
+            "source": source,
+            "province": province,
+            "market_name": market_name,
+            "commodity_source_label": raw_commodity,
+            "commodity_std": commodity_std,
+            "value": price_value,
+            "unit_clean": unit_clean,
+            "is_flagged_outlier": is_flagged,
+        })
+    if not records:
+        raise RuntimeError("No market rows were returned from the source table.")
+    frame = pd.DataFrame.from_records(records)
+    frame["year_month"] = pd.to_datetime(frame["month_date"]).dt.to_period("M")
+    return frame
+
+
+def _load_all_market_units() -> pd.DataFrame:
+    """Read indexed base-table partitions and reproduce the clean-view mapping.
+
+    Directly filtering v_clean_markets caused PostgreSQL SQLSTATE 57014
+    (statement timeout) because month_date is computed in the view. The base
+    table has an index on (secteur, source_api, date_reference, ...), so this
+    reader filters date_reference before applying Python transformations.
+    All requests are GET-only.
     """
     import requests
     from datetime import timedelta
@@ -208,23 +272,22 @@ def _load_all_market_units() -> pd.DataFrame:
     if not settings.supabase_url or not settings.read_key:
         raise RuntimeError("SUPABASE_URL and a read-capable Supabase key are required.")
 
-    endpoint = f"{settings.supabase_url.rstrip('/')}/rest/v1/v_clean_markets"
+    endpoint = f"{settings.supabase_url.rstrip('/')}/rest/v1/table_public"
     headers = {
         "apikey": settings.read_key,
         "Authorization": f"Bearer {settings.read_key}",
         "Accept": "application/json",
     }
     fields = [
-        "id", "month_date", "source", "province", "market_name",
-        "commodity_source_label", "commodity_std", "price_value",
-        "unit_clean", "is_flagged_outlier",
+        "id", "date_reference", "source_api", "indicateur", "region",
+        "valeur", "unite", "notes_publiques",
     ]
     batch_size = 250
 
     def get_json(params: dict[str, Any]) -> list[dict[str, Any]]:
         for attempt in range(4):
             try:
-                response = requests.get(endpoint, headers=headers, params=params, timeout=60)
+                response = requests.get(endpoint, headers=headers, params=params, timeout=45)
                 if response.status_code in TRANSIENT_HTTP and attempt < 3:
                     time.sleep(min(2 ** attempt, 8))
                     continue
@@ -239,13 +302,23 @@ def _load_all_market_units() -> pd.DataFrame:
                 time.sleep(min(2 ** attempt, 8))
         raise RuntimeError("Supabase REST request exhausted retries.")
 
-    # Discover the actual data range; never hard-code the latest observation month.
-    first_rows = get_json({"select": "month_date", "order": "month_date.asc", "limit": 1})
-    last_rows = get_json({"select": "month_date", "order": "month_date.desc", "limit": 1})
+    base_filters = {
+        "secteur": "eq.markets",
+        "source_api": "in.(WFP,FEWS NET)",
+        "valeur": "not.is.null",
+    }
+    first_rows = get_json({
+        **base_filters, "select": "date_reference",
+        "order": "date_reference.asc", "limit": 1,
+    })
+    last_rows = get_json({
+        **base_filters, "select": "date_reference",
+        "order": "date_reference.desc", "limit": 1,
+    })
     if not first_rows or not last_rows:
-        raise RuntimeError("Supabase returned no market observation dates.")
-    first_month = pd.Period(pd.to_datetime(first_rows[0]["month_date"]), freq="M")
-    last_month = pd.Period(pd.to_datetime(last_rows[0]["month_date"]), freq="M")
+        raise RuntimeError("No WFP/FEWS NET market dates found in table_public.")
+    first_month = pd.Period(pd.to_datetime(first_rows[0]["date_reference"]), freq="M")
+    last_month = pd.Period(pd.to_datetime(last_rows[0]["date_reference"]), freq="M")
 
     def fetch_date_range(start_date: Any, end_date: Any) -> list[dict[str, Any]]:
         rows: list[dict[str, Any]] = []
@@ -253,8 +326,9 @@ def _load_all_market_units() -> pd.DataFrame:
         seen_ids: set[int] = set()
         while True:
             params = {
+                **base_filters,
                 "select": ",".join(fields),
-                "and": f"(month_date.gte.{start_date.isoformat()},month_date.lt.{end_date.isoformat()})",
+                "and": f"(date_reference.gte.{start_date.isoformat()},date_reference.lt.{end_date.isoformat()})",
                 "id": f"gt.{last_id}",
                 "order": "id.asc",
                 "limit": batch_size,
@@ -271,8 +345,8 @@ def _load_all_market_units() -> pd.DataFrame:
                         + fetch_date_range(midpoint, end_date)
                     )
                 raise RuntimeError(
-                    f"Supabase REST failed for month-date partition "
-                    f"[{start_date}, {end_date}) after retries; last_id={last_id}"
+                    f"Indexed source-table read failed for [{start_date}, {end_date}); "
+                    f"last_id={last_id}"
                 ) from exc
 
             if not batch:
@@ -284,10 +358,10 @@ def _load_all_market_units() -> pd.DataFrame:
                 )
             if len(set(ids)) != len(ids) or seen_ids.intersection(ids):
                 raise RuntimeError(
-                    f"Duplicate ids returned in date partition [{start_date}, {end_date})."
+                    f"Duplicate ids returned in [{start_date}, {end_date})."
                 )
             for row in batch:
-                row_date = pd.to_datetime(row["month_date"]).date()
+                row_date = pd.to_datetime(row["date_reference"]).date()
                 if not (start_date <= row_date < end_date):
                     raise RuntimeError("Supabase returned a row outside its requested date partition.")
             seen_ids.update(ids)
@@ -311,10 +385,9 @@ def _load_all_market_units() -> pd.DataFrame:
         global_ids.update(month_ids)
         all_rows.extend(month_rows)
 
-    if not all_rows:
-        raise RuntimeError("Supabase returned no market observations.")
-    frame = pd.DataFrame(all_rows).rename(columns={"price_value": "value"})
-    frame["year_month"] = pd.to_datetime(frame["month_date"]).dt.to_period("M")
+    frame = _transform_market_rows(all_rows)
+    if len(frame) != len(global_ids):
+        raise RuntimeError("Transformed row count differs from unique source ids.")
     return frame
 
 def run(args: argparse.Namespace) -> dict[str, Any]:
@@ -481,7 +554,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
 
     report = {
         "status": "completed", "read_only": True,
-        "source": "public.v_clean_markets via Supabase REST GET",
+        "source": "public.table_public via indexed date partitions; Python transform mirrors public.v_clean_markets",
         "taxonomy_version": TAXONOMY["schema_version"],
         "grouping": {
             "series_identity": SERIES_KEYS,
