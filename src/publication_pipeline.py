@@ -399,6 +399,20 @@ def run_publication_pipeline(
 
     # 4. Forecast computation
     _, fc_df = run_forecasting_pipeline(clean_df)
+    from src.forecasting import build_six_month_ma3_forecasts
+    horizon_df = build_six_month_ma3_forecasts(
+        clean_df, months_ahead=6, max_horizon=8, min_history=18
+    )
+    forecast_keys = ["source", "province", "market_name", "commodity_std"]
+    if not horizon_df.empty:
+        fc_df = fc_df.merge(
+            horizon_df, on=forecast_keys, how="left", validate="one_to_one"
+        )
+    else:
+        fc_df["forecast_horizons"] = [[] for _ in range(len(fc_df))]
+    fc_df["forecast_horizons"] = fc_df["forecast_horizons"].apply(
+        lambda value: value if isinstance(value, list) else []
+    )
     rows_processed["forecasts"] = len(fc_df)
     if fc_df.empty:
         validation_errors.append("Aucune prévision générée.")
