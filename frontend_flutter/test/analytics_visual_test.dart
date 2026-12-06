@@ -189,6 +189,11 @@ void main() {
     expect(find.textContaining('Prévision mois suivant : 276'), findsOneWidget);
     expect(
         find.textContaining('Intervalle 80 % : [245 – 308]'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.textContaining('Backtest 70/30'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.textContaining('Backtest 70/30'), findsOneWidget);
     expect(find.textContaining('MAE : 15.2'), findsOneWidget);
     await tester.scrollUntilVisible(
