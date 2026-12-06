@@ -358,47 +358,20 @@ class _ProLockView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 520),
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: FDCard(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                FDBadge(
-                  label: tr('FONCTIONNALITÉ PRO'),
-                  color: AppColors.blue,
-                  backgroundColor: AppColors.blueSoft,
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: AppText.title,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.ink,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  description,
-                  style: const TextStyle(
-                    fontSize: AppText.bodyLarge,
-                    color: AppColors.muted,
-                    height: 1.45,
-                  ),
-                ),
-                if (onUnlock != null) ...[
-                  const SizedBox(height: 16),
-                  FDPrimaryButton(
-                    label: tr('Activer l’accès PRO'),
-                    icon: Icons.workspace_premium_outlined,
-                    onPressed: onUnlock,
-                  ),
-                ],
+      child: SingleChildScrollView(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 520),
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: FDProLockCard(
+              title: title,
+              description: description,
+              preview: [
+                FDPreviewRow(tr('Volatilité du marché (12 mois)'), '± 9 %'),
+                FDPreviewRow(tr('Écart entre deux provinces'), '+ 38 FCFA/kg'),
+                FDPreviewRow(tr('Prévision testée sur le passé'), '70 / 30'),
               ],
+              onUnlock: onUnlock,
             ),
           ),
         ),

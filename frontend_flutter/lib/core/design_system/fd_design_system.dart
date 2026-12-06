@@ -518,3 +518,125 @@ class FDLogoBadge extends StatelessWidget {
     );
   }
 }
+
+/// Une ligne d'aperçu pour [FDProLockCard] : libellé + valeur d'exemple.
+class FDPreviewRow {
+  final String label;
+  final String value;
+
+  const FDPreviewRow(this.label, this.value);
+}
+
+/// Verrou PRO neutre avec aperçu : montre ce que la fonctionnalité apporte
+/// (exemple fictif, clairement étiqueté) avant le bouton d'activation.
+class FDProLockCard extends StatelessWidget {
+  final String title;
+  final String description;
+  final List<FDPreviewRow> preview;
+  final VoidCallback? onUnlock;
+
+  const FDProLockCard({
+    super.key,
+    required this.title,
+    required this.description,
+    this.preview = const [],
+    this.onUnlock,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return FDCard(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          FDBadge(
+            label: tr('FONCTIONNALITÉ PRO'),
+            color: AppColors.blue,
+            backgroundColor: AppColors.blueSoft,
+          ),
+          const SizedBox(height: 12),
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: AppText.title,
+              fontWeight: FontWeight.w800,
+              color: AppColors.ink,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            description,
+            style: const TextStyle(
+              fontSize: AppText.bodyLarge,
+              color: AppColors.muted,
+              height: 1.45,
+            ),
+          ),
+          if (preview.isNotEmpty) ...[
+            const SizedBox(height: 14),
+            Semantics(
+              label: tr('Exemple illustratif, valeurs fictives'),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: AppColors.canvasSoft,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: AppColors.line),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      tr('EXEMPLE ILLUSTRATIF · VALEURS FICTIVES'),
+                      style: const TextStyle(
+                        fontSize: AppText.caption,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.subtle,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    for (final row in preview)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 6),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                row.label,
+                                style: const TextStyle(
+                                  fontSize: AppText.body,
+                                  color: AppColors.muted,
+                                ),
+                              ),
+                            ),
+                            Text(
+                              row.value,
+                              style: const TextStyle(
+                                fontSize: AppText.body,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.body,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+          if (onUnlock != null) ...[
+            const SizedBox(height: 16),
+            FDPrimaryButton(
+              label: tr('Activer l’accès PRO'),
+              icon: Icons.workspace_premium_outlined,
+              onPressed: onUnlock,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
