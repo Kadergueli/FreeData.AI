@@ -42,6 +42,13 @@ void main() {
         tester.view.resetDevicePixelRatio();
       });
 
+      final errors = <String>[];
+      final previous = FlutterError.onError;
+      FlutterError.onError = (details) {
+        errors.add(details.toString());
+      };
+      addTearDown(() => FlutterError.onError = previous);
+
       await tester.pumpWidget(
         MaterialApp(
           builder: (context, child) => MediaQuery(
@@ -55,7 +62,7 @@ void main() {
       for (var i = 0; i < 6; i++) {
         await tester.pump(const Duration(milliseconds: 200));
       }
-      expect(tester.takeException(), isNull);
+      expect(errors, isEmpty, reason: errors.join('\n----\n'));
 
       // Parcourt la page pour construire aussi les blocs hors écran.
       final scrollables = find.byType(Scrollable);
@@ -66,7 +73,7 @@ void main() {
           await tester.pump(const Duration(milliseconds: 100));
         }
       }
-      expect(tester.takeException(), isNull);
+      expect(errors, isEmpty, reason: errors.join('\n----\n'));
 
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump(const Duration(seconds: 1));
