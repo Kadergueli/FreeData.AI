@@ -43,8 +43,12 @@ def test_scheduled_refresh_prefers_highest_record_count_for_t1_and_keeps_variant
     assert len(t1) == 1
     assert t1.iloc[0]["value"] == 300.0
 
-    # Distinct source variants remain available to six-month MA3 independently.
-    assert len(variant_df) == 2 * len(months)
+    # Six-month input retains every source record so monthly medians are not lost.
+    assert len(variant_df) == len(rows)
+    assert set(variant_df["commodity_source_label"]) == {"Millet (dry)", "Millet (fresh)"}
+    assert variant_df.duplicated(
+        ["source", "province", "market_name", "commodity_std", "commodity_source_label", "year_month"]
+    ).sum() == 8
     horizon = build_six_month_ma3_forecasts(
         variant_df, months_ahead=6, max_horizon=8, min_history=18, as_of_month="2026-10"
     )
