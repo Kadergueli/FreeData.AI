@@ -33,6 +33,7 @@ def _valid_frames():
         "deviation_pct": 1.0,
         "forecast_quality": "standard",
         "interval_status": "calibrated_80",
+        "forecast_horizons": [],
     }], columns=FORECAST_SRC_COLS)
     passport = pd.DataFrame([{
         "province": "Salamat",
