@@ -33,7 +33,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
           pip install "scikit-learn>=1.5,<2"
-      - name: Test taxonomy, calendar features and interval calibration
+      - name: Test source transforms, taxonomy, variants, calendar and intervals
         run: python -m unittest discover -s tests -p 'test_forecast_horizon_benchmark.py' -v
       - name: Verify read-only data credentials
         shell: bash
