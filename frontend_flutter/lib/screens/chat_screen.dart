@@ -991,7 +991,8 @@ class _ChatScreenState extends State<ChatScreen> {
               ),
               child: Text(
                 tr('Ouvrir le dossier'),
-                style: TextStyle(fontSize: AppText.caption, fontWeight: FontWeight.w600),
+                style: TextStyle(
+                    fontSize: AppText.caption, fontWeight: FontWeight.w600),
               ),
             ),
         ],
@@ -1616,7 +1617,8 @@ class _ChatScreenState extends State<ChatScreen> {
                     alignment: Alignment.centerLeft,
                     child: Text(
                       tr('Domaine Tchad en préparation : analyse basée sur vos documents privés et les données Marchés & Prix disponibles.'),
-                      style: TextStyle(fontSize: AppText.caption, color: FDTheme.subtle),
+                      style: TextStyle(
+                          fontSize: AppText.caption, color: FDTheme.subtle),
                     ),
                   ),
                 ],

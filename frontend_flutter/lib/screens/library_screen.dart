@@ -265,13 +265,13 @@ class _LibraryScreenState extends State<LibraryScreen> {
                   TextField(
                     controller: _searchController,
                     onChanged: (v) => setState(() => _searchQuery = v.trim()),
-                    style:
-                        const TextStyle(fontSize: AppText.heading, color: AppColors.ink),
+                    style: const TextStyle(
+                        fontSize: AppText.heading, color: AppColors.ink),
                     decoration: InputDecoration(
                       hintText:
                           tr('Rechercher dans les conversations et analyses…'),
-                      hintStyle:
-                          const TextStyle(fontSize: AppText.heading, color: AppColors.faint),
+                      hintStyle: const TextStyle(
+                          fontSize: AppText.heading, color: AppColors.faint),
                       prefixIcon: const Icon(Icons.search_rounded,
                           size: 22, color: AppColors.subtle),
                       suffixIcon: _searchQuery.isEmpty

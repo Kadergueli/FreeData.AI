@@ -560,7 +560,8 @@ class _AuthDialogState extends State<AuthDialog> {
                   child: Text(
                     tr('Espace sécurisé · Accès Standard immédiat, évolutif vers PRO'),
                     textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: AppText.caption, color: AppColors.subtle),
+                    style: TextStyle(
+                        fontSize: AppText.caption, color: AppColors.subtle),
                   ),
                 ),
               ],

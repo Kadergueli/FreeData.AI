@@ -577,7 +577,8 @@ class _ForecastScreenState extends State<ForecastScreen> {
                                   ? tr('Vue simple')
                                   : tr('Détails'),
                               style: const TextStyle(
-                                  fontSize: AppText.body, fontWeight: FontWeight.w600),
+                                  fontSize: AppText.body,
+                                  fontWeight: FontWeight.w600),
                             ),
                             style: TextButton.styleFrom(
                               foregroundColor: FDTheme.subtle,
@@ -726,7 +727,8 @@ class _ForecastScreenState extends State<ForecastScreen> {
                                       r['forecast_month'] ?? tr('indisponible')
                                 }),
                             style: const TextStyle(
-                                color: FDTheme.muted, fontSize: AppText.caption),
+                                color: FDTheme.muted,
+                                fontSize: AppText.caption),
                           ),
                           const SizedBox(height: 3),
                           Text(
@@ -739,7 +741,8 @@ class _ForecastScreenState extends State<ForecastScreen> {
                                 : tr('Intervalle de prévision : indisponible'),
                             key: const ValueKey('forecast-interval'),
                             style: const TextStyle(
-                                color: FDTheme.muted, fontSize: AppText.caption),
+                                color: FDTheme.muted,
+                                fontSize: AppText.caption),
                           ),
                           const SizedBox(height: 3),
                           Text(
@@ -837,7 +840,8 @@ class _ForecastScreenState extends State<ForecastScreen> {
                                 icon: const Icon(Icons.auto_awesome_outlined,
                                     size: 15),
                                 label: Text(tr('Analyser / Business Plan (IA)'),
-                                    style: TextStyle(fontSize: AppText.caption)),
+                                    style:
+                                        TextStyle(fontSize: AppText.caption)),
                                 style: TextButton.styleFrom(
                                   padding: const EdgeInsets.symmetric(
                                       horizontal: 8, vertical: 4),
@@ -867,7 +871,8 @@ class _ForecastScreenState extends State<ForecastScreen> {
                                 'Signaux statistiques à vérifier sur le terrain avant engagement commercial ou décision de financement.')
                             : tr(
                                 'Une prévision est une estimation issue du modèle, et non un prix observé ou garanti.'))),
-                style: const TextStyle(color: FDTheme.muted, fontSize: AppText.caption),
+                style: const TextStyle(
+                    color: FDTheme.muted, fontSize: AppText.caption),
               ),
             ],
           ),
@@ -967,7 +972,8 @@ class _ForecastScreenState extends State<ForecastScreen> {
                     'v1': r['source'] ?? tr('Non précisée'),
                     'v2': r['month'] ?? '—'
                   }),
-                  style: const TextStyle(color: FDTheme.muted, fontSize: AppText.caption),
+                  style: const TextStyle(
+                      color: FDTheme.muted, fontSize: AppText.caption),
                 ),
               ],
             ),
@@ -1125,7 +1131,9 @@ class _ForecastScreenState extends State<ForecastScreen> {
                   tr('Historique propre à {v1} insuffisant : étude établie sur la tendance nationale (toutes provinces suivies).',
                       {'v1': requestedProvince}),
                   style: const TextStyle(
-                      fontSize: AppText.caption, color: FDTheme.blueDark, height: 1.35),
+                      fontSize: AppText.caption,
+                      color: FDTheme.blueDark,
+                      height: 1.35),
                 ),
               ),
             ],
@@ -1259,7 +1267,9 @@ class _ForecastScreenState extends State<ForecastScreen> {
                       child: Text(
                         '• $c',
                         style: const TextStyle(
-                            fontSize: AppText.caption, color: FDTheme.muted, height: 1.4),
+                            fontSize: AppText.caption,
+                            color: FDTheme.muted,
+                            height: 1.4),
                       ),
                     ),
                   ),
@@ -1284,7 +1294,8 @@ class _ForecastScreenState extends State<ForecastScreen> {
               const SizedBox(height: 3),
               Text(
                 tr('Écart mensuel moyen par rapport à la moyenne annuelle et régularité historique.'),
-                style: TextStyle(fontSize: AppText.caption, color: FDTheme.muted),
+                style:
+                    TextStyle(fontSize: AppText.caption, color: FDTheme.muted),
               ),
               const SizedBox(height: 12),
               ...profile.map((row) {
@@ -1375,7 +1386,8 @@ class _ForecastScreenState extends State<ForecastScreen> {
               const SizedBox(height: 3),
               Text(
                 tr('Provinces classées par fiabilité et amplitude saisonnière (achat bas / vente haute).'),
-                style: TextStyle(fontSize: AppText.caption, color: FDTheme.muted),
+                style:
+                    TextStyle(fontSize: AppText.caption, color: FDTheme.muted),
               ),
               const SizedBox(height: 12),
               ...provincesComp.map((p) {
@@ -1413,7 +1425,8 @@ class _ForecastScreenState extends State<ForecastScreen> {
                                   'v2': _formatMonthList(p['sell_months'])
                                 }),
                                 style: const TextStyle(
-                                    fontSize: AppText.caption, color: FDTheme.muted),
+                                    fontSize: AppText.caption,
+                                    color: FDTheme.muted),
                               ),
                             ],
                           ),
@@ -2065,7 +2078,8 @@ class _PriceValue extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(label,
-              style: const TextStyle(fontSize: AppText.caption, color: FDTheme.muted)),
+              style: const TextStyle(
+                  fontSize: AppText.caption, color: FDTheme.muted)),
           const SizedBox(height: 3),
           Text(
             value,
@@ -2095,8 +2109,10 @@ class _ChangeBadge extends StatelessWidget {
       ),
       child: Text(
         text,
-        style:
-            TextStyle(color: color, fontWeight: FontWeight.w800, fontSize: AppText.caption),
+        style: TextStyle(
+            color: color,
+            fontWeight: FontWeight.w800,
+            fontSize: AppText.caption),
       ),
     );
   }

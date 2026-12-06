@@ -295,7 +295,8 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                 children: [
                   Text(
                     tr('Cliquez sur la carte ou sur un pôle pour remplir automatiquement la latitude et la longitude.'),
-                    style: TextStyle(fontSize: AppText.body, color: AppColors.muted),
+                    style: TextStyle(
+                        fontSize: AppText.body, color: AppColors.muted),
                   ),
                   const SizedBox(height: 10),
                   SizedBox(
@@ -502,7 +503,8 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
               const SizedBox(height: 10),
               Text(
                 tr('Résultat indicatif : il ne constitue ni une décision de crédit ni une promesse de financement.'),
-                style: TextStyle(fontSize: AppText.caption, color: AppColors.muted),
+                style: TextStyle(
+                    fontSize: AppText.caption, color: AppColors.muted),
               ),
             ],
           ),
@@ -1330,7 +1332,8 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                     const SizedBox(height: 6),
                     Text(
                       tr('Renseignez uniquement les mesures réellement disponibles. Les valeurs déclarées sans justificatif de laboratoire sont signalées comme non vérifiées ; sans mesure, le résultat reste un pré-diagnostic régional.'),
-                      style: TextStyle(fontSize: AppText.body, color: AppColors.muted),
+                      style: TextStyle(
+                          fontSize: AppText.body, color: AppColors.muted),
                     ),
                     const SizedBox(height: 12),
                     DropdownButtonFormField<String>(
@@ -1349,7 +1352,8 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                     const SizedBox(height: 6),
                     Text(
                       tr('Les deux coordonnées GPS permettent de demander les indicateurs satellitaires au point de la parcelle. Sans GPS, le système utilise les données régionales disponibles et l’indique dans le PDF.'),
-                      style: TextStyle(fontSize: AppText.caption, color: AppColors.muted),
+                      style: TextStyle(
+                          fontSize: AppText.caption, color: AppColors.muted),
                     ),
                     const SizedBox(height: 10),
                     Text(
@@ -1837,7 +1841,8 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                               'v2': item['created_at'] ?? ''
                             }),
                             style: const TextStyle(
-                                fontSize: AppText.caption, color: AppColors.muted),
+                                fontSize: AppText.caption,
+                                color: AppColors.muted),
                           ),
                           trailing: Row(
                             mainAxisSize: MainAxisSize.min,
@@ -2173,7 +2178,8 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                       )),
                       DataCell(Text(p['source']?.toString() ?? '—',
                           style: const TextStyle(
-                              fontSize: AppText.caption, color: AppColors.muted))),
+                              fontSize: AppText.caption,
+                              color: AppColors.muted))),
                     ]);
                   }).toList(),
                 ),
@@ -2280,7 +2286,8 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                           padding: const EdgeInsets.only(bottom: 4),
                           child: Text('• $rx',
                               style: const TextStyle(
-                                  fontSize: AppText.body, color: AppColors.ink)),
+                                  fontSize: AppText.body,
+                                  color: AppColors.ink)),
                         ))
                     .toList(),
               ),
@@ -2297,7 +2304,8 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
               ),
               child: Text(
                 tr('Porte QA PDF : {v1}', {'v1': blockers.join(' ')}),
-                style: const TextStyle(fontSize: AppText.body, color: AppColors.ink),
+                style: const TextStyle(
+                    fontSize: AppText.body, color: AppColors.ink),
               ),
             ),
           ],
@@ -2455,7 +2463,8 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
             Expanded(
               child: Text(
                 value,
-                style: const TextStyle(fontSize: AppText.body, color: AppColors.ink),
+                style: const TextStyle(
+                    fontSize: AppText.body, color: AppColors.ink),
               ),
             ),
           ],
@@ -2508,7 +2517,8 @@ class _ChadHubMapPainter extends CustomPainter {
       final tp = TextPainter(
         text: TextSpan(
           text: name,
-          style: const TextStyle(fontSize: AppText.caption, color: AppColors.body),
+          style:
+              const TextStyle(fontSize: AppText.caption, color: AppColors.body),
         ),
         textDirection: TextDirection.ltr,
       )..layout();

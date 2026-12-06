@@ -132,7 +132,8 @@ class _AdminScreenState extends State<AdminScreen> {
             const SizedBox(width: 8),
             Expanded(
               child: Text(message,
-                  style: const TextStyle(fontSize: AppText.body, color: AppColors.ink)),
+                  style: const TextStyle(
+                      fontSize: AppText.body, color: AppColors.ink)),
             ),
             IconButton(
               tooltip: tr('Réessayer'),
@@ -248,7 +249,8 @@ class _AdminScreenState extends State<AdminScreen> {
               children: [
                 Text(
                   tr('Copiez et transmettez cette clé au client. Elle ne sera plus affichée en clair et ne pourra être activée que par un seul compte connecté.'),
-                  style: TextStyle(fontSize: AppText.body, color: AppColors.muted),
+                  style:
+                      TextStyle(fontSize: AppText.body, color: AppColors.muted),
                 ),
                 const SizedBox(height: 12),
                 Container(
@@ -583,11 +585,14 @@ class _AdminScreenState extends State<AdminScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(label,
-              style: const TextStyle(fontSize: AppText.caption, color: AppColors.muted)),
+              style: const TextStyle(
+                  fontSize: AppText.caption, color: AppColors.muted)),
           const SizedBox(height: 2),
           Text(value,
               style: TextStyle(
-                  fontSize: AppText.bodyLarge, fontWeight: FontWeight.w700, color: color)),
+                  fontSize: AppText.bodyLarge,
+                  fontWeight: FontWeight.w700,
+                  color: color)),
         ],
       ),
     );
@@ -832,7 +837,8 @@ class _AdminScreenState extends State<AdminScreen> {
                             '${err['status_code'] ?? ''} [${err['category'] ?? 'error'}] '
                             '${err['path'] ?? ''} · req=${err['request_id'] ?? '—'}',
                             style: const TextStyle(
-                                fontSize: AppText.caption, color: AppColors.danger),
+                                fontSize: AppText.caption,
+                                color: AppColors.danger),
                           ),
                         );
                       }),
@@ -1005,7 +1011,8 @@ class _AdminScreenState extends State<AdminScreen> {
                                       : tr('État passif')
                                 }),
                                 style: const TextStyle(
-                                    fontSize: AppText.caption, color: AppColors.muted),
+                                    fontSize: AppText.caption,
+                                    color: AppColors.muted),
                               ),
                               const SizedBox(height: 8),
                             ],
@@ -1126,7 +1133,8 @@ class _AdminScreenState extends State<AdminScreen> {
                                           'v2': m['task_type'] ?? '—',
                                           'v3': m['training_dataset_ref'] ?? '—'
                                         }),
-                                    style: const TextStyle(fontSize: AppText.caption),
+                                    style: const TextStyle(
+                                        fontSize: AppText.caption),
                                   ),
                                   trailing: Text(
                                     st,
@@ -1656,7 +1664,8 @@ class _AdminScreenState extends State<AdminScreen> {
                     const SizedBox(height: 4),
                     Text(
                       tr('Vérifiez l’identité et le numéro d’agrément/RCCM des agronomes avant de débloquer la génération de bulletins PDF co-brandés.'),
-                      style: TextStyle(fontSize: AppText.body, color: AppColors.muted),
+                      style: TextStyle(
+                          fontSize: AppText.body, color: AppColors.muted),
                     ),
                     const SizedBox(height: 12),
                     if (_agroProfilesError != null)
@@ -1776,7 +1785,8 @@ class _AdminScreenState extends State<AdminScreen> {
                                           : '—'
                                     }),
                                     style: const TextStyle(
-                                        fontSize: AppText.body, color: AppColors.muted),
+                                        fontSize: AppText.body,
+                                        color: AppColors.muted),
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
@@ -1785,7 +1795,8 @@ class _AdminScreenState extends State<AdminScreen> {
                                       'v2': p['submitted_at'] ?? '—'
                                     }),
                                     style: const TextStyle(
-                                        fontSize: AppText.caption, color: AppColors.muted),
+                                        fontSize: AppText.caption,
+                                        color: AppColors.muted),
                                   ),
                                   if ((p['admin_note']?.toString().isNotEmpty ??
                                       false))

@@ -353,7 +353,9 @@ class _ExploreScreenState extends State<ExploreScreen> {
                         Text(
                           tr('Périmètre : séries actives des 3 derniers mois (prévisions temps réel) · L’onglet Credit Passport couvre l’historique multi-annuel complet.'),
                           style: TextStyle(
-                              fontSize: AppText.caption, color: FDTheme.subtle, height: 1.4),
+                              fontSize: AppText.caption,
+                              color: FDTheme.subtle,
+                              height: 1.4),
                         ),
                       ],
                     ),
@@ -569,7 +571,9 @@ class _ExploreScreenState extends State<ExploreScreen> {
                   Text(
                     tr('Les domaines ci-dessous constituent la feuille de route d’extension de FreeData.AI. Le raccordement de chaque pipeline est documenté de manière transparente.'),
                     style: TextStyle(
-                        color: FDTheme.muted, fontSize: AppText.body, height: 1.45),
+                        color: FDTheme.muted,
+                        fontSize: AppText.body,
+                        height: 1.45),
                   ),
                   const SizedBox(height: 14),
                   LayoutBuilder(
@@ -814,11 +818,13 @@ class _InfoPanelCard extends StatelessWidget {
                   fontSize: AppText.title)),
           const SizedBox(height: 4),
           Text(subtitle,
-              style: const TextStyle(color: FDTheme.muted, fontSize: AppText.caption)),
+              style: const TextStyle(
+                  color: FDTheme.muted, fontSize: AppText.caption)),
           const SizedBox(height: 12),
           if (values.isEmpty)
             Text(tr('Aucune donnée liée à ce critère.'),
-                style: TextStyle(color: FDTheme.muted, fontSize: AppText.caption))
+                style:
+                    TextStyle(color: FDTheme.muted, fontSize: AppText.caption))
           else
             _ExpandablePillList(
               values: values,
@@ -845,8 +851,10 @@ class _Pill extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
       child: Text(
         text,
-        style:
-            TextStyle(color: color, fontWeight: FontWeight.w700, fontSize: AppText.caption),
+        style: TextStyle(
+            color: color,
+            fontWeight: FontWeight.w700,
+            fontSize: AppText.caption),
       ),
     );
 
@@ -955,7 +963,9 @@ class _ComingCard extends StatelessWidget {
           const SizedBox(height: 4),
           Text(desc,
               style: const TextStyle(
-                  fontSize: AppText.caption, color: FDTheme.muted, height: 1.4)),
+                  fontSize: AppText.caption,
+                  color: FDTheme.muted,
+                  height: 1.4)),
         ],
       ),
     );

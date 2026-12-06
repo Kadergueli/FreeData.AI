@@ -464,7 +464,8 @@ class FDSectionTitle extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   subtitle!,
-                  style: const TextStyle(fontSize: AppText.body, color: AppColors.muted),
+                  style: const TextStyle(
+                      fontSize: AppText.body, color: AppColors.muted),
                 ),
               ],
             ],

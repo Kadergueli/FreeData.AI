@@ -483,7 +483,8 @@ class _AccountScreenState extends State<AccountScreen> {
             children: [
               Text(
                 tr('Cette action supprime définitivement votre compte, vos projets et vos conversations cloud.'),
-                style: TextStyle(fontSize: AppText.body, color: AppColors.muted),
+                style:
+                    TextStyle(fontSize: AppText.body, color: AppColors.muted),
               ),
               const SizedBox(height: 12),
               TextField(
@@ -603,7 +604,8 @@ class _AccountScreenState extends State<AccountScreen> {
                 (prof['contact']?.toString() ?? '').isNotEmpty)
               Text(
                 '${prof['address'] ?? ''}${(prof['address']?.toString().isNotEmpty ?? false) && (prof['contact']?.toString().isNotEmpty ?? false) ? ' · ' : ''}${prof['contact'] ?? ''}',
-                style: const TextStyle(fontSize: AppText.body, color: AppColors.muted),
+                style: const TextStyle(
+                    fontSize: AppText.body, color: AppColors.muted),
               ),
             if (isRejected &&
                 (prof['admin_note']?.toString().isNotEmpty ?? false))
@@ -937,8 +939,8 @@ class _AccountScreenState extends State<AccountScreen> {
                         contentPadding: EdgeInsets.zero,
                         title: Text(
                           tr('Nom affiché'),
-                          style:
-                              TextStyle(fontSize: AppText.body, color: AppColors.muted),
+                          style: TextStyle(
+                              fontSize: AppText.body, color: AppColors.muted),
                         ),
                         subtitle: Text(
                           name.isNotEmpty ? name : tr('Non renseigné'),
@@ -998,8 +1000,8 @@ class _AccountScreenState extends State<AccountScreen> {
                         contentPadding: EdgeInsets.zero,
                         title: Text(
                           tr('Mot de passe'),
-                          style:
-                              TextStyle(fontSize: AppText.body, color: AppColors.muted),
+                          style: TextStyle(
+                              fontSize: AppText.body, color: AppColors.muted),
                         ),
                         subtitle: const Text(
                           '••••••••••••',
@@ -1037,7 +1039,8 @@ class _AccountScreenState extends State<AccountScreen> {
                       const SizedBox(height: 6),
                       Text(
                         tr('Vos documents (PDF, CSV, TXT, MD, JSON) joints depuis le chat sont indexés pour la recherche sémantique IA et restent strictement isolés sur votre compte.'),
-                        style: TextStyle(fontSize: AppText.body, color: AppColors.muted),
+                        style: TextStyle(
+                            fontSize: AppText.body, color: AppColors.muted),
                       ),
                       const SizedBox(height: 10),
                       if (_documentsError != null)
@@ -1083,7 +1086,8 @@ class _AccountScreenState extends State<AccountScreen> {
                                       : tr('Partielle')
                                 }),
                                 style: const TextStyle(
-                                    fontSize: AppText.caption, color: AppColors.muted)),
+                                    fontSize: AppText.caption,
+                                    color: AppColors.muted)),
                             trailing: IconButton(
                               icon: const Icon(Icons.delete_outline_rounded,
                                   color: AppColors.danger, size: 19),
@@ -1122,8 +1126,8 @@ class _AccountScreenState extends State<AccountScreen> {
                       else
                         Text(
                           tr('Vos conversations, projets et préférences sont associés à votre compte sécurisé.'),
-                          style:
-                              TextStyle(fontSize: AppText.body, color: AppColors.muted),
+                          style: TextStyle(
+                              fontSize: AppText.body, color: AppColors.muted),
                         ),
                       const SizedBox(height: 12),
                       Wrap(
