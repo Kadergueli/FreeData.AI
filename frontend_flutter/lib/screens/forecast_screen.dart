@@ -899,13 +899,17 @@ class _ForecastScreenState extends State<ForecastScreen> {
                                                       vertical: 4,
                                                     ),
                                                     decoration: BoxDecoration(
-                                                      color: FDTheme.warning.withValues(alpha: 0.10),
+                                                      color: cautious
+                                                          ? FDTheme.warning.withValues(alpha: 0.10)
+                                                          : FDTheme.canvasSoft,
                                                       borderRadius: BorderRadius.circular(20),
                                                     ),
                                                     child: Text(
                                                       statusLabel,
                                                       style: TextStyle(
-                                                        color: FDTheme.warningDark,
+                                                        color: cautious
+                                                            ? FDTheme.warningDark
+                                                            : FDTheme.muted,
                                                         fontWeight: FontWeight.w700,
                                                         fontSize: AppText.caption,
                                                       ),
