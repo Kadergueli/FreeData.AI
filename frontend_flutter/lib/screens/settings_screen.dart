@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../services/conversation_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/design_system/fd_design_system.dart';
@@ -164,6 +165,118 @@ class _SettingsScreenState extends State<SettingsScreen> {
     } finally {
       if (mounted) setState(() => _saving = false);
     }
+  }
+
+  Future<void> _clearLocalConversations() async {
+    final signedIn = widget.apiService.isAuthenticated;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(tr('Effacer les conversations de cet appareil ?')),
+        content: Text(
+          signedIn
+              ? tr('Les discussions enregistrées sur cet appareil seront supprimées. Les copies synchronisées dans votre compte ne sont pas supprimées : elles pourront être rechargées à la prochaine synchronisation.')
+              : tr('Les discussions enregistrées sur cet appareil seront supprimées définitivement. Vous n’êtes pas connecté : aucune copie n’existe dans un compte.'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(tr('Annuler')),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(
+              tr('Effacer'),
+              style: const TextStyle(color: AppColors.danger),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    try {
+      await LocalConversationStorage.instance.clearCurrentUserCache();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr('Conversations de cet appareil effacées.'))),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            tr('Effacement impossible pour le moment. Réessayez.'),
+          ),
+        ),
+      );
+    }
+  }
+
+  void _openAccount() {
+    Navigator.of(context)
+        .push(
+      MaterialPageRoute(
+        builder: (_) => AccountScreen(
+          apiService: widget.apiService,
+          onConfigureKey: widget.onConfigureKey,
+          onSessionChanged: () {
+            widget.onSessionChanged?.call();
+            if (mounted) setState(() {});
+          },
+        ),
+      ),
+    )
+        .then((_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  Widget _privacyCard() {
+    final signedIn = widget.apiService.isAuthenticated;
+    return FDCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            tr('Confidentialité et données'),
+            style: const TextStyle(
+              fontSize: AppText.heading,
+              fontWeight: FontWeight.w700,
+              color: AppColors.ink,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            signedIn
+                ? tr('Vos discussions sont conservées sur cet appareil et synchronisées avec votre compte. Vous pouvez exporter vos données ou supprimer votre compte depuis la page Compte.')
+                : tr('Vous n’êtes pas connecté : vos discussions restent uniquement sur cet appareil. Aucune copie n’est envoyée dans un compte.'),
+            style: const TextStyle(
+              fontSize: AppText.body,
+              color: AppColors.muted,
+              height: 1.4,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 10,
+            runSpacing: 8,
+            children: [
+              FDSecondaryButton(
+                label: tr('Effacer les conversations de cet appareil'),
+                icon: Icons.delete_sweep_outlined,
+                onPressed: _clearLocalConversations,
+              ),
+              if (signedIn)
+                FDSecondaryButton(
+                  label: tr('Exporter ou supprimer mes données'),
+                  icon: Icons.privacy_tip_outlined,
+                  onPressed: _openAccount,
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -397,6 +510,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ],
                 ),
               ),
+              const SizedBox(height: 14),
+              _privacyCard(),
             ],
           ),
         ),
