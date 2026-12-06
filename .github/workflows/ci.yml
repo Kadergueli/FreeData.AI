@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, feature/agro-pdf-quality, feature/agro-location-area-integrity]
+    branches: [main, feature/agro-pdf-quality, feature/agro-location-area-integrity, research/forecast-dart-format-diagnostic-2026-12-06]
   pull_request:
   workflow_dispatch:
 
