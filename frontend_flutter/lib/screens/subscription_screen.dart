@@ -315,7 +315,9 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
         .map((m) => m['label']?.toString() ?? '')
         .where((l) => l.isNotEmpty)
         .toList();
-    return labels.isEmpty ? tr('moyens de paiement indisponibles') : labels.join(' / ');
+    return labels.isEmpty
+        ? tr('moyens de paiement indisponibles')
+        : labels.join(' / ');
   }
 
   static Color _planColor(String planId) {
