@@ -15,8 +15,8 @@ class DataProductCatalog:
     PRODUCTS: dict[str, dict[str, Any]] = {
         "commodity_forecasts_v1": {
             "product_id": "commodity_forecasts_v1",
-            "title": "Agricultural Commodity Price Forecasts (t+1)",
-            "description": "Monthly t+1 price forecasts with 80% confidence intervals and historical MAE.",
+            "title": "Agricultural Commodity Price Forecasts (t+1 + six months)",
+            "description": "Monthly t+1 forecasts with existing interval fields, plus six forward MA3 point forecasts without confidence intervals.",
             "source_dataset_id": "table_ml_forecasts",
             "version": "1.0.0",
             "update_frequency": "Monthly",
@@ -29,6 +29,7 @@ class DataProductCatalog:
                 "last_observed_price": "float (XAF/kg)",
                 "forecast_month": "YYYY-MM",
                 "forecast_t1": "float (XAF/kg)",
+                "forecast_horizons": "array of six monthly MA3 point forecasts with variant and reliability metadata; no confidence intervals",
                 "ci_low_80": "float (XAF/kg)",
                 "ci_high_80": "float (XAF/kg)",
             },
