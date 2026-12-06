@@ -27,6 +27,16 @@ class AppColors {
   static const warning = Color(0xFFD98B24);
   static const warningDark = Color(0xFFB45309);
   static const shadow = Color(0x1A172033);
+  static const faint = Color(0xFF94A3B8);
+  static const info = Color(0xFF0284C7);
+  static const infoSoft = Color(0xFFF0F9FF);
+  static const infoBorder = Color(0xFFBAE6FD);
+  static const blueBorder = Color(0xFFBFDBFE);
+  static const dangerTint = Color(0xFFFEE2E2);
+  static const warningSoft = Color(0xFFFEF3C7);
+  static const warningInk = Color(0xFF92400E);
+  static const orangeSoft = Color(0xFFFFF7ED);
+  static const orangeBorder = Color(0xFFFED7AA);
 }
 
 class AppTheme {

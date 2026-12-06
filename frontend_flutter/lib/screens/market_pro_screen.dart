@@ -1225,7 +1225,7 @@ class _MarketProScreenState extends State<MarketProScreen> {
                         : AppColors.greenDark,
                 backgroundColor:
                     ((summary['double_vulnerability_count'] as num?) ?? 0) > 0
-                        ? const Color(0xFFFEE2E2)
+                        ? AppColors.dangerTint
                         : AppColors.greenSoft,
               ),
               if (summary['top_opportunity_hub'] != null)
@@ -1257,12 +1257,12 @@ class _MarketProScreenState extends State<MarketProScreen> {
                 child: Container(
                   decoration: BoxDecoration(
                     color: Colors.white,
-                    border: Border.all(color: const Color(0xFFCBD5E1)),
+                    border: Border.all(color: AppColors.borderStrong),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: DataTable(
                     headingRowColor:
-                        WidgetStateProperty.all(const Color(0xFFF0F9FF)),
+                        WidgetStateProperty.all(AppColors.infoSoft),
                     columnSpacing: 16,
                     horizontalMargin: 12,
                     columns: [
@@ -1306,7 +1306,7 @@ class _MarketProScreenState extends State<MarketProScreen> {
                             ? FDBadge(
                                 label: tr('DOUBLE VULNÉRABILITÉ'),
                                 color: AppColors.danger,
-                                backgroundColor: Color(0xFFFEE2E2),
+                                backgroundColor: AppColors.dangerTint,
                               )
                             : const Text('Normal',
                                 style: TextStyle(color: AppColors.muted))),
@@ -1415,7 +1415,7 @@ class _MarketProScreenState extends State<MarketProScreen> {
                 FDBadge(
                   label: tr('DOUBLE VULNÉRABILITÉ'),
                   color: AppColors.danger,
-                  backgroundColor: Color(0xFFFEE2E2),
+                  backgroundColor: AppColors.dangerTint,
                 )
               else
                 Text(tr('Alerte : Normal'),

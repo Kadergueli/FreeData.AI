@@ -147,7 +147,7 @@ class _AuthDialogState extends State<AuthDialog> {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF0F172A), Color(0xFF1E293B)],
+          colors: [AppColors.ink, AppColors.inkSoft],
         ),
       ),
       child: Column(
@@ -173,7 +173,7 @@ class _AuthDialogState extends State<AuthDialog> {
                   Text(
                     'by FreeData.td',
                     style: TextStyle(
-                      color: Color(0xFF94A3B8),
+                      color: AppColors.faint,
                       fontSize: 11,
                       fontWeight: FontWeight.w500,
                     ),
@@ -196,7 +196,7 @@ class _AuthDialogState extends State<AuthDialog> {
           Text(
             tr('Exploitez les données sectorielles et vos propres documents grâce à l’intelligence artificielle et à l’analyse prédictive.'),
             style: TextStyle(
-              color: Color(0xFF94A3B8),
+              color: AppColors.faint,
               fontSize: 13,
               height: 1.45,
             ),
@@ -223,7 +223,7 @@ class _AuthDialogState extends State<AuthDialog> {
           Text(
             tr('FreeData.AI · Un produit de FreeData.td'),
             style: TextStyle(
-              color: Color(0xFF64748B),
+              color: AppColors.subtle,
               fontSize: 11.5,
               fontWeight: FontWeight.w600,
             ),
@@ -263,7 +263,7 @@ class _AuthDialogState extends State<AuthDialog> {
               Text(
                 subtitle,
                 style: const TextStyle(
-                  color: Color(0xFF94A3B8),
+                  color: AppColors.faint,
                   fontSize: 12,
                   height: 1.35,
                 ),

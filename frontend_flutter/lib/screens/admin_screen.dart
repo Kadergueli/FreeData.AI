@@ -121,9 +121,9 @@ class _AdminScreenState extends State<AdminScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
         decoration: BoxDecoration(
-          color: const Color(0xFFFFF7ED),
+          color: AppColors.orangeSoft,
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: const Color(0xFFFED7AA)),
+          border: Border.all(color: AppColors.orangeBorder),
         ),
         child: Row(
           children: [
@@ -1708,9 +1708,9 @@ class _AdminScreenState extends State<AdminScreen> {
                               margin: const EdgeInsets.only(bottom: 10),
                               padding: const EdgeInsets.all(12),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFF8FAFC),
+                                color: AppColors.canvas,
                                 border:
-                                    Border.all(color: const Color(0xFFCBD5E1)),
+                                    Border.all(color: AppColors.borderStrong),
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: Column(
@@ -1745,7 +1745,7 @@ class _AdminScreenState extends State<AdminScreen> {
                                             ? AppColors.greenSoft
                                             : (isPending
                                                 ? AppColors.blueSoft
-                                                : const Color(0xFFFEE2E2)),
+                                                : AppColors.dangerTint),
                                       ),
                                     ],
                                   ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../core/theme/app_theme.dart';
 import 'package:flutter/services.dart';
 import '../core/fd_theme.dart';
 import '../core/utils/formatters.dart';
@@ -237,8 +238,8 @@ class _PassportScreenState extends State<PassportScreen> {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF8FAFC),
-                  border: Border.all(color: const Color(0xFFE2E8F0)),
+                  color: AppColors.canvas,
+                  border: Border.all(color: AppColors.line),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Row(
@@ -247,14 +248,14 @@ class _PassportScreenState extends State<PassportScreen> {
                     const Padding(
                       padding: EdgeInsets.only(top: 1),
                       child: Icon(Icons.info_outline_rounded,
-                          size: 16, color: Color(0xFF64748B)),
+                          size: 16, color: AppColors.subtle),
                     ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         _resolveDisclaimer(),
                         style: const TextStyle(
-                          color: Color(0xFF64748B),
+                          color: AppColors.subtle,
                           fontSize: 12,
                           height: 1.45,
                         ),
@@ -268,8 +269,8 @@ class _PassportScreenState extends State<PassportScreen> {
                 margin: const EdgeInsets.only(bottom: 14),
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFEFF6FF),
-                  border: Border.all(color: const Color(0xFFBFDBFE)),
+                  color: AppColors.blueSoft,
+                  border: Border.all(color: AppColors.blueBorder),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Column(
@@ -287,7 +288,7 @@ class _PassportScreenState extends State<PassportScreen> {
                     Text(
                       tr('Il évalue la stabilité historique des prix d’un produit par province. Il ne constitue pas une note de crédit, une évaluation de l’emprunteur ou une prédiction de défaut.'),
                       style: TextStyle(
-                        color: Color(0xFF1E40AF),
+                        color: AppColors.blueDark,
                         fontSize: 12,
                         height: 1.45,
                       ),
@@ -297,7 +298,7 @@ class _PassportScreenState extends State<PassportScreen> {
                       tr('Valeur du stock nanti déclarée : {v1} XAF. Le repère affiché applique uniquement le ratio de garantie indicatif associé à la classe de stabilité.',
                           {'v1': formatXaf(_collateralValue)}),
                       style: const TextStyle(
-                        color: Color(0xFF1E40AF),
+                        color: AppColors.blueDark,
                         fontSize: 12,
                         height: 1.45,
                       ),
@@ -396,7 +397,7 @@ class _PassportScreenState extends State<PassportScreen> {
                   final color = score >= 70
                       ? FDTheme.green
                       : (score >= 58
-                          ? const Color(0xFFD98B24)
+                          ? AppColors.warning
                           : const Color(0xFFB54745));
                   bool expanded = false;
 
@@ -661,7 +662,7 @@ class _MetricBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: const Color(0xFFF1F5F9),
+        color: AppColors.canvasSoft,
         borderRadius: BorderRadius.circular(6),
       ),
       child: Text(
@@ -669,7 +670,7 @@ class _MetricBadge extends StatelessWidget {
         style: const TextStyle(
           fontSize: 11.5,
           fontWeight: FontWeight.w600,
-          color: Color(0xFF475569),
+          color: AppColors.muted,
         ),
       ),
     );

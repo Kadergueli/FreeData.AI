@@ -558,7 +558,7 @@ class _AccountScreenState extends State<AccountScreen> {
         : (isRejected ? AppColors.danger : AppColors.blue);
     final badgeBg = isApproved
         ? AppColors.greenSoft
-        : (isRejected ? const Color(0xFFFEE2E2) : AppColors.blueSoft);
+        : (isRejected ? AppColors.dangerTint : AppColors.blueSoft);
 
     return FDCard(
       child: Column(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../core/theme/app_theme.dart';
 import '../l10n/app_locale.dart';
 
 import '../core/fd_theme.dart';
@@ -595,7 +596,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                                     title: Row(
                                       children: [
                                         Icon(_domainIcon(entry['slug']!),
-                                            color: const Color(0xFF64748B)),
+                                            color: AppColors.subtle),
                                         const SizedBox(width: 8),
                                         Flexible(child: Text(entry['label']!)),
                                       ],
@@ -942,8 +943,8 @@ class _ComingCard extends StatelessWidget {
               const Spacer(),
               FDBadge(
                 label: tr('En préparation'),
-                color: const Color(0xFF64748B),
-                backgroundColor: const Color(0xFFF1F5F9),
+                color: AppColors.subtle,
+                backgroundColor: AppColors.canvasSoft,
               ),
             ],
           ),

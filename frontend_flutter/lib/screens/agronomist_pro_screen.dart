@@ -295,7 +295,7 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                 children: [
                   Text(
                     tr('Cliquez sur la carte ou sur un pôle pour remplir automatiquement la latitude et la longitude.'),
-                    style: TextStyle(fontSize: 12.5, color: Color(0xFF475569)),
+                    style: TextStyle(fontSize: 12.5, color: AppColors.muted),
                   ),
                   const SizedBox(height: 10),
                   SizedBox(
@@ -320,9 +320,9 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                         width: mapWidth,
                         height: mapHeight,
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF0F9FF),
+                          color: AppColors.infoSoft,
                           borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: const Color(0xFFBAE6FD)),
+                          border: Border.all(color: AppColors.infoBorder),
                         ),
                         child: CustomPaint(
                           painter: _ChadHubMapPainter(
@@ -348,7 +348,7 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                     style: const TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF0F172A)),
+                        color: AppColors.ink),
                   ),
                 ],
               ),
@@ -812,8 +812,8 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
-          color: const Color(0xFFF8FAFC),
-          border: Border.all(color: const Color(0xFFCBD5E1)),
+          color: AppColors.canvas,
+          border: Border.all(color: AppColors.borderStrong),
           borderRadius: BorderRadius.circular(10),
         ),
         child: Column(
@@ -1056,7 +1056,7 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                         scrollDirection: Axis.horizontal,
                         child: DataTable(
                           headingRowColor:
-                              WidgetStateProperty.all(const Color(0xFFF0F9FF)),
+                              WidgetStateProperty.all(AppColors.infoSoft),
                           columns: [
                             DataColumn(label: Text(tr('Rang'))),
                             DataColumn(label: Text(tr('Terrain / Pôle'))),
@@ -1601,7 +1601,7 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                         margin: const EdgeInsets.only(bottom: 8),
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFFEE2E2),
+                          color: AppColors.dangerTint,
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Row(
@@ -1630,7 +1630,7 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                       decoration: BoxDecoration(
                         color: _isOfficialApproved
                             ? AppColors.greenSoft
-                            : const Color(0xFFFEF3C7),
+                            : AppColors.warningSoft,
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Text(
@@ -1963,9 +1963,9 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
             children: [
               FDBadge(
                 label: scores['confidence_level']?.toString() ?? tr('Bulletin'),
-                color: hasLab ? AppColors.greenDark : const Color(0xFF92400E),
+                color: hasLab ? AppColors.greenDark : AppColors.warningInk,
                 backgroundColor:
-                    hasLab ? AppColors.greenSoft : const Color(0xFFFEF3C7),
+                    hasLab ? AppColors.greenSoft : AppColors.warningSoft,
               ),
               if (code.isNotEmpty)
                 FDBadge(
@@ -1993,7 +1993,7 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
           Container(
             decoration: BoxDecoration(
               color: Colors.white,
-              border: Border.all(color: const Color(0xFFCBD5E1)),
+              border: Border.all(color: AppColors.borderStrong),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Column(
@@ -2052,7 +2052,7 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
             Container(
               decoration: BoxDecoration(
                 color: Colors.white,
-                border: Border.all(color: const Color(0xFFCBD5E1)),
+                border: Border.all(color: AppColors.borderStrong),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Column(
@@ -2131,12 +2131,11 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
               child: Container(
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  border: Border.all(color: const Color(0xFFCBD5E1)),
+                  border: Border.all(color: AppColors.borderStrong),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: DataTable(
-                  headingRowColor:
-                      WidgetStateProperty.all(const Color(0xFFF0F9FF)),
+                  headingRowColor: WidgetStateProperty.all(AppColors.infoSoft),
                   columnSpacing: 16,
                   horizontalMargin: 12,
                   columns: [
@@ -2165,14 +2164,12 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                         label: st,
                         color: isOk
                             ? AppColors.greenDark
-                            : (isBad
-                                ? AppColors.danger
-                                : const Color(0xFF92400E)),
+                            : (isBad ? AppColors.danger : AppColors.warningInk),
                         backgroundColor: isOk
                             ? AppColors.greenSoft
                             : (isBad
-                                ? const Color(0xFFFEE2E2)
-                                : const Color(0xFFFEF3C7)),
+                                ? AppColors.dangerTint
+                                : AppColors.warningSoft),
                       )),
                       DataCell(Text(p['source']?.toString() ?? '—',
                           style: const TextStyle(
@@ -2192,12 +2189,11 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
             child: Container(
               decoration: BoxDecoration(
                 color: Colors.white,
-                border: Border.all(color: const Color(0xFFCBD5E1)),
+                border: Border.all(color: AppColors.borderStrong),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: DataTable(
-                headingRowColor:
-                    WidgetStateProperty.all(const Color(0xFFF0F9FF)),
+                headingRowColor: WidgetStateProperty.all(AppColors.infoSoft),
                 columnSpacing: 16,
                 horizontalMargin: 12,
                 columns: [
@@ -2246,8 +2242,8 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
               width: double.infinity,
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: const Color(0xFFF8FAFC),
-                border: Border.all(color: const Color(0xFFCBD5E1)),
+                color: AppColors.canvas,
+                border: Border.all(color: AppColors.borderStrong),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
@@ -2274,7 +2270,7 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: Colors.white,
-                border: Border.all(color: const Color(0xFFCBD5E1)),
+                border: Border.all(color: AppColors.borderStrong),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Column(
@@ -2296,7 +2292,7 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: const Color(0xFFFEF3C7),
+                color: AppColors.warningSoft,
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Text(
@@ -2429,7 +2425,7 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
           style: const TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w800,
-            color: Color(0xFF0284C7),
+            color: AppColors.info,
           ),
         ),
       );
@@ -2438,9 +2434,9 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
         width: double.infinity,
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
-          color: shaded ? const Color(0xFFF0F9FF) : Colors.white,
+          color: shaded ? AppColors.infoSoft : Colors.white,
           border: const Border(
-              bottom: BorderSide(color: Color(0xFFE2E8F0), width: 0.8)),
+              bottom: BorderSide(color: AppColors.line, width: 0.8)),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -2496,7 +2492,7 @@ class _ChadHubMapPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final gridPaint = Paint()
-      ..color = const Color(0xFFCBD5E1)
+      ..color = AppColors.borderStrong
       ..strokeWidth = 0.6;
     for (var i = 1; i < 4; i++) {
       final gx = size.width * i / 4;
@@ -2505,14 +2501,14 @@ class _ChadHubMapPainter extends CustomPainter {
       canvas.drawLine(Offset(0, gy), Offset(size.width, gy), gridPaint);
     }
 
-    final hubPaint = Paint()..color = const Color(0xFF0284C7);
+    final hubPaint = Paint()..color = AppColors.info;
     hubs.forEach((name, ll) {
       final pt = _toOffset(ll[0], ll[1], size);
       canvas.drawCircle(pt, 4.0, hubPaint);
       final tp = TextPainter(
         text: TextSpan(
           text: name,
-          style: const TextStyle(fontSize: 9.5, color: Color(0xFF334155)),
+          style: const TextStyle(fontSize: 9.5, color: AppColors.body),
         ),
         textDirection: TextDirection.ltr,
       )..layout();
@@ -2522,7 +2518,7 @@ class _ChadHubMapPainter extends CustomPainter {
 
     final sel = _toOffset(selectedLat, selectedLon, size);
     canvas.drawCircle(sel, 8.0, Paint()..color = const Color(0x33DC2626));
-    canvas.drawCircle(sel, 4.5, Paint()..color = const Color(0xFFDC2626));
+    canvas.drawCircle(sel, 4.5, Paint()..color = AppColors.danger);
   }
 
   @override
