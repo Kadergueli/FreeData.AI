@@ -103,6 +103,7 @@ def _six_month_payload():
     return [{
         "horizon": horizon,
         "forecast_month": str(month),
+        "last_observed_month": "2026-10",
         "predicted_price": 100.0,
         "method": "MA3",
         "commodity_source_label": "Millet",
