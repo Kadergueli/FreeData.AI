@@ -14,13 +14,6 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
-from sklearn.compose import ColumnTransformer
-from sklearn.ensemble import HistGradientBoostingRegressor
-from sklearn.impute import SimpleImputer
-from sklearn.linear_model import Ridge
-from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import OneHotEncoder, StandardScaler
-
 # Taxonomy is versioned independently from this benchmark.
 TAXONOMY_PATH = Path(__file__).resolve().parents[1] / "config" / "market_product_taxonomy.json"
 TAXONOMY = json.loads(TAXONOMY_PATH.read_text(encoding="utf-8"))
@@ -179,7 +172,13 @@ def _build_samples(df: pd.DataFrame, max_horizon: int, min_history: int) -> pd.D
     return pd.DataFrame.from_records(records)
 
 
-def _pipeline(estimator: Any, *, scale: bool) -> Pipeline:
+def _pipeline(estimator: Any, *, scale: bool):
+    # Keep sklearn optional for taxonomy/feature unit tests in the base test suite.
+    from sklearn.compose import ColumnTransformer
+    from sklearn.impute import SimpleImputer
+    from sklearn.pipeline import Pipeline
+    from sklearn.preprocessing import OneHotEncoder, StandardScaler
+
     numeric_steps = [("imputer", SimpleImputer(strategy="median"))]
     if scale:
         numeric_steps.append(("scale", StandardScaler()))
@@ -284,6 +283,9 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     ][-args.origins:]
     if not eligible_origins:
         raise RuntimeError("No rolling-origin test months found.")
+
+    from sklearn.ensemble import HistGradientBoostingRegressor
+    from sklearn.linear_model import Ridge
 
     predictions: list[pd.DataFrame] = []
     model_names = ["ridge", "hist_gradient_boosting"]
