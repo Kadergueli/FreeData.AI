@@ -389,22 +389,34 @@ def run_publication_pipeline(
 
     # 3. Cleaning / déduplication chronologique
     clean_keys = ["source", "province", "market_name", "commodity_std", "year_month"]
-    if "commodity_source_label" in raw_df.columns:
-        clean_keys.append("commodity_source_label")
+    valid_rows = raw_df.dropna(
+        subset=["source", "province", "market_name", "commodity_std", "year_month", "value"]
+    )
+
+    # Preserve the legacy input grain for the deployed t+1 pipeline.
+    # Variant-aware rows are kept separately for the new six-month projection only.
     clean_df = (
-        raw_df.dropna(subset=["source", "province", "market_name", "commodity_std", "year_month", "value"])
-        .sort_values(clean_keys)
+        valid_rows.sort_values(clean_keys)
         .drop_duplicates(clean_keys, keep="last")
         .reset_index(drop=True)
     )
+    horizon_clean_df = clean_df
+    if "commodity_source_label" in valid_rows.columns:
+        horizon_keys = clean_keys + ["commodity_source_label"]
+        horizon_clean_df = (
+            valid_rows.sort_values(horizon_keys)
+            .drop_duplicates(horizon_keys, keep="last")
+            .reset_index(drop=True)
+        )
     rows_processed["observations"] = len(clean_df)
+    rows_processed["variant_observations"] = len(horizon_clean_df)
     stages_completed.append("clean")
 
     # 4. Forecast computation
     _, fc_df = run_forecasting_pipeline(clean_df)
     from src.forecasting import build_six_month_ma3_forecasts
     horizon_df = build_six_month_ma3_forecasts(
-        clean_df, months_ahead=6, max_horizon=8, min_history=18
+        horizon_clean_df, months_ahead=6, max_horizon=8, min_history=18
     )
     forecast_keys = ["source", "province", "market_name", "commodity_std"]
     if not horizon_df.empty:
