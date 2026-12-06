@@ -155,6 +155,7 @@ def _build_samples(df: pd.DataFrame, max_horizon: int, min_history: int) -> pd.D
                 if pd.isna(target) or not np.isfinite(target) or target <= 0:
                     continue
                 row = dict(zip(SERIES_KEYS, key))
+                row["product_family"] = classify_family(row["commodity_key"])
                 row.update(features)
                 row["horizon"] = horizon
                 row["target_month"] = str(calendar[target_idx])
