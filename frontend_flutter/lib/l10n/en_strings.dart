@@ -2623,8 +2623,8 @@ const Map<String, String> enStrings = {
   'N/D': 'N/A',
   'Fragile': 'Weak',
   'Prix': 'Price',
-  'L’intelligence économique, agricole et climatique du Tchad.':
-      'Economic, agricultural and climate intelligence for Chad.',
+  'L’intelligence data & IA multi-sectorielle pour le Tchad.':
+      'Multi-sector data & AI intelligence for Chad.',
   'Suivez les prix des marchés, le climat satellitaire et vos documents privés pour décider avec des chiffres vérifiés.':
       'Track market prices, satellite climate data and your private documents to decide with verified figures.',
   'Assistant IA & Documents privés': 'AI Assistant & Private Documents',

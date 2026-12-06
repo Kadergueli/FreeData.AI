@@ -156,7 +156,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.text('L’intelligence économique, agricole et climatique du Tchad.'),
+      find.text('L’intelligence data & IA multi-sectorielle pour le Tchad.'),
       findsOneWidget,
     );
     expect(find.text('by FreeData.td'), findsOneWidget);

@@ -184,7 +184,7 @@ class _AuthDialogState extends State<AuthDialog> {
           ),
           const SizedBox(height: 28),
           Text(
-            tr('L’intelligence économique, agricole et climatique du Tchad.'),
+            tr('L’intelligence data & IA multi-sectorielle pour le Tchad.'),
             style: TextStyle(
               color: Colors.white,
               fontSize: AppText.display,
