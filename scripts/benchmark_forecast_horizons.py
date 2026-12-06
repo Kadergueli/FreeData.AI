@@ -25,7 +25,7 @@ NUMERIC = [
     "lag_1", "lag_2", "lag_3", "lag_6", "lag_12",
     "mean_3", "mean_6", "mean_12", "std_3",
 ]
-CATEGORICAL = ["source", "province", "commodity_std", "commodity_source_label", "unit_clean"]
+CATEGORICAL = ["source", "province", "market_name", "commodity_std", "commodity_source_label", "unit_clean"]
 
 
 def _metrics(actual: pd.Series, predicted: pd.Series) -> dict[str, float]:
