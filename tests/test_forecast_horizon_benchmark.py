@@ -5,6 +5,7 @@ import pandas as pd
 
 from scripts.benchmark_forecast_horizons import (
     _build_samples,
+    _metrics,
     classify_family,
     normalize_product,
 )
@@ -42,6 +43,15 @@ class ForecastGroupingTests(unittest.TestCase):
         self.assertEqual(row["lag_2"], 116.0)
         self.assertEqual(row["mean_3"], 117.0)  # observed values in last 3 calendar months
         self.assertAlmostEqual(row["coverage_3"], 2 / 3)
+
+    def test_error_metrics_include_distribution_and_native_units(self):
+        metrics = _metrics(pd.Series([100.0, 100.0, 100.0]), pd.Series([90.0, 100.0, 80.0]))
+        self.assertEqual(metrics["n"], 3)
+        self.assertIn("mae_native_unit", metrics)
+        self.assertIn("smape_median_pct", metrics)
+        self.assertIn("smape_p90_pct", metrics)
+        self.assertIn("wape_pct", metrics)
+        self.assertNotIn("mae_xaf_kg", metrics)
 
     def test_different_native_units_are_different_series(self):
         rows = []
