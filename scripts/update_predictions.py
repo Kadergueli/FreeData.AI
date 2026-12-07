@@ -46,6 +46,65 @@ def build_exports(forecast_df, passport_df):
     return fc_export, cp_export
 
 
+def _validate_forecast_horizon_payload(last_month, horizon_rows):
+    """Valide le payload optionnel multi-mois d'une série."""
+    if not isinstance(horizon_rows, list):
+        raise ValueError("forecast_horizons doit être une liste JSON.")
+    by_variant = {}
+    for item in horizon_rows:
+        if not isinstance(item, dict):
+            raise ValueError("Entrée de projection invalide.")
+        horizon = int(item.get("horizon", 0))
+        price = pd.to_numeric(item.get("predicted_price"), errors="coerce")
+        target_month = str(item.get("forecast_month", ""))
+        if horizon < 1 or not np.isfinite(price) or price <= 0:
+            raise ValueError("Horizon ou prix multi-mois invalide.")
+        source_month = str(item.get("last_observed_month", ""))
+        try:
+            expected_month = pd.Period(source_month, freq="M") + horizon
+            actual_month = pd.Period(target_month, freq="M")
+            pd.Period(str(last_month), freq="M")
+        except (TypeError, ValueError):
+            raise ValueError("Mois source ou cible multi-mois invalide.")
+        if actual_month != expected_month or str(actual_month) != target_month:
+            raise ValueError("Mois cible incohérent avec l'horizon.")
+        if item.get("method") != "MA3" or item.get("reliability_status") not in ("caution", "limited_evidence"):
+            raise ValueError("Méthode ou fiabilité multi-mois non reconnue.")
+        variant = str(item.get("commodity_source_label") or "")
+        by_variant.setdefault(variant, []).append((horizon, target_month, source_month))
+    for variant, items in by_variant.items():
+        if len(items) != 6:
+            raise ValueError(f"La variante {variant} ne contient pas six horizons.")
+        horizons = [item[0] for item in items]
+        months = [item[1] for item in items]
+        source_months = {item[2] for item in items}
+        if len(source_months) != 1:
+            raise ValueError("Mois source incohérent pour une variante.")
+        if horizons != list(range(horizons[0], horizons[0] + 6)):
+            raise ValueError("Horizons non consécutifs.")
+        if any(pd.Period(months[i], freq="M") + 1 != pd.Period(months[i + 1], freq="M") for i in range(5)):
+            raise ValueError("Mois cibles non consécutifs.")
+
+
+def sanitize_optional_forecast_horizons(forecast_df):
+    """Efface les projections invalides sans bloquer la publication T+1."""
+    cleaned = forecast_df.copy(deep=True)
+    if "forecast_horizons" not in cleaned.columns:
+        cleaned["forecast_horizons"] = [[] for _ in range(len(cleaned))]
+    warnings = []
+    for index, row in cleaned.iterrows():
+        try:
+            _validate_forecast_horizon_payload(
+                row.get("last_observed_month"), row.get("forecast_horizons")
+            )
+        except (TypeError, ValueError, OverflowError) as exc:
+            cleaned.at[index, "forecast_horizons"] = []
+            warnings.append(f"Série {index}: {exc}")
+    for warning in warnings:
+        print(f"[WARN] Projection multi-mois ignorée; T+1 conservé. {warning}")
+    return cleaned, warnings
+
+
 def validate_pipeline_outputs(kg_df, forecast_df, passport_df):
     """Bloque la publication si l'entrée ou une sortie Gold est vide/incohérente."""
     if kg_df is None or kg_df.empty:
@@ -70,41 +129,7 @@ def validate_pipeline_outputs(kg_df, forecast_df, passport_df):
     if missing_forecasts:
         raise ValueError(f"Publication annulée : colonnes prévisions absentes : {sorted(missing_forecasts)}")
     for last_month, horizon_rows in zip(forecast_df["last_observed_month"], forecast_df["forecast_horizons"]):
-        if not isinstance(horizon_rows, list):
-            raise ValueError("Publication annulée : forecast_horizons doit être une liste JSON.")
-        by_variant = {}
-        for item in horizon_rows:
-            if not isinstance(item, dict):
-                raise ValueError("Publication annulée : entrée de projection invalide.")
-            horizon = int(item.get("horizon", 0))
-            price = pd.to_numeric(item.get("predicted_price"), errors="coerce")
-            target_month = str(item.get("forecast_month", ""))
-            if horizon < 1 or not np.isfinite(price) or price <= 0:
-                raise ValueError("Publication annulée : horizon ou prix multi-mois invalide.")
-            source_month = str(item.get("last_observed_month", ""))
-            try:
-                expected_month = pd.Period(source_month, freq="M") + horizon
-                actual_month = pd.Period(target_month, freq="M")
-            except (TypeError, ValueError):
-                raise ValueError("Publication annulée : mois source ou cible multi-mois invalide.")
-            if actual_month != expected_month or str(actual_month) != target_month:
-                raise ValueError("Publication annulée : mois cible incohérent avec l'horizon.")
-            if item.get("method") != "MA3" or item.get("reliability_status") not in ("caution", "limited_evidence"):
-                raise ValueError("Publication annulée : méthode ou fiabilité multi-mois non reconnue.")
-            variant = str(item.get("commodity_source_label") or "")
-            by_variant.setdefault(variant, []).append((horizon, target_month, source_month))
-        for variant, items in by_variant.items():
-            if len(items) != 6:
-                raise ValueError(f"Publication annulée : la variante {variant} ne contient pas six horizons.")
-            horizons = [item[0] for item in items]
-            months = [item[1] for item in items]
-            source_months = {item[2] for item in items}
-            if len(source_months) != 1:
-                raise ValueError("Publication annulée : mois source incohérent pour une variante.")
-            if horizons != list(range(horizons[0], horizons[0] + 6)):
-                raise ValueError("Publication annulée : horizons non consécutifs.")
-            if any(pd.Period(months[i], freq="M") + 1 != pd.Period(months[i + 1], freq="M") for i in range(5)):
-                raise ValueError("Publication annulée : mois cibles non consécutifs.")
+        _validate_forecast_horizon_payload(last_month, horizon_rows)
     if missing_passports:
         raise ValueError(f"Publication annulée : colonnes Credit Passport absentes : {sorted(missing_passports)}")
 
@@ -292,8 +317,16 @@ def main():
     else:
         forecast_df["forecast_horizons"] = [[] for _ in range(len(forecast_df))]
     forecast_df["forecast_horizons"] = forecast_df["forecast_horizons"].apply(
-        lambda value: value if isinstance(value, list) else []
+        lambda value: value if isinstance(value, list) else value
     )
+    # Multi-month projections are optional research output. A malformed path
+    # is cleared per series; it must never cancel the established T+1 pipeline.
+    forecast_df, horizon_warnings = sanitize_optional_forecast_horizons(forecast_df)
+    if horizon_warnings:
+        print(
+            f"[WARN] {len(horizon_warnings)} série(s) sans projection multi-mois valide; "
+            "publication T+1 et Credit Passport poursuivie."
+        )
     passport_df = compute_credit_passport(kg_df)
     checks = validate_pipeline_outputs(kg_df, forecast_df, passport_df)
     print(f"[FreeData.AI] Pré-publication validée : {checks}")
