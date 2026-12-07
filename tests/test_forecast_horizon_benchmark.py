@@ -136,5 +136,24 @@ class ForecastGroupingTests(unittest.TestCase):
         self.assertEqual(set(samples["unit_clean"]), {"xaf/kg", "xaf/l"})
 
 
+    def test_seasonal_naive_requires_a_real_observation_twelve_months_earlier(self):
+        months = pd.period_range("2024-01", periods=20, freq="M")
+        rows = []
+        for i, month in enumerate(months):
+            if i == 7:  # target month is 12 months after this missing month
+                continue
+            rows.append({
+                "source": "WFP", "province": "Province A", "market_name": "Market A",
+                "commodity_key": "millet", "commodity_variant_key": "millet",
+                "unit_clean": "xaf/kg", "year_month": month,
+                "value": float(100 + i),
+            })
+        samples = _build_samples(pd.DataFrame(rows), max_horizon=1, min_history=18)
+        self.assertEqual(len(samples), 1)
+        row = samples.iloc[0]
+        self.assertTrue(np.isnan(row["baseline_seasonal"]))
+        self.assertEqual(row["baseline_last"], 118.0)
+
+
 if __name__ == "__main__":
     unittest.main()
