@@ -303,6 +303,42 @@ const Map<String, String> enStrings = {
       'Monthly trend from {v1} to {v2}: minimum {v3}, maximum {v4}, latest value {v5}.',
   'Voir toutes mes alertes (onglet Surveillance)':
       'See all my alerts (Surveillance tab)',
+  'Suivi régional de l’humidité des sols, des précipitations et des températures. Ce n’est pas une analyse de parcelle.':
+      'Regional tracking of soil moisture, rainfall and temperature. This is not a field-level analysis.',
+  'Données régionales':
+      'Regional data',
+  'Pas une mesure parcellaire':
+      'Not a field-level measurement',
+  'Indicateurs régionaux':
+      'Regional indicators',
+  '{v1} indicateurs':
+      '{v1} indicators',
+  'Explorez les prix observés, les tendances et les écarts régionaux.':
+      'Explore observed prices, trends and regional gaps.',
+  'Périmètre de l’analyse':
+      'Scope of the analysis',
+  'Couverture des données':
+      'Data coverage',
+  'Profil disponible':
+      'Available profile',
+  'Fourchette indicative (calibration non validée)':
+      'Indicative range (calibration not validated)',
+  'Fourchette indicative élargie (série lacunaire)':
+      'Widened indicative range (gappy series)',
+  'Le backtest temporel disponible ne confirme pas une couverture stable à 80 %. Cette fourchette reste indicative et ne doit pas être interprétée comme un intervalle calibré.':
+      'The available time-based backtest does not confirm stable 80% coverage. This range remains indicative and must not be read as a calibrated interval.',
+  'Historique lacunaire et couverture statistique non validée : cette fourchette est indicative, même si elle est élargie.':
+      'Gappy history and unvalidated statistical coverage: this range is indicative, even though it has been widened.',
+  'Intelligence des marchés':
+      'Market intelligence',
+  'Comprendre les prix observés avant de prendre une décision.':
+      'Understand observed prices before making a decision.',
+  'Prix de détail observés : ce bloc descriptif n’est ni une prévision ni un conseil d’investissement.':
+      'Observed retail prices: this descriptive block is neither a forecast nor investment advice.',
+  'Choisir un produit':
+      'Choose a product',
+  'Connectez-vous ou créez un compte gratuit pour suivre vos quotas en temps réel, activer l’offre PRO et retrouver votre abonnement sur tous vos appareils.':
+      'Sign in or create a free account to track your quotas in real time, activate the PRO plan and find your subscription on all your devices.',
   'Vue d’ensemble': 'Overview',
   'Prévisions': 'Forecasts',
   'Intelligence': 'Intelligence',
@@ -746,17 +782,10 @@ const Map<String, String> enStrings = {
   'Net': 'Net',
   'Net indicatif (charges incomplètes)': 'Indicative net (incomplete costs)',
   ' · DSCR : {v1}': ' · DSCR: {v1}',
-  'Intervalle prévisionnel 80 % (calibré)':
-      '80 % forecast interval (calibrated)',
-  'Intervalle élargi (série lacunaire)': 'Widened interval (incomplete series)',
   'Fourchette indicative (historique insuffisant)':
       'Indicative range (insufficient history)',
   'Intervalle indicatif (calibration non confirmée)':
       'Indicative interval (calibration not confirmed)',
-  'Calibration estimée hors échantillon (split chronologique 70/30). La couverture réelle reste à contrôler sur le backtest.':
-      'Out-of-sample calibration estimate (70/30 chronological split). Actual coverage remains to be checked on the backtest.',
-  'Calibration hors échantillon disponible ; intervalle élargi pour tenir compte d’une série lacunaire.':
-      'Out-of-sample calibration available; interval widened to account for an incomplete series.',
   'Échantillon de calibration insuffisant : cette fourchette est indicative et ne constitue pas un intervalle calibré à 80 %.':
       'Insufficient calibration sample: this range is indicative and is not an 80 % calibrated interval.',
   'Calibration non confirmée : la couverture statistique de cette fourchette n’est pas établie.':
@@ -1638,8 +1667,6 @@ const Map<String, String> enStrings = {
   'Impossible de charger votre abonnement et vos quotas : {v1}':
       'Unable to load your subscription and quotas: {v1}',
   'Passez à FreeData.AI PRO': 'Upgrade to FreeData.AI PRO',
-  'Connectez-vous ou créez un compte gratuit pour suivre vos quotas en temps réel, activer l’offre PRO (Mobile Money, virement ou carte) et retrouver votre abonnement sur tous vos appareils.':
-      'Sign in or create a free account to track your quotas in real time, activate the PRO plan (Mobile Money, bank transfer or card) and find your subscription on all your devices.',
   'J’ai une clé partenaire': 'I have a partner key',
   'Échéance : {v1}': 'Due: {v1}',
   'Accès complet aux rapports PDF, études avancées et projets illimités.':
