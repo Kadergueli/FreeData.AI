@@ -128,6 +128,16 @@ Après calcul des variations mensuelles et retrait du facteur commun estimé sur
 
 Le constat reste similaire : après retrait du mouvement commun du produit, la corrélation médiane entre marchés est proche de zéro. Les paires corrigées élevées restent des candidates à examiner, sans signification statistique établie ni correction des comparaisons multiples. Ce calcul ne valide pas les 4 519 lignes WFP non réconciliées.
 
+### 4.7 Diagnostic des lignes WFP sans correspondance exacte de marché
+
+Pour les trois céréales ci-dessus, une recherche secondaire a été faite sur les mêmes produit, unité, mois et valeur, mais en autorisant un autre libellé de marché dans les payloads bruts :
+
+- 574 lignes publiées ont exactement un autre marché candidat dans le brut. Les cas dominants sont des variantes orthographiques/diacritiques : Kelo/Kélo (85), Mbainamar/Mbaïnamar (79), Mbaibokoum/Mbaïbokoum (74), Lai/Laï (71), Oum Hadjer/Oumhadjer (63), ainsi que des variantes d'apostrophes/capitalisation à N'Djamena.
+- 136 lignes ont deux candidats ou plus ; elles ne peuvent pas être attribuées automatiquement. Exemples : Mbaibokoum avec Mbaïbokoum et Mbaïnamar, Oum Hadjer avec Massaguet et Oumhadjer, ou Laï avec plusieurs marchés.
+- Les autres lignes de ces trois produits ne trouvent pas de correspondance par valeur et mois dans les lots WFP sous l'indicateur correspondant.
+
+**Interprétation :** les 574 cas à candidat unique sont compatibles avec un problème de normalisation des noms, mais ne constituent pas une preuve suffisante pour réécrire les identifiants historiques. Les 136 cas multi-candidats sont géographiquement ambigus. Il faut une table de correspondance vérifiée par la source ou un référentiel de marchés existant avant de les réconcilier. Aucun alias n'a été écrit en base.
+
 ## 5. Protocole recommandé pour la suite
 
 ### Étape A — fiabiliser l'identité et la continuité
