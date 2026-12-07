@@ -101,49 +101,58 @@ def _logratio_experiment(df, origins, args):
 
 
 def _deployed_t1_experiment(raw, origins, include_outliers):
-    """Replay run_forecasting_pipeline at each origin on production-compatible kg rows.
+    """Replay deployed T+1 with a fixed evaluation truth and series universe.
 
-    To avoid counting multiple source variants as one deployed series, this
-    comparison is restricted to base series having exactly one source variant.
-    Duplicate observations within a variant/month are averaged as in the loader.
+    OUTLIER flags affect only the historical inputs available to the forecast.
+    Actual target-month prices and the eligible series universe are held fixed
+    across modes, so both forecasts are scored on identical market-month rows.
     """
-    kg = raw[raw["unit_clean"] == "xaf/kg"].copy()
-    if not include_outliers:
-        kg = kg[kg["is_flagged_outlier"].fillna(0).astype(int) == 0]
     keys = ["source", "province", "market_name", "commodity_std"]
+    kg_all = raw[raw["unit_clean"] == "xaf/kg"].copy()
+
+    # Fix the evaluated universe before applying the input exclusion.
     variants = (
-        kg.groupby(keys, dropna=False)["commodity_source_label"]
+        kg_all.groupby(keys, dropna=False)["commodity_source_label"]
         .nunique(dropna=False).rename("variant_count").reset_index()
     )
     eligible = variants[variants["variant_count"] == 1][keys]
-    kg = kg.merge(eligible, on=keys, how="inner")
-    monthly = (
-        kg.groupby(keys + ["year_month"], as_index=False, dropna=False)["value"]
+    kg_all = kg_all.merge(eligible, on=keys, how="inner")
+
+    actual_monthly = (
+        kg_all.groupby(keys + ["year_month"], as_index=False, dropna=False)["value"]
         .mean().sort_values(keys + ["year_month"])
     )
     outputs = []
     for origin in origins:
         origin_period = pd.Period(origin, freq="M")
-        history = monthly[monthly["year_month"] <= origin_period].copy()
+        target_month = origin_period + 1
+        actuals = actual_monthly[
+            actual_monthly["year_month"] == target_month
+        ][keys + ["value"]].rename(columns={"value": "actual"})
+        if actuals.empty:
+            continue
+
+        history_source = kg_all[kg_all["year_month"] <= origin_period].copy()
+        if not include_outliers:
+            history_source = history_source[
+                history_source["is_flagged_outlier"].fillna(0).astype(int) == 0
+            ]
+        history = (
+            history_source.groupby(keys + ["year_month"], as_index=False, dropna=False)["value"]
+            .mean().sort_values(keys + ["year_month"])
+        )
         if history.empty:
             continue
+
         _, forecasts = run_forecasting_pipeline(history)
-        target_month = origin_period + 1
-        forecasts = forecasts[forecasts["forecast_month"].astype(str) == str(target_month)].copy()
-        actuals = monthly[monthly["year_month"] == target_month][keys + ["value"]].rename(
-            columns={"value": "actual"}
-        )
-        seasonal_month = target_month - 12
-        seasonal = monthly[monthly["year_month"] == seasonal_month][keys + ["value"]].rename(
-            columns={"value": "seasonal_naive"}
-        )
+        forecasts = forecasts[
+            forecasts["forecast_month"].astype(str) == str(target_month)
+        ].copy()
         part = forecasts.merge(actuals, on=keys, how="inner", validate="one_to_one")
-        part = part.merge(seasonal, on=keys, how="inner", validate="one_to_one")
-        # Score every baseline on the exact same rows. Never substitute the
-        # current price when the observation from 12 months earlier is absent:
-        # that would silently turn seasonal-naive into naive-last.
         if part.empty:
             continue
+
+        # Baselines use the same filtered history as the deployed forecast.
         part["origin_month"] = str(origin_period)
         part["horizon"] = 1
         part["deployed_t1"] = part["forecast_t1"]
@@ -152,8 +161,9 @@ def _deployed_t1_experiment(raw, origins, include_outliers):
         outputs.append(part[[
             "source", "province", "market_name", "commodity_std",
             "origin_month", "horizon", "actual", "deployed_t1",
-            "naive_last", "moving_average_3", "seasonal_naive",
+            "naive_last", "moving_average_3",
         ]])
+
     if not outputs:
         return pd.DataFrame()
     scored = pd.concat(outputs, ignore_index=True)
@@ -162,7 +172,6 @@ def _deployed_t1_experiment(raw, origins, include_outliers):
         ("deployed_t1", "deployed_hybrid_t1"),
         ("moving_average_3", "moving_average_3"),
         ("naive_last", "naive_last"),
-        ("seasonal_naive", "seasonal_naive_12"),
     ):
         rows.append({
             "unit": "xaf/kg",
@@ -170,7 +179,8 @@ def _deployed_t1_experiment(raw, origins, include_outliers):
             "model": name,
             **_score(scored["actual"], scored[col]),
             "origins": int(scored["origin_month"].nunique()),
-            "scope": "single-source-variant base series with observed seasonal comparator only",
+            "evaluated_rows": int(len(scored)),
+            "scope": "same fixed XAF/kg single-variant series and actual target rows in both OUTLIER modes",
         })
     return pd.DataFrame(rows)
 
@@ -196,6 +206,7 @@ def main():
 
     all_results = []
     summaries = []
+    t1_origins = []
     latest = raw["year_month"].max()
     for include_outliers in (False, True):
         mode = "with_outliers" if include_outliers else "without_outliers"
@@ -236,10 +247,17 @@ def main():
                         "origins": int(matched["origin_month"].nunique()),
                     })
         if not include_outliers:
-            t1 = _deployed_t1_experiment(raw, origins, include_outliers=False)
-            if not t1.empty:
-                t1["outlier_mode"] = mode
-                summaries.extend(t1.to_dict(orient="records"))
+            t1_origins = origins
+
+    # Replay the deployed T+1 implementation in both modes, using exactly
+    # the same origins, series universe, and unfiltered actual target prices.
+    for include_outliers in (False, True):
+        t1 = _deployed_t1_experiment(raw, t1_origins, include_outliers)
+        if not t1.empty:
+            t1["outlier_mode"] = (
+                "with_outliers" if include_outliers else "without_outliers"
+            )
+            summaries.extend(t1.to_dict(orient="records"))
 
     output = Path(args.output_dir)
     output.mkdir(parents=True, exist_ok=True)
@@ -252,14 +270,15 @@ def main():
         "rolling_origins": origins,
         "outlier_modes": ["without_outliers", "with_outliers"],
         "deployed_t1_scope": (
-            "XAF/kg only; production loader filters xaf/kg. T+1 replay excludes "
-            "base series with multiple source variants to avoid variant double counting."
+            "XAF/kg only; production loader filters xaf/kg. Both OUTLIER modes use "
+            "the same origins, single-variant series universe, and unfiltered actual "
+            "target-month prices; only historical forecast inputs differ."
         ),
         "metrics": summaries,
         "limitations": [
             "T+1 replay uses the deployed run_forecasting_pipeline implementation unchanged.",
             "The deployed T+1 loader is XAF/kg only; no deployed T+1 comparison exists for xaf/l, xaf/ea or xaf/head.",
-            "The T+1 comparison is restricted to single-variant base series and rows with a real observation 12 months earlier; every compared baseline uses the same rows.",
+            "The T+1 OUTLIER sensitivity uses the same origins, single-variant series universe, and actual target-month prices in both modes; OUTLIER flags affect only historical forecast inputs.",
             "Seasonal-naive metrics and the matched-sample ML/MA3 comparisons use only rows with an observed value 12 months before the target; full-sample metrics are reported separately.",
             "The log-ratio models are research-only and do not modify the deployed model.",
             "The outlier flag is consumed from notes_publiques; this experiment does not infer how FreeData.td generated it.",
