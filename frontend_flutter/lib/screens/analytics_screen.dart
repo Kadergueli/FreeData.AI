@@ -338,15 +338,75 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               : ListView(
                   padding: const EdgeInsets.all(16),
                   children: [
-                    Text(
-                      tr('Analytique PRO'),
-                      style: TextStyle(
-                        fontSize: AppText.title,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.ink,
+                    FDCard(
+                      padding: const EdgeInsets.all(18),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            width: 44,
+                            height: 44,
+                            decoration: BoxDecoration(
+                              color: AppColors.blueSoft,
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: const Icon(
+                              Icons.insights_rounded,
+                              color: AppColors.blue,
+                              size: 24,
+                            ),
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  tr('Analytique PRO'),
+                                  style: const TextStyle(
+                                    fontSize: AppText.title,
+                                    fontWeight: FontWeight.w800,
+                                    letterSpacing: -0.3,
+                                    color: AppColors.ink,
+                                  ),
+                                ),
+                                const SizedBox(height: 5),
+                                Text(
+                                  tr('Explorez les prix observés, les tendances et les écarts régionaux.'),
+                                  style: const TextStyle(
+                                    fontSize: AppText.body,
+                                    color: AppColors.muted,
+                                    height: 1.4,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                     const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            tr('Périmètre de l’analyse'),
+                            style: const TextStyle(
+                              fontSize: AppText.body,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.ink,
+                            ),
+                          ),
+                        ),
+                        if (_refreshing)
+                          const SizedBox(
+                            width: 14,
+                            height: 14,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
                     filterBar,
                     if (_refreshing)
                       const Padding(
@@ -354,7 +414,27 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                         child: LinearProgressIndicator(minHeight: 2),
                       ),
                     const SizedBox(height: 12),
-                    if (_profile != null)
+                    if (_profile != null) ...[
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              tr('Couverture des données'),
+                              style: const TextStyle(
+                                fontSize: AppText.body,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.ink,
+                              ),
+                            ),
+                          ),
+                          FDBadge(
+                            label: tr('Profil disponible'),
+                            color: AppColors.green,
+                            backgroundColor: AppColors.greenSoft,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
                       FDCard(
                         child: Wrap(
                           spacing: 10,
@@ -373,6 +453,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                           ],
                         ),
                       ),
+                    ],
                     if (trendRecords.length >= 2) ...[
                       const SizedBox(height: 12),
                       FDCard(

@@ -341,19 +341,76 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            Text(
-              _screenTitle,
-              style: const TextStyle(
-                  fontSize: AppText.display,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.2,
-                  color: AppColors.ink),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              tr('Humidité des sols, pluie et températures mensuelles issues de données satellitaires modélisées aux pôles régionaux. Ce n’est pas une analyse de parcelle.'),
-              style: TextStyle(
-                  fontSize: AppText.body, color: AppColors.muted, height: 1.4),
+            Container(
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [AppColors.blueSoft, AppColors.surface],
+                ),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: AppColors.line),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: AppColors.surface,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: const Icon(
+                      Icons.agriculture_rounded,
+                      color: AppColors.blue,
+                      size: 24,
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          _screenTitle,
+                          style: const TextStyle(
+                            fontSize: AppText.display,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.3,
+                            color: AppColors.ink,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          tr('Suivi régional de l’humidité des sols, des précipitations et des températures. Ce n’est pas une analyse de parcelle.'),
+                          style: const TextStyle(
+                            fontSize: AppText.body,
+                            color: AppColors.muted,
+                            height: 1.45,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 6,
+                          children: [
+                            _contextTag(
+                              Icons.public_rounded,
+                              tr('Données régionales'),
+                            ),
+                            _contextTag(
+                              Icons.info_outline_rounded,
+                              tr('Pas une mesure parcellaire'),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
             const SizedBox(height: 14),
             _buildZoneSelector(),
@@ -523,6 +580,26 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
         ...alerts.map(_alertCard),
         const SizedBox(height: 4),
       ],
+      Row(
+        children: [
+          Expanded(
+            child: Text(
+              tr('Indicateurs régionaux'),
+              style: const TextStyle(
+                fontSize: AppText.heading,
+                fontWeight: FontWeight.w800,
+                color: AppColors.ink,
+              ),
+            ),
+          ),
+          FDBadge(
+            label: tr('{v1} indicateurs', {'v1': keys.length}),
+            color: AppColors.blue,
+            backgroundColor: AppColors.blueSoft,
+          ),
+        ],
+      ),
+      const SizedBox(height: 10),
       Wrap(
         spacing: 12,
         runSpacing: 12,
@@ -706,6 +783,32 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
       _buildProvenance(profile),
       const SizedBox(height: 24),
     ];
+  }
+
+  Widget _contextTag(IconData icon, String label) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+      decoration: BoxDecoration(
+        color: AppColors.surface.withValues(alpha: 0.9),
+        borderRadius: BorderRadius.circular(99),
+        border: Border.all(color: AppColors.line),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 13, color: AppColors.blue),
+          const SizedBox(width: 5),
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: AppText.caption,
+              fontWeight: FontWeight.w600,
+              color: AppColors.body,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _legendDot(Color color, String text) {

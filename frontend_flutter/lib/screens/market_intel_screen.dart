@@ -492,19 +492,105 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
 
   List<Widget> _content() {
     return [
-      Text(
-        tr('Comprendre le marché avant de s’y engager'),
-        style: TextStyle(
-          fontSize: AppText.display,
-          fontWeight: FontWeight.w800,
-          color: AppColors.ink,
+      Container(
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [AppColors.blueSoft, AppColors.surface],
+          ),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: AppColors.line),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 42,
+                  height: 42,
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(13),
+                  ),
+                  child: const Icon(
+                    Icons.query_stats_rounded,
+                    color: AppColors.blue,
+                    size: 23,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        tr('Intelligence des marchés'),
+                        style: const TextStyle(
+                          fontSize: AppText.display,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.3,
+                          color: AppColors.ink,
+                        ),
+                      ),
+                      const SizedBox(height: 5),
+                      Text(
+                        tr('Comprendre les prix observés avant de prendre une décision.'),
+                        style: const TextStyle(
+                          fontSize: AppText.body,
+                          color: AppColors.muted,
+                          height: 1.4,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: AppColors.surface.withValues(alpha: 0.85),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Icon(Icons.info_outline_rounded,
+                      size: 17, color: AppColors.blue),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      tr('Prix de détail observés : ce bloc descriptif n’est ni une prévision ni un conseil d’investissement.'),
+                      style: const TextStyle(
+                        fontSize: AppText.caption,
+                        color: AppColors.body,
+                        height: 1.4,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 14),
+            Text(
+              tr('Choisir un produit'),
+              style: const TextStyle(
+                fontSize: AppText.body,
+                fontWeight: FontWeight.w700,
+                color: AppColors.ink,
+              ),
+            ),
+            const SizedBox(height: 8),
+            _productChips(),
+          ],
         ),
       ),
-      _note(
-        tr('Suivi et explication des prix de détail observés. Ce n’est ni une prévision ni un conseil d’investissement.'),
-      ),
-      const SizedBox(height: 12),
-      _productChips(),
+      const SizedBox(height: 14),
       if (_loading)
         const Padding(
           padding: EdgeInsets.all(32),
