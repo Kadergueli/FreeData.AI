@@ -70,7 +70,7 @@ def _validate_forecast_horizon_payload(last_month, horizon_rows):
         except (TypeError, ValueError):
             raise ValueError("Mois source ou cible multi-mois invalide.")
         if actual_month != expected_month or str(actual_month) != target_month:
-            raise ValueError("Mois cible incohérent avec l'horizon.")
+            raise ValueError("mois cible incohérent avec l'horizon.")
         if item.get("method") != "MA3" or item.get("reliability_status") not in ("caution", "limited_evidence"):
             raise ValueError("Méthode ou fiabilité multi-mois non reconnue.")
         variant = str(item.get("commodity_source_label") or "")
