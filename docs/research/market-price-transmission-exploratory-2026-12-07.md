@@ -301,3 +301,28 @@ Les valeurs ci-dessous sont les corrélations des variations logarithmiques apr�
 **NO-GO produit et prédiction :** ne pas encore créer de réseau de marchés, d'alerte automatique de transmission, de marché leader, ni de variable de prévision fondée sur ces corrélations. Il faut d'abord une validation robuste à l'autocorrélation (bootstrap par blocs), un contrôle de provenance plus large et une nouvelle fenêtre temporelle indépendante.
 
 Aucune donnée Supabase n'a été modifiée. Aucun modèle, endpoint, table, service, scheduler ou écran de production n'a été créé ou modifié.
+
+
+## 10. Bootstrap par blocs des onze paires candidates
+
+Un bootstrap circulaire par blocs de trois mois a été appliqué aux onze paires retenues en section 9, séparément sur la période de découverte (23 variations mensuelles) et sur le holdout 2026 (10 variations). Chaque distribution repose sur 2 000 réplications ; les intervalles ci-dessous sont les quantiles empiriques 2,5 % et 97,5 % des corrélations rééchantillonnées.
+
+| Produit | Marchés | Corrélation holdout observée | IC bootstrap 95 % (2026) |
+|---|---|---:|---:|
+| Maïs | Bodo–Peni | 0,749 | [0,040 ; 0,931] |
+| Maïs | N'Djamena Atrone–Dembe | 0,987 | [0,983 ; 0,998] |
+| Mil | Abeche–Adre | 0,574 | [0,321 ; 0,983] |
+| Mil | Bagasola–Bol | 0,898 | [0,859 ; 0,997] |
+| Mil | Bagasola–Mao | 0,742 | [0,579 ; 0,989] |
+| Mil | Bol–Mao | 0,957 | [0,852 ; 0,998] |
+| Mil | N'Djamena Atrone–Dembe | 0,999 | [0,998 ; 1,000] |
+| Sorgho rouge | Bodo–Moundou | 0,566 | [-0,229 ; 0,976] |
+| Sorgho rouge | Kelo–Moundou | 0,607 | [0,470 ; 0,889] |
+| Sorgho rouge | Mao–Moussoro | 1,000 | [1,000 ; 1,000] |
+| Sorgho rouge | N'Djamena Atrone–Dembe | 0,988 | [0,964 ; 0,998] |
+
+Dix intervalles sur onze restent entièrement positifs ; Bodo–Moundou pour le sorgho est le seul intervalle qui recouvre zéro. Cela renforce le constat de co-mouvement pour plusieurs paires, notamment les marchés du Lac pour le mil et Mao–Moussoro pour le sorgho. Les bornes très serrées de certaines paires ne doivent toutefois pas être interprétées comme une précision élevée : dix observations de validation restent peu nombreuses, et certaines séries peuvent être presque colinéaires.
+
+**Limites du bootstrap :** blocs circulaires de longueur trois, échantillon très court, sélection préalable des onze paires sur la découverte et validation 2026 déjà observée. Le bootstrap quantifie la sensibilité au rééchantillonnage temporel, mais ne supprime ni les facteurs communs résiduels, ni les biais de sélection, ni les problèmes de provenance. Les intervalles ne démontrent aucune transmission causale.
+
+**Décision :** GO pour une surveillance descriptive expérimentale en recherche uniquement ; NO-GO pour une fonctionnalité utilisateur, une alerte automatique ou une variable prédictive. Une validation future sur de nouveaux mois et une étude des mécanismes économiques restent nécessaires. Aucun changement Supabase ou production.
