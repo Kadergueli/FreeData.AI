@@ -384,7 +384,7 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          tr('Suivi régional de l’humidité des sols, des précipitations et des températures.'),
+                          tr('Suivi régional de l’humidité des sols, des précipitations et des températures. Ce n’est pas une analyse de parcelle.'),
                           style: const TextStyle(
                             fontSize: AppText.body,
                             color: AppColors.muted,
