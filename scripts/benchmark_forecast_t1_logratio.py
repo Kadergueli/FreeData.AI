@@ -167,22 +167,7 @@ def _deployed_t1_experiment(raw, origins, include_outliers):
     if not outputs:
         return pd.DataFrame()
     scored = pd.concat(outputs, ignore_index=True)
-    rows = []
-    for col, name in (
-        ("deployed_t1", "deployed_hybrid_t1"),
-        ("moving_average_3", "moving_average_3"),
-        ("naive_last", "naive_last"),
-    ):
-        rows.append({
-            "unit": "xaf/kg",
-            "horizon": 1,
-            "model": name,
-            **_score(scored["actual"], scored[col]),
-            "origins": int(scored["origin_month"].nunique()),
-            "evaluated_rows": int(len(scored)),
-            "scope": "same fixed XAF/kg single-variant series and actual target rows in both OUTLIER modes",
-        })
-    return pd.DataFrame(rows)
+    return scored
 
 
 def main():
@@ -249,15 +234,44 @@ def main():
         if not include_outliers:
             t1_origins = origins
 
-    # Replay the deployed T+1 implementation in both modes, using exactly
-    # the same origins, series universe, and unfiltered actual target prices.
+    # Replay T+1 in both modes. Intersect predictions by exact series/origin
+    # before scoring so a series missing from either mode cannot bias the result.
+    t1_modes = {}
     for include_outliers in (False, True):
-        t1 = _deployed_t1_experiment(raw, t1_origins, include_outliers)
-        if not t1.empty:
-            t1["outlier_mode"] = (
-                "with_outliers" if include_outliers else "without_outliers"
-            )
-            summaries.extend(t1.to_dict(orient="records"))
+        mode = "with_outliers" if include_outliers else "without_outliers"
+        t1_modes[mode] = _deployed_t1_experiment(raw, t1_origins, include_outliers)
+
+    join_keys = [
+        "source", "province", "market_name", "commodity_std", "origin_month",
+        "horizon", "actual",
+    ]
+    no_outliers = t1_modes["without_outliers"]
+    with_outliers = t1_modes["with_outliers"]
+    if not no_outliers.empty and not with_outliers.empty:
+        common = no_outliers.merge(
+            with_outliers,
+            on=join_keys,
+            how="inner",
+            suffixes=("_without_outliers", "_with_outliers"),
+            validate="one_to_one",
+        )
+        for mode in ("without_outliers", "with_outliers"):
+            for col, model_name in (
+                ("deployed_t1", "deployed_hybrid_t1"),
+                ("moving_average_3", "moving_average_3"),
+                ("naive_last", "naive_last"),
+            ):
+                values = common[f"{col}_{mode}"]
+                summaries.append({
+                    "outlier_mode": mode,
+                    "unit": "xaf/kg",
+                    "horizon": 1,
+                    "model": model_name,
+                    **_score(common["actual"], values),
+                    "origins": int(common["origin_month"].nunique()),
+                    "evaluated_rows": int(len(common)),
+                    "scope": "strict intersection: same series, origins and unfiltered actual target prices in both OUTLIER modes",
+                })
 
     output = Path(args.output_dir)
     output.mkdir(parents=True, exist_ok=True)
