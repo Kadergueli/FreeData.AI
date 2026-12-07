@@ -770,22 +770,33 @@ class _ForecastScreenState extends State<ForecastScreen> {
                             ),
                             const SizedBox(height: 10),
                             ...(() {
-                              final grouped = <String, List<Map<String, dynamic>>>{};
+                              final grouped =
+                                  <String, List<Map<String, dynamic>>>{};
                               for (final item in horizonRows) {
                                 final rawVariant =
-                                    item['commodity_source_label']?.toString().trim() ?? '';
+                                    item['commodity_source_label']
+                                            ?.toString()
+                                            .trim() ??
+                                        '';
                                 final variant = rawVariant.isEmpty
                                     ? tr('Variante non précisée')
                                     : rawVariant;
-                                grouped.putIfAbsent(variant, () => []).add(item);
+                                grouped
+                                    .putIfAbsent(variant, () => [])
+                                    .add(item);
                               }
                               final entries = grouped.entries.toList()
                                 ..sort((a, b) => a.key.compareTo(b.key));
                               return entries.map((entry) {
                                 final rows = entry.value
                                     .where((item) =>
-                                        (item['forecast_month']?.toString().isNotEmpty ?? false) &&
-                                        (parseNum(item['predicted_price']) ?? 0) > 0)
+                                        (item['forecast_month']
+                                                ?.toString()
+                                                .isNotEmpty ??
+                                            false) &&
+                                        (parseNum(item['predicted_price']) ??
+                                                0) >
+                                            0)
                                     .toList()
                                   ..sort((a, b) => (a['horizon'] as num? ?? 0)
                                       .compareTo(b['horizon'] as num? ?? 0));
@@ -801,7 +812,8 @@ class _ForecastScreenState extends State<ForecastScreen> {
                                     border: Border.all(color: FDTheme.line),
                                   ),
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Text(
                                         entry.key,
@@ -813,19 +825,31 @@ class _ForecastScreenState extends State<ForecastScreen> {
                                       ),
                                       const SizedBox(height: 3),
                                       Text(
-                                        tr('Dernière observation de cette variante : {v1}', {
-                                          'v1': rows.first['last_observed_month'] ?? tr('indisponible'),
-                                        }),
+                                        tr(
+                                            'Dernière observation de cette variante : {v1}',
+                                            {
+                                              'v1': rows.first[
+                                                      'last_observed_month'] ??
+                                                  tr('indisponible'),
+                                            }),
                                         style: const TextStyle(
                                           color: FDTheme.muted,
                                           fontSize: AppText.caption,
                                         ),
                                       ),
                                       Text(
-                                        tr('Couverture récente : {v1}/3 mois · Historique : {v2} mois', {
-                                          'v1': parseNum(rows.first['recent_coverage_3m'])?.toInt() ?? 0,
-                                          'v2': parseNum(rows.first['history_observations'])?.toInt() ?? 0,
-                                        }),
+                                        tr(
+                                            'Couverture récente : {v1}/3 mois · Historique : {v2} mois',
+                                            {
+                                              'v1': parseNum(rows.first[
+                                                          'recent_coverage_3m'])
+                                                      ?.toInt() ??
+                                                  0,
+                                              'v2': parseNum(rows.first[
+                                                          'history_observations'])
+                                                      ?.toInt() ??
+                                                  0,
+                                            }),
                                         style: const TextStyle(
                                           color: FDTheme.muted,
                                           fontSize: AppText.caption,
@@ -833,14 +857,23 @@ class _ForecastScreenState extends State<ForecastScreen> {
                                       ),
                                       const SizedBox(height: 8),
                                       ...rows.map((item) {
-                                        final month = item['forecast_month'].toString();
-                                        final price = parseNum(item['predicted_price'])!;
-                                        final horizon = parseNum(item['horizon'])?.toInt() ?? 0;
-                                        final originCount =
-                                            parseNum(item['benchmark_origin_count'])?.toInt() ?? 0;
-                                        final smape = parseNum(item['pooled_benchmark_smape_pct']);
+                                        final month =
+                                            item['forecast_month'].toString();
+                                        final price =
+                                            parseNum(item['predicted_price'])!;
+                                        final horizon =
+                                            parseNum(item['horizon'])
+                                                    ?.toInt() ??
+                                                0;
+                                        final originCount = parseNum(item[
+                                                    'benchmark_origin_count'])
+                                                ?.toInt() ??
+                                            0;
+                                        final smape = parseNum(
+                                            item['pooled_benchmark_smape_pct']);
                                         final cautious =
-                                            item['reliability_status'] == 'caution';
+                                            item['reliability_status'] ==
+                                                'caution';
                                         final statusLabel = cautious
                                             ? tr('Prudence')
                                             : tr('Preuves limitées');
@@ -849,14 +882,18 @@ class _ForecastScreenState extends State<ForecastScreen> {
                                             vertical: 9,
                                             horizontal: 10,
                                           ),
-                                          margin: const EdgeInsets.only(bottom: 6),
+                                          margin:
+                                              const EdgeInsets.only(bottom: 6),
                                           decoration: BoxDecoration(
                                             color: FDTheme.surface,
-                                            borderRadius: BorderRadius.circular(9),
-                                            border: Border.all(color: FDTheme.line),
+                                            borderRadius:
+                                                BorderRadius.circular(9),
+                                            border:
+                                                Border.all(color: FDTheme.line),
                                           ),
                                           child: Column(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
                                             children: [
                                               Row(
                                                 children: [
@@ -865,13 +902,15 @@ class _ForecastScreenState extends State<ForecastScreen> {
                                                       month,
                                                       style: const TextStyle(
                                                         color: FDTheme.ink,
-                                                        fontWeight: FontWeight.w700,
+                                                        fontWeight:
+                                                            FontWeight.w700,
                                                         fontSize: AppText.body,
                                                       ),
                                                     ),
                                                   ),
                                                   Text(
-                                                    tr('Horizon H{v1}', {'v1': horizon}),
+                                                    tr('Horizon H{v1}',
+                                                        {'v1': horizon}),
                                                     style: const TextStyle(
                                                       color: FDTheme.muted,
                                                       fontSize: AppText.caption,
@@ -881,37 +920,48 @@ class _ForecastScreenState extends State<ForecastScreen> {
                                               ),
                                               const SizedBox(height: 4),
                                               Row(
-                                                crossAxisAlignment: CrossAxisAlignment.center,
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.center,
                                                 children: [
                                                   Expanded(
                                                     child: Text(
                                                       '${formatXaf(price)} XAF/kg',
                                                       style: const TextStyle(
                                                         color: FDTheme.ink,
-                                                        fontWeight: FontWeight.w700,
-                                                        fontSize: AppText.heading,
+                                                        fontWeight:
+                                                            FontWeight.w700,
+                                                        fontSize:
+                                                            AppText.heading,
                                                       ),
                                                     ),
                                                   ),
                                                   Container(
-                                                    padding: const EdgeInsets.symmetric(
+                                                    padding: const EdgeInsets
+                                                        .symmetric(
                                                       horizontal: 8,
                                                       vertical: 4,
                                                     ),
                                                     decoration: BoxDecoration(
                                                       color: cautious
-                                                          ? FDTheme.warning.withValues(alpha: 0.10)
+                                                          ? FDTheme.warning
+                                                              .withValues(
+                                                                  alpha: 0.10)
                                                           : FDTheme.canvasSoft,
-                                                      borderRadius: BorderRadius.circular(20),
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                              20),
                                                     ),
                                                     child: Text(
                                                       statusLabel,
                                                       style: TextStyle(
                                                         color: cautious
-                                                            ? FDTheme.warningDark
+                                                            ? FDTheme
+                                                                .warningDark
                                                             : FDTheme.muted,
-                                                        fontWeight: FontWeight.w700,
-                                                        fontSize: AppText.caption,
+                                                        fontWeight:
+                                                            FontWeight.w700,
+                                                        fontSize:
+                                                            AppText.caption,
                                                       ),
                                                     ),
                                                   ),
@@ -919,9 +969,11 @@ class _ForecastScreenState extends State<ForecastScreen> {
                                               ),
                                               const SizedBox(height: 4),
                                               Text(
-                                                tr('Validation historique : {v1} origines', {
-                                                  'v1': originCount,
-                                                }),
+                                                tr(
+                                                    'Validation historique : {v1} origines',
+                                                    {
+                                                      'v1': originCount,
+                                                    }),
                                                 style: const TextStyle(
                                                   color: FDTheme.muted,
                                                   fontSize: AppText.caption,
@@ -929,9 +981,12 @@ class _ForecastScreenState extends State<ForecastScreen> {
                                               ),
                                               if (smape != null)
                                                 Text(
-                                                  tr('Repère benchmark global sMAPE : {v1} %', {
-                                                    'v1': smape.toStringAsFixed(2),
-                                                  }),
+                                                  tr(
+                                                      'Repère benchmark global sMAPE : {v1} %',
+                                                      {
+                                                        'v1': smape
+                                                            .toStringAsFixed(2),
+                                                      }),
                                                   style: const TextStyle(
                                                     color: FDTheme.muted,
                                                     fontSize: AppText.caption,
@@ -952,7 +1007,8 @@ class _ForecastScreenState extends State<ForecastScreen> {
                                 color: FDTheme.warning.withValues(alpha: 0.08),
                                 borderRadius: BorderRadius.circular(10),
                                 border: Border.all(
-                                  color: FDTheme.warning.withValues(alpha: 0.30),
+                                  color:
+                                      FDTheme.warning.withValues(alpha: 0.30),
                                 ),
                               ),
                               child: Row(
