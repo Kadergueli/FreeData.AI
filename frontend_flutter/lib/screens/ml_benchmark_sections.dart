@@ -127,7 +127,7 @@ extension _MLBenchmarkSections on _MLBenchmarkStudioState {
       );
     }
 
-    final algos = _compatibleAlgorithmsByTask[_selectedTask] ?? const [];
+    final algos = _MLBenchmarkStudioState._compatibleAlgorithmsByTask[_selectedTask] ?? const [];
     final warnings = _validateExperimentConfig();
     final domains = _availableDomains;
 
