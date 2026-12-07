@@ -1,0 +1,95 @@
+# Étude exploratoire — relations entre marchés agricoles
+
+Date : 7 décembre 2026  
+Branche : `research/market-price-transmission-2026-12-07`  
+Périmètre : lecture seule de `public.table_public` dans le projet Supabase FreeData.td.
+
+## 1. Question
+
+Déterminer si les prix d'un même produit évoluent de façon coordonnée entre marchés, si certains écarts de prix persistent, et si des relations temporelles directionnelles méritent une étude plus approfondie.
+
+Cette étude ne cherche pas à démontrer une causalité économique ni à modifier le modèle de prévision T+1.
+
+## 2. Garde-fous
+
+- Requêtes SQL `SELECT` uniquement.
+- Aucune écriture Supabase, migration, modification des données sources ou du modèle en production.
+- FEWS NET et WFP sont analysés séparément.
+- Comparaisons limitées aux prix de détail positifs en XAF/kg.
+- Produits/variantes conservés séparément selon leur libellé source.
+- Rendements calculés comme variations logarithmiques mensuelles, uniquement lorsque deux observations sont consécutives au calendrier. Une simple succession de lignes ne suffit pas à prouver que deux mois se suivent.
+- Une corrélation n'est ni une preuve de transmission de prix, ni une preuve qu'un marché mène un autre.
+
+## 3. Couverture constatée
+
+Dans `public.table_public` :
+
+| Source | Unité | Lignes | Libellés indicateur | Régions brutes | Période |
+|---|---:|---:|---:|---:|---|
+| FEWS NET | XAF/kg | 12 194 | 432 | 19 | Jan. 2024 – Oct. 2026 |
+| WFP | XAF/KG | 35 239 | 26 | 73 | Jan. 2024 – Oct. 2026 |
+
+Les libellés FEWS NET incluent souvent le marché après le dernier séparateur « - ». Les enregistrements sans suffixe de marché ne doivent pas être artificiellement affectés à une ville.
+
+Pour WFP, `region` contient généralement un marché et une province entre parenthèses. Toutefois, des valeurs telles que `N'Djamena (Atrone)` montrent que les parenthèses ne désignent pas toujours nécessairement une province. La normalisation des identifiants de marché doit donc être validée sur les libellés réels avant toute publication.
+
+Après extraction exploratoire des marchés, regroupement des éventuelles lignes d'un même marché-produit-mois par moyenne, puis calcul des variations logarithmiques sur mois consécutifs :
+
+| Source | Paires marché-produit admissibles* | Produits | Corrélation médiane des variations | Paires avec corrélation ≥ 0,70 |
+|---|---:|---:|---:|---:|
+| FEWS NET | 3 950 | 16 | 0,575 | 1 144 |
+| WFP | 32 800 | 21 | 0,670 | 14 796 |
+
+*Seuil exploratoire : au moins 18 variations mensuelles appariées. Les paires ne sont pas des observations indépendantes : plusieurs paires partagent les mêmes marchés et produits. Ces volumes ne doivent donc pas être interprétés comme autant de preuves indépendantes.
+
+## 4. Signaux à investiguer — pas des conclusions
+
+### 4.1 Séries presque parallèles
+
+- FEWS NET, maïs : N'Djamena-Dembe et N'Djamena-Mil présentent une corrélation de prix bruts de 0,999 sur 34 mois. L'écart absolu moyen est d'environ 1,83 XAF/kg et 9 mois ont exactement la même valeur enregistrée. Les corrélations des variations par sous-période sont 0,999 (11 observations en 2024), 0,978 (12 en 2025) et 0,999 (10 en 2026).
+- WFP, maïs blanc : Bedjondo et Peni présentent une corrélation de prix bruts de 0,999 sur 26 mois et un écart absolu moyen d'environ 6,16 XAF/kg. La sous-période 2024 ne contient que 3 variations ; les corrélations par sous-période ne sont donc pas une validation historique suffisante.
+
+Ces exemples peuvent refléter une forte co-évolution, des chocs communs, des pratiques de collecte proches ou des valeurs copiées/arrondies. Pour FEWS NET, les neuf valeurs mensuelles identiques imposent un contrôle de provenance avant d'utiliser cette paire comme preuve de transmission.
+
+### 4.2 Corrélations élevées généralisées
+
+Les corrélations élevées observées dans de nombreuses paires peuvent être influencées par des chocs nationaux, la saisonnalité, l'inflation commune, les ruptures de collecte et la couverture variable des marchés. La transformation en variations logarithmiques réduit certains effets de tendance, mais ne supprime pas automatiquement les facteurs communs ni les dépendances entre tests.
+
+### 4.3 Relations directionnelles
+
+Les premières explorations à décalage d'un mois ne fournissent pas encore de preuve directionnelle exploitable. Les résultats doivent être recalculés après validation des identifiants de marché, sur un protocole préspécifié, avec un contrôle des tests multiples et une séparation temporelle. Aucun marché ne doit être présenté comme « leader » à ce stade.
+
+## 5. Protocole recommandé pour la suite
+
+### Étape A — fiabiliser l'identité et la continuité
+
+1. Construire une table de correspondance analytique non persistée entre libellés source, marché, province et identifiant canonique.
+2. Vérifier les cas ambigus de N'Djamena et les marchés ayant plusieurs libellés.
+3. Détecter les doublons exacts, quasi-doublons, valeurs identiques et ruptures de série.
+4. Mesurer les mois manquants par marché-produit ; ne jamais calculer un rendement sur un intervalle de deux mois ou plus comme s'il s'agissait d'un rendement mensuel.
+
+### Étape B — mesurer la co-évolution sans surinterprétation
+
+1. Comparer les variations logarithmiques et les changements de prix après retrait des effets communs produit-mois.
+2. Rapporter le nombre de mois réellement appariés, les intervalles de confiance et la stabilité par sous-période.
+3. Comparer les résultats sur des intersections constantes de marchés et de mois.
+4. Distinguer les marchés d'une même ville des marchés de provinces différentes.
+
+### Étape C — tester les écarts et la direction
+
+1. Mesurer les écarts absolus et relatifs, leur dispersion et leur persistance.
+2. Tester la stabilité des écarts uniquement si la longueur et la qualité des séries le permettent.
+3. Étudier les décalages de 1 mois comme analyse exploratoire, avec correction pour comparaisons multiples et validation hors période.
+4. Ne pas conclure à une transmission causale ou à un flux commercial sans données de transport, de stocks, de volumes ou de flux commerciaux.
+
+## 6. Décision provisoire
+
+**GO recherche** : poursuivre l'audit des identifiants, doublons, continuité et écarts de prix ; construire ensuite un benchmark robuste de co-mouvement.
+
+**NO-GO produit pour le moment** : ne pas ajouter de réseau de marchés, d'alertes de transmission ou de prédiction directionnelle dans FreeData.AI à partir de ces seules corrélations exploratoires.
+
+La valeur produit potentielle, si les tests résistent, serait une surveillance des marchés : marchés historiquement synchronisés, écarts inhabituels et changements de co-mouvement. Ce serait une couche d'analyse descriptive fondée sur les données existantes, pas un nouveau collecteur ni un nouveau modèle de prévision.
+
+## 7. Reproductibilité et limites
+
+Les chiffres ci-dessus proviennent de requêtes SQL exploratoires exécutées directement sur les tables existantes. Les normalisations de noms sont provisoires et doivent être validées avant de transformer ces agrégats en résultats scientifiques finaux. Le rapport ne constitue pas encore un benchmark reproductible automatisé ; aucune donnée n'a été exportée ou modifiée dans la base.
