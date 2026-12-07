@@ -133,7 +133,13 @@ def _deployed_t1_experiment(raw, origins, include_outliers):
         actuals = monthly[monthly["year_month"] == target_month][keys + ["value"]].rename(
             columns={"value": "actual"}
         )
+        seasonal_month = target_month - 12
+        seasonal = monthly[monthly["year_month"] == seasonal_month][keys + ["value"]].rename(
+            columns={"value": "seasonal_naive"}
+        )
         part = forecasts.merge(actuals, on=keys, how="inner", validate="one_to_one")
+        part = part.merge(seasonal, on=keys, how="left", validate="one_to_one")
+        part["seasonal_naive"] = part["seasonal_naive"].fillna(part["value"])
         if part.empty:
             continue
         part["origin_month"] = str(origin_period)
@@ -144,7 +150,7 @@ def _deployed_t1_experiment(raw, origins, include_outliers):
         outputs.append(part[[
             "source", "province", "market_name", "commodity_std",
             "origin_month", "horizon", "actual", "deployed_t1",
-            "naive_last", "moving_average_3",
+            "naive_last", "moving_average_3", "seasonal_naive",
         ]])
     if not outputs:
         return pd.DataFrame()
@@ -154,6 +160,7 @@ def _deployed_t1_experiment(raw, origins, include_outliers):
         ("deployed_t1", "deployed_hybrid_t1"),
         ("moving_average_3", "moving_average_3"),
         ("naive_last", "naive_last"),
+        ("seasonal_naive", "seasonal_naive_12"),
     ):
         rows.append({
             "unit": "xaf/kg",
