@@ -33,6 +33,17 @@ Les libellés FEWS NET incluent souvent le marché après le dernier séparateur
 
 Pour WFP, `region` contient généralement un marché et une province entre parenthèses. Toutefois, des valeurs telles que `N'Djamena (Atrone)` montrent que les parenthèses ne désignent pas toujours nécessairement une province. La normalisation des identifiants de marché doit donc être validée sur les libellés réels avant toute publication.
 
+### Contrôle de continuité et doublons
+
+Après normalisation provisoire marché-produit-mois :
+
+| Source | Séries | Lignes excédentaires dans les groupes | Séries avec doublons | Mois calendaires manquants dans les séries | Séries complètes entre leur premier et dernier mois |
+|---|---:|---:|---:|---:|---:|
+| FEWS NET | 419 | 0 | 0 | 387 | 240 |
+| WFP | 1 356 | 273 | 17 | 1 668 | 693 |
+
+Pour WFP, les 273 lignes excédentaires sont concentrées dans 17 séries ; les groupes concernés ne contiennent pas plusieurs prix distincts pour un même marché-produit-mois. Un cas récurrent est `Oum Hadjer (Batha)` et `Oum Hadjer (None)`, qui portent la même valeur mensuelle. Cela ressemble à une duplication de localisation/provenance, mais doit être confirmé à la source. L'agrégation utilisée ici est analytique uniquement ; aucune ligne source n'a été modifiée.
+
 Après extraction exploratoire des marchés, regroupement des éventuelles lignes d'un même marché-produit-mois par moyenne, puis calcul des variations logarithmiques sur mois consécutifs :
 
 | Source | Paires marché-produit admissibles* | Produits | Corrélation médiane des variations | Paires avec corrélation ≥ 0,70 |
