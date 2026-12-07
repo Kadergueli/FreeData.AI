@@ -61,9 +61,12 @@ def _validate_forecast_horizon_payload(last_month, horizon_rows):
             raise ValueError("Horizon ou prix multi-mois invalide.")
         source_month = str(item.get("last_observed_month", ""))
         try:
-            expected_month = pd.Period(source_month, freq="M") + horizon
+            source_period = pd.Period(source_month, freq="M")
+            row_last_period = pd.Period(str(last_month), freq="M")
             actual_month = pd.Period(target_month, freq="M")
-            pd.Period(str(last_month), freq="M")
+            if source_period != row_last_period:
+                raise ValueError("Mois source de la projection différent de la dernière observation Gold.")
+            expected_month = source_period + horizon
         except (TypeError, ValueError):
             raise ValueError("Mois source ou cible multi-mois invalide.")
         if actual_month != expected_month or str(actual_month) != target_month:
