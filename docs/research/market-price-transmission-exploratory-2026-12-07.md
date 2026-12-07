@@ -33,6 +33,19 @@ Les libellés FEWS NET incluent souvent le marché après le dernier séparateur
 
 Pour WFP, `region` contient généralement un marché et une province entre parenthèses. Toutefois, des valeurs telles que `N'Djamena (Atrone)` montrent que les parenthèses ne désignent pas toujours nécessairement une province. La normalisation des identifiants de marché doit donc être validée sur les libellés réels avant toute publication.
 
+### Anomalie majeure de traçabilité WFP
+
+Le chaînage `table_public.id_clean → table_clean.id_raw → table_raw.id` a été vérifié pour toutes les lignes WFP en XAF/KG :
+
+- 35 239 lignes WFP sont reliées à seulement quatre lots bruts (`id_raw` 875, 995, 1141 et 1279).
+- Les quatre lots ont `source_api = 'all'`, `endpoint = NULL` et environ 5 256–5 257 lignes déclarées.
+- L'inspection agrégée de leurs payloads JSON retrouve 20 738 éléments FEWS NET et 288 éléments World Bank, mais aucun élément WFP.
+- Les lignes WFP ne peuvent donc pas être reliées à un enregistrement brut WFP correspondant à partir de cette relation actuelle.
+
+**Interprétation :** c'est un défaut de traçabilité/rattachement de la provenance dans le modèle de données consulté. Cela ne démontre pas que les prix WFP publiés sont faux ou que le collecteur WFP n'a jamais existé ; cela signifie que la chaîne brute consultable ne permet pas de les vérifier. Aucun changement de base n'a été effectué.
+
+**Conséquence scientifique :** suspendre les conclusions économiques fondées sur les relations WFP, y compris les paires Bagassola–Ngouri, jusqu'à clarification de la provenance. Les statistiques WFP restent des constats descriptifs de la table publiée, pas des résultats validés par la source brute.
+
 ### Contrôle de continuité et doublons
 
 Après normalisation provisoire marché-produit-mois :
