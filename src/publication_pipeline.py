@@ -394,7 +394,10 @@ def run_publication_pipeline(
     )
 
     # Use exactly the same variant-selection policy as the scheduled Gold refresh.
-    from scripts.update_predictions import prepare_market_forecast_inputs
+    from scripts.update_predictions import (
+        prepare_market_forecast_inputs,
+        sanitize_optional_forecast_horizons,
+    )
     clean_df, horizon_clean_df = prepare_market_forecast_inputs(valid_rows)
     rows_processed["observations"] = len(clean_df)
     rows_processed["variant_observations"] = len(horizon_clean_df)
@@ -413,9 +416,14 @@ def run_publication_pipeline(
         )
     else:
         fc_df["forecast_horizons"] = [[] for _ in range(len(fc_df))]
-    fc_df["forecast_horizons"] = fc_df["forecast_horizons"].apply(
-        lambda value: value if isinstance(value, list) else []
-    )
+    # The optional multi-month path must not cancel the established T+1
+    # publication. Invalid rows are cleared and logged by the shared sanitizer.
+    fc_df, horizon_warnings = sanitize_optional_forecast_horizons(fc_df)
+    if horizon_warnings:
+        print(
+            f"[WARN] {len(horizon_warnings)} série(s) sans projection multi-mois valide; "
+            "pipeline Gold poursuivi avec le T+1."
+        )
     rows_processed["forecasts"] = len(fc_df)
     if fc_df.empty:
         validation_errors.append("Aucune prévision générée.")
