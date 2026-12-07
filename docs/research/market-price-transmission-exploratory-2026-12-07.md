@@ -494,3 +494,74 @@ Les onze paires conservent des corrélations résiduelles positives, mais elles 
 **Décision :** GO pour poursuivre l'analyse géographique descriptive, avec prudence. NO-GO pour une variable de distance, un réseau logistique, une hiérarchie de marchés ou une fonctionnalité de transmission. La prochaine étape utile est de vérifier indépendamment les localisations exactes des marchés et d'obtenir une fenêtre temporelle supplémentaire pour le holdout.
 
 Toutes les requêtes Supabase ont été en lecture seule. Aucun enregistrement, schéma, modèle, endpoint, scheduler ou service de production n'a été modifié.
+
+
+### 14. Persistance descriptive des écarts relatifs de prix FEWS NET
+
+Cette analyse prolonge les tests de co-mouvement en étudiant directement le rapport de prix entre deux marchés d'un même produit. Elle utilise uniquement `public.v_clean_markets`, source FEWS NET, unité XAF/kg, prix positifs, pour le maïs (`Maize (Corn)`), le mil (`Millet`) et le sorgho rouge (`Sorghum (red)`). Les observations sont agrégées analytiquement au niveau marché-produit-mois ; aucune ligne source n'est modifiée.
+
+Pour chaque paire, l'écart relatif est défini par :
+
+`s(t) = ln(prix_marche_A(t) / prix_marche_B(t))`
+
+Les paires sont retenues lorsqu'elles disposent d'au moins 18 variations mensuelles consécutives dans la fenêtre de découverte 2024–2025 et d'au moins 8 dans la fenêtre de validation temporelle janvier–octobre 2026. Contrairement à l'analyse des corrélations corrigées, ce calcul de rapport de prix ne requiert pas de marché témoin : un facteur multiplicatif commun au produit s'annule dans le rapport, mais les différences de qualité, de collecte, de saisonnalité locale et les ruptures de série ne disparaissent pas automatiquement.
+
+#### 14.1 Couverture et stabilité du rapport de prix
+
+| Produit | Géographie | Paires admissibles | Décalage médian absolu de la moyenne du log-rapport entre fenêtres | Écart-type médian du log-rapport en 2026 |
+|---|---|---:|---:|---:|
+| Maïs | Inter-provinces | 206 | 0,1460 | 0,1172 |
+| Maïs | Intra-province | 4 | 0,0929 | 0,0667 |
+| Mil | Inter-provinces | 270 | 0,0541 | 0,1249 |
+| Mil | Intra-province | 6 | 0,0211 | 0,0640 |
+| Sorgho rouge | Inter-provinces | 270 | 0,1089 | 0,1619 |
+| Sorgho rouge | Intra-province | 6 | 0,0871 | 0,1214 |
+
+Les décalages médians du log-rapport montrent que les niveaux relatifs ne sont pas uniformément stables. Le maïs inter-provinces et le sorgho rouge inter-provinces présentent des déplacements plus importants que le mil inter-provinces dans cet échantillon. Les groupes intra-province sont très petits (4 à 6 paires) et ne permettent pas une conclusion générale sur l'effet de la proximité géographique.
+
+#### 14.2 Diagnostic exploratoire de correction de l'écart
+
+Pour chaque paire et chaque fenêtre, une régression descriptive a été calculée :
+
+`Δs(t) = α + β × s(t−1) + ε(t)`
+
+Le coefficient β mesure l'association entre l'écart relatif du mois précédent et sa variation au mois suivant. Il ne constitue pas, à lui seul, un test de cointégration ou de stationnarité. La régression n'inclut pas de retards supplémentaires, de correction HAC, d'effets saisonniers ni de correction pour les nombreuses paires testées.
+
+| Produit | Géographie | β négatif dans les deux fenêtres | β compris entre −1 et 0 dans les deux fenêtres | Paires admissibles |
+|---|---|---:|---:|---:|
+| Maïs | Inter-provinces | 206 | 85 | 206 |
+| Maïs | Intra-province | 4 | 1 | 4 |
+| Mil | Inter-provinces | 251 | 192 | 270 |
+| Mil | Intra-province | 6 | 5 | 6 |
+| Sorgho rouge | Inter-provinces | 241 | 171 | 270 |
+| Sorgho rouge | Intra-province | 6 | 5 | 6 |
+
+Le signe négatif de β est fréquent dans les deux fenêtres, mais le coefficient médian du maïs inter-provinces passe de −0,371 en découverte à −1,080 en validation ; le mil passe de −0,570 à −0,534 et le sorgho rouge de −0,620 à −0,677. Un β inférieur à −1 correspond à une correction avec dépassement dans cette régression simplifiée, pas à une convergence économique démontrée. La fréquence élevée des signes négatifs doit être vérifiée avec des tests de racine unitaire/cointégration adaptés, des erreurs tenant compte de l'autocorrélation et une correction des comparaisons multiples. Les fenêtres courtes, notamment les 10 variations maximum en 2026, rendent les coefficients instables.
+
+#### 14.3 Exemples de rapports annuels parmi les onze paires candidates
+
+| Produit | Paire A/B | Moyenne ln(A/B), 2024 | 2025 | 2026 |
+|---|---|---:|---:|---:|
+| Maïs | Bodo / Peni | −0,1349 | −0,0325 | −0,0100 |
+| Maïs | Atrone / Dembe | 0,0028 | −0,0125 | −0,0073 |
+| Mil | Abeche / Adre | −0,1448 | −0,2099 | −0,1962 |
+| Mil | Bagasola / Bol | −0,0365 | −0,0215 | −0,0253 |
+| Mil | Bagasola / Mao | −0,1138 | −0,1502 | −0,1300 |
+| Mil | Bol / Mao | −0,0773 | −0,1287 | −0,1047 |
+| Mil | Atrone / Dembe | 0,0029 | −0,0233 | −0,0321 |
+| Sorgho rouge | Bodo / Moundou | −0,2392 | −0,2872 | −0,2817 |
+| Sorgho rouge | Kelo / Moundou | 0,0333 | 0,0733 | 0,1843 |
+| Sorgho rouge | Mao / Moussoro | 0,0433 | 0,0533 | 0,0499 |
+| Sorgho rouge | Atrone / Dembe | −0,0087 | 0,0019 | 0,0286 |
+
+Les rapports Bagasola/Bol (mil) et Mao/Moussoro (sorgho rouge) sont relativement stables sur les trois années dans les valeurs publiées. À l'inverse, Kelo/Moundou (sorgho rouge) présente un déplacement progressif du rapport, tandis que Bodo/Peni (maïs) se rapproche de zéro entre 2024 et 2026. Ces évolutions sont descriptives : elles ne démontrent ni arbitrage, ni convergence causale, ni flux commerciaux.
+
+Pour Mao/Moussoro, l'écart-type du log-rapport en 2026 est particulièrement faible (0,0019), alors que les deux prix évoluent fortement. Les 20 observations FEWS NET consultées sur 2026 portent toutes un score qualité de 1 et aucun drapeau OUTLIER. Les audits de provenance antérieurs retrouvaient également les 612 observations brutes/publicées des 18 séries candidates avec une correspondance unique. Cela confirme l'alignement des valeurs publiées avec les payloads bruts audités, mais ne prouve pas que les deux séries ont été collectées indépendamment. Ce rapport très stable doit donc rester un point de contrôle de provenance, pas être présenté comme preuve de transmission.
+
+#### 14.4 Décision
+
+- **GO recherche descriptive** : les rapports de prix révèlent des écarts persistants pour certaines paires et des déplacements notables pour d'autres. Cette piste mérite des tests plus robustes.
+- **NO-GO inférence de cointégration / arbitrage / transmission** : aucune conclusion de stationnarité, de vitesse d'ajustement économique, de marché leader ou de possibilité d'achat-revente ne peut être tirée de ces régressions simples.
+- **NO-GO produit** : ne pas ajouter d'alertes d'arbitrage, de réseau de transmission ou de recommandations de transport dans FreeData.AI sur cette base.
+
+La suite scientifique recommandée est de préspécifier des tests de stationnarité/cointégration sur l'univers complet des paires, d'estimer l'incertitude avec une méthode adaptée à l'autocorrélation et aux petits échantillons, d'appliquer une correction des comparaisons multiples et de réserver une période future non utilisée pour la sélection. Il faut aussi continuer à vérifier l'indépendance de collecte des séries presque parallèles. Les données disponibles s'arrêtent à octobre 2026 ; une validation temporelle plus convaincante nécessite de nouvelles observations.
