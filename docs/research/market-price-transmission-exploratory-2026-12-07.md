@@ -108,6 +108,26 @@ Les corrélations élevées observées dans de nombreuses paires peuvent être i
 
 Les premières explorations à décalage d'un mois ne fournissent pas encore de preuve directionnelle exploitable. Les résultats doivent être recalculés après validation des identifiants de marché, sur un protocole préspécifié, avec un contrôle des tests multiples et une séparation temporelle. Aucun marché ne doit être présenté comme « leader » à ce stade.
 
+### 4.6 Benchmark WFP recalculé sur les lignes réconciliées
+
+Le benchmark WFP a été recalculé en ne conservant que les lignes ayant une correspondance unique dans les lots bruts WFP sur le produit, le marché normalisé, le mois et la valeur. Couverture du sous-ensemble ciblé :
+
+| Produit | Lignes publiées | Lignes réconciliées | Marchés publiés | Marchés avec au moins une ligne réconciliée |
+|---|---:|---:|---:|---:|
+| Mil | 1 853 | 1 603 (86,5 %) | 70 | 62 |
+| Maïs blanc | 1 548 | 1 338 (86,4 %) | 58 | 50 |
+| Sorgho rouge | 1 340 | 1 161 (86,6 %) | 66 | 58 |
+
+Après calcul des variations mensuelles et retrait du facteur commun estimé sur au moins trois autres marchés :
+
+| Produit | Paires admissibles (≥18 mois) | Marchés dans ces paires | Médiane brute | Médiane corrigée | Moyenne corrigée | Paires corrigées ≥ 0,70 |
+|---|---:|---:|---:|---:|---:|---:|
+| Mil | 1 326 | 51 | 0,431 | 0,000 | 0,033 | 77 |
+| Maïs blanc | 1 035 | 45 | 0,545 | -0,027 | 0,016 | 97 |
+| Sorgho rouge | 276 | 23 | 0,619 | 0,000 | 0,025 | 10 |
+
+Le constat reste similaire : après retrait du mouvement commun du produit, la corrélation médiane entre marchés est proche de zéro. Les paires corrigées élevées restent des candidates à examiner, sans signification statistique établie ni correction des comparaisons multiples. Ce calcul ne valide pas les 4 519 lignes WFP non réconciliées.
+
 ## 5. Protocole recommandé pour la suite
 
 ### Étape A — fiabiliser l'identité et la continuité
