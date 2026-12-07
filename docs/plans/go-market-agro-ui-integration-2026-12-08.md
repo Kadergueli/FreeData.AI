@@ -44,6 +44,16 @@ This conflicts with the research requirement to keep FEWS NET and WFP distinct. 
 
 **Required resolution, read-only and application-side:** inspect the existing `public.v_clean_markets` contract and current read permissions; if its `source` field is available, build the next UI data path from that existing view with explicit source selection/segmentation and bounded pagination. If this cannot be done safely within current API limits, keep source-combined summaries clearly labelled as combined/unknown and do not expose source-specific comparisons. No new database object is permitted.
 
+
+
+### Access-control constraint discovered during Phase 0
+
+- `public.v_clean_markets` has `security_invoker=on` and its underlying `public.table_public` has RLS enabled with no SELECT policy for `anon` or `authenticated`.
+- The view grants SELECT to the API roles, but the invoker's RLS still applies. A public/anon request must not be assumed to return source rows.
+- The existing backend configuration chooses `SUPABASE_KEY` before `SUPABASE_SERVICE_ROLE_KEY` for `settings.read_key`. The service-role variable exists in the Render configuration, but its live configured value/availability has not been verified here.
+- Therefore Phase 0 must verify the effective backend credential and a read-only server-side query before implementing source-separated UI. Never expose the service-role key in Flutter, loosen RLS, add public policies, or alter the source view.
+- Current source-specific coverage in `v_clean_markets` for the three cereals used in the research screen: FEWS NET 2,496 rows / 25 markets / 4 commodity labels; WFP 5,229 rows / 71 markets / 3 commodity labels; both span 2024-01 to 2026-10 in XAF/kg. These counts are view-level totals, not a claim that every commodity exists in both sources.
+
 ### Second market correctness guard
 
 `market_spread()` can use the latest available month per market from a two-month window while comparing it with the latest national median. Before displaying a ranked comparison, require the same reference month for every included market or show each market's own reference month prominently and exclude stale observations from the same-month ranking. Never imply a same-month comparison when dates differ.
