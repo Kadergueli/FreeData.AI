@@ -6,7 +6,7 @@ on:
       - main
   push:
     branches:
-      - research/forecast-horizon-benchmark-2026-12-06
+      - research/forecast-horizon-partitioned-validation-2026-12-06
   workflow_dispatch:
 
 permissions:
