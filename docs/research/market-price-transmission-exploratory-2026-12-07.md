@@ -428,3 +428,69 @@ Le résultat indique donc un co-mouvement presque parfait sur cette courte fenê
 **Décision :** GO pour poursuivre la recherche descriptive sur les onze paires. Cette sensibilité améliore la robustesse au choix des contrôles, mais ne résout ni l'autocorrélation, ni la dépendance spatiale, ni la sélection des paires, ni l'absence d'un nouveau holdout postérieur à octobre 2026. NO-GO pour un indicateur utilisateur de transmission, un marché leader, une alerte automatique ou une variable prédictive.
 
 Toutes les requêtes Supabase ont été en lecture seule. Aucun enregistrement, schéma, modèle, endpoint, scheduler ou service de production n'a été modifié.
+
+
+## 13. Contrôle géographique : marchés intra-province et inter-provinces
+
+### 13.1 Disponibilité et limites géographiques
+
+L'inspection du schéma Supabase n'a identifié aucune table de coordonnées géographiques pour les marchés FEWS NET. La vue `public.v_clean_markets` fournit le nom du marché et la province, mais pas latitude/longitude. L'analyse utilise donc uniquement la province comme proxy géographique : elle ne mesure ni distance routière, ni distance à vol d'oiseau, ni temps de transport.
+
+Sur les séries FEWS NET retenues (XAF/kg, maïs, mil, sorgho rouge, janvier 2024–octobre 2026), chaque couple produit-marché conserve une seule étiquette de province dans la fenêtre observée. Aucun marché avec plusieurs étiquettes de province n'a été détecté.
+
+### 13.2 Protocole
+
+- Recalcul des variations logarithmiques mensuelles, uniquement entre deux mois consécutifs.
+- Calcul, pour chaque mois et produit, d'un facteur commun moyen sur les autres marchés, en excluant les deux marchés de la paire ; au moins cinq marchés de contrôle sont requis.
+- Corrélation des variations résiduelles pour toutes les paires de marchés admissibles, sans sélectionner seulement les onze paires candidates.
+- Comparaison intra-province / inter-provinces, séparément pour 2024–2025 (23 variations mensuelles) et janvier–octobre 2026 (10 variations mensuelles).
+- Inclusion d'une paire uniquement si elle a au moins 18 observations en découverte ou 8 en holdout.
+- Comparaison complémentaire des onze paires candidates, avec corrélations brutes et résiduelles.
+
+### 13.3 Univers complet des paires admissibles
+
+| Produit | Géographie | Paires découverte | Médiane r découverte | Paires holdout | Médiane r holdout |
+|---|---|---:|---:|---:|---:|
+| Maïs | Inter-provinces | 206 | 0,022 | 206 | -0,066 |
+| Maïs | Intra-province | 4 | 0,074 | 4 | 0,742 |
+| Mil | Inter-provinces | 270 | 0,052 | 270 | -0,027 |
+| Mil | Intra-province | 6 | 0,545 | 6 | 0,658 |
+| Sorgho rouge | Inter-provinces | 270 | -0,002 | 270 | 0,007 |
+| Sorgho rouge | Intra-province | 6 | 0,418 | 6 | 0,375 |
+
+Les médianes des corrélations absolues intra-province / inter-provinces sont respectivement :
+- Maïs : 0,126 / 0,172 en découverte ; 0,742 / 0,608 en holdout.
+- Mil : 0,578 / 0,247 en découverte ; 0,658 / 0,312 en holdout.
+- Sorgho rouge : 0,546 / 0,370 en découverte ; 0,375 / 0,295 en holdout.
+
+Le signal intra-province semble plus élevé pour le mil et le sorgho rouge, mais il repose sur seulement 6 paires par produit (4 pour le maïs). Les 10 observations du holdout rendent les corrélations individuelles sensibles à quelques variations. Les distributions inter-provinces restent centrées près de zéro en corrélation signée, même si la médiane absolue du maïs en holdout est élevée : cela reflète une dispersion des corrélations positives et négatives, pas un lien positif généralisé.
+
+### 13.4 Géographie des onze paires candidates
+
+| Produit | Paire | Provinces | Type | r résiduel 2024–25 | r résiduel 2026 |
+|---|---|---|---|---:|---:|
+| Maïs | Bodo–Peni | Logone Oriental–Mandoul | Inter-provinces | 0,928 | 0,749 |
+| Maïs | Atrone–Dembe | N'Djamena–N'Djamena | Intra-province | 0,988 | 0,987 |
+| Mil | Abeche–Adre | Ouaddai–Ouaddai | Intra-province | 0,886 | 0,574 |
+| Mil | Bagasola–Bol | Kanem–Lac | Inter-provinces | 0,955 | 0,898 |
+| Mil | Bagasola–Mao | Kanem–Kanem | Intra-province | 0,942 | 0,742 |
+| Mil | Bol–Mao | Lac–Kanem | Inter-provinces | 0,929 | 0,957 |
+| Mil | Atrone–Dembe | N'Djamena–N'Djamena | Intra-province | 0,981 | 0,999 |
+| Sorgho rouge | Bodo–Moundou | Logone Oriental–Logone Oriental | Intra-province | 0,820 | 0,566 |
+| Sorgho rouge | Kelo–Moundou | Tandjile–Logone Oriental | Inter-provinces | 0,877 | 0,607 |
+| Sorgho rouge | Mao–Moussoro | Kanem–Barh el Gazel | Inter-provinces | 0,976 | 1,000 |
+| Sorgho rouge | Atrone–Dembe | N'Djamena–N'Djamena | Intra-province | 0,916 | 0,988 |
+
+Les onze paires conservent des corrélations résiduelles positives, mais elles ont été sélectionnées dans l'analyse précédente : cette table ne constitue donc pas une comparaison indépendante des groupes géographiques.
+
+### 13.5 Interprétation et décision
+
+1. Les résultats suggèrent une association plus forte entre certains marchés d'une même province, surtout pour le mil et le sorgho rouge.
+2. Le nombre de paires intra-province est trop faible pour conclure à un effet géographique général.
+3. Les paires inter-provinces Bagasola–Bol, Bol–Mao et Mao–Moussoro restent fortement corrélées ; une frontière provinciale n'empêche donc pas un co-mouvement.
+4. Les paires Atrone–Dembe sont intra-urbaines dans N'Djamena et ne démontrent pas un mécanisme de transmission entre provinces.
+5. La province n'est qu'un proxy grossier. Sans coordonnées vérifiées des marchés, aucune conclusion sur la distance ou l'accessibilité logistique n'est autorisée.
+
+**Décision :** GO pour poursuivre l'analyse géographique descriptive, avec prudence. NO-GO pour une variable de distance, un réseau logistique, une hiérarchie de marchés ou une fonctionnalité de transmission. La prochaine étape utile est de vérifier indépendamment les localisations exactes des marchés et d'obtenir une fenêtre temporelle supplémentaire pour le holdout.
+
+Toutes les requêtes Supabase ont été en lecture seule. Aucun enregistrement, schéma, modèle, endpoint, scheduler ou service de production n'a été modifié.
