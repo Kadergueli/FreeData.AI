@@ -48,6 +48,14 @@ def classify_family(product_key: str) -> str:
 def _metrics(actual: pd.Series, predicted: pd.Series) -> dict[str, float]:
     a = actual.to_numpy(dtype=float)
     p = predicted.to_numpy(dtype=float)
+    valid = np.isfinite(a) & np.isfinite(p) & (a > 0) & (p > 0)
+    a, p = a[valid], p[valid]
+    if not len(a):
+        return {
+            "n": 0, "mae_native_unit": None, "rmse_native_unit": None,
+            "smape_pct": None, "smape_median_pct": None,
+            "smape_p90_pct": None, "wape_pct": None,
+        }
     err = a - p
     smape_values = 200.0 * np.abs(err) / np.maximum(np.abs(a) + np.abs(p), 1e-8)
     smape = float(np.mean(smape_values))
@@ -94,9 +102,10 @@ def _add_rolling_residual_intervals(
                 result.loc[current_idx, "interval_upper"] = point + radius
                 result.loc[current_idx, "calibration_n"] = n_calibration
             # Only after scoring this origin do its residuals enter calibration.
-            past_errors.extend(
-                group.loc[group["origin_month"] == origin, "abs_error"].astype(float).tolist()
-            )
+            observed_errors = group.loc[
+                group["origin_month"] == origin, "abs_error"
+            ].to_numpy(dtype=float)
+            past_errors.extend(observed_errors[np.isfinite(observed_errors)].tolist())
     return result
 
 
@@ -508,18 +517,22 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     by_family, by_product = [], []
     by_market_product, by_market_family, by_origin = [], [], []
     for (unit, h, model), group in pred.groupby(["unit_clean", "horizon", "model"], sort=True):
-        by_unit_horizon.append({
-            "unit": str(unit), "horizon_months": int(h), "model": model,
-            "sample_scope": "all_eligible",
-            **_metrics(group["actual"], group["predicted"]),
-        })
         matched = group[group["seasonal_available"]]
+        if model != "seasonal_naive_12":
+            by_unit_horizon.append({
+                "unit": str(unit), "horizon_months": int(h), "model": model,
+                "sample_scope": "all_eligible",
+                **_metrics(group["actual"], group["predicted"]),
+            })
         if not matched.empty:
-            by_unit_horizon_seasonal_matched.append({
+            matched_metrics = {
                 "unit": str(unit), "horizon_months": int(h), "model": model,
                 "sample_scope": "same_rows_with_observed_12m_comparator",
                 **_metrics(matched["actual"], matched["predicted"]),
-            })
+            }
+            by_unit_horizon_seasonal_matched.append(matched_metrics)
+            if model == "seasonal_naive_12":
+                by_unit_horizon.append(matched_metrics)
     for (unit, family, h, model), group in pred.groupby(
         ["unit_clean", "product_family", "horizon", "model"], sort=True
     ):
