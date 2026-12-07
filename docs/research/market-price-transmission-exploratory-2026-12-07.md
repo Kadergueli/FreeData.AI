@@ -195,3 +195,46 @@ La valeur produit potentielle, si les tests résistent, serait une surveillance 
 ## 7. Reproductibilité et limites
 
 Les chiffres ci-dessus proviennent de requêtes SQL exploratoires exécutées directement sur les tables existantes. Les normalisations de noms sont provisoires et doivent être validées avant de transformer ces agrégats en résultats scientifiques finaux. Le rapport ne constitue pas encore un benchmark reproductible automatisé ; aucune donnée n'a été exportée ou modifiée dans la base.
+
+## 8. Vérification brute et test directionnel des paires candidates
+
+### 8.1 Réconciliation avec les lots bruts FEWS NET
+
+Les paires candidates ont été contrôlées directement contre les trois lots bruts FEWS NET existants (IDs 1295–1297). Pour huit séries (Atrone, Dembe, Mao et Moussoro sur les produits concernés), les 34 mois de janvier 2024 à octobre 2026 sont présents à la fois dans le brut et dans les données publiées. Les écarts absolus brut/publication ne dépassent pas 0,005 XAF/kg, cohérents avec un arrondi au centième. Il n'y a donc pas d'indice de décalage de marché ou de mois pour ces huit séries. Cette vérification ciblée ne résout pas la provenance des autres séries FEWS NET.
+
+### 8.2 Corrélations contemporaines et décalages
+
+Les variations logarithmiques mensuelles ont été calculées après contrôle de continuité. Pour chaque paire, le facteur commun du produit-mois a été estimé à partir des autres marchés, en excluant les deux marchés de la paire. Le décalage est défini comme suit : +1 signifie que la variation du marché A au mois t est comparée à celle du marché B au mois t+1 ; -1 signifie que B précède A d'un mois.
+
+| Produit / paire | Corrélation simultanée (0) | A mène B (+1) | B mène A (-1) |
+|---|---:|---:|---:|
+| Maïs — Atrone / Dembe | 0,986 | 0,102 | 0,154 |
+| Mil — Atrone / Dembe | 0,986 | -0,189 | -0,290 |
+| Sorgho rouge — Atrone / Dembe | 0,945 | -0,264 | -0,200 |
+| Maïs — Mao / Moussoro | 0,269 | 0,046 | -0,290 |
+| Mil — Mao / Moussoro | 0,242 | 0,260 | -0,388 |
+| Sorgho rouge — Mao / Moussoro | 0,984 | -0,284 | -0,281 |
+
+Les paires Atrone–Dembe ont des corrélations contemporaines élevées sur les trois fenêtres annuelles :
+- Maïs : 0,993 (2024), 0,985 (2025), 0,987 (2026).
+- Mil : 0,984, 0,978, 0,999.
+- Sorgho rouge : 0,992, 0,864, 0,988.
+
+Mais les corrélations à +1 et -1 mois restent faibles ou changent de signe selon les années. Cela décrit une forte synchronisation contemporaine entre deux marchés de la même ville, pas un marché leader.
+
+Mao–Moussoro présente une autre configuration :
+- Le sorgho rouge reste très synchronisé à t (0,964 ; 0,983 ; 1,000 par année), mais aucune relation décalée ne reste forte et stable.
+- Le mil change fortement de relation contemporaine selon les années (0,883 ; -0,643 ; -0,115).
+- Le maïs est faiblement lié en 2024–2025 (0,224 ; 0,183), avec une corrélation plus élevée en 2026 (0,763), sur une fenêtre courte.
+
+### 8.3 Écarts de prix et risque de duplication
+
+Les prix ne sont pas des copies exactes : aucune paire ne présente 34 prix mensuels identiques. Atrone–Dembe a néanmoins des niveaux proches (corrélations de niveaux 0,989–0,997 ; écart absolu moyen d'environ 4,71 à 8,22 XAF/kg selon le produit). Mao–Moussoro présente des écarts plus importants pour le maïs et le mil (44,98 et 36,28 XAF/kg en moyenne), mais un écart plus faible pour le sorgho rouge (12,37 XAF/kg).
+
+### 8.4 Décision actualisée
+
+**NO-GO directionnel :** aucun des tests ne désigne de manière stable un marché qui précède l'autre. Les corrélations contemporaines élevées peuvent refléter des chocs communs, une proximité géographique ou des mécanismes de marché partagés. Elles ne démontrent ni transmission, ni causalité, ni capacité prédictive.
+
+**GO descriptif limité :** les marchés Atrone et Dembe peuvent être étudiés comme paire intra-urbaine synchronisée ; Mao et Moussoro comme paire à écarts variables selon le produit. Avant toute proposition produit, il faut reproduire ces résultats sur un plus grand nombre de paires pré-enregistrées, corriger les comparaisons multiples et valider sur une période tenue à l'écart. Les fenêtres annuelles comportent seulement 9 à 12 observations de variations et restent exploratoires.
+
+Aucune donnée Supabase n'a été modifiée ; aucune fonctionnalité, API, table, modèle ou interface de production n'a été créée ou changée.
