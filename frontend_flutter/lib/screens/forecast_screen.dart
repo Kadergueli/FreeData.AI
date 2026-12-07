@@ -15,9 +15,9 @@ part 'forecast_widgets.dart';
 String forecastIntervalLabelForStatus(String status) {
   switch (status) {
     case 'calibrated_80':
-      return tr('Intervalle prévisionnel 80 % (calibré)');
+      return tr('Fourchette indicative (calibration non validée)');
     case 'wide_reduced':
-      return tr('Intervalle élargi (série lacunaire)');
+      return tr('Fourchette indicative élargie (série lacunaire)');
     case 'insufficient_history':
       return tr('Fourchette indicative (historique insuffisant)');
     default:
@@ -30,10 +30,10 @@ String forecastIntervalEvidenceForStatus(String status) {
   switch (status) {
     case 'calibrated_80':
       return tr(
-          'Calibration estimée hors échantillon (split chronologique 70/30). La couverture réelle reste à contrôler sur le backtest.');
+          'Le backtest temporel disponible ne confirme pas une couverture stable à 80 %. Cette fourchette reste indicative et ne doit pas être interprétée comme un intervalle calibré.');
     case 'wide_reduced':
       return tr(
-          'Calibration hors échantillon disponible ; intervalle élargi pour tenir compte d’une série lacunaire.');
+          'Historique lacunaire et couverture statistique non validée : cette fourchette est indicative, même si elle est élargie.');
     case 'insufficient_history':
       return tr(
           'Échantillon de calibration insuffisant : cette fourchette est indicative et ne constitue pas un intervalle calibré à 80 %.');
