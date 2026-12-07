@@ -84,7 +84,16 @@ Ces résultats sont descriptifs, sans test d'hypothèse ni correction des compar
 - FEWS NET, les séries de millet de N'Djamena (Dembe, Atrone et Marché A Mil) ont des corrélations corrigées comprises entre 0,986 et 0,997 sur 33 variations et des résultats annuels très élevés. Avec les valeurs identiques déjà observées dans certaines paires, elles doivent être considérées comme un groupe de contrôle de qualité prioritaire avant toute interprétation économique.
 
 
-### 4.2 Séries presque parallèles
+### 4.2 Incohérence géographique FEWS NET à N'Djamena
+
+Le contrôle croisé du suffixe marché dans `indicateur` et du champ `region` identifie trois séries FEWS NET de 516 lignes chacune :
+- `N'Djamena, Atrone` → région `N'Djamena` ;
+- `N'Djamena, Dembe` → région `N'Djamena` ;
+- `N'Djamena, Mil` → région `Ouaddai`.
+
+La troisième association est contradictoire avec le nom du marché et doit être vérifiée à la source. Les corrélations très élevées impliquant le marché « N'Djamena, Mil » ne doivent pas être interprétées géographiquement avant résolution. Cela peut aussi affecter les jointures climatiques antérieures si elles s'appuient sur le champ province.
+
+### 4.3 Séries presque parallèles
 
 - FEWS NET, maïs : N'Djamena-Dembe et N'Djamena-Mil présentent une corrélation de prix bruts de 0,999 sur 34 mois. L'écart absolu moyen est d'environ 1,83 XAF/kg et 9 mois ont exactement la même valeur enregistrée. Les corrélations des variations par sous-période sont 0,999 (11 observations en 2024), 0,978 (12 en 2025) et 0,999 (10 en 2026).
 - WFP, maïs blanc : Bedjondo et Peni présentent une corrélation de prix bruts de 0,999 sur 26 mois et un écart absolu moyen d'environ 6,16 XAF/kg. La sous-période 2024 ne contient que 3 variations ; les corrélations par sous-période ne sont donc pas une validation historique suffisante.
