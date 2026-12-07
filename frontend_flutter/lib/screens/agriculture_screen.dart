@@ -396,8 +396,14 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
                           spacing: 6,
                           runSpacing: 6,
                           children: [
-                            _contextTag(Icons.public_rounded, tr('Données régionales')),
-                            _contextTag(Icons.info_outline_rounded, tr('Pas une mesure parcellaire')),
+                            _contextTag(
+                              Icons.public_rounded,
+                              tr('Données régionales'),
+                            ),
+                            _contextTag(
+                              Icons.info_outline_rounded,
+                              tr('Pas une mesure parcellaire'),
+                            ),
                           ],
                         ),
                       ],
