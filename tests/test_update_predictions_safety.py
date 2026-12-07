@@ -6,6 +6,7 @@ from scripts.update_predictions import (
     PASSPORT_COLS,
     _records,
     build_exports,
+    sanitize_optional_forecast_horizons,
     validate_pipeline_outputs,
 )
 
@@ -143,3 +144,29 @@ def test_build_exports_and_json_records_preserve_nested_forecast_horizons():
     assert records[0]["forecast_horizons"] == payload
     assert records[0]["last_observed_price"] == 100.0
     assert "value" not in records[0]
+
+
+
+def test_invalid_optional_horizon_is_cleared_without_rejecting_t_plus_one():
+    kg, forecast, passport = _valid_frames()
+    forecast.loc[0, "forecast_horizons"] = _six_month_payload()
+    forecast.loc[0, "forecast_horizons"][2]["forecast_month"] = "2027-07"
+
+    cleaned, warnings = sanitize_optional_forecast_horizons(forecast)
+
+    assert cleaned.loc[0, "forecast_horizons"] == []
+    assert len(warnings) == 1
+    result = validate_pipeline_outputs(kg, cleaned, passport)
+    assert result["forecast_rows"] == 1
+    assert forecast.loc[0, "forecast_horizons"][0]["forecast_month"] == "2027-01"
+
+
+def test_non_list_optional_horizon_is_cleared_without_rejecting_t_plus_one():
+    kg, forecast, passport = _valid_frames()
+    forecast.loc[0, "forecast_horizons"] = "invalid"
+
+    cleaned, warnings = sanitize_optional_forecast_horizons(forecast)
+
+    assert cleaned.loc[0, "forecast_horizons"] == []
+    assert len(warnings) == 1
+    assert validate_pipeline_outputs(kg, cleaned, passport)["forecast_rows"] == 1
