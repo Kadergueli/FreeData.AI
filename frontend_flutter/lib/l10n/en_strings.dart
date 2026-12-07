@@ -305,22 +305,15 @@ const Map<String, String> enStrings = {
       'See all my alerts (Surveillance tab)',
   'Suivi régional de l’humidité des sols, des précipitations et des températures. Ce n’est pas une analyse de parcelle.':
       'Regional tracking of soil moisture, rainfall and temperature. This is not a field-level analysis.',
-  'Données régionales':
-      'Regional data',
-  'Pas une mesure parcellaire':
-      'Not a field-level measurement',
-  'Indicateurs régionaux':
-      'Regional indicators',
-  '{v1} indicateurs':
-      '{v1} indicators',
+  'Données régionales': 'Regional data',
+  'Pas une mesure parcellaire': 'Not a field-level measurement',
+  'Indicateurs régionaux': 'Regional indicators',
+  '{v1} indicateurs': '{v1} indicators',
   'Explorez les prix observés, les tendances et les écarts régionaux.':
       'Explore observed prices, trends and regional gaps.',
-  'Périmètre de l’analyse':
-      'Scope of the analysis',
-  'Couverture des données':
-      'Data coverage',
-  'Profil disponible':
-      'Available profile',
+  'Périmètre de l’analyse': 'Scope of the analysis',
+  'Couverture des données': 'Data coverage',
+  'Profil disponible': 'Available profile',
   'Fourchette indicative (calibration non validée)':
       'Indicative range (calibration not validated)',
   'Fourchette indicative élargie (série lacunaire)':
@@ -329,14 +322,12 @@ const Map<String, String> enStrings = {
       'The available time-based backtest does not confirm stable 80% coverage. This range remains indicative and must not be read as a calibrated interval.',
   'Historique lacunaire et couverture statistique non validée : cette fourchette est indicative, même si elle est élargie.':
       'Gappy history and unvalidated statistical coverage: this range is indicative, even though it has been widened.',
-  'Intelligence des marchés':
-      'Market intelligence',
+  'Intelligence des marchés': 'Market intelligence',
   'Comprendre les prix observés avant de prendre une décision.':
       'Understand observed prices before making a decision.',
   'Prix de détail observés : ce bloc descriptif n’est ni une prévision ni un conseil d’investissement.':
       'Observed retail prices: this descriptive block is neither a forecast nor investment advice.',
-  'Choisir un produit':
-      'Choose a product',
+  'Choisir un produit': 'Choose a product',
   'Connectez-vous ou créez un compte gratuit pour suivre vos quotas en temps réel, activer l’offre PRO et retrouver votre abonnement sur tous vos appareils.':
       'Sign in or create a free account to track your quotas in real time, activate the PRO plan and find your subscription on all your devices.',
   'Vue d’ensemble': 'Overview',
