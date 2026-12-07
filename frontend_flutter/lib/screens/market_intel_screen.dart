@@ -198,11 +198,13 @@ Widget _spark(List<Map<String, dynamic>> series) {
 class MarketIntelScreen extends StatefulWidget {
   final ApiService apiService;
   final VoidCallback? onRequestPro;
+  final VoidCallback? onOpenSurveillance;
 
   const MarketIntelScreen({
     super.key,
     required this.apiService,
     this.onRequestPro,
+    this.onOpenSurveillance,
   });
 
   @override
@@ -883,6 +885,16 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
             _note(
               tr('Ces règles sont évaluées sur les prix observés dans l’historique : seuil, variation, écart à la médiane ou nouvelle donnée. Elles ne surveillent pas le prix prévisionnel.'),
             ),
+            if (widget.onOpenSurveillance != null)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: widget.onOpenSurveillance,
+                  icon: const Icon(Icons.notifications_active_outlined),
+                  label:
+                      Text(tr('Voir toutes mes alertes (onglet Surveillance)')),
+                ),
+              ),
             if (rules.isEmpty)
               _note(tr('Aucune alerte personnalisée pour le moment.')),
             for (final r in rules) _alertRow(r),

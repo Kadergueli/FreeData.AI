@@ -301,6 +301,8 @@ const Map<String, String> enStrings = {
       'Price curve from {v1} to {v2}: {v3} to {v4} XAF/kg, latest reading {v5} XAF/kg.',
   'Évolution mensuelle de {v1} à {v2} : minimum {v3}, maximum {v4}, dernière valeur {v5}.':
       'Monthly trend from {v1} to {v2}: minimum {v3}, maximum {v4}, latest value {v5}.',
+  'Voir toutes mes alertes (onglet Surveillance)':
+      'See all my alerts (Surveillance tab)',
   'Vue d’ensemble': 'Overview',
   'Prévisions': 'Forecasts',
   'Intelligence': 'Intelligence',
