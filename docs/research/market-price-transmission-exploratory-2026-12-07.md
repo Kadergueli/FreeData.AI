@@ -140,6 +140,27 @@ Pour les trois céréales ci-dessus, une recherche secondaire a été faite sur 
 
 **Interprétation :** les 574 cas à candidat unique sont compatibles avec un problème de normalisation des noms, mais ne constituent pas une preuve suffisante pour réécrire les identifiants historiques. Les 136 cas multi-candidats sont géographiquement ambigus. Il faut une table de correspondance vérifiée par la source ou un référentiel de marchés existant avant de les réconcilier. Aucun alias n'a été écrit en base.
 
+### 4.8 Stabilité temporelle des relations FEWS NET
+
+Un test de stabilité a été exécuté sur les prix FEWS NET publiés en XAF/kg pour le mil, le maïs et le sorgho rouge. La série « N'Djamena, Mil » a été exclue. Les prix ont été agrégés par marché et mois, transformés en variations logarithmiques mensuelles ; les variations du facteur commun produit-mois ont été retirées, avec au moins cinq autres marchés disponibles pour estimer ce facteur.
+
+Les paires sont retenues si elles ont au moins 24 mois communs, dont au moins 8 variations en 2024, 8 en 2025 et 7 en 2026. Le dernier mois disponible est octobre 2026 ; la fenêtre 2026 ne contient donc que neuf variations mensuelles au maximum.
+
+| Produit | Paires testables | Corrélations de même signe absentes ? | Paires avec corrélation ≥0,50 dans chacune des 3 fenêtres | Paires avec au moins un changement de signe |
+|---|---:|---:|---:|---:|
+| Mil | 253 | 70 | 9 | 183 |
+| Sorgho rouge | 253 | 113 | 9 | 140 |
+| Maïs | 190 | 46 | 4 | 144 |
+
+Les médianes des corrélations corrigées par période sont :
+- Mil : 0,012 (2024), 0,050 (2025), 0,002 (2026).
+- Sorgho rouge : 0,035 (2024), 0,035 (2025), 0,032 (2026).
+- Maïs : 0,041 (2024), 0,048 (2025), -0,055 (2026).
+
+Quelques paires restent fortement corrélées dans les trois fenêtres, par exemple Atrone–Dembe pour le maïs (0,989 ; 0,989 ; 0,987) et le mil (0,983 ; 0,999 ; 0,987). Ces deux marchés sont des marchés intra-N'Djamena : leur proximité géographique et leur possible exposition commune rendent ce résultat descriptif, pas une preuve de transmission entre régions. D'autres candidats incluent Mao–Moussoro pour le sorgho (0,975 ; 1,000 ; 0,984), mais ils doivent être vérifiés indépendamment.
+
+**Interprétation :** la majorité des relations changent de signe selon les périodes ; les corrélations médianes corrigées sont proches de zéro. Quelques relations stables sont candidates à une analyse plus fine, mais les nombreuses paires testées créent un risque de faux positifs. La fenêtre 2026 est courte, et la traçabilité brute complète de toutes les séries FEWS NET (hors anomalie N'Djamena déjà identifiée) n'a pas encore été établie. Ce test ne suffit donc pas à construire un réseau de marchés fiable, à désigner un marché leader, ni à prévoir la direction des prix.
+
 ## 5. Protocole recommandé pour la suite
 
 ### Étape A — fiabiliser l'identité et la continuité
