@@ -238,3 +238,66 @@ Les prix ne sont pas des copies exactes : aucune paire ne présente 34 prix mens
 **GO descriptif limité :** les marchés Atrone et Dembe peuvent être étudiés comme paire intra-urbaine synchronisée ; Mao et Moussoro comme paire à écarts variables selon le produit. Avant toute proposition produit, il faut reproduire ces résultats sur un plus grand nombre de paires pré-enregistrées, corriger les comparaisons multiples et valider sur une période tenue à l'écart. Les fenêtres annuelles comportent seulement 9 à 12 observations de variations et restent exploratoires.
 
 Aucune donnée Supabase n'a été modifiée ; aucune fonctionnalité, API, table, modèle ou interface de production n'a été créée ou changée.
+
+
+## 9. Écran statistique contrôlé et validation temporelle
+
+### 9.1 Protocole
+
+Un nouveau test a été exécuté en lecture seule sur les séries FEWS NET de mil, maïs et sorgho rouge, en XAF/kg, de janvier 2024 à octobre 2026.
+
+- Les marchés sont extraits du suffixe du libellé indicateur ; les produits restent séparés.
+- Les rendements sont des variations logarithmiques mensuelles ; les mois non consécutifs sont exclus.
+- La série suspecte « N'Djamena, Mil » est exclue.
+- Pour chaque paire et chaque mois, le facteur commun est estimé sur les autres marchés du même produit, en excluant les deux marchés comparés. Au moins cinq marchés de contrôle doivent être présents.
+- La période de découverte est janvier 2024–décembre 2025 ; janvier–octobre 2026 est tenu à l'écart comme validation temporelle.
+- Une paire doit avoir au moins 18 observations de découverte et 7 observations de validation.
+- 696 paires satisfont ces critères : 190 maïs, 253 mil et 253 sorgho.
+- Pour limiter le risque lié aux 696 comparaisons, un écran de Bonferroni conservateur a été appliqué à la statistique de Fisher transformée. Le seuil normal utilisé est z = 4,524 pour un risque familial de 5 % et 696 tests. C'est un écran de sélection, pas une preuve définitive : il repose sur l'approximation d'observations indépendantes et ne corrige pas explicitement l'autocorrélation temporelle.
+
+### 9.2 Résultats agrégés
+
+| Produit | Paires testables | |r| découverte ≥0,50 | Écran Bonferroni franchi | Signe stable 2024 et 2025 | Réplication 2026 (même signe et |r| ≥0,50) |
+|---|---:|---:|---:|---:|---:|
+| Maïs | 190 | 11 | 2 | 2 | 2 |
+| Mil | 253 | 30 | 5 | 5 | 5 |
+| Sorgho rouge | 253 | 86 | 10 | 10 | 4 |
+| **Total** | **696** | **127** | **17** | **17** | **11** |
+
+La sélection découverte/validation réduit fortement le nombre de relations qui paraissaient fortes dans la période de découverte : 17 paires franchissent l'écran conservateur et gardent le même signe en 2024 et 2025 ; 11 conservent également ce signe avec une corrélation absolue d'au moins 0,50 sur la période 2026 tenue à l'écart.
+
+### 9.3 Paires qui passent les trois filtres
+
+Les valeurs ci-dessous sont les corrélations des variations logarithmiques après retrait du facteur commun leave-two-markets-out. Les périodes 2024 et 2025 sont dans la découverte ; 2026 est le holdout.
+
+| Produit | Marchés | 2024 | 2025 | Découverte combinée | 2026 (n=10) |
+|---|---|---:|---:|---:|---:|
+| Maïs | Bodo–Peni | 0,842 | 0,999 | 0,928 | 0,749 |
+| Maïs | N'Djamena Atrone–Dembe | 0,993 | 0,985 | 0,988 | 0,987 |
+| Mil | Abeche–Adre | 0,834 | 0,982 | 0,885 | 0,574 |
+| Mil | Bagasola–Bol | 0,972 | 0,938 | 0,955 | 0,898 |
+| Mil | Bagasola–Mao | 0,897 | 0,982 | 0,942 | 0,742 |
+| Mil | Bol–Mao | 0,916 | 0,946 | 0,929 | 0,957 |
+| Mil | N'Djamena Atrone–Dembe | 0,984 | 0,978 | 0,981 | 0,999 |
+| Sorgho rouge | Bodo–Moundou | 0,554 | 0,936 | 0,820 | 0,566 |
+| Sorgho rouge | Kelo–Moundou | 0,764 | 0,905 | 0,878 | 0,607 |
+| Sorgho rouge | Mao–Moussoro | 0,964 | 0,983 | 0,975 | 1,000 |
+| Sorgho rouge | N'Djamena Atrone–Dembe | 0,992 | 0,864 | 0,917 | 0,988 |
+
+### 9.4 Interprétation et limites
+
+- Le résultat est plus encourageant qu'une simple corrélation sur toute la période : onze paires ont conservé un co-mouvement élevé dans la fenêtre tenue à l'écart.
+- Les paires intra-N'Djamena Atrone–Dembe restent très synchronisées, mais elles représentent deux marchés de la même ville et ne démontrent pas une transmission entre provinces.
+- Bagasola–Bol et Bagasola–Mao pour le mil, ainsi que Mao–Moussoro pour le sorgho, méritent une validation économique et géographique indépendante.
+- Le sorgho montre davantage de corrélations fortes en découverte, mais seulement quatre des dix paires filtrées se répliquent au seuil retenu en 2026.
+- Les dix variations disponibles en 2026 restent une fenêtre courte. Une corrélation parfaite sur dix points peut survenir avec des séries très synchrones sans relation causale.
+- Le retrait d'un facteur commun estimé sur les autres marchés réduit les chocs partagés, mais ne supprime pas tous les facteurs communs ni l'autocorrélation. Le seuil de Fisher/Bonferroni est donc un filtre conservateur approximatif ; il ne remplace pas un bootstrap par blocs ou une inférence robuste à la dépendance temporelle.
+- Le holdout 2026 n'est plus totalement indépendant si les mêmes résultats sont réutilisés pour choisir les paires à présenter. Une confirmation future sur de nouvelles observations sera nécessaire avant toute publication produit.
+
+### 9.5 Décision actualisée
+
+**GO recherche ciblée :** conserver ces onze paires comme candidats descriptifs à suivre, avec priorité aux paires interurbaines Bagasola–Bol, Bagasola–Mao, Mao–Moussoro, Bodo–Peni, Bodo–Moundou et Kelo–Moundou.
+
+**NO-GO produit et prédiction :** ne pas encore créer de réseau de marchés, d'alerte automatique de transmission, de marché leader, ni de variable de prévision fondée sur ces corrélations. Il faut d'abord une validation robuste à l'autocorrélation (bootstrap par blocs), un contrôle de provenance plus large et une nouvelle fenêtre temporelle indépendante.
+
+Aucune donnée Supabase n'a été modifiée. Aucun modèle, endpoint, table, service, scheduler ou écran de production n'a été créé ou modifié.
