@@ -138,8 +138,10 @@ def _deployed_t1_experiment(raw, origins, include_outliers):
             columns={"value": "seasonal_naive"}
         )
         part = forecasts.merge(actuals, on=keys, how="inner", validate="one_to_one")
-        part = part.merge(seasonal, on=keys, how="left", validate="one_to_one")
-        part["seasonal_naive"] = part["seasonal_naive"].fillna(part["value"])
+        part = part.merge(seasonal, on=keys, how="inner", validate="one_to_one")
+        # Score every baseline on the exact same rows. Never substitute the
+        # current price when the observation from 12 months earlier is absent:
+        # that would silently turn seasonal-naive into naive-last.
         if part.empty:
             continue
         part["origin_month"] = str(origin_period)
@@ -168,7 +170,7 @@ def _deployed_t1_experiment(raw, origins, include_outliers):
             "model": name,
             **_score(scored["actual"], scored[col]),
             "origins": int(scored["origin_month"].nunique()),
-            "scope": "single-source-variant base series only",
+            "scope": "single-source-variant base series with observed seasonal comparator only",
         })
     return pd.DataFrame(rows)
 
@@ -241,7 +243,7 @@ def main():
         "limitations": [
             "T+1 replay uses the deployed run_forecasting_pipeline implementation unchanged.",
             "The deployed T+1 loader is XAF/kg only; no deployed T+1 comparison exists for xaf/l, xaf/ea or xaf/head.",
-            "The T+1 comparison is restricted to single-variant base series; multi-variant groups need a separate production grain decision.",
+            "The T+1 comparison is restricted to single-variant base series and rows with a real observation 12 months earlier; every compared baseline uses the same rows.",
             "The log-ratio models are research-only and do not modify the deployed model.",
             "The outlier flag is consumed from notes_publiques; this experiment does not infer how FreeData.td generated it.",
         ],
