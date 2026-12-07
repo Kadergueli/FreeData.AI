@@ -3,25 +3,25 @@ import 'package:freedata_ai/screens/forecast_screen.dart';
 
 void main() {
   group('forecast interval calibration wording', () {
-    test('calibrated intervals are identified explicitly', () {
+    test('legacy calibrated status is not presented as validated', () {
       expect(
         forecastIntervalLabelForStatus('calibrated_80'),
-        'Intervalle prévisionnel 80 % (calibré)',
+        'Fourchette indicative (calibration non validée)',
       );
       expect(
         forecastIntervalEvidenceForStatus('calibrated_80'),
-        contains('hors échantillon'),
+        contains('ne confirme pas une couverture stable à 80 %'),
       );
     });
 
     test('reduced intervals are not presented as nominal 80 percent', () {
       expect(
         forecastIntervalLabelForStatus('wide_reduced'),
-        'Intervalle élargi (série lacunaire)',
+        'Fourchette indicative élargie (série lacunaire)',
       );
       expect(
         forecastIntervalEvidenceForStatus('wide_reduced'),
-        contains('élargi'),
+        contains('couverture statistique non validée'),
       );
     });
 
