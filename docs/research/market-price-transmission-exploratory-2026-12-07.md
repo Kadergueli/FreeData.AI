@@ -326,3 +326,50 @@ Dix intervalles sur onze restent entièrement positifs ; Bodo–Moundou pour le 
 **Limites du bootstrap :** blocs circulaires de longueur trois, échantillon très court, sélection préalable des onze paires sur la découverte et validation 2026 déjà observée. Le bootstrap quantifie la sensibilité au rééchantillonnage temporel, mais ne supprime ni les facteurs communs résiduels, ni les biais de sélection, ni les problèmes de provenance. Les intervalles ne démontrent aucune transmission causale.
 
 **Décision :** GO pour une surveillance descriptive expérimentale en recherche uniquement ; NO-GO pour une fonctionnalité utilisateur, une alerte automatique ou une variable prédictive. Une validation future sur de nouveaux mois et une étude des mécanismes économiques restent nécessaires. Aucun changement Supabase ou production.
+
+
+## 11. Réconciliation des onze paires candidates avec les lots bruts FEWS NET les plus récents
+
+Un contrôle complémentaire a été effectué sur les trois lots bruts FEWS NET les plus récents disponibles dans `public.table_raw` : IDs 1295, 1296 et 1297 (collecte du 6 décembre 2026). Les objets JSON bruts ont été comparés aux lignes publiées par produit, libellé exact du marché, mois et valeur, avec une tolérance maximale de 0,005 XAF/kg pour tenir compte de l'arrondi.
+
+Les 18 séries de marché utilisées par les onze paires candidates sont toutes réconciliées :
+
+- 18/18 séries couvrent les 34 mois de janvier 2024 à octobre 2026.
+- 612/612 observations publiées (18 × 34) trouvent exactement une observation brute du même marché, produit et mois, avec valeur à 0,005 XAF/kg près.
+- Aucun mois sans correspondance sur les 18 séries.
+- Aucun mois avec plusieurs candidats bruts pour le même marché-produit-mois.
+- Aucune divergence de région entre le champ `region` publié et le champ `region` du payload brut.
+- L'écart maximal observé entre prix brut et prix publié est de 0,005 XAF/kg.
+
+### 11.1 Détail par série
+
+| Produit | Marché | Région | Mois publiés | Mois réconciliés | Écart maximal (XAF/kg) |
+|---|---|---|---:|---:|---:|
+| Maïs | Bodo | Logone Oriental | 34 | 34 | 0,004549 |
+| Maïs | Peni | Mandoul | 34 | 34 | 0,004750 |
+| Maïs | N'Djamena, Atrone | N'Djamena | 34 | 34 | 0,005000 |
+| Maïs | N'Djamena, Dembe | N'Djamena | 34 | 34 | 0,005000 |
+| Mil | Abeche | Ouaddai | 34 | 34 | 0,004615 |
+| Mil | Adre | Ouaddai | 34 | 34 | 0,005000 |
+| Mil | Bagasola | Kanem | 34 | 34 | 0,005000 |
+| Mil | Bol | Lac | 34 | 34 | 0,004615 |
+| Mil | Mao | Kanem | 34 | 34 | 0,004615 |
+| Mil | N'Djamena, Atrone | N'Djamena | 34 | 34 | 0,005000 |
+| Mil | N'Djamena, Dembe | N'Djamena | 34 | 34 | 0,004776 |
+| Sorgho rouge | Bodo | Logone Oriental | 34 | 34 | 0,004211 |
+| Sorgho rouge | Kelo | Tandjile | 34 | 34 | 0,005000 |
+| Sorgho rouge | Moundou | Logone Oriental | 34 | 34 | 0,004852 |
+| Sorgho rouge | Mao | Kanem | 34 | 34 | 0,004878 |
+| Sorgho rouge | Moussoro | Barh el Gazel | 34 | 34 | 0,004320 |
+| Sorgho rouge | N'Djamena, Atrone | N'Djamena | 34 | 34 | 0,005000 |
+| Sorgho rouge | N'Djamena, Dembe | N'Djamena | 34 | 34 | 0,004750 |
+
+### 11.2 Conséquence sur l'interprétation
+
+Ce contrôle réduit fortement le risque que les onze candidats soient issus d'une erreur de jointure ou d'une attribution géographique incohérente dans les données publiées. Il confirme la concordance des valeurs publiées avec les payloads bruts FEWS NET récents pour ces séries précises.
+
+Il ne prouve pas que la collecte FEWS NET elle-même est exempte d'erreurs, que les prix sont indépendamment observés, ni qu'il existe une transmission économique entre les marchés. Les marchés Atrone et Dembe restent deux marchés de la même ville ; leur synchronisation ne doit pas être interprétée comme une relation interprovinciale.
+
+**Décision mise à jour :** GO pour poursuivre l'analyse descriptive de ces onze paires, maintenant réconciliées avec le brut ; NO-GO pour une fonctionnalité de transmission, un indicateur de marché leader ou une variable prédictive. Les prochaines étapes doivent porter sur la stabilité hors échantillon future, la sensibilité aux marchés de contrôle et l'interprétation économique/spatiale des paires interurbaines.
+
+Requêtes Supabase exclusivement en lecture seule ; aucun enregistrement, schéma, modèle ou service de production modifié.
