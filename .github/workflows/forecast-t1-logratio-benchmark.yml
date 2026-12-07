@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - research/forecast-t1-logratio-benchmark-2026-12-07
+      - research/t1-outlier-sensitivity-same-sample-2026-12-07
   workflow_dispatch:
 
 permissions:
