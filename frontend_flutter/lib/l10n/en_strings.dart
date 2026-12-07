@@ -806,6 +806,25 @@ const Map<String, String> enStrings = {
   'Intervalle de prévision : indisponible': 'Forecast interval: unavailable',
   'Estimation indicative, pas une promesse de prix.':
       'Indicative estimate, not a price promise.',
+  'Prudence': 'Use caution',
+  'Preuves limitées': 'Limited evidence',
+  'Projection indicative sur six mois': 'Indicative six-month projection',
+  'Estimations distinctes par variante, classées par mois.':
+      'Separate estimates by product variant, ordered by month.',
+  'Variante non précisée': 'Variant not specified',
+  'Dernière observation de cette variante : {v1}':
+      'Last observation for this variant: {v1}',
+  'Couverture récente : {v1}/3 mois · Historique : {v2} mois':
+      'Recent coverage: {v1}/3 months · History: {v2} months',
+  'Horizon H{v1}': 'Horizon H{v1}',
+  'Validation historique : {v1} origines':
+      'Historical validation: {v1} origins',
+  'Repère benchmark global sMAPE : {v1} %':
+      'Pooled benchmark sMAPE reference: {v1}%',
+  'Ces valeurs sont des projections MA3 indicatives, pas des prix observés ni garantis. La même moyenne des trois derniers mois est prolongée ; aucun intervalle de confiance calibré n’est disponible. Les horizons longs ont moins de validations historiques.':
+      'These are indicative MA3 projections, not observed or guaranteed prices. The same average of the last three months is extended; no calibrated confidence interval is available. Longer horizons have less historical validation.',
+  'Projection sur six mois non disponible pour cette série. Elle peut ne pas satisfaire les critères d’historique et de fraîcheur, ou ne pas encore avoir été publiée.':
+      'Six-month projection is unavailable for this series. It may not meet the history and freshness criteria, or it may not have been published yet.',
   'Preuve & Détails du calcul': 'Evidence & Calculation details',
   'Série normalisée en XAF/kg (source : {v1}, dernier relevé : {v2}). Statut de l’intervalle : {v3}. {v4}':
       'Series normalized in XAF/kg (source: {v1}, last reading: {v2}). Interval status: {v3}. {v4}',

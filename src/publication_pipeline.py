@@ -388,17 +388,42 @@ def run_publication_pipeline(
     stages_completed.append("validate")
 
     # 3. Cleaning / déduplication chronologique
-    clean_df = (
-        raw_df.dropna(subset=["source", "province", "market_name", "commodity_std", "year_month", "value"])
-        .sort_values(["source", "province", "market_name", "commodity_std", "year_month"])
-        .drop_duplicates(["source", "province", "market_name", "commodity_std", "year_month"], keep="last")
-        .reset_index(drop=True)
+    clean_keys = ["source", "province", "market_name", "commodity_std", "year_month"]
+    valid_rows = raw_df.dropna(
+        subset=["source", "province", "market_name", "commodity_std", "year_month", "value"]
     )
+
+    # Use exactly the same variant-selection policy as the scheduled Gold refresh.
+    from scripts.update_predictions import (
+        prepare_market_forecast_inputs,
+        sanitize_optional_forecast_horizons,
+    )
+    clean_df, horizon_clean_df = prepare_market_forecast_inputs(valid_rows)
     rows_processed["observations"] = len(clean_df)
+    rows_processed["variant_observations"] = len(horizon_clean_df)
     stages_completed.append("clean")
 
     # 4. Forecast computation
     _, fc_df = run_forecasting_pipeline(clean_df)
+    from src.forecasting import build_six_month_ma3_forecasts
+    horizon_df = build_six_month_ma3_forecasts(
+        horizon_clean_df, months_ahead=6, max_horizon=8, min_history=18
+    )
+    forecast_keys = ["source", "province", "market_name", "commodity_std"]
+    if not horizon_df.empty:
+        fc_df = fc_df.merge(
+            horizon_df, on=forecast_keys, how="left", validate="one_to_one"
+        )
+    else:
+        fc_df["forecast_horizons"] = [[] for _ in range(len(fc_df))]
+    # The optional multi-month path must not cancel the established T+1
+    # publication. Invalid rows are cleared and logged by the shared sanitizer.
+    fc_df, horizon_warnings = sanitize_optional_forecast_horizons(fc_df)
+    if horizon_warnings:
+        print(
+            f"[WARN] {len(horizon_warnings)} série(s) sans projection multi-mois valide; "
+            "pipeline Gold poursuivi avec le T+1."
+        )
     rows_processed["forecasts"] = len(fc_df)
     if fc_df.empty:
         validation_errors.append("Aucune prévision générée.")
