@@ -55,6 +55,29 @@ Après extraction exploratoire des marchés, regroupement des éventuelles ligne
 
 ## 4. Signaux à investiguer — pas des conclusions
 
+### 4.0 Correction pour les mouvements communs du produit
+
+Un second calcul a été effectué sur le mil, le maïs et le sorgho. Pour chaque paire et chaque mois, la variation moyenne des autres marchés du même produit a été calculée en excluant les deux marchés comparés. Les variations de chaque membre de la paire ont ensuite été centrées sur cette référence commune. Il fallait au moins trois autres marchés observés au même mois et 18 mois appariés pour retenir une paire.
+
+| Source | Produit | Paires admissibles | Médiane brute | Médiane après retrait du facteur commun | Moyenne après correction | Paires corrigées ≥ 0,70 |
+|---|---|---:|---:|---:|---:|---:|
+| FEWS NET | Mil | 276 | 0,535 | 0,046 | 0,042 | 7 |
+| FEWS NET | Sorgho | 276 | 0,562 | 0,036 | 0,037 | 10 |
+| FEWS NET | Maïs | 210 | 0,422 | -0,004 | 0,048 | 7 |
+| WFP | Mil | 1 770 | 0,417 | -0,018 | 0,031 | 106 |
+| WFP | Maïs blanc | 1 378 | 0,565 | -0,044 | 0,015 | 118 |
+| WFP | Sorgho rouge | 405 | 0,622 | -0,022 | 0,018 | 15 |
+
+Ces résultats sont descriptifs, sans test d'hypothèse ni correction des comparaisons multiples. Les paires partagent des marchés et ne sont pas indépendantes. La chute de la médiane après retrait du facteur commun suggère que la co-évolution brute est largement commune au produit et au mois ; elle ne valide pas une transmission bilatérale.
+
+### 4.1 Candidats à auditer — pas à publier
+
+- FEWS NET, mil : Bagasola–Bol (corrélation corrigée 0,952 sur 33 variations), Bol–Mao (0,925) et Bagasola–Mao (0,922). Les corrélations corrigées par année restent élevées pour Bagasola–Bol (0,972 en 2024, 0,938 en 2025, 0,898 en 2026) et Bol–Mao (0,916, 0,946, 0,957). Ces trois marchés sont proches géographiquement dans la zone du Lac ; la proximité spatiale peut contribuer à leur co-mouvement, sans démontrer des échanges.
+- WFP, mil : Bagassola–Ngouri présente une corrélation corrigée de 0,988 sur 25 variations ; les corrélations annuelles sont 0,987 en 2025 (12 variations) et 0,958 en 2026 (10 variations). Cependant, sept des 26 mois de prix bruts appariés ont exactement la même valeur. L'écart absolu moyen est de 4,88 XAF/kg et l'écart-type du ratio de prix est 0,0362. Cette répétition exacte est un signal de provenance à éclaircir, pas une preuve de duplication.
+- WFP, les séries de millet Bagassola et Ngouri sont liées à trois lots bruts partagés (IDs 875, 1141, 1279), chacun étiqueté 'all', dont le plus grand contient 5 257 lignes. Cette traçabilité au niveau du lot ne permet pas d'identifier directement la ligne source WFP correspondante dans le payload sans analyse dédiée du format brut. Aucune ligne source n'a été modifiée.
+- FEWS NET, les séries de millet de N'Djamena (Dembe, Atrone et Marché A Mil) ont des corrélations corrigées comprises entre 0,986 et 0,997 sur 33 variations et des résultats annuels très élevés. Avec les valeurs identiques déjà observées dans certaines paires, elles doivent être considérées comme un groupe de contrôle de qualité prioritaire avant toute interprétation économique.
+
+
 ### 4.1 Séries presque parallèles
 
 - FEWS NET, maïs : N'Djamena-Dembe et N'Djamena-Mil présentent une corrélation de prix bruts de 0,999 sur 34 mois. L'écart absolu moyen est d'environ 1,83 XAF/kg et 9 mois ont exactement la même valeur enregistrée. Les corrélations des variations par sous-période sont 0,999 (11 observations en 2024), 0,978 (12 en 2025) et 0,999 (10 en 2026).
