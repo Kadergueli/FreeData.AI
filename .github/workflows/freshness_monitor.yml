@@ -31,10 +31,23 @@ jobs:
             exit 0
           fi
           python -c '
-          import json, os, sys, urllib.request
+          import json, os, sys, time, urllib.request
           url = os.environ["API_BASE_URL"].rstrip("/") + "/api/v1/health"
-          with urllib.request.urlopen(url, timeout=30) as r:
-              data = json.loads(r.read().decode("utf-8"))
+          # Le plan Render « starter » s'endort : le premier appel peut expirer.
+          # Jusqu'à 4 tentatives espacées de 30 s avant de conclure à une panne.
+          data, last_error = None, None
+          for attempt in range(1, 5):
+              try:
+                  with urllib.request.urlopen(url, timeout=60) as r:
+                      data = json.loads(r.read().decode("utf-8"))
+                  break
+              except Exception as exc:
+                  last_error = exc
+                  print(f"Tentative {attempt}/4 échouée : {exc}")
+                  if attempt < 4:
+                      time.sleep(30)
+          if data is None:
+              sys.exit(f"API injoignable après 4 tentatives : {last_error}")
           print(json.dumps({
               "status": data.get("status"),
               "engine_mode": data.get("engine_mode"),
@@ -45,4 +58,3 @@ jobs:
           if data.get("status") != "ok":
               sys.exit("API non opérationnelle (status != ok)")
           '
-
