@@ -16,7 +16,7 @@ class DataProductCatalog:
         "commodity_forecasts_v1": {
             "product_id": "commodity_forecasts_v1",
             "title": "Agricultural Commodity Price Forecasts (t+1)",
-            "description": "Monthly t+1 price forecasts with 80% confidence intervals and historical MAE.",
+            "description": "Monthly t+1 price forecasts with indicative ranges (coverage not validated) and historical MAE.",
             "source_dataset_id": "table_ml_forecasts",
             "version": "1.0.0",
             "update_frequency": "Monthly",

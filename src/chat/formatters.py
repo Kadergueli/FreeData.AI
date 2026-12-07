@@ -225,8 +225,8 @@ class FormattersMixin:
                 )
             if focus.get("ci_low_80") is not None and focus.get("ci_high_80") is not None:
                 stats_parts.append(
-                    f"- Fourchette probable à 80 % ({focus['market_name']}) : "
-                    f"**{_fmt_int(focus['ci_low_80'])} – {_fmt_int(focus['ci_high_80'])} XAF/kg** *(IC 80%)*"
+                    f"- Fourchette indicative ({focus['market_name']}) : "
+                    f"**{_fmt_int(focus['ci_low_80'])} – {_fmt_int(focus['ci_high_80'])} XAF/kg** *(calibration non validée)*"
                 )
             mae_vals = [r["hist_mae"] for r in records if r.get("hist_mae") is not None]
             cv_vals = [r["cv_pct"] for r in records if r.get("cv_pct") is not None]

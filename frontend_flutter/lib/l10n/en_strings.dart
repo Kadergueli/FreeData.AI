@@ -1054,7 +1054,8 @@ const Map<String, String> enStrings = {
   '● Historique (XAF/kg)': '● History (XAF/kg)',
   '● Prévision mois suivant : {v1} XAF/kg':
       '● Next-month forecast: {v1} XAF/kg',
-  '▒ Intervalle 80 % : [{v1} – {v2}]': '▒ 80 % interval: [{v1} – {v2}]',
+  '▒ Fourchette indicative : [{v1} – {v2}]':
+      '▒ Indicative range: [{v1} – {v2}]',
   'indisponible': 'unavailable',
   'Sorgho rouge': 'Red sorghum',
   'Maïs blanc': 'White maize',

@@ -862,7 +862,7 @@ class _PriceTrendLineChart extends StatelessWidget {
               ),
               if (ciLow80 != null && ciHigh80 != null)
                 Text(
-                  tr('▒ Intervalle 80 % : [{v1} – {v2}]', {
+                  tr('▒ Fourchette indicative : [{v1} – {v2}]', {
                     'v1': ciLow80!.toStringAsFixed(0),
                     'v2': ciHigh80!.toStringAsFixed(0)
                   }),

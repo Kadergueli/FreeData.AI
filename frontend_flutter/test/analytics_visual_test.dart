@@ -188,7 +188,7 @@ void main() {
         findsOneWidget);
     expect(find.textContaining('Prévision mois suivant : 276'), findsOneWidget);
     expect(
-        find.textContaining('Intervalle 80 % : [245 – 308]'), findsOneWidget);
+        find.textContaining('Fourchette indicative : [245 – 308]'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.textContaining('Backtest 70/30'),
       200,

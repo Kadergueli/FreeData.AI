@@ -60,7 +60,7 @@ class DomainRegistry:
             description="Catalogue en cours d'exploitation : marchés, produits, provinces et sources de données au Tchad.",
             instructions=(
                 "Ancre chaque analyse sur les données vérifiées des marchés du Tchad (XAF/kg, provinces, "
-                "prévisions t+1, intervalle de confiance 80 %, alertes, saisonnalité et passeport crédit) sans inventer de chiffre."
+                "prévisions t+1, fourchette indicative non validée, alertes, saisonnalité et passeport crédit) sans inventer de chiffre."
             ),
             allowed_tools=("chad_market_agent", "business_engine", "analytics_query", "ml_forecast", "study_builder", "rag_hybrid"),
             knowledge_sources=("table_ml_forecasts", "table_ml_credit_passport", "table_ml_seasonality_studies", "DATA_CATALOG.md"),

@@ -100,7 +100,7 @@ class SectionGenerator:
         study_context: dict[str, Any],
     ) -> ReportSection:
         if section_id == "market_prices":
-            rows = [["Marché", "Province", "Observé (XAF/kg)", "Prévu t+1 (XAF/kg)", "Intervalle 80 %"]]
+            rows = [["Marché", "Province", "Observé (XAF/kg)", "Prévu t+1 (XAF/kg)", "Fourchette indicative"]]
             for r in market["forecasts"]:
                 rows.append([
                     str(r.get("market_name", "-")),
