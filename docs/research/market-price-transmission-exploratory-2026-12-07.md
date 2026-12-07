@@ -44,14 +44,7 @@ Après normalisation provisoire marché-produit-mois :
 
 Pour WFP, les 273 lignes excédentaires sont concentrées dans 17 séries ; les groupes concernés ne contiennent pas plusieurs prix distincts pour un même marché-produit-mois. Un cas récurrent est `Oum Hadjer (Batha)` et `Oum Hadjer (None)`, qui portent la même valeur mensuelle. Cela ressemble à une duplication de localisation/provenance, mais doit être confirmé à la source. L'agrégation utilisée ici est analytique uniquement ; aucune ligne source n'a été modifiée.
 
-Après extraction exploratoire des marchés, regroupement des éventuelles lignes d'un même marché-produit-mois par moyenne, puis calcul des variations logarithmiques sur mois consécutifs :
-
-| Source | Paires marché-produit admissibles* | Produits | Corrélation médiane des variations | Paires avec corrélation ≥ 0,70 |
-|---|---:|---:|---:|---:|
-| FEWS NET | 3 950 | 16 | 0,575 | 1 144 |
-| WFP | 32 800 | 21 | 0,670 | 14 796 |
-
-*Seuil exploratoire : au moins 18 variations mensuelles appariées. Les paires ne sont pas des observations indépendantes : plusieurs paires partagent les mêmes marchés et produits. Ces volumes ne doivent donc pas être interprétés comme autant de preuves indépendantes.
+Un premier écran agrégé de corrélations brutes a été écarté de l'interprétation finale : il ne contrôlait pas suffisamment les chocs communs au produit et au mois. Les résultats de co-mouvement retenus pour l'analyse sont ceux de la correction leave-two-markets-out présentée en section 4.0.
 
 ## 4. Signaux à investiguer — pas des conclusions
 
@@ -78,18 +71,18 @@ Ces résultats sont descriptifs, sans test d'hypothèse ni correction des compar
 - FEWS NET, les séries de millet de N'Djamena (Dembe, Atrone et Marché A Mil) ont des corrélations corrigées comprises entre 0,986 et 0,997 sur 33 variations et des résultats annuels très élevés. Avec les valeurs identiques déjà observées dans certaines paires, elles doivent être considérées comme un groupe de contrôle de qualité prioritaire avant toute interprétation économique.
 
 
-### 4.1 Séries presque parallèles
+### 4.2 Séries presque parallèles
 
 - FEWS NET, maïs : N'Djamena-Dembe et N'Djamena-Mil présentent une corrélation de prix bruts de 0,999 sur 34 mois. L'écart absolu moyen est d'environ 1,83 XAF/kg et 9 mois ont exactement la même valeur enregistrée. Les corrélations des variations par sous-période sont 0,999 (11 observations en 2024), 0,978 (12 en 2025) et 0,999 (10 en 2026).
 - WFP, maïs blanc : Bedjondo et Peni présentent une corrélation de prix bruts de 0,999 sur 26 mois et un écart absolu moyen d'environ 6,16 XAF/kg. La sous-période 2024 ne contient que 3 variations ; les corrélations par sous-période ne sont donc pas une validation historique suffisante.
 
 Ces exemples peuvent refléter une forte co-évolution, des chocs communs, des pratiques de collecte proches ou des valeurs copiées/arrondies. Pour FEWS NET, les neuf valeurs mensuelles identiques imposent un contrôle de provenance avant d'utiliser cette paire comme preuve de transmission.
 
-### 4.2 Corrélations élevées généralisées
+### 4.3 Corrélations élevées généralisées
 
 Les corrélations élevées observées dans de nombreuses paires peuvent être influencées par des chocs nationaux, la saisonnalité, l'inflation commune, les ruptures de collecte et la couverture variable des marchés. La transformation en variations logarithmiques réduit certains effets de tendance, mais ne supprime pas automatiquement les facteurs communs ni les dépendances entre tests.
 
-### 4.3 Relations directionnelles
+### 4.4 Relations directionnelles
 
 Les premières explorations à décalage d'un mois ne fournissent pas encore de preuve directionnelle exploitable. Les résultats doivent être recalculés après validation des identifiants de marché, sur un protocole préspécifié, avec un contrôle des tests multiples et une séparation temporelle. Aucun marché ne doit être présenté comme « leader » à ce stade.
 
