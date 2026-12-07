@@ -91,7 +91,9 @@ Le contrôle croisé du suffixe marché dans `indicateur` et du champ `region` i
 - `N'Djamena, Dembe` → région `N'Djamena` ;
 - `N'Djamena, Mil` → région `Ouaddai`.
 
-La troisième association est contradictoire avec le nom du marché et doit être vérifiée à la source. Les corrélations très élevées impliquant le marché « N'Djamena, Mil » ne doivent pas être interprétées géographiquement avant résolution. Cela peut aussi affecter les jointures climatiques antérieures si elles s'appuient sur le champ province.
+Le contrôle du lot brut lié (`table_raw.id = 862`) renforce le doute : après décodage des éléments JSON stockés sous forme de chaînes, ce lot contient 5 184 éléments FEWS NET couvrant neuf régions (Batha, Chari-Baguirmi, Kanem, Lac, Logone Oriental, Mayo-Kebbi Est, Ouaddai, Salamat et Wadi Fira). Aucun indicateur brut ne porte le suffixe `N'Djamena, Mil`. Sur les 516 lignes publiées de cette série, aucune ne trouve une correspondance brute sur le même libellé de marché, produit, mois et valeur. Quelques valeurs se retrouvent dans d'autres marchés du même produit, mais ces correspondances sont rares et ne permettent pas de réattribuer les observations.
+
+**Interprétation :** la série `N'Djamena, Mil` est une anomalie de marché/provenance majeure. Elle ne doit être utilisée ni pour les corrélations géographiques, ni pour les jointures climatiques, ni pour un apprentissage marché-spécifique avant vérification de la source originale. Ne pas la reclasser arbitrairement en Ouaddai ou N'Djamena.
 
 ### 4.3 Séries presque parallèles
 
