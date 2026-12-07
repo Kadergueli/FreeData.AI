@@ -164,10 +164,13 @@ def _build_samples(df: pd.DataFrame, max_horizon: int, min_history: int) -> pd.D
                 row["baseline_ma3"] = mean3 if np.isfinite(mean3) else float(current)
                 seasonal_idx = target_idx - 12
                 seasonal_value = values.iloc[seasonal_idx] if seasonal_idx >= 0 else np.nan
+                # Seasonal-naive is defined only when the same series has
+                # an observed value 12 calendar months before the target.
+                # Never substitute naive-last for a missing seasonal observation.
                 row["baseline_seasonal"] = (
                     float(seasonal_value)
                     if pd.notna(seasonal_value) and np.isfinite(seasonal_value)
-                    else float(current)
+                    else np.nan
                 )
                 records.append(row)
     return pd.DataFrame.from_records(records)
@@ -456,6 +459,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                 model.fit(x_train, y_train)
                 part = test[SERIES_KEYS + ["product_family", "origin_month", "target_month", "horizon", "actual"]].copy()
                 part["model"] = name
+                part["seasonal_available"] = test["baseline_seasonal"].notna().to_numpy()
                 part["predicted"] = np.maximum(0.01, model.predict(x_test))
                 predictions.append(part)
             for col, name in [
@@ -465,6 +469,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             ]:
                 part = test[SERIES_KEYS + ["product_family", "origin_month", "target_month", "horizon", "actual"]].copy()
                 part["model"] = name
+                part["seasonal_available"] = test["baseline_seasonal"].notna().to_numpy()
                 part["predicted"] = np.maximum(0.01, test[col].to_numpy(dtype=float))
                 predictions.append(part)
 
@@ -499,13 +504,22 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             "last_month": str(group["year_month"].max()),
         })
 
-    by_unit_horizon, by_family, by_product = [], [], []
+    by_unit_horizon, by_unit_horizon_seasonal_matched = [], []
+    by_family, by_product = [], []
     by_market_product, by_market_family, by_origin = [], [], []
     for (unit, h, model), group in pred.groupby(["unit_clean", "horizon", "model"], sort=True):
         by_unit_horizon.append({
             "unit": str(unit), "horizon_months": int(h), "model": model,
+            "sample_scope": "all_eligible",
             **_metrics(group["actual"], group["predicted"]),
         })
+        matched = group[group["seasonal_available"]]
+        if not matched.empty:
+            by_unit_horizon_seasonal_matched.append({
+                "unit": str(unit), "horizon_months": int(h), "model": model,
+                "sample_scope": "same_rows_with_observed_12m_comparator",
+                **_metrics(matched["actual"], matched["predicted"]),
+            })
     for (unit, family, h, model), group in pred.groupby(
         ["unit_clean", "product_family", "horizon", "model"], sort=True
     ):
@@ -735,6 +749,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "missing_interval_groups": [list(x) for x in missing_interval_groups],
         "models": model_names + ["naive_last", "moving_average_3", "seasonal_naive_12"],
         "metrics_by_unit_horizon": by_unit_horizon,
+        "metrics_by_unit_horizon_seasonal_matched": by_unit_horizon_seasonal_matched,
         "metrics_by_family_unit_horizon": by_family,
         "metrics_by_product_unit_horizon": by_product,
         "metrics_by_market_family_unit_horizon": by_market_family,
