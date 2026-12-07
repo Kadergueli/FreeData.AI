@@ -33,8 +33,8 @@ jobs:
           python -c '
           import json, os, sys, time, urllib.request
           url = os.environ["API_BASE_URL"].rstrip("/") + "/api/v1/health"
-          # Le plan Render « starter » s'endort : le premier appel peut expirer.
-          # Jusqu'à 4 tentatives espacées de 30 s avant de conclure à une panne.
+          # Le plan Render « starter » s’endort : le premier appel peut expirer.
+          # Jusqu’à 4 tentatives espacées de 30 s avant de conclure à une panne.
           data, last_error = None, None
           for attempt in range(1, 5):
               try:
