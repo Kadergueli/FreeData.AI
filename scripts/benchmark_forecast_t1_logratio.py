@@ -211,14 +211,30 @@ def main():
             for (unit, horizon, model), group in ml.groupby(
                 ["unit_clean", "horizon", "model"], sort=True
             ):
-                summaries.append({
-                    "outlier_mode": mode,
-                    "unit": str(unit),
-                    "horizon": int(horizon),
-                    "model": model,
-                    **_score(group["actual"], group["predicted"]),
-                    "origins": int(group["origin_month"].nunique()),
-                })
+                # Report the full eligible sample for non-seasonal models.
+                # The seasonal baseline is meaningful only on rows with an
+                # actual observation 12 months earlier.
+                if model != "seasonal_naive_12":
+                    summaries.append({
+                        "outlier_mode": mode,
+                        "unit": str(unit),
+                        "horizon": int(horizon),
+                        "model": model,
+                        "sample_scope": "all_eligible",
+                        **_score(group["actual"], group["predicted"]),
+                        "origins": int(group["origin_month"].nunique()),
+                    })
+                matched = group[group["baseline_seasonal"].notna()]
+                if not matched.empty:
+                    summaries.append({
+                        "outlier_mode": mode,
+                        "unit": str(unit),
+                        "horizon": int(horizon),
+                        "model": model,
+                        "sample_scope": "same_rows_with_observed_12m_comparator",
+                        **_score(matched["actual"], matched["predicted"]),
+                        "origins": int(matched["origin_month"].nunique()),
+                    })
         if not include_outliers:
             t1 = _deployed_t1_experiment(raw, origins, include_outliers=False)
             if not t1.empty:
@@ -244,6 +260,7 @@ def main():
             "T+1 replay uses the deployed run_forecasting_pipeline implementation unchanged.",
             "The deployed T+1 loader is XAF/kg only; no deployed T+1 comparison exists for xaf/l, xaf/ea or xaf/head.",
             "The T+1 comparison is restricted to single-variant base series and rows with a real observation 12 months earlier; every compared baseline uses the same rows.",
+            "Seasonal-naive metrics and the matched-sample ML/MA3 comparisons use only rows with an observed value 12 months before the target; full-sample metrics are reported separately.",
             "The log-ratio models are research-only and do not modify the deployed model.",
             "The outlier flag is consumed from notes_publiques; this experiment does not infer how FreeData.td generated it.",
         ],
