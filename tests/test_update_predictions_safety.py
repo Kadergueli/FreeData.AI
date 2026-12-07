@@ -170,3 +170,15 @@ def test_non_list_optional_horizon_is_cleared_without_rejecting_t_plus_one():
     assert cleaned.loc[0, "forecast_horizons"] == []
     assert len(warnings) == 1
     assert validate_pipeline_outputs(kg, cleaned, passport)["forecast_rows"] == 1
+
+
+
+def test_optional_horizon_with_wrong_source_month_is_cleared():
+    _, forecast, _ = _valid_frames()
+    forecast.loc[0, "forecast_horizons"] = _six_month_payload()
+    forecast.loc[0, "forecast_horizons"][0]["last_observed_month"] = "2026-09"
+
+    cleaned, warnings = sanitize_optional_forecast_horizons(forecast)
+
+    assert cleaned.loc[0, "forecast_horizons"] == []
+    assert len(warnings) == 1
