@@ -221,6 +221,11 @@ void main() {
       find.textContaining('Prévision temporairement indisponible'),
       findsOneWidget,
     );
+    await tester.scrollUntilVisible(
+      find.textContaining('backtest est temporairement indisponible'),
+      180,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(
       find.textContaining('backtest est temporairement indisponible'),
       findsOneWidget,
