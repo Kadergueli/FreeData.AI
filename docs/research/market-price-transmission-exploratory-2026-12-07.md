@@ -373,3 +373,58 @@ Il ne prouve pas que la collecte FEWS NET elle-même est exempte d'erreurs, que 
 **Décision mise à jour :** GO pour poursuivre l'analyse descriptive de ces onze paires, maintenant réconciliées avec le brut ; NO-GO pour une fonctionnalité de transmission, un indicateur de marché leader ou une variable prédictive. Les prochaines étapes doivent porter sur la stabilité hors échantillon future, la sensibilité aux marchés de contrôle et l'interprétation économique/spatiale des paires interurbaines.
 
 Requêtes Supabase exclusivement en lecture seule ; aucun enregistrement, schéma, modèle ou service de production modifié.
+
+
+
+## 12. Sensibilité des onze paires au choix des marchés de contrôle
+
+### 12.1 Protocole
+
+Une analyse complémentaire en lecture seule a été exécutée sur `public.v_clean_markets`, source FEWS NET uniquement, unité XAF/kg, produits maïs (`Maize (Corn)`), mil (`Millet`) et sorgho rouge (`Sorghum (red)`).
+
+- Les prix mensuels sont transformés en variations logarithmiques ; une variation n'est conservée que si les deux mois sont consécutifs.
+- Les onze paires de la section 9 sont conservées sans nouvelle sélection.
+- Pour chaque paire et chaque mois, le facteur commun est calculé sur les autres marchés du même produit, en excluant les deux marchés de la paire ; au moins cinq marchés de contrôle sont exigés.
+- Trois variantes sont comparées : facteur commun calculé par moyenne, par médiane, puis moyenne après retrait successif de chaque marché de contrôle (leave-one-control-out), avec au moins cinq contrôles restants.
+- Les résultats sont séparés entre découverte (2024–2025, 23 variations mensuelles) et holdout déjà observé (janvier–octobre 2026, 10 variations mensuelles).
+- Un contrôle préalable confirme l'absence de doublons marché-produit-mois dans les trois séries de produits et l'unité retenues.
+
+Le leave-one-control-out mesure la dépendance à un contrôle individuel. Il ne constitue pas un nouveau holdout et ne corrige pas la sélection initiale des onze paires.
+
+### 12.2 Résultats agrégés
+
+Les onze paires conservent une corrélation résiduelle positive dans toutes les variantes de retrait individuel, en découverte comme en holdout. Les plages ci-dessous correspondent au minimum et au maximum des corrélations leave-one-control-out ; les valeurs sont arrondies à trois décimales.
+
+| Produit | Paire | Découverte : plage LOO | Holdout 2026 : plage LOO |
+|---|---|---:|---:|
+| Maïs | Bodo–Peni | [0,926 ; 0,931] | [0,735 ; 0,778] |
+| Maïs | Atrone–Dembe | [0,987 ; 0,989] | [0,986 ; 0,989] |
+| Mil | Abeche–Adre | [0,883 ; 0,891] | [0,545 ; 0,611] |
+| Mil | Bagasola–Bol | [0,953 ; 0,958] | [0,877 ; 0,916] |
+| Mil | Bagasola–Mao | [0,940 ; 0,947] | [0,692 ; 0,778] |
+| Mil | Bol–Mao | [0,926 ; 0,936] | [0,948 ; 0,963] |
+| Mil | Atrone–Dembe | [0,979 ; 0,982] | [0,999 ; 0,999] |
+| Sorgho rouge | Bodo–Moundou | [0,811 ; 0,831] | [0,541 ; 0,584] |
+| Sorgho rouge | Kelo–Moundou | [0,868 ; 0,884] | [0,587 ; 0,626] |
+| Sorgho rouge | Mao–Moussoro | [0,974 ; 0,978] | [1,000 ; 1,000] |
+| Sorgho rouge | Atrone–Dembe | [0,907 ; 0,924] | [0,988 ; 0,989] |
+
+Les corrélations obtenues avec le facteur médian sont également positives pour les onze paires. Sur le holdout, elles sont respectivement de 0,828 et 0,987 pour le maïs ; 0,540, 0,944, 0,839, 0,970 et 0,999 pour le mil ; 0,657, 0,676, 1,000 et 0,987 pour le sorgho rouge.
+
+### 12.3 Vérification du résultat Mao–Moussoro (sorgho rouge)
+
+La valeur 1,000 affichée à trois décimales ne correspond pas à une identité exacte des variations. Sur les dix mois du holdout 2026, la corrélation des rendements logarithmiques bruts est de 0,999881. L'écart absolu entre les rendements mensuels des deux marchés varie de 0,000007 à 0,005552. Les niveaux de prix restent distincts : les séries publiées couvrent 34 mois chacune, avec des prix observés différents.
+
+Le résultat indique donc un co-mouvement presque parfait sur cette courte fenêtre, et non une duplication exacte des prix ou des rendements. Il reste nécessaire d'étudier les facteurs économiques communs, la proximité des marchés et les mécanismes de collecte avant toute interprétation.
+
+### 12.4 Interprétation et décision
+
+- La stabilité du signe après retrait individuel de chaque contrôle rend moins probable qu'un seul marché de contrôle explique les onze corrélations.
+- La médiane donne des résultats proches ou parfois supérieurs à la moyenne, ce qui indique que le choix de l'estimateur du facteur commun ne renverse pas le constat.
+- Les paires du mil Bagasola–Bol, Bagasola–Mao et Bol–Mao, ainsi que Bodo–Peni pour le maïs, conservent des corrélations positives substantielles sur le holdout, mais seulement dix observations sont disponibles.
+- Les paires Atrone–Dembe demeurent intra-urbaines et ne doivent pas être présentées comme des liens interprovinciaux.
+- Les corrélations Mao–Moussoro du sorgho sont presque parfaites, mais les prix et les rendements ne sont pas identiques ; ce résultat mérite une investigation économique indépendante plutôt qu'une interprétation causale.
+
+**Décision :** GO pour poursuivre la recherche descriptive sur les onze paires. Cette sensibilité améliore la robustesse au choix des contrôles, mais ne résout ni l'autocorrélation, ni la dépendance spatiale, ni la sélection des paires, ni l'absence d'un nouveau holdout postérieur à octobre 2026. NO-GO pour un indicateur utilisateur de transmission, un marché leader, une alerte automatique ou une variable prédictive.
+
+Toutes les requêtes Supabase ont été en lecture seule. Aucun enregistrement, schéma, modèle, endpoint, scheduler ou service de production n'a été modifié.
