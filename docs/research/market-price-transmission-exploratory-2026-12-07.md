@@ -33,18 +33,19 @@ Les libellés FEWS NET incluent souvent le marché après le dernier séparateur
 
 Pour WFP, `region` contient généralement un marché et une province entre parenthèses. Toutefois, des valeurs telles que `N'Djamena (Atrone)` montrent que les parenthèses ne désignent pas toujours nécessairement une province. La normalisation des identifiants de marché doit donc être validée sur les libellés réels avant toute publication.
 
-### Anomalie majeure de traçabilité WFP
+### Anomalie de liaison et réconciliation WFP
 
-Le chaînage `table_public.id_clean → table_clean.id_raw → table_raw.id` a été vérifié pour toutes les lignes WFP en XAF/KG :
+Le chaînage actuel `table_public.id_clean → table_clean.id_raw → table_raw.id` est incohérent pour les lignes WFP :
 
-- 35 239 lignes WFP sont reliées à seulement quatre lots bruts (`id_raw` 875, 995, 1141 et 1279).
-- Les quatre lots ont `source_api = 'all'`, `endpoint = NULL` et environ 5 256–5 257 lignes déclarées.
-- L'inspection agrégée de leurs payloads JSON retrouve 20 738 éléments FEWS NET et 288 éléments World Bank, mais aucun élément WFP.
-- Les lignes WFP ne peuvent donc pas être reliées à un enregistrement brut WFP correspondant à partir de cette relation actuelle.
+- Les 35 239 lignes WFP XAF/KG publiées sont reliées à quatre lots `table_raw` (`id_raw` 875, 995, 1141 et 1279), dont les payloads contiennent FEWS NET et World Bank, mais aucun WFP.
+- Cinq autres lots bruts WFP existent (`id_raw` 1298 à 1302), contenant 37 263 éléments JSON. Ils ne sont reliés à aucune ligne `table_clean` ni à aucune ligne WFP publiée.
+- Une réconciliation par contenu (indicateur, unité, année, mois, valeur et marché normalisé en supprimant le suffixe final entre parenthèses) retrouve 30 720 des 35 239 lignes publiées, soit 87,18 %, avec une correspondance brute unique.
+- Les 4 519 lignes restantes (12,82 %) n'ont pas de correspondance unique sur le marché. En ignorant le marché, elles trouvent des valeurs identiques dans les lots, parfois pour plusieurs marchés différents : cela ne permet pas d'attribuer leur géographie de façon sûre.
+- Pour le mil WFP, les séries Bagassola (26/26) et Ngouri (33/33) sont intégralement retrouvées dans les lots bruts avec marché, mois et valeur exacts. Les sept prix identiques entre ces deux marchés sont déjà présents dans les payloads WFP ; ils ne sont donc pas créés par le regroupement analytique.
 
-**Interprétation :** c'est un défaut de traçabilité/rattachement de la provenance dans le modèle de données consulté. Cela ne démontre pas que les prix WFP publiés sont faux ou que le collecteur WFP n'a jamais existé ; cela signifie que la chaîne brute consultable ne permet pas de les vérifier. Aucun changement de base n'a été effectué.
+**Interprétation :** les données brutes WFP existent et confirment une grande partie des valeurs publiées, mais la relation de provenance par clé étrangère est incorrecte ou incomplète. Une fraction non négligeable des attributions géographiques demeure ambiguë. Cela ne démontre pas que les prix sont faux ; cela impose de distinguer les observations réconciliées des observations non réconciliées. Aucun changement de base n'a été effectué.
 
-**Conséquence scientifique :** suspendre les conclusions économiques fondées sur les relations WFP, y compris les paires Bagassola–Ngouri, jusqu'à clarification de la provenance. Les statistiques WFP restent des constats descriptifs de la table publiée, pas des résultats validés par la source brute.
+**Conséquence scientifique :** les analyses WFP peuvent continuer uniquement sur le sous-ensemble réconcilié sans ambiguïté de marché. Les 4 519 lignes non réconciliées ne doivent pas servir à des comparaisons géographiques, à des jointures climatiques ou à des réseaux de marchés avant clarification.
 
 ### Contrôle de continuité et doublons
 
