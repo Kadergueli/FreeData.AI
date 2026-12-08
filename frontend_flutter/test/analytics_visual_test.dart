@@ -178,7 +178,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const ValueKey('analytics-data-coverage')), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('analytics-data-coverage')),
+      findsOneWidget,
+    );
     expect(find.text('Dernier mois'), findsNothing);
     await tester.ensureVisible(
       find.byKey(const ValueKey('analytics-data-coverage')),
