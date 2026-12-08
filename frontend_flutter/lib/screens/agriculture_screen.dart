@@ -639,7 +639,9 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          labels[k]?.toString() ?? item['label']?.toString() ?? k,
+                          labels[k]?.toString() ??
+                              item['label']?.toString() ??
+                              k,
                           style: const TextStyle(
                               fontSize: AppText.body,
                               fontWeight: FontWeight.w600,
@@ -657,7 +659,9 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
                         Text(
                           subtitle,
                           style: const TextStyle(
-                              fontSize: AppText.caption, color: AppColors.muted),
+                            fontSize: AppText.caption,
+                            color: AppColors.muted,
+                          ),
                         ),
                       ],
                     ),
