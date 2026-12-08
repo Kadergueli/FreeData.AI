@@ -577,15 +577,6 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
               ),
             ),
             const SizedBox(height: 14),
-            Text(
-              tr('Choisir un produit'),
-              style: const TextStyle(
-                fontSize: AppText.body,
-                fontWeight: FontWeight.w700,
-                color: AppColors.ink,
-              ),
-            ),
-            const SizedBox(height: 8),
             _productChips(),
           ],
         ),
