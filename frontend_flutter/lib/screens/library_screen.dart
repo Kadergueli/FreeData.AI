@@ -166,20 +166,18 @@ class _LibraryScreenState extends State<LibraryScreen> {
       }
     }
 
-    final safeName = conv.title
-        .replaceAll(RegExp(r'[^A-Za-z0-9À-ÿ _-]'), '')
-        .trim()
-        .replaceAll(' ', '_');
+    final cleaned = conv.title.replaceAll(RegExp(r'[^A-Za-z0-9À-ÿ _-]'), '');
+    final safeName = cleaned.trim().replaceAll(' ', '_');
     triggerFileDownload(
       Uint8List.fromList(utf8.encode(buffer.toString())),
       '${safeName.isEmpty ? 'conversation' : safeName}.md',
       'text/markdown',
     );
+    final args = {'v1': conv.title};
+    final message = tr('Export Markdown téléchargé pour "{v1}" (.md)', args);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(tr(
-            'Export Markdown téléchargé pour "{v1}" (.md)',
-            {'v1': conv.title})),
+        content: Text(message),
         duration: const Duration(seconds: 2),
       ),
     );
