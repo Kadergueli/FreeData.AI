@@ -328,6 +328,7 @@ const Map<String, String> enStrings = {
   'Prix de détail observés : ce bloc descriptif n’est ni une prévision ni un conseil d’investissement.':
       'Observed retail prices: this descriptive block is neither a forecast nor investment advice.',
   'Choisir un produit': 'Choose a product',
+  'Produit agricole': 'Agricultural product',
   'Connectez-vous ou créez un compte gratuit pour suivre vos quotas en temps réel, activer l’offre PRO et retrouver votre abonnement sur tous vos appareils.':
       'Sign in or create a free account to track your quotas in real time, activate the PRO plan and find your subscription on all your devices.',
   'Vue d’ensemble': 'Overview',
