@@ -651,6 +651,8 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('forecast-mode-forecasts')));
+    await tester.pumpAndSettle();
 
     await tester.tap(find.text('Alertes (>15%)'));
     await tester.pumpAndSettle();
@@ -858,6 +860,8 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('forecast-mode-forecasts')));
+    await tester.pumpAndSettle();
     expect(find.text('Saisonnalité & Stockage'), findsNothing);
 
     // La clé serveur est activée avant la création de l'écran : le rendu PRO
@@ -878,6 +882,8 @@ void main() {
         ),
       ),
     );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('forecast-mode-forecasts')));
     await tester.pumpAndSettle();
     expect(find.text('Saisonnalité & Stockage'), findsOneWidget);
 
@@ -1296,9 +1302,10 @@ void main() {
         find.textContaining(
             'Fiabilité vérifiée (12 mois · Mil (Millet)) : +18 %'),
         findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('forecast-mode-forecasts')));
+    await tester.pumpAndSettle();
     expect(find.text('Anomalies & Qualité'), findsOneWidget);
 
-    await tester.ensureVisible(find.text('Anomalies & Qualité'));
     await tester.tap(find.text('Anomalies & Qualité'));
     await tester.pumpAndSettle();
 
@@ -1315,8 +1322,12 @@ void main() {
     expect(find.text('Collecte arrêtée'), findsOneWidget);
     expect(find.text('Écart inter-marchés'), findsNothing);
 
-    // Onglet Saisonnalité & Stockage complet (fiabilité, durée typique, p10/p90, profil 12 mois, provinces)
-    await tester.ensureVisible(find.text('Saisonnalité & Stockage'));
+    // Sélection du mode saisonnalité depuis le sélecteur compact.
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('forecast-mode-anomalies')),
+    );
+    await tester.tap(find.byKey(const ValueKey('forecast-mode-anomalies')));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Saisonnalité & Stockage'));
     await tester.pumpAndSettle();
 
