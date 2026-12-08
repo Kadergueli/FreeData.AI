@@ -567,34 +567,128 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                         ),
                       ),
                     ),
-                      if (_showDetailedAnalytics && benchModels.isNotEmpty) ...[
-                        const SizedBox(height: 12),
-                        FDCard(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                tr(
-                                    'Preuve Statistique — Backtest 70/30 ({v1} · {v2})',
-                                    {
-                                      'v1': _selectedCommodity ?? 'Millet',
-                                      'v2': _selectedProvince ?? "N'Djamena"
-                                    }),
-                                style: const TextStyle(
-                                    fontSize: AppText.heading,
-                                    fontWeight: FontWeight.w700,
-                                    color: AppColors.ink),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                tr('Évaluation chronologique hors-échantillon sur {v1} mois observés (zéro fuite future).',
-                                    {'v1': _benchmark?['observations'] ?? '—'}),
-                                style: const TextStyle(
-                                    fontSize: AppText.body,
-                                    color: AppColors.muted),
-                              ),
-                              const SizedBox(height: 10),
-                              ...benchModels.map((m) => Padding(
+                    if (_showDetailedAnalytics && benchModels.isNotEmpty) ...[
+                      const SizedBox(height: 12),
+                      FDCard(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              tr(
+                                  'Preuve Statistique — Backtest 70/30 ({v1} · {v2})',
+                                  {
+                                    'v1': _selectedCommodity ?? 'Millet',
+                                    'v2': _selectedProvince ?? "N'Djamena"
+                                  }),
+                              style: const TextStyle(
+                                  fontSize: AppText.heading,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.ink),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              tr('Évaluation chronologique hors-échantillon sur {v1} mois observés (zéro fuite future).',
+                                  {'v1': _benchmark?['observations'] ?? '—'}),
+                              style: const TextStyle(
+                                  fontSize: AppText.body,
+                                  color: AppColors.muted),
+                            ),
+                            const SizedBox(height: 10),
+                            ...benchModels.map((m) => Padding(
+                                  padding:
+                                      const EdgeInsets.symmetric(vertical: 4),
+                                  child: Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          m['model']?.toString() ??
+                                              tr('Modèle'),
+                                          style: const TextStyle(
+                                              fontWeight: FontWeight.w600,
+                                              color: AppColors.ink),
+                                        ),
+                                      ),
+                                      Text(
+                                        'MAE : ${m['mae'] ?? '—'} · RMSE : ${m['rmse'] ?? '—'} · MAPE : ${m['mape_pct'] ?? '—'} %',
+                                        style: const TextStyle(
+                                            fontSize: AppText.body,
+                                            fontWeight: FontWeight.w600,
+                                            color: AppColors.blue),
+                                      ),
+                                    ],
+                                  ),
+                                )),
+                          ],
+                        ),
+                      ),
+                    ],
+                    if (_showDetailedAnalytics && benchModels.isEmpty) ...[
+                      const SizedBox(height: 12),
+                      FDCard(
+                        child: Text(
+                          _benchmarkUnavailable
+                              ? tr(
+                                  'Le backtest est temporairement indisponible pour cette sélection.')
+                              : tr(
+                                  'Aucun backtest disponible pour cette sélection.'),
+                          style: const TextStyle(
+                              fontSize: AppText.body, color: AppColors.muted),
+                        ),
+                      ),
+                    ],
+                    if (_showDetailedAnalytics && stats != null) ...[
+                      const SizedBox(height: 12),
+                      FDCard(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              tr('Statistiques descriptives (XAF/kg)'),
+                              style: TextStyle(
+                                  fontSize: AppText.heading,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.ink),
+                            ),
+                            const SizedBox(height: 10),
+                            Wrap(
+                              spacing: 10,
+                              runSpacing: 10,
+                              children: [
+                                _statPill(
+                                    tr('Médiane'), '${stats['median']} XAF/kg',
+                                    color: AppColors.blue),
+                                _statPill(
+                                    tr('Moyenne'), '${stats['mean']} XAF/kg'),
+                                _statPill(tr('Min – Max'),
+                                    '${stats['min']} – ${stats['max']}'),
+                                _statPill(tr('Volatilité (CV)'),
+                                    '${stats['cv_pct']} %',
+                                    color: AppColors.warning),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                    if (_showDetailedAnalytics && provinceChart.isNotEmpty) ...[
+                      const SizedBox(height: 12),
+                      FDCard(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              tr('Graphique — Prix médians observés par province (XAF/kg)'),
+                              style: TextStyle(
+                                  fontSize: AppText.heading,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.ink),
+                            ),
+                            ChartCard(data: provinceChart),
+                            const SizedBox(height: 10),
+                            ...provinces.take(8).map(
+                                  (p) => Padding(
                                     padding:
                                         const EdgeInsets.symmetric(vertical: 4),
                                     child: Row(
@@ -603,173 +697,79 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                       children: [
                                         Expanded(
                                           child: Text(
-                                            m['model']?.toString() ??
-                                                tr('Modèle'),
+                                            tr(
+                                                '{v1} ({v2} marchés · prévu t+1 : {v3})',
+                                                {
+                                                  'v1': p['province'],
+                                                  'v2': p['markets_count'],
+                                                  'v3':
+                                                      p['median_forecast_t1_xaf_kg'] ??
+                                                          '—'
+                                                }),
                                             style: const TextStyle(
-                                                fontWeight: FontWeight.w600,
-                                                color: AppColors.ink),
+                                                fontSize: AppText.body,
+                                                color: AppColors.body),
                                           ),
                                         ),
                                         Text(
-                                          'MAE : ${m['mae'] ?? '—'} · RMSE : ${m['rmse'] ?? '—'} · MAPE : ${m['mape_pct'] ?? '—'} %',
+                                          '${p['median_observed_xaf_kg'] ?? '—'} XAF/kg',
                                           style: const TextStyle(
-                                              fontSize: AppText.body,
-                                              fontWeight: FontWeight.w600,
+                                              fontWeight: FontWeight.w700,
                                               color: AppColors.blue),
                                         ),
                                       ],
                                     ),
-                                  )),
-                            ],
-                          ),
-                        ),
-                      ],
-                      if (_showDetailedAnalytics && benchModels.isEmpty) ...[
-                        const SizedBox(height: 12),
-                        FDCard(
-                          child: Text(
-                            _benchmarkUnavailable
-                                ? tr(
-                                    'Le backtest est temporairement indisponible pour cette sélection.')
-                                : tr(
-                                    'Aucun backtest disponible pour cette sélection.'),
-                            style: const TextStyle(
-                                fontSize: AppText.body, color: AppColors.muted),
-                          ),
-                        ),
-                      ],
-                      if (_showDetailedAnalytics && stats != null) ...[
-                        const SizedBox(height: 12),
-                        FDCard(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                tr('Statistiques descriptives (XAF/kg)'),
-                                style: TextStyle(
-                                    fontSize: AppText.heading,
-                                    fontWeight: FontWeight.w700,
-                                    color: AppColors.ink),
-                              ),
-                              const SizedBox(height: 10),
-                              Wrap(
-                                spacing: 10,
-                                runSpacing: 10,
-                                children: [
-                                  _statPill(
-                                      tr('Médiane'), '${stats['median']} XAF/kg',
-                                      color: AppColors.blue),
-                                  _statPill(
-                                      tr('Moyenne'), '${stats['mean']} XAF/kg'),
-                                  _statPill(tr('Min – Max'),
-                                      '${stats['min']} – ${stats['max']}'),
-                                  _statPill(tr('Volatilité (CV)'),
-                                      '${stats['cv_pct']} %',
-                                      color: AppColors.warning),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                      if (_showDetailedAnalytics && provinceChart.isNotEmpty) ...[
-                        const SizedBox(height: 12),
-                        FDCard(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                tr('Graphique — Prix médians observés par province (XAF/kg)'),
-                                style: TextStyle(
-                                    fontSize: AppText.heading,
-                                    fontWeight: FontWeight.w700,
-                                    color: AppColors.ink),
-                              ),
-                              ChartCard(data: provinceChart),
-                              const SizedBox(height: 10),
-                              ...provinces.take(8).map(
-                                    (p) => Padding(
-                                      padding:
-                                          const EdgeInsets.symmetric(vertical: 4),
-                                      child: Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          Expanded(
-                                            child: Text(
-                                              tr(
-                                                  '{v1} ({v2} marchés · prévu t+1 : {v3})',
-                                                  {
-                                                    'v1': p['province'],
-                                                    'v2': p['markets_count'],
-                                                    'v3':
-                                                        p['median_forecast_t1_xaf_kg'] ??
-                                                            '—'
-                                                  }),
-                                              style: const TextStyle(
-                                                  fontSize: AppText.body,
-                                                  color: AppColors.body),
-                                            ),
-                                          ),
-                                          Text(
-                                            '${p['median_observed_xaf_kg'] ?? '—'} XAF/kg',
-                                            style: const TextStyle(
-                                                fontWeight: FontWeight.w700,
-                                                color: AppColors.blue),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
                                   ),
-                            ],
-                          ),
-                        ),
-                      ],
-                      if (_showDetailedAnalytics && volatilityChart.isNotEmpty) ...[
-                        const SizedBox(height: 12),
-                        FDCard(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                tr('Graphique — Produits les plus volatils (CV %)'),
-                                style: TextStyle(
-                                    fontSize: AppText.heading,
-                                    fontWeight: FontWeight.w700,
-                                    color: AppColors.ink),
-                              ),
-                              ChartCard(data: volatilityChart),
-                            ],
-                          ),
-                        ),
-                      ],
-                      const SizedBox(height: 12),
-                      FDCard(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 14, vertical: 6),
-                        child: ExpansionTile(
-                          tilePadding: EdgeInsets.zero,
-                          title: Text(
-                            tr('Méthode & Formules Mathématiques'),
-                            style: TextStyle(
-                                fontSize: AppText.heading,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.ink),
-                          ),
-                          children: [
-                            Padding(
-                              padding: EdgeInsets.only(bottom: 10),
-                              child: Text(
-                                tr('1. Normalisation : tous les relevés WFP / FEWS NET sont convertis en XAF/kg.\n2. Backtest chronologique 70/30 : MAE = moyenne(|y - ŷ|), RMSE = √(moyenne((y - ŷ)²)), MAPE = moyenne(|y - ŷ| / y) × 100.\n3. Intervalles 80 % : calibration conforme hors-échantillon (ci_low_80, ci_high_80) avec mention explicite si l’historique est lacunaire.\n4. Moteur financier 80/8/12 : sépare données observées, simulées et hypothèses promoteur sans jamais forcer la rentabilité.'),
-                                style: TextStyle(
-                                    fontSize: AppText.body,
-                                    height: 1.5,
-                                    color: AppColors.body),
-                              ),
-                            ),
+                                ),
                           ],
                         ),
                       ),
+                    ],
+                    if (_showDetailedAnalytics && volatilityChart.isNotEmpty) ...[
+                      const SizedBox(height: 12),
+                      FDCard(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              tr('Graphique — Produits les plus volatils (CV %)'),
+                              style: TextStyle(
+                                  fontSize: AppText.heading,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.ink),
+                            ),
+                            ChartCard(data: volatilityChart),
+                          ],
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 12),
+                    FDCard(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 14, vertical: 6),
+                      child: ExpansionTile(
+                        tilePadding: EdgeInsets.zero,
+                        title: Text(
+                          tr('Méthode & Formules Mathématiques'),
+                          style: TextStyle(
+                              fontSize: AppText.heading,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.ink),
+                        ),
+                        children: [
+                          Padding(
+                            padding: EdgeInsets.only(bottom: 10),
+                            child: Text(
+                              tr('1. Normalisation : tous les relevés WFP / FEWS NET sont convertis en XAF/kg.\n2. Backtest chronologique 70/30 : MAE = moyenne(|y - ŷ|), RMSE = √(moyenne((y - ŷ)²)), MAPE = moyenne(|y - ŷ| / y) × 100.\n3. Intervalles 80 % : calibration conforme hors-échantillon (ci_low_80, ci_high_80) avec mention explicite si l’historique est lacunaire.\n4. Moteur financier 80/8/12 : sépare données observées, simulées et hypothèses promoteur sans jamais forcer la rentabilité.'),
+                              style: TextStyle(
+                                  fontSize: AppText.body,
+                                  height: 1.5,
+                                  color: AppColors.body),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ],
                 ),
     );
