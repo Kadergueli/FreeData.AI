@@ -26,21 +26,48 @@ class ReportJobManager:
         default_timeout_seconds: float = 120.0,
         max_active_jobs: int = 50,
         max_retained_jobs: int = 200,
+        pdf_ttl_seconds: float = 900.0,
+        max_retained_pdf_bytes: int = 25 * 1024 * 1024,
     ) -> None:
         self.max_workers = max(1, int(max_workers))
         self.default_timeout_seconds = max(1.0, float(default_timeout_seconds))
         self.max_active_jobs = max(self.max_workers, int(max_active_jobs))
         self.max_retained_jobs = max(self.max_active_jobs, int(max_retained_jobs))
+        self.pdf_ttl_seconds = max(1.0, float(pdf_ttl_seconds))
+        self.max_retained_pdf_bytes = max(1024 * 1024, int(max_retained_pdf_bytes))
         self._executor = ThreadPoolExecutor(max_workers=self.max_workers, thread_name_prefix="fd-pdf-job")
         self._lock = threading.Lock()
         self._jobs: dict[str, dict[str, Any]] = {}
 
     @staticmethod
     def _public_record(record: dict[str, Any]) -> dict[str, Any]:
-        return {k: v for k, v in record.items() if k not in ("pdf_bytes", "owner_id", "_fn")}
+        return {k: v for k, v in record.items() if k not in ("pdf_bytes", "owner_id", "_fn", "_completed_monotonic")}
 
     def _prune_terminal_jobs_locked(self) -> None:
-        """Prune only completed/failed records; never evict a queued or running job."""
+        """Prune stale PDF buffers and only completed/failed records; never evict a queued or running job."""
+        now_mono = time.monotonic()
+        completed_with_pdf = []
+        total_pdf_bytes = 0
+        for rec in self._jobs.values():
+            raw_pdf = rec.get("pdf_bytes")
+            if raw_pdf is None:
+                continue
+            done_at = rec.get("_completed_monotonic")
+            if done_at is not None and (now_mono - float(done_at)) > self.pdf_ttl_seconds:
+                rec["pdf_bytes"] = None
+                continue
+            size = len(raw_pdf)
+            total_pdf_bytes += size
+            completed_with_pdf.append((float(done_at or now_mono), size, rec))
+
+        if total_pdf_bytes > self.max_retained_pdf_bytes:
+            completed_with_pdf.sort(key=lambda item: item[0])
+            for _, size, rec in completed_with_pdf:
+                if total_pdf_bytes <= self.max_retained_pdf_bytes:
+                    break
+                rec["pdf_bytes"] = None
+                total_pdf_bytes -= size
+
         terminal = [
             (job_id, record)
             for job_id, record in self._jobs.items()
@@ -52,6 +79,10 @@ class ReportJobManager:
         terminal.sort(key=lambda item: item[1].get("updated_at", item[1].get("created_at", "")))
         for job_id, _ in terminal[:excess]:
             self._jobs.pop(job_id, None)
+
+    def shutdown(self, wait: bool = False) -> None:
+        """Arrête proprement le pool d'exécution PDF."""
+        self._executor.shutdown(wait=wait, cancel_futures=True)
 
     def _ensure_capacity_locked(self) -> None:
         active = sum(1 for record in self._jobs.values() if record.get("status") in ("queued", "running"))
@@ -141,19 +172,27 @@ class ReportJobManager:
                     raise TimeoutError(f"Job dépassé ({elapsed:.1f}s > {timeout_seconds:.1f}s).")
                 with self._lock:
                     if job_id in self._jobs:
-                        self._jobs[job_id]["status"] = "completed"
-                        self._jobs[job_id]["progress_pct"] = 100
-                        self._jobs[job_id]["pdf_bytes"] = res.get("pdf_bytes")
-                        self._jobs[job_id]["validation"] = res.get("validation")
-                        self._jobs[job_id]["study_id"] = res.get("study_id")
-                        self._jobs[job_id]["version_number"] = res.get("version_number")
-                        self._jobs[job_id]["updated_at"] = _utc_now()
+                        rec = self._jobs[job_id]
+                        rec["status"] = "completed"
+                        rec["progress_pct"] = 100
+                        rec["pdf_bytes"] = res.get("pdf_bytes")
+                        rec["validation"] = res.get("validation")
+                        rec["study_id"] = res.get("study_id")
+                        rec["version_number"] = res.get("version_number")
+                        rec["_completed_monotonic"] = time.monotonic()
+                        rec["_fn"] = None
+                        rec["updated_at"] = _utc_now()
+                        self._prune_terminal_jobs_locked()
             except Exception as exc:
                 with self._lock:
                     if job_id in self._jobs:
-                        self._jobs[job_id]["status"] = "failed"
-                        self._jobs[job_id]["error"] = str(exc)
-                        self._jobs[job_id]["updated_at"] = _utc_now()
+                        rec = self._jobs[job_id]
+                        rec["status"] = "failed"
+                        rec["error"] = str(exc)
+                        rec["_completed_monotonic"] = time.monotonic()
+                        if rec.get("attempts", 0) > rec.get("max_retries", 0):
+                            rec["_fn"] = None
+                        rec["updated_at"] = _utc_now()
 
         self._executor.submit(_run)
 

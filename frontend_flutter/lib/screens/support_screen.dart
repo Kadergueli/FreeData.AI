@@ -110,6 +110,7 @@ class _SupportScreenState extends State<SupportScreen> {
         subject: subj,
         description: desc,
       );
+      if (!mounted) return;
       _subjCtrl.clear();
       _descCtrl.clear();
       await _loadTickets();
@@ -141,8 +142,8 @@ class _SupportScreenState extends State<SupportScreen> {
         rating: _fbRating,
         comment: _fbCommentCtrl.text.trim(),
       );
-      _fbCommentCtrl.clear();
       if (!mounted) return;
+      _fbCommentCtrl.clear();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(tr('Merci pour votre avis !'))),
       );

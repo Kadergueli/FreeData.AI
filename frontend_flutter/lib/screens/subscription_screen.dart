@@ -222,6 +222,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
     setState(() => _redeemingKey = true);
     try {
       final res = await widget.apiService.redeemProActivationKey(key);
+      if (!mounted) return;
       _activationKeyCtrl.clear();
       widget.onSessionChanged?.call();
       await _load();
@@ -272,6 +273,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
         amountXaf: amount,
         note: _noteCtrl.text.trim(),
       );
+      if (!mounted) return;
       _phoneCtrl.clear();
       _txCtrl.clear();
       _noteCtrl.clear();

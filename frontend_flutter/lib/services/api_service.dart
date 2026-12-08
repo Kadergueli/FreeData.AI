@@ -55,6 +55,10 @@ class ApiService {
   ApiService({http.Client? client})
       : _client = _LanguageClient(client ?? http.Client());
 
+  void dispose() {
+    _client.close();
+  }
+
   String get activePremiumKey => _runtimePremiumKey?.trim() ?? '';
 
   bool get hasPremiumKey => activePremiumKey.isNotEmpty || _subscriptionIsPro;
@@ -370,10 +374,7 @@ class ApiService {
     String? projectId,
   }) async* {
     final uri = Uri.parse('$baseUrl/api/v1/chat/stream');
-    final req = http.Request('POST', uri);
-    req.headers.addAll(_projectHeaders(includeJson: true));
-    req.headers['Accept'] = 'text/event-stream';
-    req.body = jsonEncode({
+    final encodedBody = jsonEncode({
       'message': message,
       if (history.isNotEmpty) 'history': history,
       'tier': tier,
@@ -382,8 +383,22 @@ class ApiService {
         'project_id': projectId.trim(),
     });
 
-    final streamed =
-        await _client.send(req).timeout(const Duration(seconds: 45));
+    Future<http.StreamedResponse> sendReq() {
+      final req = http.Request('POST', uri);
+      req.headers.addAll(_projectHeaders(includeJson: true));
+      req.headers['Accept'] = 'text/event-stream';
+      req.body = encodedBody;
+      return _client.send(req).timeout(const Duration(seconds: 45));
+    }
+
+    var streamed = await sendReq();
+    if (streamed.statusCode == 502 ||
+        streamed.statusCode == 503 ||
+        streamed.statusCode == 504) {
+      await streamed.stream.drain<void>().catchError((_) {});
+      await Future<void>.delayed(const Duration(seconds: 2));
+      streamed = await sendReq();
+    }
     _notifyIfSessionExpired(streamed.statusCode);
     if (streamed.statusCode == 404 || streamed.statusCode == 405) {
       final fallback = await sendChatMessage(
@@ -412,8 +427,9 @@ class ApiService {
     var currentEvent = 'message';
     final dataBuffer = StringBuffer();
     await for (final line in streamed.stream
-        .transform(utf8.decoder)
-        .transform(const LineSplitter())) {
+        .transform(const Utf8Decoder(allowMalformed: true))
+        .transform(const LineSplitter())
+        .timeout(const Duration(seconds: 45))) {
       if (line.isEmpty) {
         if (dataBuffer.isNotEmpty) {
           final rawData = dataBuffer.toString().trim();
@@ -432,6 +448,16 @@ class ApiService {
         if (dataBuffer.isNotEmpty) dataBuffer.write('\n');
         dataBuffer.write(line.substring(5).trimLeft());
       }
+    }
+    if (dataBuffer.isNotEmpty) {
+      final rawData = dataBuffer.toString().trim();
+      dataBuffer.clear();
+      try {
+        final parsed = jsonDecode(rawData);
+        if (parsed is Map<String, dynamic>) {
+          yield {'event': currentEvent, 'data': parsed};
+        }
+      } catch (_) {}
     }
   }
 

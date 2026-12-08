@@ -301,10 +301,7 @@ class SubscriptionStore:
     def _connect(self):
         if self._pg_url:
             return _db.pg_connect(self._pg_url, self._pg_schema)
-        conn = sqlite3.connect(str(self.db_path), timeout=15.0, isolation_level=None)
-        conn.row_factory = sqlite3.Row
-        conn.execute("PRAGMA journal_mode = WAL;")
-        return conn
+        return _db.sqlite_connect(self.db_path, isolation_level=None)
 
     def _init_schema(self) -> None:
         with self._connect() as conn:
@@ -579,31 +576,75 @@ class SubscriptionStore:
         if not ev_id or not ev["user_id"]:
             raise ValueError("Webhook incomplet (event_id et user_id requis).")
 
-        with self._connect() as conn:
-            existing = conn.execute(
-                "SELECT webhook_event_id FROM payment_webhook_events WHERE webhook_event_id = ?",
-                (ev_id,),
-            ).fetchone()
-            if existing:
-                return {"status": "duplicate_ignored", "event_id": ev_id}
-
-        # L'abonnement est mis à jour AVANT d'enregistrer l'événement : si la mise à jour échoue, le rejeu
-        # du fournisseur n'est pas ignoré à tort (l'opération est idempotente : même état final).
-        self.admin_update_subscription(
-            actor=f"webhook:{adapter.provider_name}",
-            target_user_id=ev["user_id"],
-            plan_id=ev["plan_id"],
-            status=ev["status"],
-            period_days=ev["period_days"],
-            provider=adapter.provider_name,
-            reason=f"Webhook {ev['event_type']} ({ev_id})",
+        if ev["plan_id"] not in DEFAULT_PLANS:
+            raise ValueError(f"Plan inconnu : {ev['plan_id']}")
+        now = _utc_now()
+        end_dt = (
+            now + timedelta(days=ev["period_days"])
+            if ev["plan_id"] in ("trial", "premium") and ev["period_days"] > 0
+            else None
         )
+        grace_dt = (end_dt + timedelta(days=3)) if end_dt else None
+        audit_id = f"AUD-{uuid.uuid4().hex[:10].upper()}"
         with self._connect() as conn:
-            conn.execute(
-                "INSERT INTO payment_webhook_events (webhook_event_id, provider, event_type, processed_at) VALUES (?, ?, ?, ?) "
-                "ON CONFLICT (webhook_event_id) DO NOTHING",
-                (ev_id, adapter.provider_name, ev["event_type"], _iso(_utc_now())),
-            )
+            conn.execute("BEGIN IMMEDIATE;")
+            try:
+                cur = conn.execute(
+                    "INSERT INTO payment_webhook_events (webhook_event_id, provider, event_type, processed_at) "
+                    "VALUES (?, ?, ?, ?) ON CONFLICT (webhook_event_id) DO NOTHING",
+                    (ev_id, adapter.provider_name, ev["event_type"], _iso(now)),
+                )
+                if cur.rowcount == 0:
+                    conn.execute("ROLLBACK;")
+                    return {"status": "duplicate_ignored", "event_id": ev_id}
+                prev_row = conn.execute(
+                    "SELECT plan_id FROM subscriptions WHERE user_id = ?",
+                    (ev["user_id"],),
+                ).fetchone()
+                prev_plan = prev_row["plan_id"] if prev_row else "free"
+                conn.execute(
+                    """
+                    INSERT INTO subscriptions (user_id, plan_id, status, provider, current_period_start, current_period_end, grace_until, updated_at)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                    ON CONFLICT (user_id) DO UPDATE SET
+                        plan_id = excluded.plan_id,
+                        status = excluded.status,
+                        provider = excluded.provider,
+                        current_period_start = excluded.current_period_start,
+                        current_period_end = excluded.current_period_end,
+                        grace_until = excluded.grace_until,
+                        updated_at = excluded.updated_at
+                    """,
+                    (
+                        ev["user_id"],
+                        ev["plan_id"],
+                        ev["status"],
+                        adapter.provider_name,
+                        _iso(now),
+                        _iso(end_dt),
+                        _iso(grace_dt),
+                        _iso(now),
+                    ),
+                )
+                conn.execute(
+                    """
+                    INSERT INTO subscription_audit_logs (audit_id, actor, target_user_id, action, previous_plan, new_plan, reason, created_at)
+                    VALUES (?, ?, ?, 'admin_update_subscription', ?, ?, ?, ?)
+                    """,
+                    (
+                        audit_id,
+                        f"webhook:{adapter.provider_name}",
+                        ev["user_id"],
+                        prev_plan,
+                        ev["plan_id"],
+                        f"Webhook {ev['event_type']} ({ev_id})",
+                        _iso(now),
+                    ),
+                )
+                conn.execute("COMMIT;")
+            except Exception:
+                conn.execute("ROLLBACK;")
+                raise
         return {"status": "processed", "event_id": ev_id, "user_id": ev["user_id"], "plan_id": ev["plan_id"]}
 
     def purge_user(self, user_id: str) -> dict[str, int]:

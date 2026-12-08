@@ -393,7 +393,7 @@ class _MarketProScreenState extends State<MarketProScreen> {
       }
     }
 
-    await showDialog<void>(
+    final route = DialogRoute<void>(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) {
@@ -726,11 +726,13 @@ class _MarketProScreenState extends State<MarketProScreen> {
                             areaHectares: area,
                             loanAmountXaf: loan,
                           );
+                          if (!ctx.mounted) return;
                           setDialogState(() {
                             result = res;
                             loading = false;
                           });
                         } catch (e) {
+                          if (!ctx.mounted) return;
                           setDialogState(() {
                             err = errText(e);
                             loading = false;
@@ -745,6 +747,14 @@ class _MarketProScreenState extends State<MarketProScreen> {
         },
       ),
     );
+    try {
+      await Navigator.of(context).push<void>(route);
+      await route.completed;
+    } finally {
+      provCtrl.dispose();
+      areaCtrl.dispose();
+      loanCtrl.dispose();
+    }
   }
 
   Widget _buildKpiPill(String label, String value) {

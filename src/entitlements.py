@@ -83,6 +83,13 @@ class EntitlementManager:
         limit = int(self.POLICIES[eff_tier]["daily_chat_quota"])
         today = _utc_day()
         with self._lock:
+            if len(self._usage) > 2000:
+                stale_keys = [k for k, v in self._usage.items() if v.get("day") != today]
+                for k in stale_keys:
+                    self._usage.pop(k, None)
+                if len(self._usage) > 5000:
+                    for k in list(self._usage.keys())[: len(self._usage) - 5000]:
+                        self._usage.pop(k, None)
             rec = self._usage.get(user_id)
             if not rec or rec["day"] != today:
                 rec = {"day": today, "count": 0}

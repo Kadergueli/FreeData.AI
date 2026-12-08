@@ -8,6 +8,7 @@ import re
 import threading
 import time
 import uuid
+import weakref
 from collections import defaultdict
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
@@ -15,14 +16,17 @@ from typing import Any, Literal, Optional
 import requests
 import pandas as pd
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse, Response, StreamingResponse
 from pydantic import BaseModel, Field, field_validator
+from starlette.background import BackgroundTask
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
-from src.config import settings
+from src.config import ON_RENDER, settings
+from src.db import close_all_pools
 from src.data_loader import load_clean_markets
 from src.forecasting import run_forecasting_pipeline
 from src.credit_passport import INDEX_NAME, PASSPORT_METHODOLOGY, compute_credit_passport, compute_recommended_max_loan
@@ -483,11 +487,14 @@ async def lifespan(app: FastAPI):
                 settings.trusted_proxy_hops if settings.trusted_proxy_hops is not None else "non défini (IP falsifiable)",
                 settings.chat_max_concurrency)
     try:
-        refresh_engines()
+        await run_in_threadpool(refresh_engines)
     except Exception:
         logger.exception("Chargement initial impossible : l'API démarre en mode dégradé (503).")
     yield
     STATE.clear()
+    _REPORT_JOB_MANAGER.shutdown(wait=False)
+    _BENCHMARK_JOB_MANAGER.shutdown(wait=False)
+    close_all_pools()
 
 
 app = FastAPI(
@@ -555,8 +562,11 @@ async def observability_middleware(request: Request, call_next):
         if response.status_code == 429:
             _METRICS["rate_limit_violations"] += 1
         path = request.url.path
+        route = request.scope.get("route")
+        ep_key = getattr(route, "path", None) or "__unmatched__"
         ep_map = _METRICS["endpoints"]
-        ep_map[path] = ep_map.get(path, 0) + 1
+        if ep_key in ep_map or len(ep_map) < 200:
+            ep_map[ep_key] = ep_map.get(ep_key, 0) + 1
         if path.endswith("/chat"):
             _METRICS["chat_requests"] += 1
         elif "/reports/" in path and path.endswith("/pdf"):
@@ -591,7 +601,7 @@ async def observability_middleware(request: Request, call_next):
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
     if not request.url.path.startswith(("/docs", "/redoc")):
         response.headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'"
-    if getattr(settings, "on_render", False) or request.url.scheme == "https":
+    if ON_RENDER or request.url.scheme == "https":
         response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
     if request.url.path.startswith(("/api/v1/auth", "/api/v1/admin", "/api/v1/privacy")):
         response.headers["Cache-Control"] = "no-store"
@@ -739,7 +749,7 @@ class ChatResponse(BaseModel):
 
 
 @app.get("/api/v1/health")
-def health_check(response: Response):
+async def health_check(response: Response):
     snapshot = dict(STATE)
     ready = "agent" in snapshot
     # Render utilise cet endpoint comme health check : un état dégradé doit être
@@ -1369,6 +1379,17 @@ def chat_stream_endpoint(
             headers={"Retry-After": "5"},
         )
 
+    slot_lock = threading.Lock()
+    slot_released = False
+
+    def _release_slot() -> None:
+        nonlocal slot_released
+        with slot_lock:
+            if slot_released:
+                return
+            slot_released = True
+        _CHAT_SLOTS.release()
+
     def _event_stream():
         try:
             yield f"event: status\ndata: {json.dumps({'phase': 'analyzing'}, ensure_ascii=False)}\n\n"
@@ -1396,16 +1417,23 @@ def chat_stream_endpoint(
                 idx = end
             yield f"event: done\ndata: {json.dumps(validated, ensure_ascii=False)}\n\n"
         finally:
-            _CHAT_SLOTS.release()
+            _release_slot()
 
-    return StreamingResponse(
-        _event_stream(),
-        media_type="text/event-stream",
-        headers={
-            "Cache-Control": "no-cache",
-            "X-Accel-Buffering": "no",
-        },
-    )
+    try:
+        gen = _event_stream()
+        weakref.finalize(gen, _release_slot)
+        return StreamingResponse(
+            gen,
+            media_type="text/event-stream",
+            headers={
+                "Cache-Control": "no-cache",
+                "X-Accel-Buffering": "no",
+            },
+            background=BackgroundTask(_release_slot),
+        )
+    except BaseException:
+        _release_slot()
+        raise
 
 
 @app.get("/api/v1/forecasts", dependencies=[Depends(_data_rate_limit_dependency)])
@@ -3056,6 +3084,9 @@ def get_metrics(x_admin_token: Optional[str] = Header(default=None)):
     _require_admin_token(x_admin_token, "read_overview")
     with _METRICS_LOCK:
         snap = dict(_METRICS)
+        snap["error_categories"] = dict(_METRICS.get("error_categories", {}))
+        snap["recent_errors"] = [dict(e) for e in _METRICS.get("recent_errors", [])]
+        snap["endpoints"] = dict(_METRICS.get("endpoints", {}))
     total = max(1, snap["total_requests"])
     snap["avg_latency_ms"] = round(snap.pop("total_latency_ms") / total, 2)
     return snap
@@ -3084,7 +3115,8 @@ def create_report_job_endpoint(
 
     def _task(progress_cb):
         progress_cb(30)
-        dossier = _build_study_dossier_or_404(payload, state)
+        current_state = get_state()
+        dossier = _build_study_dossier_or_404(payload, current_state)
         validation = dossier.get("validation") or {}
         if not validation.get("can_deliver_pdf", True):
             raise ValueError("Validation QA échouée : " + "; ".join(validation.get("required_corrections") or []))
@@ -3920,111 +3952,119 @@ def platform_chat_endpoint(
         )
     DomainRegistry.record_usage(domain_mod.domain_id)
     agent: FreeDataAIAgent = state["agent"]
-
-    # Structured simulator context is authoritative for these workflows, even when
-    # the user has a non-Auto domain selected in the chat preferences.
-    if _is_structured_business_study_context(payload.study_context):
-        res = agent.answer(
-            payload.message,
-            history=payload.history,
-            tier=eff_tier,
-            study_context=payload.study_context,
-            private_chunks=private_chunks,
+    if not _CHAT_SLOTS.acquire(timeout=_CHAT_WAIT_S):
+        raise HTTPException(
+            status_code=503,
+            detail="Assistant très sollicité. Réessayez dans un instant.",
+            headers={"Retry-After": "5"},
         )
-        return {**res, "domain": domain_mod.domain_id, "domain_label": domain_mod.label_fr, "quota": quota_info}
-
-    if domain_mod.execution_pipeline == "chad_agent":
-        if domain_mod.domain_id == "agriculture":
-            return _handle_agriculture_chat(
-                payload=payload,
-                agent=agent,
-                eff_tier=eff_tier,
+    try:
+        # Structured simulator context is authoritative for these workflows, even when
+        # the user has a non-Auto domain selected in the chat preferences.
+        if _is_structured_business_study_context(payload.study_context):
+            res = agent.answer(
+                payload.message,
+                history=payload.history,
+                tier=eff_tier,
+                study_context=payload.study_context,
                 private_chunks=private_chunks,
-                quota_info=quota_info,
-                domain_mod=domain_mod,
-                rag=rag,
-                owner_id=owner_id,
             )
-        if domain_mod.domain_id == "environment":
-            return _handle_environment_chat(
-                payload=payload,
-                agent=agent,
-                eff_tier=eff_tier,
-                private_chunks=private_chunks,
-                quota_info=quota_info,
-                domain_mod=domain_mod,
-                rag=rag,
-            )
-        res = agent.answer(
-            payload.message,
-            history=payload.history,
-            tier=eff_tier,
-            study_context=payload.study_context,
-            private_chunks=private_chunks,
-        )
-        return {**res, "domain": domain_mod.domain_id, "domain_label": domain_mod.label_fr, "quota": quota_info}
+            return {**res, "domain": domain_mod.domain_id, "domain_label": domain_mod.label_fr, "quota": quota_info}
 
-    if domain_mod.execution_pipeline == "ml_orchestrator":
-        orch = IntelligenceOrchestrator(analytics=svc, rag=rag)
-        anom_df = state.get("anomalies")
-        if anom_df is None or (isinstance(anom_df, pd.DataFrame) and anom_df.empty):
-            anom_df = state.get("anomalies_df", pd.DataFrame())
-        out = orch.handle(
-            payload.message,
-            forecast_df=state["forecast_df"],
-            hist_df=state.get("hist_df", pd.DataFrame()),
-            passport_df=state.get("passport_df", pd.DataFrame()),
-            anomalies_df=anom_df,
-        )
+        if domain_mod.execution_pipeline == "chad_agent":
+            if domain_mod.domain_id == "agriculture":
+                return _handle_agriculture_chat(
+                    payload=payload,
+                    agent=agent,
+                    eff_tier=eff_tier,
+                    private_chunks=private_chunks,
+                    quota_info=quota_info,
+                    domain_mod=domain_mod,
+                    rag=rag,
+                    owner_id=owner_id,
+                )
+            if domain_mod.domain_id == "environment":
+                return _handle_environment_chat(
+                    payload=payload,
+                    agent=agent,
+                    eff_tier=eff_tier,
+                    private_chunks=private_chunks,
+                    quota_info=quota_info,
+                    domain_mod=domain_mod,
+                    rag=rag,
+                )
+            res = agent.answer(
+                payload.message,
+                history=payload.history,
+                tier=eff_tier,
+                study_context=payload.study_context,
+                private_chunks=private_chunks,
+            )
+            return {**res, "domain": domain_mod.domain_id, "domain_label": domain_mod.label_fr, "quota": quota_info}
+
+        if domain_mod.execution_pipeline == "ml_orchestrator":
+            orch = IntelligenceOrchestrator(analytics=svc, rag=rag)
+            anom_df = state.get("anomalies")
+            if anom_df is None or (isinstance(anom_df, pd.DataFrame) and anom_df.empty):
+                anom_df = state.get("anomalies_df", pd.DataFrame())
+            out = orch.handle(
+                payload.message,
+                forecast_df=state["forecast_df"],
+                hist_df=state.get("hist_df", pd.DataFrame()),
+                passport_df=state.get("passport_df", pd.DataFrame()),
+                anomalies_df=anom_df,
+            )
+            return {
+                "reply": f"**[{domain_mod.label_fr}]** Outil exécuté : `{out['tool_used']}` (portée : {out['geographic_scope']}, méthodologie : {out['methodology']}).",
+                "intent": out["tool_used"],
+                "entities": {},
+                "sources": [{"title": str(s)} for s in out.get("sources", [])] + [
+                    {"title": c["title"], "source": c["source"], "score": c["similarity"]} for c in private_chunks
+                ],
+                "summary": out["result"],
+                "domain": domain_mod.domain_id,
+                "domain_label": domain_mod.label_fr,
+                "quota": quota_info,
+            }
+
+        # General AI, Education, Academic Research, Tech & Programming, Productivity
+        rag_hits = list(private_chunks) + rag.search(payload.message, top_k=3)
+        sources = [
+            {"title": h["title"], "source": h["source"], "score": h.get("score") or h.get("similarity")}
+            for h in rag_hits
+        ]
+        if private_chunks and settings.llm_api_key:
+            doc_facts = "**Contexte documentaire privé (indexation Jina) :**\n" + "\n".join(
+                f"- **{c.get('titre')}** (segment {c.get('page', 1)}) : {c.get('content', '')}"
+                for c in private_chunks
+            )
+            reply = agent._synthesize_with_llm(
+                payload.message,
+                doc_facts,
+                private_chunks,
+                history=payload.history,
+            )
+        elif eff_tier == "premium" and settings.llm_api_key:
+            llm_reply = agent._converse_with_llm(
+                payload.message,
+                payload.history,
+                f"domaine {domain_mod.label_fr} — {domain_mod.instructions}",
+            )
+            reply = llm_reply or _fallback_domain_reply(domain_mod, payload.message, rag_hits)
+        else:
+            reply = _fallback_domain_reply(domain_mod, payload.message, rag_hits)
+
         return {
-            "reply": f"**[{domain_mod.label_fr}]** Outil exécuté : `{out['tool_used']}` (portée : {out['geographic_scope']}, méthodologie : {out['methodology']}).",
-            "intent": out["tool_used"],
+            "reply": reply,
+            "intent": f"domain_{domain_mod.domain_id}",
             "entities": {},
-            "sources": [{"title": str(s)} for s in out.get("sources", [])] + [
-                {"title": c["title"], "source": c["source"], "score": c["similarity"]} for c in private_chunks
-            ],
-            "summary": out["result"],
+            "sources": sources,
             "domain": domain_mod.domain_id,
             "domain_label": domain_mod.label_fr,
             "quota": quota_info,
         }
-
-    # General AI, Education, Academic Research, Tech & Programming, Productivity
-    rag_hits = list(private_chunks) + rag.search(payload.message, top_k=3)
-    sources = [
-        {"title": h["title"], "source": h["source"], "score": h.get("score") or h.get("similarity")}
-        for h in rag_hits
-    ]
-    if private_chunks and settings.llm_api_key:
-        doc_facts = "**Contexte documentaire privé (indexation Jina) :**\n" + "\n".join(
-            f"- **{c.get('titre')}** (segment {c.get('page', 1)}) : {c.get('content', '')}"
-            for c in private_chunks
-        )
-        reply = agent._synthesize_with_llm(
-            payload.message,
-            doc_facts,
-            private_chunks,
-            history=payload.history,
-        )
-    elif eff_tier == "premium" and settings.llm_api_key:
-        llm_reply = agent._converse_with_llm(
-            payload.message,
-            payload.history,
-            f"domaine {domain_mod.label_fr} — {domain_mod.instructions}",
-        )
-        reply = llm_reply or _fallback_domain_reply(domain_mod, payload.message, rag_hits)
-    else:
-        reply = _fallback_domain_reply(domain_mod, payload.message, rag_hits)
-
-    return {
-        "reply": reply,
-        "intent": f"domain_{domain_mod.domain_id}",
-        "entities": {},
-        "sources": sources,
-        "domain": domain_mod.domain_id,
-        "domain_label": domain_mod.label_fr,
-        "quota": quota_info,
-    }
+    finally:
+        _CHAT_SLOTS.release()
 
 
 def _match_agro_hub_in_query(query: str) -> Optional[str]:
@@ -5129,7 +5169,7 @@ async def payment_webhook_endpoint(
         )
     raw_body = await request.body()
     try:
-        return sub_store.process_webhook_idempotent(adapter, raw_body, sig, secret)
+        return await run_in_threadpool(sub_store.process_webhook_idempotent, adapter, raw_body, sig, secret)
     except PermissionError as exc:
         raise HTTPException(status_code=403, detail=str(exc)) from exc
     except ValueError as exc:
@@ -5281,7 +5321,7 @@ def upload_user_document_endpoint(
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
-    if payload.chunk_offset == 0 and not result.get("deduplicated"):
+    if payload.chunk_offset == 0 and not result.get("duplicate") and not result.get("deduplicated"):
         _consume_user_quota(
             owner_id,
             x_premium_key,
@@ -5687,7 +5727,8 @@ def admin_overview_endpoint(
     with _METRICS_LOCK:
         api_metrics = dict(_METRICS)
         api_metrics["error_categories"] = dict(_METRICS.get("error_categories", {}))
-        api_metrics["recent_errors"] = list(_METRICS.get("recent_errors", []))
+        api_metrics["recent_errors"] = [dict(e) for e in _METRICS.get("recent_errors", [])]
+        api_metrics["endpoints"] = dict(_METRICS.get("endpoints", {}))
     api_metrics["avg_latency_ms"] = round(api_metrics.pop("total_latency_ms", 0.0) / max(1, api_metrics.get("total_requests", 1)), 2)
 
     users = admin.list_users(sub_store, auth_store=auth_store, limit=500, offset=0)

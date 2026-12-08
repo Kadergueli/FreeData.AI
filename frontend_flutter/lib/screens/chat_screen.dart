@@ -70,6 +70,7 @@ class _ChatScreenState extends State<ChatScreen> {
   bool _uploadingDoc = false;
   List<Map<String, dynamic>> _userDocuments = const [];
   String? _documentsError;
+  String? _lastDocsScopeKey;
   String? _lastPrompt;
   Map<String, dynamic>? _initialStudyContext;
   String _selectedDomain = 'auto';
@@ -152,6 +153,11 @@ class _ChatScreenState extends State<ChatScreen> {
     return (pid != null && pid.trim().isNotEmpty) ? pid.trim() : null;
   }
 
+  String _computeDocsScopeKey() {
+    final uid = widget.apiService.authUser?['user_id']?.toString() ?? '';
+    return '${widget.apiService.isAuthenticated}|${widget.apiService.hasExplicitPremiumKey}|$uid|${_activeProjectId() ?? ''}';
+  }
+
   Future<void> _setSelectedDomain(String value) async {
     if (!_domainChoices.any((domain) => domain['id'] == value)) return;
     if (mounted) setState(() => _selectedDomain = value);
@@ -171,6 +177,7 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   Future<void> _loadUserDocuments() async {
+    _lastDocsScopeKey = _computeDocsScopeKey();
     if (!widget.apiService.isAuthenticated &&
         !widget.apiService.hasExplicitPremiumKey) {
       if (mounted && (_userDocuments.isNotEmpty || _documentsError != null)) {
@@ -384,10 +391,11 @@ class _ChatScreenState extends State<ChatScreen> {
             widget.initialPrompt != oldWidget.initialPrompt)) {
       _initialStudyContext = widget.initialStudyContext;
     }
-    _loadDefaultDomain();
-    _loadUserDocuments();
     if (oldWidget.conversationId != widget.conversationId) {
       _loadConversation(widget.conversationId);
+    }
+    if (_computeDocsScopeKey() != _lastDocsScopeKey) {
+      _loadUserDocuments();
     }
     if (widget.initialPrompt != null &&
         widget.initialPrompt!.isNotEmpty &&
@@ -448,6 +456,9 @@ class _ChatScreenState extends State<ChatScreen> {
       if (found != null) {
         setState(() => _thread = found);
         _ensureProjectLoaded(found.projectId);
+        if (_computeDocsScopeKey() != _lastDocsScopeKey) {
+          _loadUserDocuments();
+        }
         _scrollToBottom();
       } else {
         _ensureProjectLoaded(activePid);
@@ -713,7 +724,8 @@ class _ChatScreenState extends State<ChatScreen> {
         Object? streamError;
         final done = Completer<void>();
         _streamDone = done;
-        _streamSub = widget.apiService
+        late final StreamSubscription<Map<String, dynamic>> sub;
+        sub = widget.apiService
             .streamChatMessage(
           trimmed,
           history: recentHistory,
@@ -730,18 +742,20 @@ class _ChatScreenState extends State<ChatScreen> {
                 evtData is Map &&
                 evtData['text'] != null) {
               streamedBuffer.write(evtData['text'].toString());
-              final partialMsg = ChatMessage.assistant(
-                text: streamedBuffer.toString(),
-                sources: const [],
-                metadata: const {'streaming': true, 'error': false},
-              );
-              setState(() {
-                _thread = updatedThread.copyWith(
-                  updatedAt: DateTime.now(),
-                  messages: [...updatedMessages, partialMsg],
+              if (_thread?.id == targetThreadId) {
+                final partialMsg = ChatMessage.assistant(
+                  text: streamedBuffer.toString(),
+                  sources: const [],
+                  metadata: const {'streaming': true, 'error': false},
                 );
-              });
-              _scrollToBottom();
+                setState(() {
+                  _thread = updatedThread.copyWith(
+                    updatedAt: DateTime.now(),
+                    messages: [...updatedMessages, partialMsg],
+                  );
+                });
+                _scrollToBottom();
+              }
             } else if (evtName == 'done' && evtData is Map) {
               response = Map<String, dynamic>.from(evtData);
             }
@@ -755,9 +769,10 @@ class _ChatScreenState extends State<ChatScreen> {
           },
           cancelOnError: true,
         );
+        _streamSub = sub;
         await done.future;
-        _streamSub = null;
-        _streamDone = null;
+        if (identical(_streamSub, sub)) _streamSub = null;
+        if (identical(_streamDone, done)) _streamDone = null;
         if (!mounted) return;
 
         final partialText = streamedBuffer.toString().trim();

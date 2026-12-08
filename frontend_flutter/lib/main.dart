@@ -88,6 +88,7 @@ class _MainShellState extends State<MainShell> {
 
   int _selectedIndex = 0;
   final Set<int> _visitedTabs = {0};
+  final GlobalKey _pagesStackKey = GlobalKey();
   late final ApiService _apiService = widget.apiService ?? ApiService();
   String? _activeConversationId;
   String? _pendingPrompt;
@@ -128,6 +129,17 @@ class _MainShellState extends State<MainShell> {
     _loadPremiumKey();
     _reloadConversations();
     _openResetPasswordFromLink();
+  }
+
+  @override
+  void dispose() {
+    _apiService.onPremiumKeyRejected = null;
+    _apiService.onAuthSessionExpired = null;
+    LocalConversationStorage.instance.attachCloudApi(null);
+    if (widget.apiService == null) {
+      _apiService.dispose();
+    }
+    super.dispose();
   }
 
   /// Lien reçu par e-mail : `?reset_token=…` ouvre directement le choix d'un nouveau mot de passe.
@@ -1415,6 +1427,7 @@ class _MainShellState extends State<MainShell> {
                   ),
                   Expanded(
                     child: IndexedStack(
+                      key: _pagesStackKey,
                       index: effectiveIndex,
                       children: pages,
                     ),
@@ -1598,6 +1611,7 @@ class _MainShellState extends State<MainShell> {
         ),
       ),
       body: IndexedStack(
+        key: _pagesStackKey,
         index: effectiveIndex,
         children: pages,
       ),

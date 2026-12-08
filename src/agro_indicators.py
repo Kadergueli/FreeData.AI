@@ -346,10 +346,7 @@ class AgroIndicatorStore:
     def _connect(self):
         if self._pg_url:
             return _db.pg_connect(self._pg_url, self._pg_schema)
-        conn = sqlite3.connect(str(self.db_path), timeout=15.0)
-        conn.row_factory = sqlite3.Row
-        conn.execute("PRAGMA journal_mode = WAL;")
-        return conn
+        return _db.sqlite_connect(self.db_path)
 
     def _init_schema(self) -> None:
         with self._connect() as conn:

@@ -8,6 +8,7 @@ import json
 import os
 import re
 import secrets
+import threading
 import time
 from pathlib import Path
 from typing import Any, Optional
@@ -36,7 +37,9 @@ _INDIRECT_INJECTION_RE = re.compile(
     re.IGNORECASE,
 )
 _PDF_DANGEROUS_ACTION_RE = re.compile(rb"/(?:JavaScript|JS\b|Launch|OpenAction\s*<<[^>]*?/JavaScript)", re.IGNORECASE)
-_REVOKED_TOKENS: set[str] = set()
+_REVOKED_TOKENS_LOCK = threading.Lock()
+_REVOKED_TOKENS: dict[str, int] = {}  # token -> epoch exp
+_REVOKED_TOKENS_MAX = 10_000
 _TOKEN_ISSUER = "freedata-ai"
 _TOKEN_AUDIENCE = "freedata-app"
 
@@ -69,8 +72,13 @@ def issue_signed_user_token(
 def verify_signed_user_token(token: str, secret: str) -> Optional[str]:
     if not token or not secret or "." not in token:
         return None
-    if token in _REVOKED_TOKENS:
-        return None
+    now = int(time.time())
+    with _REVOKED_TOKENS_LOCK:
+        revoked_exp = _REVOKED_TOKENS.get(token)
+        if revoked_exp is not None:
+            if revoked_exp >= now:
+                return None
+            _REVOKED_TOKENS.pop(token, None)
     try:
         raw, sig = token.split(".", 1)
         expected = hmac.new(secret.encode("utf-8"), raw.encode("ascii"), hashlib.sha256).hexdigest()
@@ -102,8 +110,27 @@ def token_claims(token: str) -> dict[str, Any]:
 
 
 def revoke_user_token(token: str) -> None:
-    if token:
-        _REVOKED_TOKENS.add(token)
+    if not token:
+        return
+    now = int(time.time())
+    exp = now + 86400
+    claims = token_claims(token)
+    try:
+        if claims.get("exp"):
+            exp = max(now, int(claims["exp"]))
+    except (TypeError, ValueError):
+        pass
+    with _REVOKED_TOKENS_LOCK:
+        _REVOKED_TOKENS[token] = exp
+        if len(_REVOKED_TOKENS) > 1000:
+            expired = [tok for tok, ts in _REVOKED_TOKENS.items() if ts < now]
+            for tok in expired:
+                _REVOKED_TOKENS.pop(tok, None)
+        if len(_REVOKED_TOKENS) > _REVOKED_TOKENS_MAX:
+            excess = len(_REVOKED_TOKENS) - _REVOKED_TOKENS_MAX
+            oldest = sorted(_REVOKED_TOKENS.items(), key=lambda kv: kv[1])[:excess]
+            for tok, _ in oldest:
+                _REVOKED_TOKENS.pop(tok, None)
 
 
 def validate_uploaded_document(

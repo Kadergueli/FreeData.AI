@@ -985,7 +985,36 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
       );
     }
 
-    await showDialog<void>(
+    final allCtrls = [
+      aLabel,
+      aLat,
+      aLon,
+      aArea,
+      aPh,
+      aOm,
+      aN,
+      aP,
+      aK,
+      bLabel,
+      bLat,
+      bLon,
+      bArea,
+      bPh,
+      bOm,
+      bN,
+      bP,
+      bK,
+      cLabel,
+      cLat,
+      cLon,
+      cArea,
+      cPh,
+      cOm,
+      cN,
+      cP,
+      cK,
+    ];
+    final route = DialogRoute<void>(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDlg) {
@@ -1204,11 +1233,13 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                             agronomistName: _firmCtrl.text,
                             agronomistLicense: _licenseCtrl.text,
                           );
+                          if (!ctx.mounted) return;
                           setDlg(() {
                             cmpData = res;
                             comparing = false;
                           });
                         } catch (e) {
+                          if (!ctx.mounted) return;
                           setDlg(() {
                             cmpErr = errText(e);
                             comparing = false;
@@ -1243,9 +1274,12 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                             triggerPdfDownload(
                                 bytes, 'freedata_comparatif_agro.pdf');
                           } catch (e) {
+                            if (!ctx.mounted) return;
                             setDlg(() => cmpErr = errText(e));
                           } finally {
-                            setDlg(() => downloading = false);
+                            if (ctx.mounted) {
+                              setDlg(() => downloading = false);
+                            }
                           }
                         },
                 ),
@@ -1254,6 +1288,14 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
         },
       ),
     );
+    try {
+      await Navigator.of(context).push<void>(route);
+      await route.completed;
+    } finally {
+      for (final c in allCtrls) {
+        c.dispose();
+      }
+    }
   }
 
   @override

@@ -17,6 +17,7 @@ from __future__ import annotations
 import logging
 import os
 import re
+import sqlite3
 import threading
 import time
 from typing import Any, Iterable, Optional
@@ -29,6 +30,57 @@ logger = logging.getLogger("freedata.db")
 _POOLS_LOCK = threading.Lock()
 _BOOTSTRAPPED: set[tuple[str, str]] = set()
 _SEARCH_PATH_READY: set[tuple[int, str]] = set()
+_SQLITE_WAL_READY: set[str] = set()
+
+
+class ClosingSqliteConnection:
+    """Délègue à sqlite3.Connection et garantit la fermeture du descripteur en sortie de bloc."""
+
+    def __init__(self, conn: sqlite3.Connection) -> None:
+        self._conn = conn
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._conn, name)
+
+    def __enter__(self) -> sqlite3.Connection:
+        return self._conn.__enter__()
+
+    def __exit__(self, exc_type, exc, tb) -> None:
+        try:
+            self._conn.__exit__(exc_type, exc, tb)
+        finally:
+            self._conn.close()
+
+    def close(self) -> None:
+        self._conn.close()
+
+
+def sqlite_connect(
+    db_path: Any,
+    *,
+    timeout: float = 15.0,
+    isolation_level: Any = "",
+    foreign_keys: bool = False,
+) -> ClosingSqliteConnection:
+    """Ouvre une connexion SQLite auto-fermante et active WAL une seule fois par fichier."""
+    path_str = str(db_path)
+    conn = sqlite3.connect(path_str, timeout=timeout, isolation_level=isolation_level)
+    try:
+        conn.row_factory = sqlite3.Row
+        if foreign_keys:
+            conn.execute("PRAGMA foreign_keys = ON;")
+        if path_str != ":memory:":
+            resolved = os.path.abspath(path_str)
+            with _POOLS_LOCK:
+                needs_wal = resolved not in _SQLITE_WAL_READY
+            if needs_wal:
+                conn.execute("PRAGMA journal_mode = WAL;")
+                with _POOLS_LOCK:
+                    _SQLITE_WAL_READY.add(resolved)
+    except Exception:
+        conn.close()
+        raise
+    return ClosingSqliteConnection(conn)
 
 
 def database_url() -> str:
@@ -143,7 +195,14 @@ def _get_pool(url: str, schema: str):
             )
             maxconn = max(2, int(os.getenv("DB_POOL_MAX", "8")))
             pool = ThreadedConnectionPool(
-                1, maxconn, dsn=url, connect_timeout=10
+                1,
+                maxconn,
+                dsn=url,
+                connect_timeout=10,
+                keepalives=1,
+                keepalives_idle=30,
+                keepalives_interval=10,
+                keepalives_count=5,
             )
             _POOLS[key] = pool
         return pool
@@ -267,11 +326,17 @@ class PgConnection:
                 len(getattr(self._pool, "_used", {})),
                 len(getattr(self._pool, "_pool", [])),
             )
+        force_close = False
         try:
             if getattr(self._conn, "closed", 0) == 0 and getattr(self._conn, "status", 0) != 1:
                 self._conn.rollback()
+        except Exception:
+            force_close = True
         finally:
-            self._pool.putconn(self._conn, close=bool(getattr(self._conn, "closed", 0)))
+            self._pool.putconn(
+                self._conn,
+                close=force_close or bool(getattr(self._conn, "closed", 0)),
+            )
 
     def __enter__(self) -> "PgConnection":
         return self
@@ -290,8 +355,9 @@ class PgConnection:
 def _bootstrap_schema(url: str, schema: str) -> None:
     """Crée le schéma privé et retire tout droit à anon / authenticated (rôles Supabase, s'ils existent)."""
     key = (url, schema)
-    if key in _BOOTSTRAPPED:
-        return
+    with _POOLS_LOCK:
+        if key in _BOOTSTRAPPED:
+            return
     validate_schema(schema)
     import psycopg2
 
@@ -316,7 +382,21 @@ def _bootstrap_schema(url: str, schema: str) -> None:
             )
     finally:
         conn.close()
-    _BOOTSTRAPPED.add(key)
+    with _POOLS_LOCK:
+        _BOOTSTRAPPED.add(key)
+
+
+def close_all_pools() -> None:
+    """Ferme proprement tous les pools PostgreSQL ouverts (arrêt du serveur)."""
+    with _POOLS_LOCK:
+        pools = list(_POOLS.values())
+        _POOLS.clear()
+        _SEARCH_PATH_READY.clear()
+    for pool in pools:
+        try:
+            pool.closeall()
+        except Exception:
+            logger.exception("Erreur lors de la fermeture d'un pool PostgreSQL.")
 
 
 _HARDEN_LOCK = threading.Lock()

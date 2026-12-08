@@ -891,8 +891,13 @@ class BenchmarkJobManager:
                     "Un benchmark ML est déjà en cours d'exécution. Patientez avant d'en lancer un autre."
                 )
             if len(self._jobs) > 100:
-                oldest = sorted(self._jobs.items(), key=lambda kv: kv[1]["created_at"])[:25]
-                for k, _ in oldest:
+                terminal = [
+                    (k, v)
+                    for k, v in self._jobs.items()
+                    if v.get("status") not in ("queued", "running")
+                ]
+                terminal.sort(key=lambda kv: kv[1]["created_at"])
+                for k, _ in terminal[:25]:
                     self._jobs.pop(k, None)
             job_id = f"BENCH-{uuid.uuid4().hex[:10].upper()}"
             now = _utc_now()
@@ -964,4 +969,8 @@ class BenchmarkJobManager:
         with self._lock:
             ordered = sorted(self._jobs.values(), key=lambda j: j["created_at"], reverse=True)
             return [dict(j) for j in ordered[:limit]]
+
+    def shutdown(self, wait: bool = False) -> None:
+        """Arrête proprement le pool d'exécution ML."""
+        self._executor.shutdown(wait=wait, cancel_futures=True)
 
