@@ -302,7 +302,6 @@ void main() {
     // La vue compacte conserve le statut de confiance ; les bornes détaillées
     // restent accessibles dans la section « Détails ».
     expect(find.byKey(const ValueKey('forecast-indicative')), findsWidgets);
-    expect(find.textContaining('Mois prévu :'), findsWidgets);
     await tester.tap(find.text('Détails'));
     await tester.pumpAndSettle();
     expect(
@@ -311,6 +310,7 @@ void main() {
       ),
       findsOneWidget,
     );
+    expect(find.textContaining('Mois prévu :'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 
