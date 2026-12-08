@@ -238,15 +238,22 @@ def market_spread(df: Optional[pd.DataFrame], product_id: str) -> dict[str, Any]
     wide = wide.loc[:last]
     median = float(nat.loc[last])
     rows = []
+    n_stale = 0
     for (prov, mkt), col in wide.items():
-        recent = col.tail(2).dropna()  # relevé du dernier mois, ou du mois précédent à défaut
-        if recent.empty or "agrég" in mkt.lower():
+        if "agrég" in mkt.lower():
             continue
-        price = float(recent.iloc[-1])
+        # Même mois de référence pour tous : un marché sans relevé au dernier mois est exclu
+        # (et compté), jamais complété par un mois plus ancien.
+        price = col.loc[last] if last in col.index else float("nan")
+        if pd.isna(price):
+            if not col.dropna().empty:
+                n_stale += 1
+            continue
+        price = float(price)
         rows.append({
             "province": prov or "—", "market": mkt, "price_xaf_kg": round(price, 1),
             "gap_vs_median_pct": round((price / median - 1.0) * 100.0, 1),
-            "month": _ym(recent.index[-1]),
+            "month": _ym(last),
         })
     rows.sort(key=lambda r: r["price_xaf_kg"])
     spread = None
@@ -258,10 +265,13 @@ def market_spread(df: Optional[pd.DataFrame], product_id: str) -> dict[str, Any]
             "cheapest_quartile_xaf_kg": round(low, 1), "dearest_quartile_xaf_kg": round(high, 1),
             "gross_gap_pct": round((high / low - 1.0) * 100.0, 1),
             "note": "Écart brut entre marchés, avant transport, taxes, pertes et financement. "
+                    f"Calculé sur {len(rows)} marchés relevés le même mois ({_ym(last)}). "
                     "Pour une marge nette, utilisez l'arbitrage de Marché PRO.",
         }
     return {"status": "ok", "as_of": _ym(last), "national_median_xaf_kg": round(median, 1),
-            "markets": rows, "spread": spread}
+            "markets": rows, "spread": spread,
+            "reference_month": _ym(last), "n_markets": len(rows), "n_excluded_no_reference_month": n_stale,
+            "data_basis": "panel agrégé (source détaillée non conservée)"}
 
 
 def study_digest(study: Optional[dict]) -> dict[str, Any]:
@@ -444,7 +454,9 @@ def entry_brief(
         "snapshot": {k: brief[k] for k in ("national_median_xaf_kg", "mom_pct", "three_month_pct", "yoy_pct",
                                            "direction", "range_12m", "percentile_vs_history", "n_markets")},
         "volatility": vol,
-        "where": {"cheapest": markets[:3], "dearest": markets[-3:][::-1], "spread": spread},
+        "where": {"cheapest": markets[:3], "dearest": markets[-3:][::-1], "spread": spread,
+                  "reference_month": comp.get("reference_month"), "n_markets_compared": comp.get("n_markets"),
+                  "n_excluded_no_reference_month": comp.get("n_excluded_no_reference_month")},
         "when": seasonal,
         "arbitrage": list(arbitrage or [])[:3],
         "risks": risks, "questions_before_committing": _CHECKLIST, "limits": brief["limits"],
