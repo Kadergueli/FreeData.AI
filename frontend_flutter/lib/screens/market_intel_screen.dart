@@ -629,7 +629,11 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
         for (final product in _kProducts)
           DropdownMenuItem<String>(
             value: product[0],
-            child: Text(product[1], maxLines: 1, overflow: TextOverflow.ellipsis),
+            child: Text(
+              product[1],
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
       ],
       onChanged: (value) {
