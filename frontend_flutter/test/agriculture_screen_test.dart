@@ -200,6 +200,11 @@ void main() {
           RegExp('Évolution mensuelle de .* minimum .* maximum')),
       findsOneWidget,
     );
+    await tester.ensureVisible(
+        find.text('Valeurs récentes de tous les indicateurs'));
+    await tester.tap(find.text('Valeurs récentes de tous les indicateurs'));
+    await tester.pumpAndSettle();
+
     expect(find.text('Rendement céréalier'), findsOneWidget);
     expect(find.text('Satellite modélisé (régional)'), findsOneWidget);
     expect(find.textContaining('NASA POWER Agro'), findsWidgets);
