@@ -46,6 +46,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
   String? _selectedProvince;
   bool _loading = true;
   bool _refreshing = false;
+  bool _showDetailedAnalytics = false;
   String? _error;
 
   @override
@@ -544,7 +545,29 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                         ),
                       ),
                     ],
-                    if (benchModels.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    Align(
+                      alignment: Alignment.center,
+                      child: TextButton.icon(
+                        key: const ValueKey('analytics-details-toggle'),
+                        onPressed: () {
+                          setState(() {
+                            _showDetailedAnalytics = !_showDetailedAnalytics;
+                          });
+                        },
+                        icon: Icon(
+                          _showDetailedAnalytics
+                              ? Icons.expand_less_rounded
+                              : Icons.tune_rounded,
+                        ),
+                        label: Text(
+                          _showDetailedAnalytics
+                              ? tr('Masquer les analyses détaillées')
+                              : tr('Afficher les analyses détaillées'),
+                        ),
+                      ),
+                    ),
+                    if (_showDetailedAnalytics && benchModels.isNotEmpty) ...[
                       const SizedBox(height: 12),
                       FDCard(
                         child: Column(
@@ -601,7 +624,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                         ),
                       ),
                     ],
-                    if (benchModels.isEmpty) ...[
+                    if (_showDetailedAnalytics && benchModels.isEmpty) ...[
                       const SizedBox(height: 12),
                       FDCard(
                         child: Text(
@@ -615,7 +638,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                         ),
                       ),
                     ],
-                    if (stats != null) ...[
+                    if (_showDetailedAnalytics && stats != null) ...[
                       const SizedBox(height: 12),
                       FDCard(
                         child: Column(
@@ -649,7 +672,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                         ),
                       ),
                     ],
-                    if (provinceChart.isNotEmpty) ...[
+                    if (_showDetailedAnalytics && provinceChart.isNotEmpty) ...[
                       const SizedBox(height: 12),
                       FDCard(
                         child: Column(
@@ -702,7 +725,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                         ),
                       ),
                     ],
-                    if (volatilityChart.isNotEmpty) ...[
+                    if (_showDetailedAnalytics && volatilityChart.isNotEmpty) ...[
                       const SizedBox(height: 12),
                       FDCard(
                         child: Column(
