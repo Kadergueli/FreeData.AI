@@ -179,13 +179,13 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('analytics-data-coverage')), findsOneWidget);
-    expect(find.text('2026-10'), findsNothing);
+    expect(find.text('Dernier mois'), findsNothing);
     await tester.ensureVisible(
       find.byKey(const ValueKey('analytics-data-coverage')),
     );
     await tester.tap(find.byKey(const ValueKey('analytics-data-coverage')));
     await tester.pumpAndSettle();
-    expect(find.text('2026-10'), findsOneWidget);
+    expect(find.text('Dernier mois'), findsOneWidget);
 
     // Sans produit ni province choisis, aucune prévision n'est superposée à l'historique.
     expect(find.textContaining('Prévision mois suivant : 276'), findsNothing);
