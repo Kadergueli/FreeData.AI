@@ -2705,6 +2705,7 @@ const Map<String, String> enStrings = {
       'Recent values for all indicators',
   'Afficher les analyses détaillées': 'Show detailed analytics',
   'Masquer les analyses détaillées': 'Hide detailed analytics',
+  'Mode d’analyse': 'Analysis mode',
   'N/D': 'N/A',
   'Fragile': 'Weak',
   'Prix': 'Price',
