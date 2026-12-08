@@ -193,6 +193,8 @@ const Map<String, String> enStrings = {
   'Étude PDF PRO téléchargée.': 'PRO PDF study downloaded.',
   'Auto': 'Auto',
   'Réessayer': 'Retry',
+  'Module indisponible. Vérifiez votre connexion.':
+      'Module unavailable. Check your connection.',
   'Posez une question ou joignez un document…':
       'Ask a question or attach a document…',
   'Joindre un document privé (PDF, CSV, TXT, MD)':
