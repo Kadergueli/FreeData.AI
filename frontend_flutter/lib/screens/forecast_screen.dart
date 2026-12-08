@@ -716,6 +716,15 @@ class _ForecastScreenState extends State<ForecastScreen> {
                           ),
                           const SizedBox(height: 6),
                           Text(
+                            intervalLabel,
+                            key: const ValueKey('forecast-interval'),
+                            style: const TextStyle(
+                              color: FDTheme.muted,
+                              fontSize: AppText.caption,
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
                             tr('Estimation indicative, pas une promesse de prix.'),
                             key: ValueKey('forecast-indicative'),
                             style: TextStyle(
@@ -772,7 +781,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
                                         : tr(
                                             'Intervalle de prévision : indisponible',
                                           ),
-                                    key: const ValueKey('forecast-interval'),
+                                    key: const ValueKey('forecast-interval-range'),
                                     style: const TextStyle(
                                       color: FDTheme.muted,
                                       fontSize: AppText.caption,
