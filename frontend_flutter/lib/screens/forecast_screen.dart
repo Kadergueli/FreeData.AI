@@ -786,7 +786,9 @@ class _ForecastScreenState extends State<ForecastScreen> {
                                         : tr(
                                             'Intervalle de prévision : indisponible',
                                           ),
-                                    key: const ValueKey('forecast-interval-range'),
+                                    key: const ValueKey(
+                                      'forecast-interval-range',
+                                    ),
                                     style: const TextStyle(
                                       color: FDTheme.muted,
                                       fontSize: AppText.caption,
