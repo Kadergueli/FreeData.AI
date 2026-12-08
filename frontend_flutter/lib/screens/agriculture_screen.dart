@@ -600,53 +600,73 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
         ],
       ),
       const SizedBox(height: 10),
-      Wrap(
-        spacing: 12,
-        runSpacing: 12,
-        children: keys.map((k) {
-          final item = latest[k] is Map
-              ? Map<String, dynamic>.from(latest[k] as Map)
-              : const <String, dynamic>{};
-          final value = item['value'];
-          final source = item['source']?.toString();
-          final subtitle = [
-            _unit(item['unit']?.toString()),
-            _monthYear(item['reference_date']?.toString()),
-            if (source != null && source.isNotEmpty) source,
-          ].join(' · ');
-          return SizedBox(
-            width: 290,
-            child: FDCard(
-              padding: const EdgeInsets.all(14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    labels[k]?.toString() ?? item['label']?.toString() ?? k,
-                    style: const TextStyle(
-                        fontSize: AppText.body,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.muted),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    value is num ? _formatNumber(value) : '—',
-                    style: const TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.ink),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    subtitle,
-                    style: const TextStyle(
-                        fontSize: AppText.caption, color: AppColors.muted),
-                  ),
-                ],
-              ),
+      FDCard(
+        padding: EdgeInsets.zero,
+        child: ExpansionTile(
+          key: const ValueKey('agro-all-indicators'),
+          initiallyExpanded: false,
+          tilePadding: const EdgeInsets.symmetric(horizontal: 14),
+          childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+          leading: const Icon(Icons.tune_rounded, color: AppColors.blue),
+          title: Text(
+            tr('Valeurs récentes de tous les indicateurs'),
+            style: const TextStyle(
+              fontSize: AppText.body,
+              fontWeight: FontWeight.w700,
+              color: AppColors.ink,
             ),
-          );
-        }).toList(),
+          ),
+          children: [
+        Wrap(
+          spacing: 12,
+          runSpacing: 12,
+          children: keys.map((k) {
+            final item = latest[k] is Map
+                ? Map<String, dynamic>.from(latest[k] as Map)
+                : const <String, dynamic>{};
+            final value = item['value'];
+            final source = item['source']?.toString();
+            final subtitle = [
+              _unit(item['unit']?.toString()),
+              _monthYear(item['reference_date']?.toString()),
+              if (source != null && source.isNotEmpty) source,
+            ].join(' · ');
+            return SizedBox(
+              width: 290,
+              child: FDCard(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      labels[k]?.toString() ?? item['label']?.toString() ?? k,
+                      style: const TextStyle(
+                          fontSize: AppText.body,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.muted),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      value is num ? _formatNumber(value) : '—',
+                      style: const TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.ink),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      style: const TextStyle(
+                          fontSize: AppText.caption, color: AppColors.muted),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }).toList(),
+        ),
+          ],
+        ),
       ),
       const SizedBox(height: 14),
       FDCard(
@@ -661,16 +681,31 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
                   color: AppColors.ink),
             ),
             const SizedBox(height: 10),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: keys.map((k) {
-                return ChoiceChip(
-                  label: Text(labels[k]?.toString() ?? k),
-                  selected: k == selectedKey,
-                  onSelected: (_) => setState(() => _selectedIndicator = k),
-                );
-              }).toList(),
+            DropdownButtonFormField<String>(
+              key: ValueKey(selectedKey),
+              initialValue: selectedKey,
+              isExpanded: true,
+              decoration: InputDecoration(
+                labelText: tr('Indicateur à afficher'),
+                isDense: true,
+              ),
+              items: keys
+                  .map(
+                    (k) => DropdownMenuItem<String>(
+                      value: k,
+                      child: Text(
+                        labels[k]?.toString() ?? k,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  )
+                  .toList(),
+              onChanged: (value) {
+                if (value != null) {
+                  setState(() => _selectedIndicator = value);
+                }
+              },
             ),
             const SizedBox(height: 14),
             if (points.isEmpty)
