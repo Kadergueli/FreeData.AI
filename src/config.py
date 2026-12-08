@@ -111,6 +111,11 @@ class Settings:
         return self.supabase_key or self.supabase_service_key
 
     @property
+    def source_read_key(self) -> str:
+        """Clé privilégiée réservée aux lectures serveur des vues internes; jamais exposée au client."""
+        return self.supabase_service_key
+
+    @property
     def write_key(self) -> str:
         """Clé utilisée pour écrire les tables Gold (script mensuel)."""
         return self.supabase_service_key or self.supabase_key
