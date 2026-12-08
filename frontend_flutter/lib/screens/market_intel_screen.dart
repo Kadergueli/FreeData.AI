@@ -577,15 +577,6 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
               ),
             ),
             const SizedBox(height: 14),
-            Text(
-              tr('Choisir un produit'),
-              style: const TextStyle(
-                fontSize: AppText.body,
-                fontWeight: FontWeight.w700,
-                color: AppColors.ink,
-              ),
-            ),
-            const SizedBox(height: 8),
             _productChips(),
           ],
         ),
@@ -622,23 +613,37 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
   }
 
   Widget _productChips() {
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: [
-        for (final p in _kProducts)
-          ChoiceChip(
-            label: Text(p[1]),
-            selected: _product == p[0],
-            onSelected: (_) {
-              setState(() {
-                _product = p[0];
-                _brief = null;
-              });
-              _load();
-            },
+    return DropdownButtonFormField<String>(
+      key: ValueKey(_product),
+      initialValue: _product,
+      isExpanded: true,
+      decoration: InputDecoration(
+        labelText: tr('Produit agricole'),
+        isDense: true,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: 12,
+        ),
+      ),
+      items: [
+        for (final product in _kProducts)
+          DropdownMenuItem<String>(
+            value: product[0],
+            child: Text(
+              product[1],
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
       ],
+      onChanged: (value) {
+        if (value == null || value == _product) return;
+        setState(() {
+          _product = value;
+          _brief = null;
+        });
+        _load();
+      },
     );
   }
 
@@ -752,11 +757,65 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
 
   List<Widget> _proSections() {
     return [
-      ..._entrySection(),
-      ..._basketSection(),
-      ..._worldSection(),
-      ..._alertsSection(),
+      _collapsibleProSection(
+        title: tr('Brief d’entrée marché'),
+        icon: Icons.storefront_outlined,
+        content: _entrySection(),
+      ),
+      _collapsibleProSection(
+        title: tr('Panier de matières premières'),
+        icon: Icons.shopping_basket_outlined,
+        content: _basketSection(),
+      ),
+      _collapsibleProSection(
+        title: tr('Contexte mondial et intrants'),
+        icon: Icons.public_outlined,
+        content: _worldSection(),
+      ),
+      _collapsibleProSection(
+        title: tr('Alertes personnalisées · prix observés'),
+        icon: Icons.notifications_active_outlined,
+        content: _alertsSection(),
+      ),
     ];
+  }
+
+  Widget _collapsibleProSection({
+    required String title,
+    required IconData icon,
+    required List<Widget> content,
+  }) {
+    // Les titres sont portés par ExpansionTile : on évite de les répéter
+    // dans le contenu et les blocs détaillés restent accessibles à la demande.
+    return Card(
+      margin: const EdgeInsets.only(bottom: 8),
+      color: Colors.white,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: const BorderSide(color: AppColors.line),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: ExpansionTile(
+        key: PageStorageKey<String>('market-intel-$title'),
+        initiallyExpanded: false,
+        maintainState: true,
+        tilePadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+        childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+        leading: Icon(icon, color: AppColors.blue, size: 20),
+        title: Text(
+          title,
+          style: const TextStyle(
+            fontSize: AppText.body,
+            fontWeight: FontWeight.w700,
+            color: AppColors.ink,
+          ),
+        ),
+        children: [
+          if (content.length > 1) ...content.skip(1),
+        ],
+      ),
+    );
   }
 
   List<Widget> _entrySection() {
