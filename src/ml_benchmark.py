@@ -170,14 +170,22 @@ def parse_and_validate_csv(csv_bytes: bytes, spec: DatasetSpec) -> tuple[pd.Data
     lines = [ln for ln in text.splitlines() if ln.strip()]
     if len(lines) < 2:
         raise ValueError("Le CSV doit contenir un en-tête et au moins une ligne de données.")
-    raw_headers = [h.strip().strip('"').strip("'") for h in lines[0].split(",")]
+    # Séparateur : « ; » courant dans les exports tableur francophones (virgule décimale).
+    sep = ";" if lines[0].count(";") > lines[0].count(",") else ","
+    raw_headers = [h.strip().strip('"').strip("'") for h in lines[0].split(sep)]
     if len(set(raw_headers)) != len(raw_headers):
         raise ValueError("Colonnes en double détectées dans l'en-tête CSV.")
 
     try:
-        df = pd.read_csv(io.StringIO(text))
+        df = pd.read_csv(io.StringIO(text), sep=sep)
     except Exception as exc:
         raise ValueError(f"Lecture CSV impossible : {type(exc).__name__}") from exc
+    if sep == ";":
+        for col in df.columns:
+            if not pd.api.types.is_numeric_dtype(df[col]):
+                converted = pd.to_numeric(df[col].astype(str).str.replace(",", ".", regex=False), errors="coerce")
+                if converted.notna().sum() == df[col].notna().sum():
+                    df[col] = converted
 
     if df.empty:
         raise ValueError("Le CSV ne contient aucune ligne exploitable.")

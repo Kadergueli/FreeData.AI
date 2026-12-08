@@ -98,3 +98,18 @@ def test_short_ridge_history_uses_fixed_alpha_without_tuning_on_test():
     assert result["validation_samples"] == 0
     assert result["validation_ridge_mae_xaf_kg"] is None
     assert result["test_samples"] == 2
+
+
+def test_csv_accepts_semicolon_separator_with_decimal_comma():
+    spec = _spec()
+    rows = "\n".join(f"2025-{m:02d};{10 + m},5" for m in range(1, 11))
+    df, _ = parse_and_validate_csv(f"month;price\n{rows}\n".encode(), spec)
+    assert list(df.columns) == ["month", "price"]
+    assert df["price"].iloc[0] == pytest.approx(11.5)
+
+
+def test_csv_semicolon_duplicate_headers_still_rejected():
+    spec = _spec()
+    raw = b"month;price;price\n2025-01;1;2\n2025-02;1;2\n"
+    with pytest.raises(ValueError):
+        parse_and_validate_csv(raw, spec)

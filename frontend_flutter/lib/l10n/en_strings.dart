@@ -1417,15 +1417,15 @@ const Map<String, String> enStrings = {
   'Marchés et prix des produits': 'Markets and product prices',
   'OPÉRATIONNEL': 'OPERATIONAL',
   'AUCUNE DONNÉE': 'NO DATA',
-  'Premier domaine exploitable de FreeData.AI : marchés, produits alimentaires, provinces et sources suivies en temps réel.':
-      'First usable FreeData.AI domain: markets, food products, provinces and sources tracked in real time.',
+  'Premier domaine exploitable de FreeData.AI : marchés, produits alimentaires, provinces et sources suivies (données mensuelles).':
+      'First usable FreeData.AI domain: markets, food products, provinces and tracked sources (monthly data).',
   'Céréales': 'Cereals',
   'Marchés': 'Markets',
   'Sources': 'Sources',
   'Aucune donnée de marché exploitable n’est actuellement renvoyée par le catalogue. Réessayez plus tard.':
       'No usable market data is currently returned by the catalog. Please try again later.',
-  'Périmètre : séries actives des 3 derniers mois (prévisions temps réel) · L’onglet Credit Passport couvre l’historique multi-annuel complet.':
-      'Scope: active series from the last 3 months (real-time forecasts) · The Credit Passport tab covers the full multi-year history.',
+  'Périmètre : séries actives des 3 derniers mois (données mensuelles) · L’onglet Credit Passport couvre l’historique multi-annuel complet.':
+      'Scope: active series from the last 3 months (monthly data) · The Credit Passport tab covers the full multi-year history.',
   'Aucun marché référencé': 'No market listed',
   '{v1} marchés disponibles': '{v1} markets available',
   'Aucune province référencée': 'No province listed',
@@ -1470,8 +1470,8 @@ const Map<String, String> enStrings = {
   'Date : {v1}': 'Date: {v1}',
   '### Utilisateur': '### User',
   '### Assistant FreeData.AI': '### FreeData.AI Assistant',
-  'Export Markdown copié dans le presse-papiers pour "{v1}" (.md)':
-      'Markdown export copied to the clipboard for "{v1}" (.md)',
+  'Export Markdown téléchargé pour "{v1}" (.md)':
+      'Markdown export downloaded for "{v1}" (.md)',
   'Rafraîchir': 'Refresh',
   'Retrouvez vos conversations, vos favoris et les éléments placés dans la corbeille.':
       'Find your conversations, your favorites and the items placed in the trash.',
@@ -1515,8 +1515,8 @@ const Map<String, String> enStrings = {
   'Méthodologie': 'Methodology',
   'Les 8 domaines d’analyse dédiés au Tchad':
       'The 8 analysis domains dedicated to Chad',
-  'FreeData.AI est conçu pour le contexte tchadien autour de 8 domaines : Marchés et prix des produits (données actives et prévisions mensuelles) ainsi que 7 domaines en cours de préparation (Agriculture, Économie, Santé, Population, Environnement, Infrastructures et Transport).':
-      'FreeData.AI is designed for the Chadian context around 8 domains: Markets and product prices (active data and monthly forecasts) plus 7 domains in preparation (Agriculture, Economy, Health, Population, Environment, Infrastructure and Transport).',
+  'FreeData.AI est conçu pour le contexte tchadien autour de 8 domaines : Marchés et prix des produits (données actives et prévisions mensuelles), Agriculture (données actives) ainsi que 6 domaines en cours de préparation (Économie, Santé, Population, Environnement, Infrastructures et Transport).':
+      'FreeData.AI is designed for the Chadian context around 8 domains: Markets and product prices (active data and monthly forecasts), Agriculture (active data) plus 6 domains in preparation (Economy, Health, Population, Environment, Infrastructure and Transport).',
   'Sources primaires, normalisation et prévisions':
       'Primary sources, normalization and forecasts',
   'Les relevés de prix proviennent des marchés tchadiens (FreeData.td / PAM-WFP), normalisés en XAF/kg. Les indicateurs de tendance, les prévisions mensuelles, le Credit Passport et la détection d’anomalies sont calculés automatiquement à partir de ces séries vérifiées.':

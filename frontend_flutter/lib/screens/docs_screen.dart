@@ -28,7 +28,7 @@ class _DocsScreenState extends State<DocsScreen> {
           'category': tr('Catalogue des données'),
           'title': tr('Les 8 domaines d’analyse dédiés au Tchad'),
           'body': tr(
-              'FreeData.AI est conçu pour le contexte tchadien autour de 8 domaines : Marchés et prix des produits (données actives et prévisions mensuelles) ainsi que 7 domaines en cours de préparation (Agriculture, Économie, Santé, Population, Environnement, Infrastructures et Transport).'),
+              'FreeData.AI est conçu pour le contexte tchadien autour de 8 domaines : Marchés et prix des produits (données actives et prévisions mensuelles), Agriculture (données actives) ainsi que 6 domaines en cours de préparation (Économie, Santé, Population, Environnement, Infrastructures et Transport).'),
         },
         {
           'category': tr('Catalogue des données'),

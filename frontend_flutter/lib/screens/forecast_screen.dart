@@ -908,9 +908,9 @@ class _ForecastScreenState extends State<ForecastScreen> {
       const SizedBox(height: 10),
       ..._alerts.map((raw) {
         final r = Map<String, dynamic>.from(raw as Map);
-        final observed = parseNum(r['value'] ?? r['last_observed_price']) ?? 0;
-        final expected = parseNum(r['predicted_price']) ?? 0;
-        final dev = parseNum(r['deviation_pct']) ?? 0;
+        final observed = parseNum(r['value'] ?? r['last_observed_price']);
+        final expected = parseNum(r['predicted_price']);
+        final dev = parseNum(r['deviation_pct']);
         final commRaw = r['commodity_std']?.toString() ?? '';
 
         return Padding(
@@ -940,7 +940,9 @@ class _ForecastScreenState extends State<ForecastScreen> {
                         borderRadius: BorderRadius.circular(30),
                       ),
                       child: Text(
-                        '${dev >= 0 ? '+' : ''}${dev.toStringAsFixed(1)}%',
+                        dev == null
+                            ? tr('indisponible')
+                            : '${dev >= 0 ? '+' : ''}${dev.toStringAsFixed(1)}%',
                         style: const TextStyle(
                           color: FDTheme.danger,
                           fontWeight: FontWeight.w800,
@@ -966,11 +968,15 @@ class _ForecastScreenState extends State<ForecastScreen> {
                   children: [
                     _PriceValue(
                       label: tr('Prix observé'),
-                      value: '${formatXaf(observed)} XAF/kg',
+                      value: observed == null
+                          ? tr('indisponible')
+                          : '${formatXaf(observed)} XAF/kg',
                     ),
                     _PriceValue(
                       label: tr('Prix attendu'),
-                      value: '${formatXaf(expected)} XAF/kg',
+                      value: expected == null
+                          ? tr('indisponible')
+                          : '${formatXaf(expected)} XAF/kg',
                     ),
                   ],
                 ),
