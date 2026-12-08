@@ -157,32 +157,22 @@ class _OtherProvinceForecastApiService extends _FakeAnalyticsApiService {
 }
 
 Future<void> _selectScope(WidgetTester tester) async {
-  await tester.scrollUntilVisible(
-    find.text('Toutes les provinces'),
-    160,
-    scrollable: find.byType(Scrollable).first,
-  );
-  // The filter card is below the fold in the lazy ListView; build it before finding fields.
-  final scopeHeading = find.text('Périmètre de l’analyse');
-  await tester.ensureVisible(scopeHeading);
-  await tester.pumpAndSettle();
-  await tester.tap(
-    find
-        .byWidgetPredicate(
-          (widget) => widget is DropdownButtonFormField<String?>,
-        )
-        .at(0),
-  );
+  final productFilter = find.text('Tous les produits');
+  final provinceFilter = find.text('Toutes les provinces');
+  if (productFilter.evaluate().isEmpty || provinceFilter.evaluate().isEmpty) {
+    final listView = find.byType(ListView);
+    expect(listView, findsOneWidget,
+        reason: 'Analytics must finish loading before selecting filters');
+    await tester.drag(listView, const Offset(0, -500));
+    await tester.pumpAndSettle();
+  }
+  await tester.ensureVisible(productFilter);
+  await tester.tap(productFilter);
   await tester.pumpAndSettle();
   await tester.tap(find.text('Mil (Millet)').last);
   await tester.pumpAndSettle();
-  await tester.tap(
-    find
-        .byWidgetPredicate(
-          (widget) => widget is DropdownButtonFormField<String?>,
-        )
-        .at(1),
-  );
+  await tester.ensureVisible(provinceFilter);
+  await tester.tap(provinceFilter);
   await tester.pumpAndSettle();
   await tester.tap(find.text("N'Djamena").last);
   await tester.pumpAndSettle();
