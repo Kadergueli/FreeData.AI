@@ -1,6 +1,9 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import '../core/theme/app_theme.dart';
-import 'package:flutter/services.dart';
+import '../core/utils/pdf_download.dart';
 import '../l10n/app_locale.dart';
 
 import '../core/fd_theme.dart';
@@ -163,11 +166,19 @@ class _LibraryScreenState extends State<LibraryScreen> {
       }
     }
 
-    Clipboard.setData(ClipboardData(text: buffer.toString()));
+    final safeName = conv.title
+        .replaceAll(RegExp(r'[^A-Za-z0-9À-ÿ _-]'), '')
+        .trim()
+        .replaceAll(' ', '_');
+    triggerFileDownload(
+      Uint8List.fromList(utf8.encode(buffer.toString())),
+      '${safeName.isEmpty ? 'conversation' : safeName}.md',
+      'text/markdown',
+    );
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(tr(
-            'Export Markdown copié dans le presse-papiers pour "{v1}" (.md)',
+            'Export Markdown téléchargé pour "{v1}" (.md)',
             {'v1': conv.title})),
         duration: const Duration(seconds: 2),
       ),

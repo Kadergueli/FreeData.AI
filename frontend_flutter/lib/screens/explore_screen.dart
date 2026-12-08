@@ -307,7 +307,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                         const SizedBox(height: 8),
                         Text(
                           domain['description']?.toString() ??
-                              tr('Premier domaine exploitable de FreeData.AI : marchés, produits alimentaires, provinces et sources suivies en temps réel.'),
+                              tr('Premier domaine exploitable de FreeData.AI : marchés, produits alimentaires, provinces et sources suivies (données mensuelles).'),
                           style: const TextStyle(
                               color: FDTheme.muted, height: 1.45),
                         ),
@@ -351,7 +351,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                         ],
                         const SizedBox(height: 12),
                         Text(
-                          tr('Périmètre : séries actives des 3 derniers mois (prévisions temps réel) · L’onglet Credit Passport couvre l’historique multi-annuel complet.'),
+                          tr('Périmètre : séries actives des 3 derniers mois (données mensuelles) · L’onglet Credit Passport couvre l’historique multi-annuel complet.'),
                           style: TextStyle(
                               fontSize: AppText.caption,
                               color: FDTheme.subtle,
