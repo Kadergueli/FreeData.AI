@@ -25,13 +25,13 @@ class DataProvenanceManager:
                 "methodology": "Médiane provinciale des derniers relevés vérifiés en base.",
             },
             {
-                "component": "Prévisions t+1 & Intervalle 80 %",
+                "component": "Prévisions t+1 & fourchette indicative",
                 "source_name": f"Moteur statistique FreeData.AI ({trace.get('dataset_id', '-')})",
                 "data_period": trace.get("latest_observed_date") or "Horizon t+1",
                 "geographic_coverage": geo,
                 "observation_count": str(trace.get("observation_count", 0)),
                 "evidence_status": "simulé (modèle statistique)",
-                "methodology": "Prévision déterministe à 1 mois avec intervalle de confiance à 80 %.",
+                "methodology": "Prévision déterministe à 1 mois avec fourchette indicative (calibration non validée).",
             },
             {
                 "component": "Indice de Stabilité Marché",

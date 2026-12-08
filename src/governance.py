@@ -269,7 +269,7 @@ def build_default_lineage() -> list[dict[str, Any]]:
             original_dataset_id="v_clean_markets",
             source_version="silver-v1",
             collection_timestamp="dynamic (last_observed_month)",
-            transformation_operations=["Prévision t+1", "Calcul intervalle de confiance 80 %"],
+            transformation_operations=["Prévision t+1", "Calcul fourchette indicative (calibration non validée)"],
             cleaning_operations=["Exclusion séries obsolètes (> MAX_STALENESS_MONTHS)", "Calcul MAE historique"],
             aggregation_methods=["Série temporelle par (province, market_name, commodity_std)"],
             derived_dataset_version="sql/02_03_06",

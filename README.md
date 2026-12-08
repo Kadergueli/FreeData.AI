@@ -81,7 +81,7 @@ firebase deploy --only hosting
 ## Limites connues
 
 - L'indice **Agricultural Market Risk & Stability Index** (champ `credit_score` / `market_stability_index`) mesure uniquement la stabilité des prix de marché : ses poids et seuils ne sont **pas** calibrés sur des défauts de remboursement d'emprunteurs et ne constituent pas une décision de crédit bancaire.
-- Les intervalles à 80 % (`ci_low_80`, `ci_high_80`) utilisent une calibration conforme hors-échantillon (split chronologique 70/30) avec statut explicite (`interval_status` : `calibrated_80`, `wide_reduced` ou `insufficient_history`), mesurée à **78,9 %** globalement sur `freedatatd-markets-full.csv` (13 360 comparaisons *rolling-origin*), avec une sous-couverture résiduelle sur les séries très instables (`Fish (dry)` : 49,4 %).
+- Les intervalles à 80 % (`ci_low_80`, `ci_high_80`) utilisent une calibration conforme hors-échantillon (split chronologique 70/30) avec statut explicite (`interval_status` : `calibrated_80`, `wide_reduced` ou `insufficient_history`), mesurée à **78,9 %** globalement lors de l’étalonnage initial (le backtest temporel ultérieur, voir `docs/research/`, ne confirme pas une couverture stable : présenter ces fourchettes comme indicatives) sur `freedatatd-markets-full.csv` (13 360 comparaisons *rolling-origin*), avec une sous-couverture résiduelle sur les séries très instables (`Fish (dry)` : 49,4 %).
 - La Bibliothèque Flutter stocke les conversations **localement** (`SharedPreferences`) : aucune synchronisation cloud multi-appareils ni mode hors-ligne complet pour les données API n'est actif.
 
 ## Études saisonnières avancées (offre premium)
