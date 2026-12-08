@@ -33,15 +33,18 @@ class _DeferredScreenState extends State<DeferredScreen> {
     }
   }
 
+  Future<void> _load(String key) async {
+    try {
+      await widget.loadLibrary();
+      _loaded.add(key);
+    } finally {
+      _inFlight.remove(key);
+    }
+  }
+
   Future<void> _ensureLoaded() async {
     final key = widget.libraryKey;
-    final fut = _inFlight.putIfAbsent(key, () {
-      return widget.loadLibrary().then((_) {
-        _loaded.add(key);
-      }).whenComplete(() {
-        _inFlight.remove(key);
-      });
-    });
+    final fut = _inFlight.putIfAbsent(key, () => _load(key));
     try {
       await fut;
       if (!mounted) return;
@@ -72,7 +75,7 @@ class _DeferredScreenState extends State<DeferredScreen> {
                   size: 40, color: Color(0xFF64748B)),
               const SizedBox(height: 12),
               Text(
-                tr('Impossible de charger ce module. Vérifiez votre connexion.'),
+                tr('Module indisponible. Vérifiez votre connexion.'),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 12),
@@ -92,4 +95,3 @@ class _DeferredScreenState extends State<DeferredScreen> {
     return const Center(child: CircularProgressIndicator());
   }
 }
-

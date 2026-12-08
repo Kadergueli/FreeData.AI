@@ -3141,7 +3141,10 @@ def create_report_job_endpoint(
 
     def _task(progress_cb):
         progress_cb(30)
-        current_state = get_state()
+        try:
+            current_state = get_state()  # état le plus récent si disponible
+        except HTTPException:
+            current_state = state  # sinon l'instantané pris à la création du travail
         dossier = _build_study_dossier_or_404(payload, current_state)
         validation = dossier.get("validation") or {}
         if not validation.get("can_deliver_pdf", True):
