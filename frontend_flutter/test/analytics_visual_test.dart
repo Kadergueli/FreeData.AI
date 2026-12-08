@@ -157,6 +157,11 @@ class _OtherProvinceForecastApiService extends _FakeAnalyticsApiService {
 }
 
 Future<void> _selectScope(WidgetTester tester) async {
+  await tester.scrollUntilVisible(
+    find.text('Toutes les provinces'),
+    160,
+    scrollable: find.byType(Scrollable).first,
+  );
   // The filter card is below the fold in the lazy ListView; build it before finding fields.
   final scopeHeading = find.text('Périmètre de l’analyse');
   await tester.ensureVisible(scopeHeading);
