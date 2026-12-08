@@ -651,6 +651,8 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('forecast-mode-forecasts')));
+    await tester.pumpAndSettle();
 
     await tester.tap(find.text('Alertes (>15%)'));
     await tester.pumpAndSettle();
@@ -1320,8 +1322,9 @@ void main() {
     expect(find.text('Collecte arrêtée'), findsOneWidget);
     expect(find.text('Écart inter-marchés'), findsNothing);
 
-    // Onglet Saisonnalité & Stockage complet (fiabilité, durée typique, p10/p90, profil 12 mois, provinces)
-    await tester.ensureVisible(find.text('Saisonnalité & Stockage'));
+    // Sélection du mode saisonnalité depuis le sélecteur compact.
+    await tester.tap(find.byKey(const ValueKey('forecast-mode-anomalies')));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Saisonnalité & Stockage'));
     await tester.pumpAndSettle();
 
