@@ -18,7 +18,7 @@
         ]
       },
       {
-        "source": "/@(main.dart.js|version.json)",
+        "source": "/@(main.dart.js|main.dart.js_*.part.js|version.json)",
         "headers": [
           {
             "key": "Cache-Control",

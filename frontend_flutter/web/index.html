@@ -30,6 +30,8 @@
 
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://freedata-ai.onrender.com" crossorigin>
   <link rel="dns-prefetch" href="https://freedata-ai.onrender.com">
 
@@ -93,6 +95,11 @@
     .fd-boot-slow {
       margin-top: 6px; font-size: 11.5px; color: #0369a1; opacity: 0; transition: opacity 0.25s ease;
     }
+    .fd-boot-retry {
+      display: none; margin-top: 14px; padding: 8px 16px; border: 0; border-radius: 999px;
+      background: #0284c7; color: #ffffff; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .fd-boot-retry:hover { background: #0369a1; }
     .fd-boot-trust {
       position: fixed; bottom: 22px; left: 16px; right: 16px;
       display: flex; align-items: center; justify-content: center; gap: 6px;
@@ -119,6 +126,7 @@
       <div class="fd-boot-bar"></div>
       <div id="fd-boot-status" class="fd-boot-status">Initialisation de l’espace sécurisé…</div>
       <div id="fd-boot-slow" class="fd-boot-slow">Connexion lente détectée, chargement toujours en cours…</div>
+      <button id="fd-boot-retry" class="fd-boot-retry" type="button" onclick="window.location.reload()">Réessayer</button>
     </div>
     <div class="fd-boot-trust">
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -140,6 +148,7 @@
     (function () {
       var statusEl = document.getElementById('fd-boot-status');
       var slowEl = document.getElementById('fd-boot-slow');
+      var retryBtn = document.getElementById('fd-boot-retry');
       var steps = [
         'Initialisation de l’espace sécurisé…',
         'Préparation des tableaux de bord & modèles…',
@@ -155,10 +164,22 @@
       var slowTimer = setTimeout(function () {
         if (slowEl) slowEl.style.opacity = '1';
       }, 8000);
+      function showBootRetry(msg) {
+        clearInterval(stepTimer);
+        if (statusEl && msg) statusEl.textContent = msg;
+        if (retryBtn) retryBtn.style.display = 'inline-block';
+      }
+      var retryTimer = setTimeout(function () {
+        showBootRetry('Le chargement prend plus de temps que prévu. Vérifiez votre connexion.');
+      }, 25000);
+      window.__fdBootError = function () {
+        showBootRetry('Impossible de charger l’application. Vérifiez votre connexion.');
+      };
 
       window.addEventListener('flutter-first-frame', function () {
         clearInterval(stepTimer);
         clearTimeout(slowTimer);
+        clearTimeout(retryTimer);
         var splash = document.getElementById('fd-boot-splash');
         if (splash) {
           splash.style.opacity = '0';
@@ -176,6 +197,6 @@
       }, { once: true });
     })();
   </script>
-  <script src="flutter_bootstrap.js" async></script>
+  <script src="flutter_bootstrap.js" async onerror="window.__fdBootError && window.__fdBootError()"></script>
 </body>
 </html>

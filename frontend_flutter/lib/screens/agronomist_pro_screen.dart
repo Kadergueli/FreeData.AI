@@ -353,15 +353,17 @@ class _AgronomistProScreenState extends State<AgronomistProScreen>
                             borderRadius: BorderRadius.circular(10),
                             border: Border.all(color: AppColors.infoBorder),
                           ),
-                          child: CustomPaint(
-                            painter: _ChadHubMapPainter(
-                              hubs: _chadHubCoords,
-                              selectedLat: selLat,
-                              selectedLon: selLon,
-                              minLat: minLat,
-                              maxLat: maxLat,
-                              minLon: minLon,
-                              maxLon: maxLon,
+                          child: RepaintBoundary(
+                            child: CustomPaint(
+                              painter: _ChadHubMapPainter(
+                                hubs: _chadHubCoords,
+                                selectedLat: selLat,
+                                selectedLon: selLon,
+                                minLat: minLat,
+                                maxLat: maxLat,
+                                minLon: minLon,
+                                maxLon: maxLon,
+                              ),
                             ),
                           ),
                         ),

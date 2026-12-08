@@ -73,6 +73,12 @@ class AssistantMessage extends StatelessWidget {
     final dynamic tableData = message.metadata['table'] ??
         message.metadata['data'] ??
         message.metadata['results'];
+    final List<Map<String, dynamic>> tableRows = tableData is List
+        ? tableData
+            .whereType<Map>()
+            .map((row) => Map<String, dynamic>.from(row))
+            .toList()
+        : const <Map<String, dynamic>>[];
     final dynamic chartData =
         message.metadata['chart'] ?? message.metadata['chart_data'];
     final dynamic summary =
@@ -109,12 +115,8 @@ class AssistantMessage extends StatelessWidget {
             if (summary is Map) ...[
               AnalysisSummary(summary: Map<String, dynamic>.from(summary)),
             ],
-            if (tableData is List && tableData.isNotEmpty) ...[
-              DataTableCard(
-                rows: tableData
-                    .map((row) => Map<String, dynamic>.from(row as Map))
-                    .toList(),
-              ),
+            if (tableRows.isNotEmpty) ...[
+              DataTableCard(rows: tableRows),
             ],
             if (chartData != null) ...[
               ChartCard(data: chartData),

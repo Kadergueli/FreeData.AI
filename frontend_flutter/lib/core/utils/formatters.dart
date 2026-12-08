@@ -26,20 +26,25 @@ num? parseNum(dynamic value) {
   return null;
 }
 
+final RegExp _unknownProductNoticeRe =
+    RegExp(r'ℹ️\s*Produit non précisé ou non reconnu\s*:[^\n]+\n*');
+final RegExp _mdHeaderMultiRe = RegExp(r'^\s{0,3}#{1,6}\s*', multiLine: true);
+final RegExp _mdHrMultiRe = RegExp(r'^\s*[-*_]{3,}\s*$', multiLine: true);
+final RegExp _mdTableSepMultiRe =
+    RegExp(r'^\s*\|?(?:\s*:?-{2,}:?\s*\|)+\s*$', multiLine: true);
+final RegExp _whitespaceCollapseRe = RegExp(r'\s+');
+final RegExp _clipTableSepRe = RegExp(r'^\s*\|?(?:\s*:?-{2,}:?\s*\|)+\s*$');
+final RegExp _clipHrRe = RegExp(r'^\s*[-*_]{3,}\s*$');
+final RegExp _clipHeaderRe = RegExp(r'^\s{0,3}#{1,6}\s*');
+
 /// Nettoie les marqueurs Markdown et l'avertissement de produit par défaut
 /// pour afficher des aperçus lisibles dans la Bibliothèque.
 String stripMarkdown(String text) {
   if (text.isEmpty) return '';
-  var cleaned = text.replaceAll(
-    RegExp(r'ℹ️\s*Produit non précisé ou non reconnu\s*:[^\n]+\n*'),
-    '',
-  );
-  cleaned =
-      cleaned.replaceAll(RegExp(r'^\s{0,3}#{1,6}\s*', multiLine: true), '');
-  cleaned =
-      cleaned.replaceAll(RegExp(r'^\s*[-*_]{3,}\s*$', multiLine: true), '');
-  cleaned = cleaned.replaceAll(
-      RegExp(r'^\s*\|?(?:\s*:?-{2,}:?\s*\|)+\s*$', multiLine: true), '');
+  var cleaned = text.replaceAll(_unknownProductNoticeRe, '');
+  cleaned = cleaned.replaceAll(_mdHeaderMultiRe, '');
+  cleaned = cleaned.replaceAll(_mdHrMultiRe, '');
+  cleaned = cleaned.replaceAll(_mdTableSepMultiRe, '');
   cleaned = cleaned
       .replaceAll('###', '')
       .replaceAll('**', '')
@@ -47,7 +52,7 @@ String stripMarkdown(String text) {
       .replaceAll('`', '')
       .replaceAll('_', '')
       .replaceAll('|', ' ');
-  return cleaned.replaceAll(RegExp(r'\s+'), ' ').trim();
+  return cleaned.replaceAll(_whitespaceCollapseRe, ' ').trim();
 }
 
 /// Nettoie le Markdown tout en conservant les sauts de ligne pour un collage propre.
@@ -55,14 +60,12 @@ String cleanMarkdownForClipboard(String text) {
   if (text.isEmpty) return '';
   final lines = text.replaceAll('\r\n', '\n').split('\n');
   final cleanedLines = <String>[];
-  final separatorRow = RegExp(r'^\s*\|?(?:\s*:?-{2,}:?\s*\|)+\s*$');
-  final hrRow = RegExp(r'^\s*[-*_]{3,}\s*$');
 
   for (var line in lines) {
-    if (separatorRow.hasMatch(line) || hrRow.hasMatch(line)) {
+    if (_clipTableSepRe.hasMatch(line) || _clipHrRe.hasMatch(line)) {
       continue;
     }
-    line = line.replaceAll(RegExp(r'^\s{0,3}#{1,6}\s*'), '');
+    line = line.replaceAll(_clipHeaderRe, '');
     if (line.contains('|')) {
       final cells = line
           .split('|')

@@ -11,16 +11,17 @@ import 'services/session_logout.dart';
 import 'screens/chat_screen.dart';
 import 'screens/explore_screen.dart';
 import 'screens/library_screen.dart';
-import 'screens/account_screen.dart';
-import 'screens/admin_screen.dart';
-import 'screens/agro_pro_screen.dart';
-import 'screens/docs_screen.dart';
-import 'screens/markets_hub_screen.dart';
-import 'screens/projects_screen.dart';
-import 'screens/settings_screen.dart';
-import 'screens/subscription_screen.dart';
-import 'screens/support_screen.dart';
+import 'screens/account_screen.dart' deferred as account_lib;
+import 'screens/admin_screen.dart' deferred as admin_lib;
+import 'screens/agro_pro_screen.dart' deferred as agro_lib;
+import 'screens/docs_screen.dart' deferred as docs_lib;
+import 'screens/markets_hub_screen.dart' deferred as markets_lib;
+import 'screens/projects_screen.dart' deferred as projects_lib;
+import 'screens/settings_screen.dart' deferred as settings_lib;
+import 'screens/subscription_screen.dart' deferred as sub_lib;
+import 'screens/support_screen.dart' deferred as support_lib;
 import 'widgets/auth_dialog.dart';
+import 'widgets/deferred_screen.dart';
 import 'widgets/password_reset_dialogs.dart';
 
 Future<void> main() async {
@@ -56,7 +57,7 @@ class FreeDataAIApp extends StatelessWidget {
         if (settings.name == '/admin') {
           return MaterialPageRoute(
             settings: settings,
-            builder: (_) => AdminScreen(apiService: ApiService()),
+            builder: (_) => const _OwnedAdminRoute(),
           );
         }
         return MaterialPageRoute(
@@ -594,20 +595,24 @@ class _MainShellState extends State<MainShell> {
     Navigator.of(context)
         .push(
       MaterialPageRoute(
-        builder: (_) => AccountScreen(
-          apiService: _apiService,
-          onConfigureKey: _openSubscriptionScreen,
-          onSessionChanged: () {
-            if (mounted) {
-              setState(() {
-                if (!_apiService.isAuthenticated) {
-                  _activeConversationId = null;
-                  _selectedIndex = 0;
-                }
-              });
-              _reloadConversations();
-            }
-          },
+        builder: (_) => DeferredScreen(
+          libraryKey: 'account',
+          loadLibrary: account_lib.loadLibrary,
+          builder: (_) => account_lib.AccountScreen(
+            apiService: _apiService,
+            onConfigureKey: _openSubscriptionScreen,
+            onSessionChanged: () {
+              if (mounted) {
+                setState(() {
+                  if (!_apiService.isAuthenticated) {
+                    _activeConversationId = null;
+                    _selectedIndex = 0;
+                  }
+                });
+                _reloadConversations();
+              }
+            },
+          ),
         ),
       ),
     )
@@ -627,14 +632,18 @@ class _MainShellState extends State<MainShell> {
   Future<void> _openSubscriptionScreen() async {
     await Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => SubscriptionScreen(
-          apiService: _apiService,
-          onSessionChanged: () {
-            if (mounted) {
-              setState(() {});
-              _refreshWatchlistNotifications();
-            }
-          },
+        builder: (_) => DeferredScreen(
+          libraryKey: 'subscription',
+          loadLibrary: sub_lib.loadLibrary,
+          builder: (_) => sub_lib.SubscriptionScreen(
+            apiService: _apiService,
+            onSessionChanged: () {
+              if (mounted) {
+                setState(() {});
+                _refreshWatchlistNotifications();
+              }
+            },
+          ),
         ),
       ),
     );
@@ -646,35 +655,51 @@ class _MainShellState extends State<MainShell> {
 
   void _openSupportScreen() {
     Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => SupportScreen(apiService: _apiService)),
+      MaterialPageRoute(
+        builder: (_) => DeferredScreen(
+          libraryKey: 'support',
+          loadLibrary: support_lib.loadLibrary,
+          builder: (_) => support_lib.SupportScreen(apiService: _apiService),
+        ),
+      ),
     );
   }
 
   void _openDocsScreen() {
     Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const DocsScreen()),
+      MaterialPageRoute(
+        builder: (_) => DeferredScreen(
+          libraryKey: 'docs',
+          loadLibrary: docs_lib.loadLibrary,
+          builder: (_) => docs_lib.DocsScreen(),
+        ),
+      ),
     );
   }
 
   void _openSettingsScreen() {
     Navigator.of(context)
         .push(MaterialPageRoute(
-            builder: (_) => SettingsScreen(
-                  apiService: _apiService,
-                  onConfigureKey: _openSubscriptionScreen,
-                  onSessionChanged: () {
-                    if (!mounted) return;
-                    setState(() {
-                      if (!_apiService.isAuthenticated) {
-                        _activeConversationId = null;
-                        _selectedIndex = 0;
-                      }
-                    });
-                    _reloadConversations();
-                  },
-                  onPreferencesSaved: () {
-                    if (mounted) setState(() {});
-                  },
+            builder: (_) => DeferredScreen(
+                  libraryKey: 'settings',
+                  loadLibrary: settings_lib.loadLibrary,
+                  builder: (_) => settings_lib.SettingsScreen(
+                    apiService: _apiService,
+                    onConfigureKey: _openSubscriptionScreen,
+                    onSessionChanged: () {
+                      if (!mounted) return;
+                      setState(() {
+                        if (!_apiService.isAuthenticated) {
+                          _activeConversationId = null;
+                          _selectedIndex = 0;
+                        }
+                      });
+                      _reloadConversations();
+                    },
+                    onPreferencesSaved: () {
+                      if (mounted) setState(() {});
+                    },
+                  ),
                 )))
         .then((_) {
       if (mounted) {
@@ -1172,33 +1197,45 @@ class _MainShellState extends State<MainShell> {
       else
         const SizedBox.shrink(),
       if (_apiService.can('projects') && _visitedTabs.contains(3))
-        ProjectsScreen(
+        DeferredScreen(
           key: ValueKey('projects-$_accountScope'),
-          apiService: _apiService,
-          refreshToken: _projectsRefreshToken,
-          conversations: _conversations,
-          onOpenProjectChat: _openProjectInChat,
-          onResumeProject: (proj) => _openProjectInChat(proj),
+          libraryKey: 'projects',
+          loadLibrary: projects_lib.loadLibrary,
+          builder: (_) => projects_lib.ProjectsScreen(
+            apiService: _apiService,
+            refreshToken: _projectsRefreshToken,
+            conversations: _conversations,
+            onOpenProjectChat: _openProjectInChat,
+            onResumeProject: (proj) => _openProjectInChat(proj),
+          ),
         )
       else
         const SizedBox.shrink(),
       if (_visitedTabs.contains(4))
-        MarketsHubScreen(
+        DeferredScreen(
           key: ValueKey('markets-$_accountScope'),
-          apiService: _apiService,
-          onSelectPrompt: _openPromptInChat,
-          onSelectPromptWithContext: _openPromptInChatWithContext,
-          onRequestPro: _openSubscriptionScreen,
+          libraryKey: 'markets',
+          loadLibrary: markets_lib.loadLibrary,
+          builder: (_) => markets_lib.MarketsHubScreen(
+            apiService: _apiService,
+            onSelectPrompt: _openPromptInChat,
+            onSelectPromptWithContext: _openPromptInChatWithContext,
+            onRequestPro: _openSubscriptionScreen,
+          ),
         )
       else
         const SizedBox.shrink(),
       if (_visitedTabs.contains(5))
-        AgroProScreen(
+        DeferredScreen(
           key: ValueKey('agro-$_accountScope'),
-          apiService: _apiService,
-          onAskAssistant: _openPromptInChat,
-          onAskAssistantWithContext: _openPromptInChatWithContext,
-          onRequestPro: _openSubscriptionScreen,
+          libraryKey: 'agro',
+          loadLibrary: agro_lib.loadLibrary,
+          builder: (_) => agro_lib.AgroProScreen(
+            apiService: _apiService,
+            onAskAssistant: _openPromptInChat,
+            onAskAssistantWithContext: _openPromptInChatWithContext,
+            onRequestPro: _openSubscriptionScreen,
+          ),
         )
       else
         const SizedBox.shrink(),
@@ -2400,6 +2437,32 @@ class _RenameConversationDialogState extends State<_RenameConversationDialog> {
           child: Text(tr('Enregistrer')),
         ),
       ],
+    );
+  }
+}
+
+class _OwnedAdminRoute extends StatefulWidget {
+  const _OwnedAdminRoute();
+
+  @override
+  State<_OwnedAdminRoute> createState() => _OwnedAdminRouteState();
+}
+
+class _OwnedAdminRouteState extends State<_OwnedAdminRoute> {
+  final ApiService _api = ApiService();
+
+  @override
+  void dispose() {
+    _api.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return DeferredScreen(
+      libraryKey: 'admin',
+      loadLibrary: admin_lib.loadLibrary,
+      builder: (_) => admin_lib.AdminScreen(apiService: _api),
     );
   }
 }

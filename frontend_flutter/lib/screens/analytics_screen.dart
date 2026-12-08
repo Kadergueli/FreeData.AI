@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import '../l10n/app_locale.dart';
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 
 import '../core/design_system/fd_design_system.dart';
@@ -884,12 +885,14 @@ class _PriceTrendLineChart extends StatelessWidget {
                   'v5': values.last.toStringAsFixed(0)
                 }),
             image: true,
-            child: CustomPaint(
-              painter: _TrendPainter(
-                values: values,
-                forecastT1: forecastT1,
-                ciLow80: ciLow80,
-                ciHigh80: ciHigh80,
+            child: RepaintBoundary(
+              child: CustomPaint(
+                painter: _TrendPainter(
+                  values: values,
+                  forecastT1: forecastT1,
+                  ciLow80: ciLow80,
+                  ciHigh80: ciHigh80,
+                ),
               ),
             ),
           ),
@@ -1049,7 +1052,7 @@ class _TrendPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _TrendPainter oldDelegate) =>
-      oldDelegate.values != values ||
+      !listEquals(oldDelegate.values, values) ||
       oldDelegate.forecastT1 != forecastT1 ||
       oldDelegate.ciLow80 != ciLow80 ||
       oldDelegate.ciHigh80 != ciHigh80;

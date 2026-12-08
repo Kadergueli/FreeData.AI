@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../l10n/app_locale.dart';
@@ -725,25 +726,28 @@ class _AgricultureScreenState extends State<AgricultureScreen>
                 child: Semantics(
                   label: _trendSummary(points),
                   image: true,
-                  child: CustomPaint(
-                    key: const ValueKey('agro-trend-chart'),
-                    size: Size.infinite,
-                    painter: _TrendPainter(
-                      values: points
-                          .map((p) => (p['value'] as num?)?.toDouble())
-                          .toList(),
-                      normal: points
-                          .map((p) => (p['baseline_mean'] as num?)?.toDouble())
-                          .toList(),
-                      firstLabel: _monthYear(
-                          points.first['reference_date']?.toString()),
-                      lastLabel:
-                          _monthYear(points.last['reference_date']?.toString()),
-                      lineColor: AppColors.blue,
-                      normalColor: AppColors.subtle,
-                      gridColor: AppColors.line,
-                      textColor: AppColors.muted,
-                      formatter: _formatNumber,
+                  child: RepaintBoundary(
+                    child: CustomPaint(
+                      key: const ValueKey('agro-trend-chart'),
+                      size: Size.infinite,
+                      painter: _TrendPainter(
+                        values: points
+                            .map((p) => (p['value'] as num?)?.toDouble())
+                            .toList(),
+                        normal: points
+                            .map(
+                                (p) => (p['baseline_mean'] as num?)?.toDouble())
+                            .toList(),
+                        firstLabel: _monthYear(
+                            points.first['reference_date']?.toString()),
+                        lastLabel: _monthYear(
+                            points.last['reference_date']?.toString()),
+                        lineColor: AppColors.blue,
+                        normalColor: AppColors.subtle,
+                        gridColor: AppColors.line,
+                        textColor: AppColors.muted,
+                        formatter: _formatNumber,
+                      ),
                     ),
                   ),
                 ),
@@ -1205,7 +1209,7 @@ class _TrendPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _TrendPainter old) =>
-      old.values != values ||
-      old.normal != normal ||
+      !listEquals(old.values, values) ||
+      !listEquals(old.normal, normal) ||
       old.lineColor != lineColor;
 }
