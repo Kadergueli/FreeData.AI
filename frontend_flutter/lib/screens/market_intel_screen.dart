@@ -783,6 +783,19 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (where['reference_month'] != null)
+              _note(tr(
+                'Prix du mois {v1} · {v2} marchés comparés',
+                {
+                  'v1': '${where['reference_month']}',
+                  'v2': '${where['n_markets_compared'] ?? 0}',
+                },
+              )),
+            if (((where['n_excluded_no_reference_month'] as num?) ?? 0) > 0)
+              _note(tr(
+                '{v1} marché(s) sans relevé ce mois-ci, exclus de la comparaison',
+                {'v1': '${where['n_excluded_no_reference_month']}'},
+              )),
             Text(
               tr('Où acheter le moins cher'),
               style: TextStyle(fontWeight: FontWeight.w700),
