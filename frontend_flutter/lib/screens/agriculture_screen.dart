@@ -617,54 +617,54 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
             ),
           ),
           children: [
-        Wrap(
-          spacing: 12,
-          runSpacing: 12,
-          children: keys.map((k) {
-            final item = latest[k] is Map
-                ? Map<String, dynamic>.from(latest[k] as Map)
-                : const <String, dynamic>{};
-            final value = item['value'];
-            final source = item['source']?.toString();
-            final subtitle = [
-              _unit(item['unit']?.toString()),
-              _monthYear(item['reference_date']?.toString()),
-              if (source != null && source.isNotEmpty) source,
-            ].join(' · ');
-            return SizedBox(
-              width: 290,
-              child: FDCard(
-                padding: const EdgeInsets.all(14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      labels[k]?.toString() ?? item['label']?.toString() ?? k,
-                      style: const TextStyle(
-                          fontSize: AppText.body,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.muted),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      value is num ? _formatNumber(value) : '—',
-                      style: const TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.w800,
-                          color: AppColors.ink),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      subtitle,
-                      style: const TextStyle(
-                          fontSize: AppText.caption, color: AppColors.muted),
-                    ),
-                  ],
+          Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            children: keys.map((k) {
+              final item = latest[k] is Map
+                  ? Map<String, dynamic>.from(latest[k] as Map)
+                  : const <String, dynamic>{};
+              final value = item['value'];
+              final source = item['source']?.toString();
+              final subtitle = [
+                _unit(item['unit']?.toString()),
+                _monthYear(item['reference_date']?.toString()),
+                if (source != null && source.isNotEmpty) source,
+              ].join(' · ');
+              return SizedBox(
+                width: 290,
+                child: FDCard(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        labels[k]?.toString() ?? item['label']?.toString() ?? k,
+                        style: const TextStyle(
+                            fontSize: AppText.body,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.muted),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        value is num ? _formatNumber(value) : '—',
+                        style: const TextStyle(
+                            fontSize: 24,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.ink),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        subtitle,
+                        style: const TextStyle(
+                            fontSize: AppText.caption, color: AppColors.muted),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            );
-          }).toList(),
-        ),
+              );
+            }).toList(),
+          ),
           ],
         ),
       ),
