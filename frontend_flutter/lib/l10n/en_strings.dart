@@ -2703,6 +2703,7 @@ const Map<String, String> enStrings = {
   'Indicateur à afficher': 'Indicator to display',
   'Valeurs récentes de tous les indicateurs':
       'Recent values for all indicators',
+  'Mode d’analyse': 'Analysis mode',
   'N/D': 'N/A',
   'Fragile': 'Weak',
   'Prix': 'Price',
