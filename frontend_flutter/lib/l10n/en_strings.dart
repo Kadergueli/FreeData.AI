@@ -1257,6 +1257,10 @@ const Map<String, String> enStrings = {
   'Données insuffisantes pour établir un brief sur ce produit.':
       'Insufficient data to build a brief on this product.',
   'Où acheter le moins cher': 'Where to buy cheapest',
+  'Prix du mois {v1} · {v2} marchés comparés':
+      'Prices for {v1} · {v2} markets compared',
+  '{v1} marché(s) sans relevé ce mois-ci, exclus de la comparaison':
+      '{v1} market(s) with no reading this month, excluded from the comparison',
   'Où le prix est le plus haut': 'Where the price is highest',
   'Écart brut entre marchés': 'Gross gap between markets',
   'Quand (étude saisonnière)': 'When (seasonal study)',
