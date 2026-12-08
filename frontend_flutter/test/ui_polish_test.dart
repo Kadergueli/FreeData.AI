@@ -1323,6 +1323,9 @@ void main() {
     expect(find.text('Écart inter-marchés'), findsNothing);
 
     // Sélection du mode saisonnalité depuis le sélecteur compact.
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('forecast-mode-anomalies')),
+    );
     await tester.tap(find.byKey(const ValueKey('forecast-mode-anomalies')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Saisonnalité & Stockage'));
