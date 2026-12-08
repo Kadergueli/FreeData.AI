@@ -183,7 +183,12 @@ void main() {
     expect(
         find.byKey(const ValueKey('analytics-forecast-note')), findsOneWidget);
     await _selectScope(tester);
-    await tester.tap(find.text('Afficher les analyses détaillées'));
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('analytics-details-toggle')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.byKey(const ValueKey('analytics-details-toggle')));
     await tester.pumpAndSettle();
 
     expect(find.text('Historique + prévision du mois suivant (XAF/kg)'),
@@ -218,7 +223,12 @@ void main() {
     );
     await tester.pumpAndSettle();
     await _selectScope(tester);
-    await tester.tap(find.text('Afficher les analyses détaillées'));
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('analytics-details-toggle')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.byKey(const ValueKey('analytics-details-toggle')));
     await tester.pumpAndSettle();
 
     expect(
