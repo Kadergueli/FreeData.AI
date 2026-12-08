@@ -672,7 +672,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                         ),
                       ),
                     ],
-                    if (_showDetailedAnalytics && provinceChart.isNotEmpty) ...[
+                    if (_showDetailedAnalytics &&
+                        provinceChart.isNotEmpty) ...[
                       const SizedBox(height: 12),
                       FDCard(
                         child: Column(
@@ -725,7 +726,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                         ),
                       ),
                     ],
-                    if (_showDetailedAnalytics && volatilityChart.isNotEmpty) ...[
+                    if (_showDetailedAnalytics &&
+                        volatilityChart.isNotEmpty) ...[
                       const SizedBox(height: 12),
                       FDCard(
                         child: Column(
