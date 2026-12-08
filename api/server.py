@@ -5513,6 +5513,85 @@ def _probe_providers_health(state: dict, *, live_probe: bool = False) -> dict:
     }
 
 
+
+def _probe_market_source_read_access() -> dict:
+    """Vérifie la lecture des colonnes de provenance sans retourner de données ni de secrets."""
+    service_key = (settings.supabase_service_key or "").strip()
+    base_url = (settings.supabase_url or "").strip().rstrip("/")
+    if not service_key or not base_url:
+        return {
+            "service_role_configured": bool(service_key),
+            "source_access_status": "UNAVAILABLE",
+            "provenance_columns_verified": False,
+        }
+
+    try:
+        response = requests.get(
+            f"{base_url}/rest/v1/v_clean_markets",
+            headers={
+                "apikey": service_key,
+                "Authorization": f"Bearer {service_key}",
+                "Accept": "application/json",
+            },
+            params={
+                "select": "source,market_name,commodity_std,month_date,price_value,unit_clean",
+                "limit": 1,
+            },
+            timeout=8,
+        )
+        if response.status_code == 200:
+            return {
+                "service_role_configured": True,
+                "source_access_status": "CONNECTED",
+                "provenance_columns_verified": True,
+            }
+        if response.status_code in (401, 403):
+            status = "DENIED"
+        else:
+            status = "UNAVAILABLE"
+        logger.warning(
+            "Admin market-source access probe returned HTTP %s.",
+            response.status_code,
+        )
+        return {
+            "service_role_configured": True,
+            "source_access_status": status,
+            "provenance_columns_verified": False,
+        }
+    except Exception as exc:
+        logger.warning(
+            "Admin market-source access probe failed (%s).",
+            type(exc).__name__,
+        )
+        return {
+            "service_role_configured": True,
+            "source_access_status": "UNAVAILABLE",
+            "provenance_columns_verified": False,
+        }
+
+
+@app.get(
+    "/api/v1/admin/market-source-access",
+    dependencies=[Depends(_admin_rate_limit_dependency)],
+)
+def admin_market_source_access_endpoint(
+    actor_info: tuple[str, str] = Depends(_require_admin_actor),
+    admin: AdminService = Depends(get_admin_service),
+):
+    """Diagnostic administrateur : statut d'accès uniquement, aucune donnée source."""
+    _, role = actor_info
+    try:
+        admin.check_permission(role, "read_overview")
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
+
+    result = _probe_market_source_read_access()
+    return {
+        **result,
+        "checked_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+    }
+
+
 def _build_operational_warnings(
     providers_health: dict,
     api_metrics: dict,
