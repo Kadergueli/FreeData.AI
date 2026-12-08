@@ -2700,7 +2700,8 @@ const Map<String, String> enStrings = {
       'Informational indicator based on estimated gross revenue (excluding OPEX and interest) and market price volatility. It is neither a certified bank DSCR nor a credit decision.',
   'Simuler les 3 scénarios': 'Simulate 3 scenarios',
   'Indicateur à afficher': 'Indicator to display',
-  'Valeurs récentes de tous les indicateurs': 'Recent values for all indicators',
+  'Valeurs récentes de tous les indicateurs':
+      'Recent values for all indicators',
   'N/D': 'N/A',
   'Fragile': 'Weak',
   'Prix': 'Price',
