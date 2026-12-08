@@ -27,6 +27,8 @@ const Map<String, String> enStrings = {
       'If an account exists for this address, an email with a reset link has just been sent. The link is valid for 30 minutes. Remember to check your spam folder.',
   'Mot de passe mis à jour. Vous pouvez vous connecter.':
       'Password updated. You can now sign in.',
+  'Source : {v1} · Dernière observation : {v2} · Mois prévu : {v3}':
+      'Source: {v1} · Last observation: {v2} · Forecast month: {v3}',
   // Préférences
   'Préférences': 'Preferences',
   'Langue': 'Language',
