@@ -201,7 +201,8 @@ void main() {
       findsOneWidget,
     );
     await tester.ensureVisible(
-        find.text('Valeurs récentes de tous les indicateurs'));
+      find.text('Valeurs récentes de tous les indicateurs'),
+    );
     await tester.tap(find.text('Valeurs récentes de tous les indicateurs'));
     await tester.pumpAndSettle();
 
