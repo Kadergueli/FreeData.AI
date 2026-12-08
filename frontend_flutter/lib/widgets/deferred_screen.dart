@@ -75,7 +75,7 @@ class _DeferredScreenState extends State<DeferredScreen> {
                   size: 40, color: Color(0xFF64748B)),
               const SizedBox(height: 12),
               Text(
-                tr('Impossible de charger ce module. Vérifiez votre connexion.'),
+                tr('Module indisponible. Vérifiez votre connexion.'),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 12),
