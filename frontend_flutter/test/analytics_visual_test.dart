@@ -157,11 +157,25 @@ class _OtherProvinceForecastApiService extends _FakeAnalyticsApiService {
 }
 
 Future<void> _selectScope(WidgetTester tester) async {
-  await tester.tap(find.text('Tous les produits'));
+  final listView = find.byType(ListView);
+  expect(listView, findsOneWidget,
+      reason: 'Analytics must finish loading before selecting filters');
+
+  // Filters sit at the top of the dashboard. Target the form fields themselves:
+  // their selected null-value labels are not consistently exposed as Text widgets.
+  await tester.drag(listView, const Offset(0, 1000));
+  await tester.pumpAndSettle();
+  final filters = find.byType(DropdownButtonFormField<String?>);
+  expect(filters, findsNWidgets(2));
+
+  await tester.ensureVisible(filters.at(0));
+  await tester.tap(filters.at(0));
   await tester.pumpAndSettle();
   await tester.tap(find.text('Mil (Millet)').last);
   await tester.pumpAndSettle();
-  await tester.tap(find.text('Toutes les provinces'));
+
+  await tester.ensureVisible(filters.at(1));
+  await tester.tap(filters.at(1));
   await tester.pumpAndSettle();
   await tester.tap(find.text("N'Djamena").last);
   await tester.pumpAndSettle();
@@ -177,6 +191,18 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(const ValueKey('analytics-data-coverage')),
+      findsOneWidget,
+    );
+    expect(find.text('Dernier mois'), findsNothing);
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('analytics-data-coverage')),
+    );
+    await tester.tap(find.byKey(const ValueKey('analytics-data-coverage')));
+    await tester.pumpAndSettle();
+    expect(find.text('Dernier mois'), findsOneWidget);
 
     // Sans produit ni province choisis, aucune prévision n'est superposée à l'historique.
     expect(find.textContaining('Prévision mois suivant : 276'), findsNothing);

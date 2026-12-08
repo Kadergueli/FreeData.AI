@@ -27,6 +27,8 @@ const Map<String, String> enStrings = {
       'If an account exists for this address, an email with a reset link has just been sent. The link is valid for 30 minutes. Remember to check your spam folder.',
   'Mot de passe mis à jour. Vous pouvez vous connecter.':
       'Password updated. You can now sign in.',
+  'Source : {v1} · Dernière observation : {v2} · Mois prévu : {v3}':
+      'Source: {v1} · Last observation: {v2} · Forecast month: {v3}',
   // Préférences
   'Préférences': 'Preferences',
   'Langue': 'Language',
@@ -2703,6 +2705,11 @@ const Map<String, String> enStrings = {
   'Indicateur à afficher': 'Indicator to display',
   'Valeurs récentes de tous les indicateurs':
       'Recent values for all indicators',
+  'Détail de la couverture': 'Coverage details',
+  '{v1} séries · {v2} provinces · {v3} produits':
+      '{v1} series · {v2} provinces · {v3} products',
+  'Données de référence': 'Reference data',
+  'Sac 100 kg (prévu) : {v1} XAF': '100 kg sack (forecast): {v1} XAF',
   'Afficher les analyses détaillées': 'Show detailed analytics',
   'Masquer les analyses détaillées': 'Hide detailed analytics',
   'N/D': 'N/A',
