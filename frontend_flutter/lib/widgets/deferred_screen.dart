@@ -95,4 +95,3 @@ class _DeferredScreenState extends State<DeferredScreen> {
     return const Center(child: CircularProgressIndicator());
   }
 }
-
