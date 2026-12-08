@@ -183,6 +183,8 @@ void main() {
     expect(
         find.byKey(const ValueKey('analytics-forecast-note')), findsOneWidget);
     await _selectScope(tester);
+    await tester.tap(find.text('Afficher les analyses détaillées'));
+    await tester.pumpAndSettle();
 
     expect(find.text('Historique + prévision du mois suivant (XAF/kg)'),
         findsOneWidget);
@@ -216,6 +218,8 @@ void main() {
     );
     await tester.pumpAndSettle();
     await _selectScope(tester);
+    await tester.tap(find.text('Afficher les analyses détaillées'));
+    await tester.pumpAndSettle();
 
     expect(
       find.textContaining('Prévision temporairement indisponible'),
