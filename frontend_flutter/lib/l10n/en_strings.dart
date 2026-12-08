@@ -193,6 +193,8 @@ const Map<String, String> enStrings = {
   'Étude PDF PRO téléchargée.': 'PRO PDF study downloaded.',
   'Auto': 'Auto',
   'Réessayer': 'Retry',
+  'Impossible de charger ce module. Vérifiez votre connexion.':
+      'Unable to load this module. Check your connection.',
   'Posez une question ou joignez un document…':
       'Ask a question or attach a document…',
   'Joindre un document privé (PDF, CSV, TXT, MD)':
@@ -525,7 +527,7 @@ const Map<String, String> enStrings = {
   'Période de prévision : {v1} · dernière observation : {v2}':
       'Forecast period: {v1} · last observation: {v2}',
   'Recommandation principale : {v1} ({v2})': 'Main recommendation: {v1} ({v2})',
-  'FENÊTRE D’ACHAT': 'BUYING WINDOW',
+  'FENÊTRE D’ACHAT (indicatif)': 'BUYING WINDOW (indicative)',
   'PRIX ÉLEVÉ': 'HIGH PRICE',
   'ZONE NEUTRE': 'NEUTRAL ZONE',
   '{v1} (percentile historique : {v2}%)': '{v1} (historical percentile: {v2}%)',
