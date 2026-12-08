@@ -708,8 +708,10 @@ class _ForecastScreenState extends State<ForecastScreen> {
                                 value: '${formatXaf(last)} XAF/kg',
                               ),
                               _PriceValue(
-                                label: tr('Prévision {v1}',
-                                    {'v1': r['forecast_month'] ?? ''}),
+                                label: tr(
+                                  'Prévision {v1}',
+                                  {'v1': r['forecast_month'] ?? ''},
+                                ),
                                 value: '${formatXaf(forecast)} XAF/kg',
                               ),
                             ],
@@ -725,12 +727,15 @@ class _ForecastScreenState extends State<ForecastScreen> {
                           ),
                           const SizedBox(height: 3),
                           Text(
-                            tr('Estimation indicative, pas une promesse de prix.'),
+                            tr(
+                              'Estimation indicative, pas une promesse de prix.',
+                            ),
                             key: ValueKey('forecast-indicative'),
-                            style: TextStyle(
-                                color: FDTheme.muted,
-                                fontSize: AppText.caption,
-                                fontStyle: FontStyle.italic),
+                            style: const TextStyle(
+                              color: FDTheme.muted,
+                              fontSize: AppText.caption,
+                              fontStyle: FontStyle.italic,
+                            ),
                           ),
                           if (_showTechnicalDetails) ...[
                             const SizedBox(height: 8),
