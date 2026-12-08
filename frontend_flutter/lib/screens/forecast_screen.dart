@@ -712,42 +712,9 @@ class _ForecastScreenState extends State<ForecastScreen> {
                                     {'v1': r['forecast_month'] ?? ''}),
                                 value: '${formatXaf(forecast)} XAF/kg',
                               ),
-                              _PriceValue(
-                                label: tr('Sac 100 kg (prévu)'),
-                                value: '${formatXaf(forecast * 100)} XAF',
-                              ),
                             ],
                           ),
-                          const SizedBox(height: 10),
-                          Text(
-                            tr(
-                                'Source : {v1}  •  Dernière observation : {v2}  •  Mois prévu : {v3}',
-                                {
-                                  'v1': r['source'] ?? tr('Non précisée'),
-                                  'v2': r['last_observed_month'] ??
-                                      tr('indisponible'),
-                                  'v3':
-                                      r['forecast_month'] ?? tr('indisponible')
-                                }),
-                            style: const TextStyle(
-                                color: FDTheme.muted,
-                                fontSize: AppText.caption),
-                          ),
-                          const SizedBox(height: 3),
-                          Text(
-                            ciLow != null && ciHigh != null
-                                ? tr('{v1} : {v2} – {v3} XAF/kg', {
-                                    'v1': intervalLabel,
-                                    'v2': formatXaf(ciLow),
-                                    'v3': formatXaf(ciHigh)
-                                  })
-                                : tr('Intervalle de prévision : indisponible'),
-                            key: const ValueKey('forecast-interval'),
-                            style: const TextStyle(
-                                color: FDTheme.muted,
-                                fontSize: AppText.caption),
-                          ),
-                          const SizedBox(height: 3),
+                          const SizedBox(height: 6),
                           Text(
                             tr('Estimation indicative, pas une promesse de prix.'),
                             key: ValueKey('forecast-indicative'),
@@ -757,6 +724,73 @@ class _ForecastScreenState extends State<ForecastScreen> {
                                 fontStyle: FontStyle.italic),
                           ),
                           if (_showTechnicalDetails) ...[
+                            const SizedBox(height: 8),
+                            Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                color: FDTheme.surface,
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(color: FDTheme.border),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    tr('Données de référence'),
+                                    style: const TextStyle(
+                                      fontSize: AppText.caption,
+                                      fontWeight: FontWeight.w700,
+                                      color: FDTheme.ink,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    tr(
+                                      'Source : {v1} · Dernière observation : {v2} · Mois prévu : {v3}',
+                                      {
+                                        'v1': r['source'] ?? tr('Non précisée'),
+                                        'v2': r['last_observed_month'] ??
+                                            tr('indisponible'),
+                                        'v3': r['forecast_month'] ??
+                                            tr('indisponible'),
+                                      },
+                                    ),
+                                    style: const TextStyle(
+                                      color: FDTheme.muted,
+                                      fontSize: AppText.caption,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    ciLow != null && ciHigh != null
+                                        ? tr('{v1} : {v2} – {v3} XAF/kg', {
+                                            'v1': intervalLabel,
+                                            'v2': formatXaf(ciLow),
+                                            'v3': formatXaf(ciHigh),
+                                          })
+                                        : tr(
+                                            'Intervalle de prévision : indisponible',
+                                          ),
+                                    key: const ValueKey('forecast-interval'),
+                                    style: const TextStyle(
+                                      color: FDTheme.muted,
+                                      fontSize: AppText.caption,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    tr('Sac 100 kg (prévu) : {v1} XAF', {
+                                      'v1': formatXaf(forecast * 100),
+                                    }),
+                                    style: const TextStyle(
+                                      color: FDTheme.muted,
+                                      fontSize: AppText.caption,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
                             const SizedBox(height: 6),
                             StatefulBuilder(
                               builder: (ctx, setLocal) {
