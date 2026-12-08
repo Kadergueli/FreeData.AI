@@ -157,11 +157,11 @@ class _OtherProvinceForecastApiService extends _FakeAnalyticsApiService {
 }
 
 Future<void> _selectScope(WidgetTester tester) async {
-  await tester.tap(find.text('Tous les produits'));
+  await tester.tap(find.text('Produit / Céréale'));
   await tester.pumpAndSettle();
   await tester.tap(find.text('Mil (Millet)').last);
   await tester.pumpAndSettle();
-  await tester.tap(find.text('Toutes les provinces'));
+  await tester.tap(find.text('Province'));
   await tester.pumpAndSettle();
   await tester.tap(find.text("N'Djamena").last);
   await tester.pumpAndSettle();
