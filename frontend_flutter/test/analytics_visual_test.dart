@@ -157,11 +157,11 @@ class _OtherProvinceForecastApiService extends _FakeAnalyticsApiService {
 }
 
 Future<void> _selectScope(WidgetTester tester) async {
-  await tester.tap(find.byType(DropdownButtonFormField<String?>).at(0));
+  await tester.tap(find.byType(DropdownButtonFormField).at(0));
   await tester.pumpAndSettle();
   await tester.tap(find.text('Mil (Millet)').last);
   await tester.pumpAndSettle();
-  await tester.tap(find.byType(DropdownButtonFormField<String?>).at(1));
+  await tester.tap(find.byType(DropdownButtonFormField).at(1));
   await tester.pumpAndSettle();
   await tester.tap(find.text("N'Djamena").last);
   await tester.pumpAndSettle();
