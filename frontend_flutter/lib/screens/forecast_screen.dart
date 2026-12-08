@@ -729,9 +729,9 @@ class _ForecastScreenState extends State<ForecastScreen> {
                               width: double.infinity,
                               padding: const EdgeInsets.all(10),
                               decoration: BoxDecoration(
-                                color: FDTheme.surface,
+                                color: AppColors.surface,
                                 borderRadius: BorderRadius.circular(10),
-                                border: Border.all(color: FDTheme.border),
+                                border: Border.all(color: AppColors.line),
                               ),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
