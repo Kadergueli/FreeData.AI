@@ -145,6 +145,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    await tester.tap(find.text('Brief d’entrée marché'));
+    await tester.pumpAndSettle();
+
     expect(
       find.textContaining('Ce bloc est momentanément indisponible'),
       findsOneWidget,
