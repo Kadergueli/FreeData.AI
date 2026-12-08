@@ -308,3 +308,29 @@ def test_market_intel_keeps_both_sources_when_record_counts_tie():
 
     assert len(frame) == 1
     assert frame.iloc[0]["value"] == pytest.approx(250.0)
+
+
+def test_market_spread_uses_one_reference_month_only():
+    df = _history(commodities=("Millet",), dup=False)
+    last = df["year_month"].max()
+    # Mao n'a plus de relevé au dernier mois : il ne doit pas être complété par le mois précédent.
+    df = df[~((df["market_name"] == "Mao") & (df["year_month"] == last))]
+    out = mi.market_spread(df, "millet")
+    assert out["status"] == "ok"
+    assert out["reference_month"] == str(last)
+    assert {r["month"] for r in out["markets"]} == {str(last)}
+    assert "Mao" not in {r["market"] for r in out["markets"]}
+    assert out["n_markets"] == 5 and out["n_excluded_no_reference_month"] == 1
+    assert "source détaillée non conservée" in out["data_basis"]
+
+
+def test_market_spread_complete_panel_keeps_all_markets():
+    out = mi.market_spread(_history(commodities=("Millet",), dup=False), "millet")
+    assert out["n_markets"] == 6 and out["n_excluded_no_reference_month"] == 0
+
+
+def test_entry_brief_exposes_reference_month_and_market_count():
+    out = mi.entry_brief(_history(commodities=("Millet",), dup=False), "millet")
+    where = out["where"]
+    assert where["reference_month"] == out["as_of"] and where["n_markets_compared"] == 6
+    assert "même mois" in where["spread"]["note"]
