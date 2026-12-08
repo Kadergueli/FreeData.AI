@@ -897,18 +897,18 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
                           ),
                           FDBadge(
                             label: rec['timing_signal'] == 'fenetre_achat'
-                                ? tr('FENÊTRE D’ACHAT')
+                                ? tr('FENÊTRE D’ACHAT (indicatif)')
                                 : (rec['timing_signal'] == 'pic_eleve'
                                     ? tr('PRIX ÉLEVÉ')
                                     : tr('ZONE NEUTRE')),
                             color: rec['timing_signal'] == 'fenetre_achat'
-                                ? AppColors.greenDark
+                                ? AppColors.blue
                                 : (rec['timing_signal'] == 'pic_eleve'
                                     ? AppColors.danger
                                     : AppColors.blue),
                             backgroundColor:
                                 rec['timing_signal'] == 'fenetre_achat'
-                                    ? AppColors.greenSoft
+                                    ? AppColors.blueSoft
                                     : (rec['timing_signal'] == 'pic_eleve'
                                         ? AppColors.dangerSoft
                                         : AppColors.blueSoft),
