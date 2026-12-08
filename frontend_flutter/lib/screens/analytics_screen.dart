@@ -46,6 +46,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
   String? _selectedProvince;
   bool _loading = true;
   bool _refreshing = false;
+  bool _showDetailedAnalytics = false;
   String? _error;
 
   @override
@@ -544,6 +545,27 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                         ),
                       ),
                     ],
+                    const SizedBox(height: 8),
+                    Align(
+                      alignment: Alignment.center,
+                      child: TextButton.icon(
+                        key: const ValueKey('analytics-details-toggle'),
+                        onPressed: () => setState(
+                          () => _showDetailedAnalytics = !_showDetailedAnalytics,
+                        ),
+                        icon: Icon(
+                          _showDetailedAnalytics
+                              ? Icons.expand_less_rounded
+                              : Icons.tune_rounded,
+                        ),
+                        label: Text(
+                          _showDetailedAnalytics
+                              ? tr('Masquer les analyses détaillées')
+                              : tr('Afficher les analyses détaillées'),
+                        ),
+                      ),
+                    ),
+                    if (_showDetailedAnalytics) ...[
                     if (benchModels.isNotEmpty) ...[
                       const SizedBox(height: 12),
                       FDCard(
@@ -747,6 +769,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                         ],
                       ),
                     ),
+                    ],
                   ],
                 ),
     );
