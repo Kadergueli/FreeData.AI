@@ -389,6 +389,9 @@ class SubscriptionStore:
                 CREATE INDEX IF NOT EXISTS idx_pro_keys_status ON pro_activation_keys(status, created_at DESC);
                 CREATE INDEX IF NOT EXISTS idx_payment_requests_user ON payment_requests(user_id, created_at DESC);
                 CREATE INDEX IF NOT EXISTS idx_payment_requests_status ON payment_requests(status, created_at DESC);
+                CREATE INDEX IF NOT EXISTS idx_payment_requests_provider_ref ON payment_requests(provider, transaction_ref);
+                CREATE INDEX IF NOT EXISTS idx_usage_events_user ON usage_events(user_id);
+                CREATE INDEX IF NOT EXISTS idx_sub_audit_created ON subscription_audit_logs(created_at DESC);
                 """
             )
             if self._pg_url:

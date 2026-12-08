@@ -211,7 +211,10 @@ class MarketIntelScreen extends StatefulWidget {
   State<MarketIntelScreen> createState() => _MarketIntelScreenState();
 }
 
-class _MarketIntelScreenState extends State<MarketIntelScreen> {
+class _MarketIntelScreenState extends State<MarketIntelScreen>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
   String _product = 'millet';
   bool _loading = true;
   bool _loadingProSections = false;
@@ -471,6 +474,7 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     return Container(
       color: AppColors.canvas,
       child: ListView(

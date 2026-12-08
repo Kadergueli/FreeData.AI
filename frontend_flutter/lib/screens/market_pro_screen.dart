@@ -29,7 +29,10 @@ class MarketProScreen extends StatefulWidget {
   State<MarketProScreen> createState() => _MarketProScreenState();
 }
 
-class _MarketProScreenState extends State<MarketProScreen> {
+class _MarketProScreenState extends State<MarketProScreen>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
   static Map<String, String> get _cropLabels => {
         'millet': 'Mil',
         'sorghum': tr('Sorgho rouge'),
@@ -783,6 +786,7 @@ class _MarketProScreenState extends State<MarketProScreen> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final forecasts = ((_overview?['validated_forecasts'] as List?) ?? const [])
         .whereType<Map>()
         .map((e) => Map<String, dynamic>.from(e))

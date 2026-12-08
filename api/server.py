@@ -1,3 +1,4 @@
+import asyncio
 import hmac
 import ipaddress
 import json
@@ -486,10 +487,16 @@ async def lifespan(app: FastAPI):
                 len(settings.premium_keys), "" if settings.premium_keys else " (offre premium DÉSACTIVÉE)",
                 settings.trusted_proxy_hops if settings.trusted_proxy_hops is not None else "non défini (IP falsifiable)",
                 settings.chat_max_concurrency)
-    try:
-        await run_in_threadpool(refresh_engines)
-    except Exception:
-        logger.exception("Chargement initial impossible : l'API démarre en mode dégradé (503).")
+    for attempt in range(1, 4):
+        try:
+            await run_in_threadpool(refresh_engines)
+            break
+        except Exception:
+            if attempt < 3:
+                logger.warning("Échec chargement initial (tentative %d/3) : nouvelle tentative…", attempt)
+                await asyncio.sleep(1.5 * attempt)
+            else:
+                logger.exception("Chargement initial impossible après 3 tentatives : l'API démarre en mode dégradé (503).")
     yield
     STATE.clear()
     _REPORT_JOB_MANAGER.shutdown(wait=False)
@@ -934,6 +941,7 @@ def agro_zone_profile_endpoint(
     return profile
 
 
+_STORES_LOCK = threading.Lock()
 _AGRO_ASSESSMENT_STORE: Optional[AgroFieldAssessmentStore] = None
 _AGRO_PROFILE_STORE: Optional[AgronomistProfileStore] = None
 
@@ -941,14 +949,16 @@ _AGRO_PROFILE_STORE: Optional[AgronomistProfileStore] = None
 def get_agro_assessment_store() -> AgroFieldAssessmentStore:
     global _AGRO_ASSESSMENT_STORE
     if _AGRO_ASSESSMENT_STORE is None:
-        try:
-            _AGRO_ASSESSMENT_STORE = AgroFieldAssessmentStore()
-        except Exception as exc:
-            logger.exception("Échec connexion AgroFieldAssessmentStore : %s", exc)
-            raise HTTPException(
-                status_code=503,
-                detail=f"Base des diagnostics agronomiques indisponible : {type(exc).__name__}",
-            ) from exc
+        with _STORES_LOCK:
+            if _AGRO_ASSESSMENT_STORE is None:
+                try:
+                    _AGRO_ASSESSMENT_STORE = AgroFieldAssessmentStore()
+                except Exception as exc:
+                    logger.exception("Échec connexion AgroFieldAssessmentStore : %s", exc)
+                    raise HTTPException(
+                        status_code=503,
+                        detail=f"Base des diagnostics agronomiques indisponible : {type(exc).__name__}",
+                    ) from exc
     return _AGRO_ASSESSMENT_STORE
 
 
@@ -956,56 +966,64 @@ def get_agro_assessment_store() -> AgroFieldAssessmentStore:
 def get_user_document_store() -> UserDocumentStore:
     global _USER_DOCUMENT_STORE
     if _USER_DOCUMENT_STORE is None:
-        try:
-            _USER_DOCUMENT_STORE = UserDocumentStore()
-        except Exception as exc:
-            logger.exception("Échec connexion UserDocumentStore (vérifier SUPABASE_DB_URL) : %s", exc)
-            raise HTTPException(
-                status_code=503,
-                detail=f"Base de données des documents indisponible (vérifiez SUPABASE_DB_URL sur Render) : {type(exc).__name__}",
-            ) from exc
+        with _STORES_LOCK:
+            if _USER_DOCUMENT_STORE is None:
+                try:
+                    _USER_DOCUMENT_STORE = UserDocumentStore()
+                except Exception as exc:
+                    logger.exception("Échec connexion UserDocumentStore (vérifier SUPABASE_DB_URL) : %s", exc)
+                    raise HTTPException(
+                        status_code=503,
+                        detail=f"Base de données des documents indisponible (vérifiez SUPABASE_DB_URL sur Render) : {type(exc).__name__}",
+                    ) from exc
     return _USER_DOCUMENT_STORE
 
 
 def get_subscription_store() -> SubscriptionStore:
     global _SUBSCRIPTION_STORE
     if _SUBSCRIPTION_STORE is None:
-        try:
-            _SUBSCRIPTION_STORE = SubscriptionStore()
-        except Exception as exc:
-            logger.exception("Échec connexion SubscriptionStore (vérifier SUPABASE_DB_URL) : %s", exc)
-            raise HTTPException(
-                status_code=503,
-                detail=f"Base de données applicative indisponible (vérifiez SUPABASE_DB_URL sur Render) : {type(exc).__name__}",
-            ) from exc
+        with _STORES_LOCK:
+            if _SUBSCRIPTION_STORE is None:
+                try:
+                    _SUBSCRIPTION_STORE = SubscriptionStore()
+                except Exception as exc:
+                    logger.exception("Échec connexion SubscriptionStore (vérifier SUPABASE_DB_URL) : %s", exc)
+                    raise HTTPException(
+                        status_code=503,
+                        detail=f"Base de données applicative indisponible (vérifiez SUPABASE_DB_URL sur Render) : {type(exc).__name__}",
+                    ) from exc
     return _SUBSCRIPTION_STORE
 
 
 def get_auth_store() -> AuthStore:
     global _AUTH_STORE
     if _AUTH_STORE is None:
-        try:
-            _AUTH_STORE = AuthStore()
-        except Exception as exc:
-            logger.exception("Échec connexion AuthStore (vérifier SUPABASE_DB_URL) : %s", exc)
-            raise HTTPException(
-                status_code=503,
-                detail=f"Base de données des comptes indisponible (vérifiez SUPABASE_DB_URL sur Render) : {type(exc).__name__}",
-            ) from exc
+        with _STORES_LOCK:
+            if _AUTH_STORE is None:
+                try:
+                    _AUTH_STORE = AuthStore()
+                except Exception as exc:
+                    logger.exception("Échec connexion AuthStore (vérifier SUPABASE_DB_URL) : %s", exc)
+                    raise HTTPException(
+                        status_code=503,
+                        detail=f"Base de données des comptes indisponible (vérifiez SUPABASE_DB_URL sur Render) : {type(exc).__name__}",
+                    ) from exc
     return _AUTH_STORE
 
 
 def get_conversation_store() -> ConversationStore:
     global _CONVERSATION_STORE
     if _CONVERSATION_STORE is None:
-        try:
-            _CONVERSATION_STORE = ConversationStore()
-        except Exception as exc:
-            logger.exception("Échec connexion ConversationStore (vérifier SUPABASE_DB_URL) : %s", exc)
-            raise HTTPException(
-                status_code=503,
-                detail=f"Base de données des conversations indisponible (vérifiez SUPABASE_DB_URL sur Render) : {type(exc).__name__}",
-            ) from exc
+        with _STORES_LOCK:
+            if _CONVERSATION_STORE is None:
+                try:
+                    _CONVERSATION_STORE = ConversationStore()
+                except Exception as exc:
+                    logger.exception("Échec connexion ConversationStore (vérifier SUPABASE_DB_URL) : %s", exc)
+                    raise HTTPException(
+                        status_code=503,
+                        detail=f"Base de données des conversations indisponible (vérifiez SUPABASE_DB_URL sur Render) : {type(exc).__name__}",
+                    ) from exc
     return _CONVERSATION_STORE
 
 
@@ -1015,7 +1033,9 @@ _PROJECT_STORE: Optional[ProjectStore] = None
 def get_project_store() -> ProjectStore:
     global _PROJECT_STORE
     if _PROJECT_STORE is None:
-        _PROJECT_STORE = ProjectStore()
+        with _STORES_LOCK:
+            if _PROJECT_STORE is None:
+                _PROJECT_STORE = ProjectStore()
     return _PROJECT_STORE
 
 
@@ -1782,7 +1802,9 @@ def _require_project_owner(
 def get_agro_profile_store() -> AgronomistProfileStore:
     global _AGRO_PROFILE_STORE
     if _AGRO_PROFILE_STORE is None:
-        _AGRO_PROFILE_STORE = AgronomistProfileStore()
+        with _STORES_LOCK:
+            if _AGRO_PROFILE_STORE is None:
+                _AGRO_PROFILE_STORE = AgronomistProfileStore()
     return _AGRO_PROFILE_STORE
 
 
@@ -2217,7 +2239,9 @@ _MARKET_WATCH_STORE: Optional[MarketWatchlistStore] = None
 def get_market_watch_store() -> MarketWatchlistStore:
     global _MARKET_WATCH_STORE
     if _MARKET_WATCH_STORE is None:
-        _MARKET_WATCH_STORE = MarketWatchlistStore()
+        with _STORES_LOCK:
+            if _MARKET_WATCH_STORE is None:
+                _MARKET_WATCH_STORE = MarketWatchlistStore()
     return _MARKET_WATCH_STORE
 
 
@@ -2319,7 +2343,9 @@ _MARKET_ALERT_STORE: Optional[MarketAlertStore] = None
 def get_market_alert_store() -> MarketAlertStore:
     global _MARKET_ALERT_STORE
     if _MARKET_ALERT_STORE is None:
-        _MARKET_ALERT_STORE = MarketAlertStore()
+        with _STORES_LOCK:
+            if _MARKET_ALERT_STORE is None:
+                _MARKET_ALERT_STORE = MarketAlertStore()
     return _MARKET_ALERT_STORE
 
 
@@ -3577,19 +3603,21 @@ _HYBRID_RAG: Optional[HybridRAGEngine] = None
 def get_hybrid_rag() -> HybridRAGEngine:
     global _HYBRID_RAG
     if _HYBRID_RAG is None:
-        rag = HybridRAGEngine()
-        from pathlib import Path
-        root = Path(__file__).resolve().parents[1]
-        for doc_name in ("METHODOLOGY.md", "DATA_CATALOG.md", "DATA_GOVERNANCE_POLICY.md", "DATA_LICENSING_POLICY.md", "RESPONSIBLE_AI_POLICY.md"):
-            p = root / doc_name
-            if p.is_file():
-                rag.ingest_file(p, source=doc_name)
-        ingest_public_manifest(
-            rag,
-            docs_dir=root / "docs",
-            manifest_path=root / "docs" / "manifest.json",
-        )
-        _HYBRID_RAG = rag
+        with _STORES_LOCK:
+            if _HYBRID_RAG is None:
+                rag = HybridRAGEngine()
+                from pathlib import Path
+                root = Path(__file__).resolve().parents[1]
+                for doc_name in ("METHODOLOGY.md", "DATA_CATALOG.md", "DATA_GOVERNANCE_POLICY.md", "DATA_LICENSING_POLICY.md", "RESPONSIBLE_AI_POLICY.md"):
+                    p = root / doc_name
+                    if p.is_file():
+                        rag.ingest_file(p, source=doc_name)
+                ingest_public_manifest(
+                    rag,
+                    docs_dir=root / "docs",
+                    manifest_path=root / "docs" / "manifest.json",
+                )
+                _HYBRID_RAG = rag
     return _HYBRID_RAG
 
 
@@ -5365,7 +5393,9 @@ _ADMIN_SERVICE: Optional[AdminService] = None
 def get_admin_service() -> AdminService:
     global _ADMIN_SERVICE
     if _ADMIN_SERVICE is None:
-        _ADMIN_SERVICE = AdminService()
+        with _STORES_LOCK:
+            if _ADMIN_SERVICE is None:
+                _ADMIN_SERVICE = AdminService()
     return _ADMIN_SERVICE
 
 
@@ -6352,7 +6382,9 @@ _SUPPORT_STORE: Optional[SupportFeedbackStore] = None
 def get_support_store() -> SupportFeedbackStore:
     global _SUPPORT_STORE
     if _SUPPORT_STORE is None:
-        _SUPPORT_STORE = SupportFeedbackStore()
+        with _STORES_LOCK:
+            if _SUPPORT_STORE is None:
+                _SUPPORT_STORE = SupportFeedbackStore()
     return _SUPPORT_STORE
 
 

@@ -107,6 +107,7 @@ class AuthStore:
                     expires_at INTEGER NOT NULL,
                     revoked_at TEXT NOT NULL
                 );
+                CREATE INDEX IF NOT EXISTS idx_revoked_tokens_expires ON revoked_tokens(expires_at);
                 """
             )
             # Migration douce : date avant laquelle les jetons émis sont invalides + persona métier.

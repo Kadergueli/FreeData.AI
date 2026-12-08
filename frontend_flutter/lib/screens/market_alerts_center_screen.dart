@@ -19,7 +19,10 @@ class MarketAlertsCenterScreen extends StatefulWidget {
       _MarketAlertsCenterScreenState();
 }
 
-class _MarketAlertsCenterScreenState extends State<MarketAlertsCenterScreen> {
+class _MarketAlertsCenterScreenState extends State<MarketAlertsCenterScreen>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
   bool _loading = true;
   bool _refreshing = false;
   List<dynamic> _observedAlerts = const [];
@@ -219,6 +222,7 @@ class _MarketAlertsCenterScreenState extends State<MarketAlertsCenterScreen> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     if (_loading) {
       return const Center(child: CircularProgressIndicator());
     }

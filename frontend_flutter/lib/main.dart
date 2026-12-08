@@ -208,7 +208,6 @@ class _MainShellState extends State<MainShell> {
     await _reloadConversations();
     // Pré-chauffage parallèle des caches (métadonnées & catalogue plans) sans bloquer l'affichage.
     _apiService.prefetchBillingCatalog();
-    _apiService.getMetadata().catchError((_) => <String, dynamic>{});
     String? savedAuthToken;
     try {
       savedAuthToken = await AuthTokenStorage.read();

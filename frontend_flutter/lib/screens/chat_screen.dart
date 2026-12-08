@@ -66,6 +66,7 @@ class _ChatScreenState extends State<ChatScreen> {
   // Flux de réponse en cours : permet d'arrêter la génération sans perdre le texte déjà reçu.
   StreamSubscription<Map<String, dynamic>>? _streamSub;
   Completer<void>? _streamDone;
+  Timer? _streamFlushTimer;
   bool _stopRequested = false;
   bool _uploadingDoc = false;
   List<Map<String, dynamic>> _userDocuments = const [];
@@ -411,6 +412,7 @@ class _ChatScreenState extends State<ChatScreen> {
 
   @override
   void dispose() {
+    _streamFlushTimer?.cancel();
     _streamSub?.cancel();
     _controller.dispose();
     _scrollController.dispose();
@@ -486,14 +488,24 @@ class _ChatScreenState extends State<ChatScreen> {
     _scrollToBottom();
   }
 
-  void _scrollToBottom() {
+  void _scrollToBottom({
+    bool animate = true,
+    bool onlyIfNearBottom = false,
+  }) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_scrollController.hasClients) {
+      if (!_scrollController.hasClients) return;
+      final pos = _scrollController.position;
+      if (onlyIfNearBottom && (pos.maxScrollExtent - pos.pixels) > 120) {
+        return;
+      }
+      if (animate) {
         _scrollController.animateTo(
-          _scrollController.position.maxScrollExtent,
+          pos.maxScrollExtent,
           duration: const Duration(milliseconds: 250),
           curve: Curves.easeOut,
         );
+      } else {
+        _scrollController.jumpTo(pos.maxScrollExtent);
       }
     });
   }
@@ -724,6 +736,26 @@ class _ChatScreenState extends State<ChatScreen> {
         Object? streamError;
         final done = Completer<void>();
         _streamDone = done;
+        var lastFlushAt = 0;
+        void flushStreamText() {
+          _streamFlushTimer?.cancel();
+          _streamFlushTimer = null;
+          if (!mounted || _thread?.id != targetThreadId) return;
+          lastFlushAt = DateTime.now().millisecondsSinceEpoch;
+          final partialMsg = ChatMessage.assistant(
+            text: streamedBuffer.toString(),
+            sources: const [],
+            metadata: const {'streaming': true, 'error': false},
+          );
+          setState(() {
+            _thread = updatedThread.copyWith(
+              updatedAt: DateTime.now(),
+              messages: [...updatedMessages, partialMsg],
+            );
+          });
+          _scrollToBottom(animate: false, onlyIfNearBottom: true);
+        }
+
         late final StreamSubscription<Map<String, dynamic>> sub;
         sub = widget.apiService
             .streamChatMessage(
@@ -743,34 +775,38 @@ class _ChatScreenState extends State<ChatScreen> {
                 evtData['text'] != null) {
               streamedBuffer.write(evtData['text'].toString());
               if (_thread?.id == targetThreadId) {
-                final partialMsg = ChatMessage.assistant(
-                  text: streamedBuffer.toString(),
-                  sources: const [],
-                  metadata: const {'streaming': true, 'error': false},
-                );
-                setState(() {
-                  _thread = updatedThread.copyWith(
-                    updatedAt: DateTime.now(),
-                    messages: [...updatedMessages, partialMsg],
+                final nowMs = DateTime.now().millisecondsSinceEpoch;
+                if (lastFlushAt == 0 || (nowMs - lastFlushAt) >= 60) {
+                  flushStreamText();
+                } else if (_streamFlushTimer == null ||
+                    !_streamFlushTimer!.isActive) {
+                  _streamFlushTimer = Timer(
+                    Duration(milliseconds: 60 - (nowMs - lastFlushAt)),
+                    flushStreamText,
                   );
-                });
-                _scrollToBottom();
+                }
               }
             } else if (evtName == 'done' && evtData is Map) {
               response = Map<String, dynamic>.from(evtData);
             }
           },
           onError: (Object err, StackTrace st) {
+            _streamFlushTimer?.cancel();
+            _streamFlushTimer = null;
             streamError = err;
             if (!done.isCompleted) done.complete();
           },
           onDone: () {
+            _streamFlushTimer?.cancel();
+            _streamFlushTimer = null;
             if (!done.isCompleted) done.complete();
           },
           cancelOnError: true,
         );
         _streamSub = sub;
         await done.future;
+        _streamFlushTimer?.cancel();
+        _streamFlushTimer = null;
         if (identical(_streamSub, sub)) _streamSub = null;
         if (identical(_streamDone, done)) _streamDone = null;
         if (!mounted) return;

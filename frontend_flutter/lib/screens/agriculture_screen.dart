@@ -31,7 +31,10 @@ class AgricultureScreen extends StatefulWidget {
   State<AgricultureScreen> createState() => _AgricultureScreenState();
 }
 
-class _AgricultureScreenState extends State<AgricultureScreen> {
+class _AgricultureScreenState extends State<AgricultureScreen>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
   static String get _screenTitle =>
       tr('Pré-diagnostic agro-climatique de zone');
 
@@ -259,6 +262,7 @@ class _AgricultureScreenState extends State<AgricultureScreen> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     if (widget.embedded) {
       return Container(
         color: AppColors.canvas,

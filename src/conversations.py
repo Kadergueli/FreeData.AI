@@ -119,7 +119,8 @@ class ConversationStore:
             rows = conn.execute(sql, tuple(params)).fetchall()
         return [self._row_to_thread(r) for r in rows]
 
-    def upsert_conversation(self, owner_id: str, thread: dict[str, Any]) -> dict[str, Any]:
+    @staticmethod
+    def _upsert_conversation_on_conn(conn: Any, owner_id: str, thread: dict[str, Any]) -> str:
         conv_id = str(thread.get("id") or "").strip()[:80]
         if not conv_id:
             raise ValueError("Identifiant de conversation requis.")
@@ -140,47 +141,47 @@ class ConversationStore:
         updated_at = str(thread.get("updatedAt") or now)[:40]
         raw_msgs = json.dumps(trimmed_msgs, ensure_ascii=False)
 
-        with self._connect() as conn:
-            existing = conn.execute(
-                "SELECT updated_at FROM user_conversations WHERE owner_id = ? AND conversation_id = ?",
-                (owner_id, conv_id),
-            ).fetchone()
-            # Ne pas écraser une version cloud plus récente lors d'une synchro
-            if existing and str(existing["updated_at"]) > updated_at:
-                row = conn.execute(
-                    "SELECT * FROM user_conversations WHERE owner_id = ? AND conversation_id = ?",
-                    (owner_id, conv_id),
-                ).fetchone()
-                return self._row_to_thread(row)
-            conn.execute(
-                """
-                INSERT INTO user_conversations (
-                    owner_id, conversation_id, title, is_saved_in_library, is_deleted,
-                    messages_json, project_id, project_name, created_at, updated_at
-                )
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                ON CONFLICT (owner_id, conversation_id) DO UPDATE SET
-                    title = excluded.title,
-                    is_saved_in_library = excluded.is_saved_in_library,
-                    is_deleted = excluded.is_deleted,
-                    messages_json = excluded.messages_json,
-                    project_id = COALESCE(excluded.project_id, user_conversations.project_id),
-                    project_name = COALESCE(excluded.project_name, user_conversations.project_name),
-                    updated_at = excluded.updated_at
-                """,
-                (
-                    owner_id,
-                    conv_id,
-                    title,
-                    saved_flag,
-                    deleted_flag,
-                    raw_msgs,
-                    project_id,
-                    project_name,
-                    created_at,
-                    updated_at,
-                ),
+        existing = conn.execute(
+            "SELECT updated_at FROM user_conversations WHERE owner_id = ? AND conversation_id = ?",
+            (owner_id, conv_id),
+        ).fetchone()
+        # Ne pas écraser une version cloud plus récente lors d'une synchro
+        if existing and str(existing["updated_at"]) > updated_at:
+            return conv_id
+        conn.execute(
+            """
+            INSERT INTO user_conversations (
+                owner_id, conversation_id, title, is_saved_in_library, is_deleted,
+                messages_json, project_id, project_name, created_at, updated_at
             )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT (owner_id, conversation_id) DO UPDATE SET
+                title = excluded.title,
+                is_saved_in_library = excluded.is_saved_in_library,
+                is_deleted = excluded.is_deleted,
+                messages_json = excluded.messages_json,
+                project_id = COALESCE(excluded.project_id, user_conversations.project_id),
+                project_name = COALESCE(excluded.project_name, user_conversations.project_name),
+                updated_at = excluded.updated_at
+            """,
+            (
+                owner_id,
+                conv_id,
+                title,
+                saved_flag,
+                deleted_flag,
+                raw_msgs,
+                project_id,
+                project_name,
+                created_at,
+                updated_at,
+            ),
+        )
+        return conv_id
+
+    def upsert_conversation(self, owner_id: str, thread: dict[str, Any]) -> dict[str, Any]:
+        with self._connect() as conn:
+            conv_id = self._upsert_conversation_on_conn(conn, owner_id, thread)
             self._trim_owner_conversations(conn, owner_id)
             row = conn.execute(
                 "SELECT * FROM user_conversations WHERE owner_id = ? AND conversation_id = ?",
@@ -214,13 +215,19 @@ class ConversationStore:
                 )
 
     def sync_conversations(self, owner_id: str, incoming: list[dict[str, Any]]) -> list[dict[str, Any]]:
-        for item in (incoming or [])[:MAX_CLOUD_CONVERSATIONS]:
-            if isinstance(item, dict) and item.get("id") and item.get("messages"):
-                try:
-                    self.upsert_conversation(owner_id, item)
-                except ValueError:
-                    continue
-        return self.list_conversations(owner_id, include_deleted=True, limit=MAX_CLOUD_CONVERSATIONS)
+        with self._connect() as conn:
+            for item in (incoming or [])[:MAX_CLOUD_CONVERSATIONS]:
+                if isinstance(item, dict) and item.get("id") and item.get("messages"):
+                    try:
+                        self._upsert_conversation_on_conn(conn, owner_id, item)
+                    except ValueError:
+                        continue
+            self._trim_owner_conversations(conn, owner_id)
+            rows = conn.execute(
+                "SELECT * FROM user_conversations WHERE owner_id = ? ORDER BY updated_at DESC LIMIT ?",
+                (owner_id, MAX_CLOUD_CONVERSATIONS),
+            ).fetchall()
+        return [self._row_to_thread(r) for r in rows]
 
     def detach_project(self, owner_id: str, project_id: str) -> int:
         """Detaches conversations from a deleted project while preserving the user's message history."""

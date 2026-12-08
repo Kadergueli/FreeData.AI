@@ -25,7 +25,9 @@ class ApiService {
 
   static const Duration _metadataCacheTtl = Duration(minutes: 5);
 
-  final http.Client _client;
+  final http.Client _rawClient;
+  late final http.Client _client =
+      _LanguageClient(_rawClient, onAuthStatus: _notifyIfSessionExpired);
   String? _runtimePremiumKey;
   String? _authToken;
   Map<String, dynamic>? _authUser;
@@ -51,9 +53,12 @@ class ApiService {
   String _userId = generateUserId();
   Future<Map<String, dynamic>>? _metadataCache;
   DateTime? _metadataCachedAt;
+  Future<Map<String, dynamic>>? _billingPlansInFlight;
+  Future<Map<String, dynamic>>? _paymentMethodsInFlight;
+  Future<Map<String, dynamic>>? _agroZonesInFlight;
+  Future<Map<String, dynamic>>? _entitlementsInFlight;
 
-  ApiService({http.Client? client})
-      : _client = _LanguageClient(client ?? http.Client());
+  ApiService({http.Client? client}) : _rawClient = client ?? http.Client();
 
   void dispose() {
     _client.close();
@@ -96,12 +101,26 @@ class ApiService {
     return data['plan']?.toString() == 'premium';
   }
 
-  Future<Map<String, dynamic>> refreshFeatureEntitlements() async {
+  Future<Map<String, dynamic>> refreshFeatureEntitlements() {
     const baseline = {'chat', 'explore', 'markets', 'projects'};
     if (!isAuthenticated && !hasExplicitPremiumKey) {
       _entitlements = baseline;
-      return const <String, dynamic>{};
+      return Future.value(const <String, dynamic>{});
     }
+    final existing = _entitlementsInFlight;
+    if (existing != null) return existing;
+    late final Future<Map<String, dynamic>> fut;
+    fut = _fetchFeatureEntitlements(baseline).whenComplete(() {
+      if (identical(_entitlementsInFlight, fut)) {
+        _entitlementsInFlight = null;
+      }
+    });
+    _entitlementsInFlight = fut;
+    return fut;
+  }
+
+  Future<Map<String, dynamic>> _fetchFeatureEntitlements(
+      Set<String> baseline) async {
     try {
       final uri = Uri.parse('$baseUrl/api/v1/domains');
       final response = await _getWithRetry(uri, headers: _projectHeaders());
@@ -203,6 +222,7 @@ class ApiService {
     final cleanTok = (token ?? '').trim();
     final nextTok = cleanTok.isEmpty ? null : cleanTok;
     if (_authToken != nextTok) {
+      _entitlementsInFlight = null;
       invalidateUserBillingCache();
     }
     _authToken = nextTok;
@@ -228,6 +248,7 @@ class ApiService {
     _subscriptionIsPro = false;
     _entitlements = const {'chat', 'explore', 'markets', 'projects'};
     _roles = const ['user'];
+    _entitlementsInFlight = null;
     invalidateUserBillingCache();
   }
 
@@ -573,24 +594,39 @@ class ApiService {
   Map<String, dynamic>? cachedAgroZoneProfile(String region) =>
       _cachedAgroProfiles[region];
 
-  Future<Map<String, dynamic>> getAgroZones({bool forceRefresh = false}) async {
+  Future<Map<String, dynamic>> getAgroZones({bool forceRefresh = false}) {
     if (!forceRefresh &&
         _cachedAgroZones != null &&
         _cachedAgroZonesAt != null &&
         DateTime.now().difference(_cachedAgroZonesAt!) < _agroCacheTtl) {
-      return _cachedAgroZones!;
+      return Future.value(_cachedAgroZones!);
     }
-    final uri = Uri.parse('$baseUrl/api/v1/agro/zones');
-    final resp = await _getWithRetry(uri);
-    if (resp.statusCode == 200) {
-      final data = Map<String, dynamic>.from(
-          jsonDecode(utf8.decode(resp.bodyBytes)) as Map);
-      _cachedAgroZones = data;
-      _cachedAgroZonesAt = DateTime.now();
-      return data;
+    if (!forceRefresh && _agroZonesInFlight != null) {
+      return _agroZonesInFlight!;
     }
-    throw ApiHttpException(resp.statusCode,
-        _extractErrorDetail(resp, tr('Erreur chargement des zones agricoles')));
+    late final Future<Map<String, dynamic>> fut;
+    fut = () async {
+      final uri = Uri.parse('$baseUrl/api/v1/agro/zones');
+      final resp = await _getWithRetry(uri);
+      if (resp.statusCode == 200) {
+        final data = Map<String, dynamic>.from(
+            jsonDecode(utf8.decode(resp.bodyBytes)) as Map);
+        _cachedAgroZones = data;
+        _cachedAgroZonesAt = DateTime.now();
+        return data;
+      }
+      throw ApiHttpException(
+          resp.statusCode,
+          _extractErrorDetail(
+              resp, tr('Erreur chargement des zones agricoles')));
+    }()
+        .whenComplete(() {
+      if (identical(_agroZonesInFlight, fut)) {
+        _agroZonesInFlight = null;
+      }
+    });
+    _agroZonesInFlight = fut;
+    return fut;
   }
 
   Future<Map<String, dynamic>> getAgroZoneProfile(String region,
@@ -1541,9 +1577,7 @@ class ApiService {
 
   Future<Map<String, dynamic>> getProject(String projectId) async {
     final uri = Uri.parse('$baseUrl/api/v1/projects/$projectId');
-    final resp = await _client
-        .get(uri, headers: _projectHeaders())
-        .timeout(const Duration(seconds: 20));
+    final resp = await _getWithRetry(uri, headers: _projectHeaders());
     if (resp.statusCode == 200) {
       return Map<String, dynamic>.from(
           jsonDecode(utf8.decode(resp.bodyBytes)) as Map);
@@ -1630,9 +1664,7 @@ class ApiService {
       String projectId, String studyId) async {
     final uri = Uri.parse(
         '$baseUrl/api/v1/projects/$projectId/studies/$studyId/versions');
-    final resp = await _client
-        .get(uri, headers: _projectHeaders())
-        .timeout(const Duration(seconds: 20));
+    final resp = await _getWithRetry(uri, headers: _projectHeaders());
     if (resp.statusCode == 200) {
       final decoded =
           jsonDecode(utf8.decode(resp.bodyBytes)) as Map<String, dynamic>;
@@ -1747,7 +1779,7 @@ class ApiService {
         'province': province.trim()
       },
     );
-    final resp = await _client.get(uri).timeout(const Duration(seconds: 20));
+    final resp = await _getWithRetry(uri);
     if (resp.statusCode == 200) {
       return Map<String, dynamic>.from(
           jsonDecode(utf8.decode(resp.bodyBytes)) as Map);
@@ -1756,24 +1788,35 @@ class ApiService {
         tr('Erreur benchmark modèle ({v1})', {'v1': resp.statusCode}));
   }
 
-  Future<Map<String, dynamic>> getBillingPlans() async {
+  Future<Map<String, dynamic>> getBillingPlans() {
     if (_cachedBillingPlans != null &&
         _cachedBillingPlansAt != null &&
         DateTime.now().difference(_cachedBillingPlansAt!) <
             _billingCatalogCacheTtl) {
-      return _cachedBillingPlans!;
+      return Future.value(_cachedBillingPlans!);
     }
-    final uri = Uri.parse('$baseUrl/api/v1/billing/plans');
-    final resp = await _getWithRetry(uri);
-    if (resp.statusCode == 200) {
-      final data = Map<String, dynamic>.from(
-          jsonDecode(utf8.decode(resp.bodyBytes)) as Map);
-      _cachedBillingPlans = data;
-      _cachedBillingPlansAt = DateTime.now();
-      return data;
-    }
-    throw ApiHttpException(resp.statusCode,
-        tr('Erreur chargement plans ({v1})', {'v1': resp.statusCode}));
+    if (_billingPlansInFlight != null) return _billingPlansInFlight!;
+    late final Future<Map<String, dynamic>> fut;
+    fut = () async {
+      final uri = Uri.parse('$baseUrl/api/v1/billing/plans');
+      final resp = await _getWithRetry(uri);
+      if (resp.statusCode == 200) {
+        final data = Map<String, dynamic>.from(
+            jsonDecode(utf8.decode(resp.bodyBytes)) as Map);
+        _cachedBillingPlans = data;
+        _cachedBillingPlansAt = DateTime.now();
+        return data;
+      }
+      throw ApiHttpException(resp.statusCode,
+          tr('Erreur chargement plans ({v1})', {'v1': resp.statusCode}));
+    }()
+        .whenComplete(() {
+      if (identical(_billingPlansInFlight, fut)) {
+        _billingPlansInFlight = null;
+      }
+    });
+    _billingPlansInFlight = fut;
+    return fut;
   }
 
   Future<Map<String, dynamic>> getMyBilling() async {
@@ -2214,9 +2257,7 @@ class ApiService {
 
   Future<List<Map<String, dynamic>>> listMyTickets() async {
     final uri = Uri.parse('$baseUrl/api/v1/support/tickets');
-    final resp = await _client
-        .get(uri, headers: _projectHeaders())
-        .timeout(const Duration(seconds: 20));
+    final resp = await _getWithRetry(uri, headers: _projectHeaders());
     if (resp.statusCode == 200) {
       final decoded =
           jsonDecode(utf8.decode(resp.bodyBytes)) as Map<String, dynamic>;
@@ -2535,9 +2576,7 @@ class ApiService {
 
   Future<Map<String, dynamic>> exportMyPrivacyData() async {
     final uri = Uri.parse('$baseUrl/api/v1/privacy/export');
-    final resp = await _client
-        .get(uri, headers: _projectHeaders())
-        .timeout(const Duration(seconds: 25));
+    final resp = await _getWithRetry(uri, headers: _projectHeaders());
     if (resp.statusCode == 200) {
       return Map<String, dynamic>.from(
           jsonDecode(utf8.decode(resp.bodyBytes)) as Map);
@@ -2592,24 +2631,35 @@ class ApiService {
 
   // --- Monétisation & Paiements PRO (Mobile Money + Stripe) ----------------
 
-  Future<Map<String, dynamic>> getPaymentMethods() async {
+  Future<Map<String, dynamic>> getPaymentMethods() {
     if (_cachedPaymentMethods != null &&
         _cachedPaymentMethodsAt != null &&
         DateTime.now().difference(_cachedPaymentMethodsAt!) <
             _billingCatalogCacheTtl) {
-      return _cachedPaymentMethods!;
+      return Future.value(_cachedPaymentMethods!);
     }
-    final uri = Uri.parse('$baseUrl/api/v1/billing/payment-methods');
-    final resp = await _client.get(uri).timeout(const Duration(seconds: 20));
-    if (resp.statusCode == 200) {
-      final data = Map<String, dynamic>.from(
-          jsonDecode(utf8.decode(resp.bodyBytes)) as Map);
-      _cachedPaymentMethods = data;
-      _cachedPaymentMethodsAt = DateTime.now();
-      return data;
-    }
-    throw ApiHttpException(resp.statusCode,
-        _extractErrorDetail(resp, tr('Erreur méthodes de paiement')));
+    if (_paymentMethodsInFlight != null) return _paymentMethodsInFlight!;
+    late final Future<Map<String, dynamic>> fut;
+    fut = () async {
+      final uri = Uri.parse('$baseUrl/api/v1/billing/payment-methods');
+      final resp = await _getWithRetry(uri);
+      if (resp.statusCode == 200) {
+        final data = Map<String, dynamic>.from(
+            jsonDecode(utf8.decode(resp.bodyBytes)) as Map);
+        _cachedPaymentMethods = data;
+        _cachedPaymentMethodsAt = DateTime.now();
+        return data;
+      }
+      throw ApiHttpException(resp.statusCode,
+          _extractErrorDetail(resp, tr('Erreur méthodes de paiement')));
+    }()
+        .whenComplete(() {
+      if (identical(_paymentMethodsInFlight, fut)) {
+        _paymentMethodsInFlight = null;
+      }
+    });
+    _paymentMethodsInFlight = fut;
+    return fut;
   }
 
   Future<Map<String, dynamic>> createPaymentRequest({
@@ -2645,9 +2695,7 @@ class ApiService {
 
   Future<List<Map<String, dynamic>>> listMyPaymentRequests() async {
     final uri = Uri.parse('$baseUrl/api/v1/billing/payment-requests/me');
-    final resp = await _client
-        .get(uri, headers: _projectHeaders())
-        .timeout(const Duration(seconds: 20));
+    final resp = await _getWithRetry(uri, headers: _projectHeaders());
     if (resp.statusCode == 200) {
       final decoded =
           jsonDecode(utf8.decode(resp.bodyBytes)) as Map<String, dynamic>;
@@ -2878,13 +2926,25 @@ class ApiService {
 /// Ajoute la langue de l'interface à chaque requête, pour que le serveur
 /// réponde (messages d'erreur, recommandations) dans la même langue.
 class _LanguageClient extends http.BaseClient {
-  _LanguageClient(this._inner);
+  _LanguageClient(this._inner, {this.onAuthStatus});
   final http.Client _inner;
+  final void Function(int statusCode)? onAuthStatus;
 
   @override
-  Future<http.StreamedResponse> send(http.BaseRequest request) {
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
     request.headers.putIfAbsent('Accept-Language', () => AppLocale.code);
-    return _inner.send(request);
+    final response = await _inner.send(request);
+    final cb = onAuthStatus;
+    if (cb != null &&
+        response.statusCode == 401 &&
+        request.headers.containsKey('Authorization') &&
+        !request.url.path.startsWith('/api/v1/admin') &&
+        !request.url.path.endsWith('/auth/login') &&
+        !request.url.path.endsWith('/auth/password') &&
+        !request.url.path.endsWith('/auth/delete-account')) {
+      cb(response.statusCode);
+    }
+    return response;
   }
 
   @override

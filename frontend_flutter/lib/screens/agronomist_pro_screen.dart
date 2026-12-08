@@ -49,7 +49,10 @@ class AgronomistProScreen extends StatefulWidget {
   State<AgronomistProScreen> createState() => _AgronomistProScreenState();
 }
 
-class _AgronomistProScreenState extends State<AgronomistProScreen> {
+class _AgronomistProScreenState extends State<AgronomistProScreen>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
   static Map<String, String> get _cropLabels => {
         'millet': tr('Mil'),
         'sorghum': tr('Sorgho rouge'),
@@ -1300,6 +1303,7 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final assessment = _result?['assessment'] is Map
         ? Map<String, dynamic>.from(_result!['assessment'] as Map)
         : null;

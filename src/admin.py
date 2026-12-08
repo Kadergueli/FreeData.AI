@@ -83,6 +83,7 @@ class AdminService:
                     details TEXT NOT NULL DEFAULT '',
                     created_at TEXT NOT NULL
                 );
+                CREATE INDEX IF NOT EXISTS idx_admin_audit_created ON admin_audit_logs(created_at DESC);
                 """
             )
             if self._pg_url:
