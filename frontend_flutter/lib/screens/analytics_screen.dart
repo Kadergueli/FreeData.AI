@@ -437,20 +437,67 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                       ),
                       const SizedBox(height: 8),
                       FDCard(
-                        child: Wrap(
-                          spacing: 10,
-                          runSpacing: 10,
+                        padding: EdgeInsets.zero,
+                        child: ExpansionTile(
+                          key: const ValueKey('analytics-data-coverage'),
+                          initiallyExpanded: false,
+                          tilePadding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                          ),
+                          childrenPadding: const EdgeInsets.fromLTRB(
+                            14,
+                            0,
+                            14,
+                            14,
+                          ),
+                          leading: const Icon(
+                            Icons.dataset_outlined,
+                            color: AppColors.blue,
+                          ),
+                          title: Text(
+                            tr('Détail de la couverture'),
+                            style: const TextStyle(
+                              fontSize: AppText.body,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.ink,
+                            ),
+                          ),
+                          subtitle: Text(
+                            tr('{v1} séries · {v2} provinces · {v3} produits', {
+                              'v1': _profile!['forecast_rows'] ?? '—',
+                              'v2': _profile!['provinces_count'] ?? '—',
+                              'v3': _profile!['commodities_count'] ?? '—',
+                            }),
+                            style: const TextStyle(
+                              fontSize: AppText.caption,
+                              color: AppColors.muted,
+                            ),
+                          ),
                           children: [
-                            _statPill(tr('Séries suivies'),
-                                '${_profile!['forecast_rows'] ?? '—'}',
-                                color: AppColors.blue),
-                            _statPill(tr('Provinces'),
-                                '${_profile!['provinces_count'] ?? '—'}'),
-                            _statPill(tr('Produits'),
-                                '${_profile!['commodities_count'] ?? '—'}'),
-                            _statPill(tr('Dernier mois'),
-                                '${_profile!['latest_observed_month'] ?? '—'}',
-                                color: AppColors.green),
+                            Wrap(
+                              spacing: 10,
+                              runSpacing: 10,
+                              children: [
+                                _statPill(
+                                  tr('Séries suivies'),
+                                  '${_profile!['forecast_rows'] ?? '—'}',
+                                  color: AppColors.blue,
+                                ),
+                                _statPill(
+                                  tr('Provinces'),
+                                  '${_profile!['provinces_count'] ?? '—'}',
+                                ),
+                                _statPill(
+                                  tr('Produits'),
+                                  '${_profile!['commodities_count'] ?? '—'}',
+                                ),
+                                _statPill(
+                                  tr('Dernier mois'),
+                                  '${_profile!['latest_observed_month'] ?? '—'}',
+                                  color: AppColors.green,
+                                ),
+                              ],
+                            ),
                           ],
                         ),
                       ),
