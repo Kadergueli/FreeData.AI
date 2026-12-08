@@ -157,22 +157,25 @@ class _OtherProvinceForecastApiService extends _FakeAnalyticsApiService {
 }
 
 Future<void> _selectScope(WidgetTester tester) async {
-  final productFilter = find.text('Tous les produits');
-  final provinceFilter = find.text('Toutes les provinces');
-  if (productFilter.evaluate().isEmpty || provinceFilter.evaluate().isEmpty) {
-    final listView = find.byType(ListView);
-    expect(listView, findsOneWidget,
-        reason: 'Analytics must finish loading before selecting filters');
-    await tester.drag(listView, const Offset(0, -500));
-    await tester.pumpAndSettle();
-  }
-  await tester.ensureVisible(productFilter);
-  await tester.tap(productFilter);
+  final listView = find.byType(ListView);
+  expect(listView, findsOneWidget,
+      reason: 'Analytics must finish loading before selecting filters');
+
+  // Filters sit at the top of the dashboard. Target the form fields themselves:
+  // their selected null-value labels are not consistently exposed as Text widgets.
+  await tester.drag(listView, const Offset(0, 1000));
+  await tester.pumpAndSettle();
+  final filters = find.byType(DropdownButtonFormField<String?>);
+  expect(filters, findsNWidgets(2));
+
+  await tester.ensureVisible(filters.at(0));
+  await tester.tap(filters.at(0));
   await tester.pumpAndSettle();
   await tester.tap(find.text('Mil (Millet)').last);
   await tester.pumpAndSettle();
-  await tester.ensureVisible(provinceFilter);
-  await tester.tap(provinceFilter);
+
+  await tester.ensureVisible(filters.at(1));
+  await tester.tap(filters.at(1));
   await tester.pumpAndSettle();
   await tester.tap(find.text("N'Djamena").last);
   await tester.pumpAndSettle();
