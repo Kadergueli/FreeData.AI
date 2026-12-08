@@ -2703,6 +2703,11 @@ const Map<String, String> enStrings = {
   'Indicateur à afficher': 'Indicator to display',
   'Valeurs récentes de tous les indicateurs':
       'Recent values for all indicators',
+  'Détail de la couverture': 'Coverage details',
+  '{v1} séries · {v2} provinces · {v3} produits':
+      '{v1} series · {v2} provinces · {v3} products',
+  'Données de référence': 'Reference data',
+  'Sac 100 kg (prévu) : {v1} XAF': '100 kg sack (forecast): {v1} XAF',
   'Afficher les analyses détaillées': 'Show detailed analytics',
   'Masquer les analyses détaillées': 'Hide detailed analytics',
   'N/D': 'N/A',
