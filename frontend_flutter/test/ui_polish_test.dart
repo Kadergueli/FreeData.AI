@@ -1305,7 +1305,6 @@ void main() {
     expect(find.text('Anomalies & Qualité'), findsOneWidget);
 
     await tester.tap(find.text('Anomalies & Qualité'));
-    await tester.tap(find.text('Anomalies & Qualité'));
     await tester.pumpAndSettle();
 
     expect(find.text('Écart inter-marchés'), findsOneWidget);
