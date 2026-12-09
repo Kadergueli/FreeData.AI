@@ -951,8 +951,7 @@ const Map<String, String> enStrings = {
       'Validation sample size not provided.',
   'Évaluation sur {v1} points appariés, {v2} origines temporelles.':
       'Evaluated on {v1} paired points across {v2} time origins.',
-  'Évaluation sur {v1} points appariés.':
-      'Evaluated on {v1} paired points.',
+  'Évaluation sur {v1} points appariés.': 'Evaluated on {v1} paired points.',
   'Exploitable pour calibrer vos achats, stocks et besoins de trésorerie B2B.':
       'Usable to calibrate your purchases, stock and B2B cash needs.',
   'Prudence modèle ({v1} mois · {v2}) : écart supérieur de {v3} % à la référence naïve':
