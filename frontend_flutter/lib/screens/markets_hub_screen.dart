@@ -491,7 +491,7 @@ class _MarketWorkflowOverview extends StatelessWidget {
                     return Column(
                       children: [
                         for (final card in cards) ...[
-                          SizedBox(height: 154, child: card),
+                          SizedBox(height: 210, child: card),
                           const SizedBox(height: 10),
                         ],
                       ],
