@@ -60,6 +60,29 @@ class PairedOutlierSensitivityTests(unittest.TestCase):
             summary["interpretation"],
         )
 
+
+    def test_two_way_bootstrap_resamples_series_and_contiguous_origins(self):
+        from scripts.benchmark_forecast_t1_logratio import _two_way_block_bootstrap
+
+        frame = self._fixture()
+        frame["delta_abs_error_with_minus_without"] = [0.0, 2.0, 1.0]
+        frame["delta_smape_with_minus_without"] = [0.0, 1.0, 0.5]
+        result = _two_way_block_bootstrap(
+            frame,
+            bootstrap_replicates=40,
+            seed=11,
+            block_lengths=(2,),
+        )
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0]["block_length_origins"], 2)
+        self.assertEqual(result[0]["bootstrap_replicates"], 40)
+        self.assertEqual(
+            result[0]["resampling_axes"],
+            ["market-series cluster", "circular contiguous origin-month blocks"],
+        )
+        self.assertEqual(len(result[0]["delta_mae_with_minus_without_xaf_kg_ci95"]), 2)
+        self.assertEqual(len(result[0]["delta_smape_with_minus_without_pct_points_ci95"]), 2)
+
     def test_invalid_paired_predictions_are_excluded(self):
         frame = self._fixture()
         frame.loc[0, "deployed_t1_with_outliers"] = float("nan")
