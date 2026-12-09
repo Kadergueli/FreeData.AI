@@ -146,12 +146,14 @@ def _two_way_block_bootstrap(
                 sampled_clusters, minlength=n_clusters
             )
 
-            starts = rng.integers(0, n_origins, size=blocks_per_draw)
+            # Use non-circular moving blocks: wrapping the final origin
+            # back to the first would create an artificial Sep -> Feb adjacency.
+            max_start = n_origins - block_length
+            starts = rng.integers(0, max_start + 1, size=blocks_per_draw)
             sampled_origins = []
             for start in starts:
                 sampled_origins.extend(
-                    (start + offset) % n_origins
-                    for offset in range(block_length)
+                    range(int(start), int(start) + block_length)
                 )
             sampled_origins = sampled_origins[:n_origins]
             origin_counts = np.bincount(
@@ -179,7 +181,7 @@ def _two_way_block_bootstrap(
             "bootstrap_seed": int(seed + block_length),
             "resampling_axes": [
                 "market-series cluster",
-                "circular contiguous origin-month blocks",
+                "non-circular moving contiguous origin-month blocks",
             ],
             "delta_mae_with_minus_without_xaf_kg_ci95": (
                 np.quantile(valid_mae, [0.025, 0.975]).round(3).tolist()
