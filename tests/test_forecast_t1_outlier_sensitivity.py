@@ -62,12 +62,12 @@ class PairedOutlierSensitivityTests(unittest.TestCase):
         )
 
 
-    def test_two_way_bootstrap_resamples_series_and_contiguous_origins(self):
+    def test_two_way_bootstrap_keeps_market_products_and_contiguous_origins(self):
         from scripts.benchmark_forecast_t1_logratio import _two_way_block_bootstrap
 
         frame = self._fixture()
-        frame["delta_abs_error_with_minus_without"] = [0.0, 2.0, 1.0]
-        frame["delta_smape_with_minus_without"] = [0.0, 1.0, 0.5]
+        frame["delta_abs_error_with_minus_without"] = [0.0, 2.0, 1.0, 3.0]
+        frame["delta_smape_with_minus_without"] = [0.0, 1.0, 0.5, 1.5]
         result = _two_way_block_bootstrap(
             frame,
             bootstrap_replicates=40,
