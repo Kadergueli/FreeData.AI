@@ -107,10 +107,14 @@ def _two_way_block_bootstrap(
     seed=20261209,
     block_lengths=(2, 3),
 ):
-    """Exploratory two-way resampling of market series and contiguous origins."""
-    series_keys = ["source", "province", "market_name", "commodity_std"]
+    """Exploratory two-way resampling of whole markets and contiguous origins.
+
+    All products from the same source/province/market are kept in one market
+    cluster so shared local shocks are not broken into independent series.
+    """
+    market_keys = ["source", "province", "market_name"]
     cluster_codes = paired.groupby(
-        series_keys, dropna=False, sort=False
+        market_keys, dropna=False, sort=False
     ).ngroup().to_numpy(dtype=int)
     n_clusters = int(cluster_codes.max()) + 1 if len(cluster_codes) else 0
     origins = sorted(paired["origin_month"].astype(str).unique())
@@ -179,8 +183,10 @@ def _two_way_block_bootstrap(
             "block_length_origins": block_length,
             "bootstrap_replicates": int(bootstrap_replicates),
             "bootstrap_seed": int(seed + block_length),
+            "market_clusters": int(n_clusters),
+            "market_cluster_keys": market_keys,
             "resampling_axes": [
-                "market-series cluster",
+                "source + province + market cluster (all products retained together)",
                 "non-circular moving contiguous origin-month blocks",
             ],
             "delta_mae_with_minus_without_xaf_kg_ci95": (
