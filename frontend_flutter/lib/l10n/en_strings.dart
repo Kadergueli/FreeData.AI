@@ -2714,6 +2714,7 @@ const Map<String, String> enStrings = {
   'Sac 100 kg (prévu) : {v1} XAF': '100 kg sack (forecast): {v1} XAF',
   'Afficher les analyses détaillées': 'Show detailed analytics',
   'Masquer les analyses détaillées': 'Hide detailed analytics',
+  'Mode d’analyse': 'Analysis mode',
   'N/D': 'N/A',
   'Fragile': 'Weak',
   'Prix': 'Price',

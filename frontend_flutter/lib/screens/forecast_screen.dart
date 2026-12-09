@@ -387,109 +387,44 @@ class _ForecastScreenState extends State<ForecastScreen> {
                 ),
               ),
               const SizedBox(height: 12),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    ChoiceChip(
-                      avatar: Icon(
-                        Icons.show_chart_rounded,
-                        size: 16,
-                        color: effectiveMode == 'forecasts'
-                            ? FDTheme.blue
-                            : FDTheme.subtle,
-                      ),
-                      label: Text(tr('Séries prévues')),
-                      selected: effectiveMode == 'forecasts',
-                      selectedColor: FDTheme.blueSoft,
-                      labelStyle: TextStyle(
-                        color: effectiveMode == 'forecasts'
-                            ? FDTheme.blue
-                            : FDTheme.body,
-                        fontWeight: FontWeight.w600,
-                      ),
-                      onSelected: (_) {
-                        if (_activeMode == 'forecasts') return;
-                        setState(() => _activeMode = 'forecasts');
-                        _loadCurrentMode();
-                      },
-                    ),
-                    const SizedBox(width: 8),
-                    ChoiceChip(
-                      avatar: Icon(
-                        Icons.warning_amber_rounded,
-                        size: 16,
-                        color: effectiveMode == 'alerts'
-                            ? FDTheme.danger
-                            : FDTheme.subtle,
-                      ),
-                      label: Text(tr('Alertes (>15%)')),
-                      selected: effectiveMode == 'alerts',
-                      selectedColor: FDTheme.dangerSoft,
-                      labelStyle: TextStyle(
-                        color: effectiveMode == 'alerts'
-                            ? FDTheme.danger
-                            : FDTheme.body,
-                        fontWeight: FontWeight.w600,
-                      ),
-                      onSelected: (_) {
-                        if (_activeMode == 'alerts') return;
-                        setState(() => _activeMode = 'alerts');
-                        _loadCurrentMode();
-                      },
-                    ),
-                    if (hasAdvancedAnalytics) ...[
-                      const SizedBox(width: 8),
-                      ChoiceChip(
-                        avatar: Icon(
-                          Icons.calendar_month_outlined,
-                          size: 16,
-                          color: effectiveMode == 'seasonality'
-                              ? FDTheme.green
-                              : FDTheme.subtle,
-                        ),
-                        label: Text(tr('Saisonnalité & Stockage')),
-                        selected: effectiveMode == 'seasonality',
-                        selectedColor: FDTheme.greenSoft,
-                        labelStyle: TextStyle(
-                          color: effectiveMode == 'seasonality'
-                              ? FDTheme.greenDark
-                              : FDTheme.body,
-                          fontWeight: FontWeight.w600,
-                        ),
-                        onSelected: (_) {
-                          if (_activeMode == 'seasonality') return;
-                          setState(() => _activeMode = 'seasonality');
-                          _loadCurrentMode();
-                        },
-                      ),
-                      const SizedBox(width: 8),
-                      ChoiceChip(
-                        avatar: Icon(
-                          Icons.radar_rounded,
-                          size: 16,
-                          color: effectiveMode == 'anomalies'
-                              ? FDTheme.warningDark
-                              : FDTheme.subtle,
-                        ),
-                        label: Text(tr('Anomalies & Qualité')),
-                        selected: effectiveMode == 'anomalies',
-                        selectedColor: FDTheme.warning.withValues(alpha: 0.14),
-                        labelStyle: TextStyle(
-                          color: effectiveMode == 'anomalies'
-                              ? FDTheme.warningDark
-                              : FDTheme.body,
-                          fontWeight: FontWeight.w600,
-                        ),
-                        onSelected: (_) {
-                          if (_activeMode == 'anomalies') return;
-                          setState(() => _activeMode = 'anomalies');
-                          _loadCurrentMode();
-                        },
-                      ),
-                    ],
-                  ],
+              DropdownButtonFormField<String>(
+                key: ValueKey('forecast-mode-$effectiveMode'),
+                initialValue: effectiveMode,
+                isExpanded: true,
+                decoration: InputDecoration(
+                  labelText: tr('Mode d’analyse'),
+                  prefixIcon: const Icon(Icons.tune_rounded),
+                  isDense: true,
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 12,
+                  ),
                 ),
+                items: [
+                  DropdownMenuItem(
+                    value: 'forecasts',
+                    child: Text(tr('Séries prévues')),
+                  ),
+                  DropdownMenuItem(
+                    value: 'alerts',
+                    child: Text(tr('Alertes (>15%)')),
+                  ),
+                  if (hasAdvancedAnalytics)
+                    DropdownMenuItem(
+                      value: 'seasonality',
+                      child: Text(tr('Saisonnalité & Stockage')),
+                    ),
+                  if (hasAdvancedAnalytics)
+                    DropdownMenuItem(
+                      value: 'anomalies',
+                      child: Text(tr('Anomalies & Qualité')),
+                    ),
+                ],
+                onChanged: (value) {
+                  if (value == null || value == _activeMode) return;
+                  setState(() => _activeMode = value);
+                  _loadCurrentMode();
+                },
               ),
               if (trackRecord != null &&
                   (effectiveMode == 'forecasts' ||
