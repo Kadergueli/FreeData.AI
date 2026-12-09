@@ -330,7 +330,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                       FDErrorState(
                         message: _error!.contains('TimeoutException')
                             ? tr(
-                                'Le serveur met plus de temps que prévu à répondre (démarrage en cours).')
+                                'Le service met plus de temps que prévu à répondre. Réessayez dans un instant.')
                             : _error!,
                         onRetry: _load,
                       ),
@@ -417,33 +417,16 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                       ),
                     const SizedBox(height: 12),
                     if (_profile != null) ...[
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              tr('Couverture des données'),
-                              style: const TextStyle(
-                                fontSize: AppText.body,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.ink,
-                              ),
-                            ),
-                          ),
-                          FDBadge(
-                            label: tr('Profil disponible'),
-                            color: AppColors.green,
-                            backgroundColor: AppColors.greenSoft,
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
                       FDCard(
                         padding: EdgeInsets.zero,
                         child: ExpansionTile(
                           key: const ValueKey('analytics-data-coverage'),
                           initiallyExpanded: false,
+                          shape: const Border(),
+                          collapsedShape: const Border(),
                           tilePadding: const EdgeInsets.symmetric(
                             horizontal: 14,
+                            vertical: 6,
                           ),
                           childrenPadding: const EdgeInsets.fromLTRB(
                             14,
@@ -456,7 +439,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                             color: AppColors.blue,
                           ),
                           title: Text(
-                            tr('Détail de la couverture'),
+                            tr('Couverture des données'),
                             style: const TextStyle(
                               fontSize: AppText.body,
                               fontWeight: FontWeight.w700,
@@ -504,7 +487,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                       ),
                     ],
                     if (trendRecords.length >= 2) ...[
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 16),
                       FDCard(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -593,7 +576,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                         ),
                       ),
                     ],
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 20),
                     Align(
                       alignment: Alignment.center,
                       child: TextButton.icon(
@@ -635,7 +618,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              tr('Évaluation chronologique hors-échantillon sur {v1} mois observés (zéro fuite future).',
+                              tr('Évaluation historique sur {v1} mois observés.',
                                   {'v1': _benchmark?['observations'] ?? '—'}),
                               style: const TextStyle(
                                   fontSize: AppText.body,
@@ -645,18 +628,18 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                             ...benchModels.map((m) => Padding(
                                   padding:
                                       const EdgeInsets.symmetric(vertical: 4),
-                                  child: Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
+                                  child: Wrap(
+                                    spacing: 12,
+                                    runSpacing: 4,
+                                    crossAxisAlignment:
+                                        WrapCrossAlignment.center,
+                                    alignment: WrapAlignment.spaceBetween,
                                     children: [
-                                      Expanded(
-                                        child: Text(
-                                          m['model']?.toString() ??
-                                              tr('Modèle'),
-                                          style: const TextStyle(
-                                              fontWeight: FontWeight.w600,
-                                              color: AppColors.ink),
-                                        ),
+                                      Text(
+                                        m['model']?.toString() ?? tr('Modèle'),
+                                        style: const TextStyle(
+                                            fontWeight: FontWeight.w600,
+                                            color: AppColors.ink),
                                       ),
                                       Text(
                                         'MAE : ${m['mae'] ?? '—'} · RMSE : ${m['rmse'] ?? '—'} · MAPE : ${m['mape_pct'] ?? '—'} %',
@@ -746,7 +729,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                         Expanded(
                                           child: Text(
                                             tr(
-                                                '{v1} ({v2} marchés · prévu t+1 : {v3})',
+                                                '{v1} ({v2} marchés · mois suivant : {v3})',
                                                 {
                                                   'v1': p['province'],
                                                   'v2': p['markets_count'],
@@ -796,6 +779,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 14, vertical: 6),
                       child: ExpansionTile(
+                        shape: const Border(),
+                        collapsedShape: const Border(),
                         tilePadding: EdgeInsets.zero,
                         title: Text(
                           tr('Méthode & Formules Mathématiques'),
@@ -808,7 +793,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                           Padding(
                             padding: EdgeInsets.only(bottom: 10),
                             child: Text(
-                              tr('1. Normalisation : tous les relevés WFP / FEWS NET sont convertis en XAF/kg.\n2. Backtest chronologique 70/30 : MAE = moyenne(|y - ŷ|), RMSE = √(moyenne((y - ŷ)²)), MAPE = moyenne(|y - ŷ| / y) × 100.\n3. Intervalles 80 % : calibration conforme hors-échantillon (ci_low_80, ci_high_80) avec mention explicite si l’historique est lacunaire.\n4. Moteur financier 80/8/12 : sépare données observées, simulées et hypothèses promoteur sans jamais forcer la rentabilité.'),
+                              tr('1. Normalisation : tous les relevés sont convertis en XAF/kg.\n2. Validation historique (70/30) : mesure de l’écart moyen (MAE, RMSE, MAPE) sur des périodes passées.\n3. Intervalle de confiance (80 %) : fourchette haute et basse estimée selon la variabilité historique.\n4. Simulation financière : sépare strictement les données observées de vos hypothèses de campagne.'),
                               style: TextStyle(
                                   fontSize: AppText.body,
                                   height: 1.5,

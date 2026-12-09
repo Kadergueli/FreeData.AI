@@ -34,18 +34,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
         {'id': 'auto', 'label': tr('Détection automatique (Tchad)')},
         {
           'id': 'markets_and_prices',
-          'label': tr('Marchés et prix des produits (données actives)')
+          'label': tr('Marchés et prix des produits')
         },
-        {'id': 'agriculture', 'label': tr('Agriculture (données actives)')},
-        {'id': 'economy', 'label': tr('Économie (en préparation)')},
-        {'id': 'health', 'label': tr('Santé (en préparation)')},
-        {'id': 'population', 'label': tr('Population (en préparation)')},
-        {'id': 'environment', 'label': tr('Environnement (en préparation)')},
+        {'id': 'agriculture', 'label': tr('Agriculture')},
+        {'id': 'economy', 'label': tr('Économie (bientôt disponible)')},
+        {'id': 'health', 'label': tr('Santé (bientôt disponible)')},
+        {'id': 'population', 'label': tr('Population (bientôt disponible)')},
+        {
+          'id': 'environment',
+          'label': tr('Environnement (bientôt disponible)')
+        },
         {
           'id': 'infrastructure',
-          'label': tr('Infrastructures (en préparation)')
+          'label': tr('Infrastructures (bientôt disponible)')
         },
-        {'id': 'transport', 'label': tr('Transport (en préparation)')},
+        {'id': 'transport', 'label': tr('Transport (bientôt disponible)')},
       ];
 
   static const List<String> _agroHubOptions = [

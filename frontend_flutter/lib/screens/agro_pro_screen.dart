@@ -73,14 +73,9 @@ class _AgroProScreenState extends State<AgroProScreen>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Wrap(
-                      spacing: 10,
-                      runSpacing: 8,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      alignment: WrapAlignment.spaceBetween,
-                      children: [
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        final titleBlock = Row(
                           children: [
                             Container(
                               width: 34,
@@ -96,45 +91,65 @@ class _AgroProScreenState extends State<AgroProScreen>
                               ),
                             ),
                             const SizedBox(width: 10),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  hasAgroPro
-                                      ? 'Agriculture · Agro PRO'
-                                      : 'Agriculture',
-                                  style: const TextStyle(
-                                    fontSize: AppText.title,
-                                    fontWeight: FontWeight.w800,
-                                    color: AppColors.ink,
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    hasAgroPro
+                                        ? 'Agriculture · Agro PRO'
+                                        : 'Agriculture',
+                                    style: const TextStyle(
+                                      fontSize: AppText.title,
+                                      fontWeight: FontWeight.w800,
+                                      color: AppColors.ink,
+                                    ),
                                   ),
-                                ),
-                                Text(
-                                  hasAgroPro && displayName.isNotEmpty
-                                      ? tr(
-                                          'Zones, diagnostic terrain, arbitrage & crédit · {v1}',
-                                          {
-                                              'v1': displayName
-                                            })
-                                      : tr(
-                                          'Pré-diagnostic agro-climatique (12 pôles), terrain & crédit agricole'),
-                                  style: const TextStyle(
-                                    fontSize: AppText.caption,
-                                    color: AppColors.muted,
+                                  Text(
+                                    hasAgroPro && displayName.isNotEmpty
+                                        ? tr(
+                                            'Zones, diagnostic terrain, arbitrage & crédit · {v1}',
+                                            {
+                                                'v1': displayName
+                                              })
+                                        : tr(
+                                            'Climat, diagnostic terrain & crédit agricole'),
+                                    style: const TextStyle(
+                                      fontSize: AppText.caption,
+                                      color: AppColors.muted,
+                                    ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ],
-                        ),
-                        FDBadge(
+                        );
+                        final badge = FDBadge(
                           label: hasAgroPro
                               ? tr('AGRO PRO ACTIF')
                               : tr('DONNÉES OUVERTES + PRO'),
                           color: AppColors.greenDark,
                           backgroundColor: AppColors.greenSoft,
-                        ),
-                      ],
+                        );
+                        if (constraints.maxWidth < 520) {
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              titleBlock,
+                              const SizedBox(height: 8),
+                              badge,
+                            ],
+                          );
+                        }
+                        return Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Expanded(child: titleBlock),
+                            const SizedBox(width: 10),
+                            badge,
+                          ],
+                        );
+                      },
                     ),
                     const SizedBox(height: 8),
                     TabBar(
@@ -208,7 +223,15 @@ class _AgroProScreenState extends State<AgroProScreen>
                     onAskAssistantWithContext: widget.onAskAssistantWithContext,
                   )
                 else
-                  _AgroProLockCard(onUnlock: widget.onRequestPro),
+                  _AgroProLockCard(
+                    badge: tr('AGRO & MARCHÉ PRO'),
+                    title: tr(
+                        'Arbitrage spatial, suivi des marchés & dossiers financiers'),
+                    description: tr(
+                        'Accédez aux prévisions de prix par culture, au comparateur d’arbitrage inter-provinces, aux simulations de compte d’exploitation et à l’export PDF/CSV.'),
+                    ctaLabel: tr('Passer à PRO'),
+                    onUnlock: widget.onRequestPro,
+                  ),
               ],
             ),
           ),
@@ -220,8 +243,18 @@ class _AgroProScreenState extends State<AgroProScreen>
 
 class _AgroProLockCard extends StatelessWidget {
   final VoidCallback? onUnlock;
+  final String? badge;
+  final String? title;
+  final String? description;
+  final String? ctaLabel;
 
-  const _AgroProLockCard({this.onUnlock});
+  const _AgroProLockCard({
+    this.onUnlock,
+    this.badge,
+    this.title,
+    this.description,
+    this.ctaLabel,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -235,15 +268,16 @@ class _AgroProLockCard extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const FDBadge(
-                  label: 'AGRO PRO',
+                FDBadge(
+                  label: badge ?? 'AGRO PRO',
                   color: AppColors.greenDark,
                   backgroundColor: AppColors.greenSoft,
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  tr('Arbitrage Spatial, Watchlists & Credit Passport Agro'),
-                  style: TextStyle(
+                  title ??
+                      tr('Diagnostic terrain, parcelles & crédit agricole'),
+                  style: const TextStyle(
                     fontSize: AppText.title,
                     fontWeight: FontWeight.w800,
                     color: AppColors.ink,
@@ -251,8 +285,9 @@ class _AgroProLockCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  tr('Accédez aux prévisions ML sur les 4 cultures validées (avec MAPE), au simulateur d’arbitrage inter-provinces, aux 3 scénarios DSCR du Credit Passport Agro et à l’export CSV institutionnel.'),
-                  style: TextStyle(
+                  description ??
+                      tr('Accédez à l’analyse agro-climatique par parcelle, à l’évaluation du risque cultural et au dossier de crédit agricole avec export PDF.'),
+                  style: const TextStyle(
                     fontSize: AppText.bodyLarge,
                     color: AppColors.muted,
                     height: 1.45,
@@ -261,7 +296,7 @@ class _AgroProLockCard extends StatelessWidget {
                 if (onUnlock != null) ...[
                   const SizedBox(height: 16),
                   FDPrimaryButton(
-                    label: tr('Passer à Agro PRO'),
+                    label: ctaLabel ?? tr('Passer à Agro PRO'),
                     icon: Icons.workspace_premium_outlined,
                     onPressed: onUnlock,
                   ),

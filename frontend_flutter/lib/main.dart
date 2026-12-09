@@ -2064,10 +2064,10 @@ class _SidebarContentState extends State<_SidebarContent> {
     final displayTitle =
         name.isNotEmpty ? name : (email.isNotEmpty ? email : tr('Mon compte'));
     final displaySubtitle = widget.hasPremiumKey
-        ? tr('FreeData PRO · Cloud sync')
+        ? tr('FreeData PRO · Synchronisé')
         : (name.isNotEmpty && email.isNotEmpty
             ? email
-            : tr('Plan Gratuit · Cloud sync'));
+            : tr('Plan Gratuit · Synchronisé'));
 
     return Padding(
       padding: const EdgeInsets.all(10),

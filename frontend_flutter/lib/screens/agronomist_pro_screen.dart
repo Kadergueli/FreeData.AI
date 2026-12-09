@@ -1125,7 +1125,7 @@ class _AgronomistProScreenState extends State<AgronomistProScreen>
                             DataColumn(label: Text(tr('Score /100'))),
                             DataColumn(label: Text(tr('Dist. marché'))),
                             DataColumn(label: Text(tr('Hum. rac.'))),
-                            DataColumn(label: Text(tr('Prix ML'))),
+                            DataColumn(label: Text(tr('Prix prévu'))),
                             DataColumn(label: Text(tr('CA Central'))),
                           ],
                           rows: tableRows.map((r) {
@@ -1261,7 +1261,7 @@ class _AgronomistProScreenState extends State<AgronomistProScreen>
                       ? tr('PDF…')
                       : (_isOfficialApproved
                           ? tr('PDF Comparatif')
-                          : tr('PDF (validation admin requise)'))),
+                          : tr('PDF (profil à valider)'))),
                   onPressed: (downloading || !_isOfficialApproved)
                       ? null
                       : () async {
@@ -1714,12 +1714,12 @@ class _AgronomistProScreenState extends State<AgronomistProScreen>
                       child: Text(
                         _isOfficialApproved
                             ? tr(
-                                'Cabinet vérifié par l’administrateur : vos informations officielles sont pré-remplies automatiquement sur tous vos PDF.')
+                                'Cabinet vérifié : vos informations officielles sont pré-remplies automatiquement sur vos rapports PDF.')
                             : (_officialProfile?['status'] == 'pending'
                                 ? tr(
-                                    'Profil officiel en attente de validation par l’administrateur. La génération de PDF sera débloquée dès confirmation.')
+                                    'Profil officiel en cours de vérification. La génération de PDF sera disponible dès validation.')
                                 : tr(
-                                    'Pour générer des rapports PDF certifiés, soumettez vos informations officielles depuis « Mon compte » pour validation administrateur.')),
+                                    'Pour générer des rapports PDF certifiés, renseignez et soumettez votre profil officiel depuis « Mon compte ».')),
                         style: const TextStyle(
                             fontSize: AppText.body,
                             color: AppColors.ink,
@@ -1918,8 +1918,9 @@ class _AgronomistProScreenState extends State<AgronomistProScreen>
                                 fontSize: AppText.caption,
                                 color: AppColors.muted),
                           ),
-                          trailing: Row(
-                            mainAxisSize: MainAxisSize.min,
+                          trailing: Wrap(
+                            spacing: 2,
+                            crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
                               TextButton(
                                 onPressed: () => _openSavedAssessment(item),

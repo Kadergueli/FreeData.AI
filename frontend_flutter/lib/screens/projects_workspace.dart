@@ -46,28 +46,36 @@ extension _ProjectsScreenViews on _ProjectsScreenState {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 10, 16, 6),
-            child: Row(
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              runSpacing: 4,
               children: [
                 TextButton.icon(
                   icon: const Icon(Icons.arrow_back_rounded, size: 18),
                   label: Text(tr('Tous les projets')),
                   onPressed: () => _update(() => _selectedProject = null),
                 ),
-                const Spacer(),
-                TextButton.icon(
-                  icon: const Icon(Icons.share_outlined,
-                      size: 18, color: FDTheme.blue),
-                  label: Text(tr('Partager')),
-                  onPressed: () => _guard(() => _shareProject(proj)),
-                ),
-                TextButton.icon(
-                  icon: const Icon(Icons.picture_as_pdf_outlined,
-                      size: 18, color: FDTheme.green),
-                  label: Text(tr('Étude PDF')),
-                  onPressed: () => _guard(() async {
-                    await _generateStudyDialog(proj);
-                    if (mounted) await _openWorkspace(proj);
-                  }),
+                Wrap(
+                  spacing: 4,
+                  children: [
+                    TextButton.icon(
+                      icon: const Icon(Icons.share_outlined,
+                          size: 18, color: FDTheme.blue),
+                      label: Text(tr('Partager')),
+                      onPressed: () => _guard(() => _shareProject(proj)),
+                    ),
+                    TextButton.icon(
+                      icon: const Icon(Icons.picture_as_pdf_outlined,
+                          size: 18, color: FDTheme.green),
+                      label: Text(tr('Étude PDF')),
+                      onPressed: () => _guard(() async {
+                        await _generateStudyDialog(proj);
+                        if (mounted) await _openWorkspace(proj);
+                      }),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -303,16 +311,17 @@ extension _ProjectsScreenViews on _ProjectsScreenState {
                       // Discussions existantes du projet (reprise sans réinitialisation)
                       Row(
                         children: [
-                          Text(
-                            tr('Discussions du projet ({v1})',
-                                {'v1': _projectConversations.length}),
-                            style: const TextStyle(
-                              fontSize: AppText.heading,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.ink,
+                          Expanded(
+                            child: Text(
+                              tr('Discussions du projet ({v1})',
+                                  {'v1': _projectConversations.length}),
+                              style: const TextStyle(
+                                fontSize: AppText.heading,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.ink,
+                              ),
                             ),
                           ),
-                          const Spacer(),
                           if (_projectConversations.isNotEmpty)
                             TextButton.icon(
                               icon: const Icon(Icons.play_arrow_rounded,
@@ -436,16 +445,17 @@ extension _ProjectsScreenViews on _ProjectsScreenState {
                       const SizedBox(height: 14),
                       Row(
                         children: [
-                          Text(
-                            tr('Documents privés du projet ({v1})',
-                                {'v1': _projectDocuments.length}),
-                            style: const TextStyle(
-                              fontSize: AppText.heading,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.ink,
+                          Expanded(
+                            child: Text(
+                              tr('Documents privés du projet ({v1})',
+                                  {'v1': _projectDocuments.length}),
+                              style: const TextStyle(
+                                fontSize: AppText.heading,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.ink,
+                              ),
                             ),
                           ),
-                          const Spacer(),
                           TextButton.icon(
                             icon: _uploadingDoc
                                 ? const SizedBox(
@@ -573,7 +583,7 @@ extension _ProjectsScreenViews on _ProjectsScreenState {
                     child: FDErrorState(
                       message: _error!.contains('TimeoutException')
                           ? tr(
-                              'Le serveur met plus de temps que prévu à répondre (démarrage en cours).')
+                              'Le service met plus de temps que prévu à répondre. Réessayez dans un instant.')
                           : _error!,
                       onRetry: _load,
                     ),

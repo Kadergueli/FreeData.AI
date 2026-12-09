@@ -33,6 +33,16 @@ class _DeferredScreenState extends State<DeferredScreen> {
     }
   }
 
+  @override
+  void didUpdateWidget(covariant DeferredScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.libraryKey != oldWidget.libraryKey &&
+        !_loaded.contains(widget.libraryKey)) {
+      _error = null;
+      _ensureLoaded();
+    }
+  }
+
   Future<void> _load(String key) async {
     try {
       await widget.loadLibrary();

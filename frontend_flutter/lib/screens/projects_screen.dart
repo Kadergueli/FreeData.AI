@@ -1016,7 +1016,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                   final avail = v['artifact_available'] == true;
                   return ListTile(
                     dense: true,
-                    title: Text(tr('Version {v1} · QA: {v2}',
+                    title: Text(tr('Version {v1} · Statut : {v2}',
                         {'v1': vNum, 'v2': qaStatus})),
                     subtitle: Text(v['created_at']?.toString() ?? ''),
                     trailing: avail

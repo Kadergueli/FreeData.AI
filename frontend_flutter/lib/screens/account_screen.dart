@@ -553,7 +553,7 @@ class _AccountScreenState extends State<AccountScreen> {
     final isPending = status == 'pending';
     final isRejected = status == 'rejected';
     final badgeLabel = isApproved
-        ? tr('VALIDÉ PAR L’ADMIN')
+        ? tr('PROFIL VÉRIFIÉ')
         : (isPending
             ? tr('EN ATTENTE DE VALIDATION')
             : (isRejected ? tr('REFUSÉ') : tr('NON SOUMIS')));
@@ -590,7 +590,7 @@ class _AccountScreenState extends State<AccountScreen> {
           ),
           const SizedBox(height: 6),
           Text(
-            tr('Renseignez vos informations officielles et soumettez-les à l’administrateur. Une fois validées, elles seront automatiquement pré-remplies sur vos rapports PDF Agronome PRO.'),
+            tr('Renseignez vos informations officielles pour vérification. Une fois validées, elles seront automatiquement pré-remplies sur vos rapports PDF Agronome PRO.'),
             style: TextStyle(fontSize: AppText.body, color: AppColors.muted),
           ),
           if (prof != null) ...[
@@ -713,7 +713,7 @@ class _AccountScreenState extends State<AccountScreen> {
                   }
                   Navigator.pop(ctx, true);
                 },
-                child: Text(tr('Soumettre à l’admin')),
+                child: Text(tr('Soumettre pour validation')),
               ),
             ],
           ),
@@ -734,8 +734,7 @@ class _AccountScreenState extends State<AccountScreen> {
         setState(() => _agroProfile = updated);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(tr(
-                'Profil officiel envoyé à l’administrateur pour validation.')),
+            content: Text(tr('Profil officiel envoyé pour validation.')),
           ),
         );
       } catch (e) {
@@ -1041,7 +1040,7 @@ class _AccountScreenState extends State<AccountScreen> {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        tr('Vos documents (PDF, CSV, TXT, MD, JSON) joints depuis le chat sont indexés pour la recherche sémantique IA et restent strictement isolés sur votre compte.'),
+                        tr('Vos fichiers (PDF, CSV, TXT, MD, JSON) joints depuis le chat restent strictement privés et accessibles uniquement depuis votre compte.'),
                         style: TextStyle(
                             fontSize: AppText.body, color: AppColors.muted),
                       ),

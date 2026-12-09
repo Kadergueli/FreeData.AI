@@ -487,24 +487,17 @@ class _MarketWorkflowOverview extends StatelessWidget {
                       onPressed: () => onOpen(3, 3),
                     ),
                   ];
-                  if (compact) {
-                    return Column(
-                      children: [
-                        for (final card in cards) ...[
-                          SizedBox(height: 210, child: card),
-                          const SizedBox(height: 10),
-                        ],
-                      ],
-                    );
-                  }
-                  return GridView.count(
-                    crossAxisCount: 2,
-                    crossAxisSpacing: 10,
-                    mainAxisSpacing: 10,
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    childAspectRatio: 2.25,
-                    children: cards,
+                  final cols = compact ? 1 : 2;
+                  final cardWidth = cols == 1
+                      ? constraints.maxWidth
+                      : (constraints.maxWidth - 10) / 2;
+                  return Wrap(
+                    spacing: 10,
+                    runSpacing: 10,
+                    children: [
+                      for (final card in cards)
+                        SizedBox(width: cardWidth, child: card),
+                    ],
                   );
                 },
               ),
@@ -623,14 +616,12 @@ class _WorkflowActionCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 4),
-          Expanded(
-            child: Text(
-              description,
-              style: const TextStyle(
-                fontSize: AppText.caption,
-                height: 1.35,
-                color: AppColors.muted,
-              ),
+          Text(
+            description,
+            style: const TextStyle(
+              fontSize: AppText.caption,
+              height: 1.35,
+              color: AppColors.muted,
             ),
           ),
           Align(

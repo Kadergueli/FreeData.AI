@@ -17,9 +17,6 @@ class PassportScreen extends StatefulWidget {
 }
 
 class _PassportScreenState extends State<PassportScreen> {
-  static String get _officialDisclaimer => tr(
-      'Indicateur informatif fondé sur la volatilité des prix de marché. Il n\'a pas été calibré sur des historiques de défaut de paiement et ne constitue ni une décision de crédit ni un conseil financier.');
-
   static const List<String> _defaultCommodities = [
     'Millet',
     'Sorghum (red)',
@@ -111,16 +108,6 @@ class _PassportScreenState extends State<PassportScreen> {
     final parsed = parseNum(raw);
     if (parsed == null) return '—';
     return parsed.toStringAsFixed(1);
-  }
-
-  String _resolveDisclaimer() {
-    for (final raw in _passports) {
-      if (raw is Map && raw['disclaimer'] != null) {
-        final d = raw['disclaimer'].toString().trim();
-        if (d.isNotEmpty) return d;
-      }
-    }
-    return _officialDisclaimer;
   }
 
   @override
@@ -235,38 +222,6 @@ class _PassportScreenState extends State<PassportScreen> {
               Container(
                 width: double.infinity,
                 margin: const EdgeInsets.only(bottom: 14),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                decoration: BoxDecoration(
-                  color: AppColors.canvas,
-                  border: Border.all(color: AppColors.line),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Padding(
-                      padding: EdgeInsets.only(top: 1),
-                      child: Icon(Icons.info_outline_rounded,
-                          size: 16, color: AppColors.subtle),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        _resolveDisclaimer(),
-                        style: const TextStyle(
-                          color: AppColors.subtle,
-                          fontSize: AppText.caption,
-                          height: 1.45,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Container(
-                width: double.infinity,
-                margin: const EdgeInsets.only(bottom: 14),
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
                   color: AppColors.blueSoft,
@@ -286,16 +241,16 @@ class _PassportScreenState extends State<PassportScreen> {
                     ),
                     const SizedBox(height: 5),
                     Text(
-                      tr('Il évalue la stabilité historique des prix d’un produit par province. Il ne constitue pas une note de crédit, une évaluation de l’emprunteur ou une prédiction de défaut.'),
+                      tr('Indicateur informatif fondé sur la volatilité historique des prix par province. Il ne constitue pas une note de crédit ni une décision de financement.'),
                       style: TextStyle(
                         color: AppColors.blueDark,
                         fontSize: AppText.caption,
                         height: 1.45,
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 6),
                     Text(
-                      tr('Valeur du stock nanti déclarée : {v1} XAF. Le repère affiché applique uniquement le ratio de garantie indicatif associé à la classe de stabilité.',
+                      tr('Valeur du stock nanti déclarée : {v1} XAF (ratio de garantie indicatif).',
                           {'v1': formatXaf(_collateralValue)}),
                       style: const TextStyle(
                         color: AppColors.blueDark,
@@ -335,54 +290,63 @@ class _PassportScreenState extends State<PassportScreen> {
               else ...[
                 _buildPassportKpis(),
                 const SizedBox(height: 12),
-                Row(
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    Expanded(
-                      child: Text(
-                        tr('{v1} province(s) évaluée(s)',
-                            {'v1': _passports.length}),
-                        style: const TextStyle(
-                          color: FDTheme.muted,
-                          fontSize: AppText.caption,
-                          fontWeight: FontWeight.w600,
-                        ),
+                    Text(
+                      tr('{v1} province(s) évaluée(s)',
+                          {'v1': _passports.length}),
+                      style: const TextStyle(
+                        color: FDTheme.muted,
+                        fontSize: AppText.caption,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
-                    if (widget.onSelectPrompt != null)
-                      TextButton.icon(
-                        onPressed: () {
-                          final comm = commodityLabelFr(_commodity);
-                          widget.onSelectPrompt!(
-                            tr('Compare la stabilité des prix de {v1} entre les provinces et explique les limites de cet indicateur.',
-                                {'v1': comm}),
-                          );
-                        },
-                        icon: const Icon(Icons.auto_awesome_outlined, size: 16),
-                        label: Text(tr('Interpréter les résultats (IA)'),
-                            style: TextStyle(
-                                fontSize: AppText.body,
-                                fontWeight: FontWeight.w600)),
-                        style: TextButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 6),
-                          minimumSize: const Size(0, 36),
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    Wrap(
+                      spacing: 4,
+                      runSpacing: 4,
+                      children: [
+                        if (widget.onSelectPrompt != null)
+                          TextButton.icon(
+                            onPressed: () {
+                              final comm = commodityLabelFr(_commodity);
+                              widget.onSelectPrompt!(
+                                tr('Compare la stabilité des prix de {v1} entre les provinces et explique les limites de cet indicateur.',
+                                    {'v1': comm}),
+                              );
+                            },
+                            icon: const Icon(Icons.auto_awesome_outlined,
+                                size: 16),
+                            label: Text(tr('Interpréter les résultats (IA)'),
+                                style: TextStyle(
+                                    fontSize: AppText.body,
+                                    fontWeight: FontWeight.w600)),
+                            style: TextButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 10, vertical: 6),
+                              minimumSize: const Size(0, 36),
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            ),
+                          ),
+                        TextButton.icon(
+                          onPressed: _copyPassportCsv,
+                          icon: const Icon(Icons.download_rounded, size: 16),
+                          label: Text(tr('Copier CSV'),
+                              style: TextStyle(
+                                  fontSize: AppText.body,
+                                  fontWeight: FontWeight.w600)),
+                          style: TextButton.styleFrom(
+                            foregroundColor: FDTheme.subtle,
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 6),
+                            minimumSize: const Size(0, 36),
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
                         ),
-                      ),
-                    TextButton.icon(
-                      onPressed: _copyPassportCsv,
-                      icon: const Icon(Icons.download_rounded, size: 16),
-                      label: Text(tr('Copier CSV'),
-                          style: TextStyle(
-                              fontSize: AppText.body,
-                              fontWeight: FontWeight.w600)),
-                      style: TextButton.styleFrom(
-                        foregroundColor: FDTheme.subtle,
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 6),
-                        minimumSize: const Size(0, 36),
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      ),
+                      ],
                     ),
                   ],
                 ),

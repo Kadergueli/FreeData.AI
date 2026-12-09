@@ -2741,4 +2741,111 @@ const Map<String, String> enStrings = {
   'Agro PRO & Rapports PDF vérifiables': 'Agro PRO & Verifiable PDF Reports',
   'Climat NASA/Copernicus, diagnostics terrain, espace Projets et bulletins PDF.':
       'NASA/Copernicus climate, field diagnoses, Projects workspace and PDF briefs.',
+  'FreeData PRO · Synchronisé': 'FreeData PRO · Synced',
+  'Plan Gratuit · Synchronisé': 'Free plan · Synced',
+  'PROFIL VÉRIFIÉ': 'VERIFIED PROFILE',
+  'Renseignez vos informations officielles pour vérification. Une fois validées, elles seront automatiquement pré-remplies sur vos rapports PDF Agronome PRO.':
+      'Enter your official details for verification. Once approved, they will be automatically prefilled on your Agronomist PRO PDF reports.',
+  'Soumettre pour validation': 'Submit for verification',
+  'Profil officiel envoyé pour validation.':
+      'Official profile submitted for verification.',
+  'Vos fichiers (PDF, CSV, TXT, MD, JSON) joints depuis le chat restent strictement privés et accessibles uniquement depuis votre compte.':
+      'Your files (PDF, CSV, TXT, MD, JSON) attached in the chat remain strictly private and accessible only from your account.',
+  'Climat, diagnostic terrain & crédit agricole':
+      'Climate, field diagnosis & agricultural credit',
+  'AGRO & MARCHÉ PRO': 'AGRO & MARKET PRO',
+  'Arbitrage spatial, suivi des marchés & dossiers financiers':
+      'Spatial arbitrage, market tracking & financial files',
+  'Accédez aux prévisions de prix par culture, au comparateur d’arbitrage inter-provinces, aux simulations de compte d’exploitation et à l’export PDF/CSV.':
+      'Access price forecasts by crop, inter-province arbitrage comparator, operating account simulations and PDF/CSV export.',
+  'Diagnostic terrain, parcelles & crédit agricole':
+      'Field diagnosis, plots & agricultural credit',
+  'Accédez à l’analyse agro-climatique par parcelle, à l’évaluation du risque cultural et au dossier de crédit agricole avec export PDF.':
+      'Access agro-climatic plot analysis, crop risk assessment and agricultural credit file with PDF export.',
+  'Zone & Logistique': 'Area & Logistics',
+  'Conditions requises pour le PDF : {v1}': 'PDF requirements: {v1}',
+  'PDF (profil officiel requis)': 'PDF (official profile required)',
+  'Prix prévu': 'Forecast price',
+  '{v1} · {v2}': '{v1} · {v2}',
+  'PDF (profil à valider)': 'PDF (profile pending verification)',
+  'Cabinet vérifié : vos informations officielles sont pré-remplies automatiquement sur vos rapports PDF.':
+      'Verified firm: your official details are automatically prefilled on your PDF reports.',
+  'Profil officiel en cours de vérification. La génération de PDF sera disponible dès validation.':
+      'Official profile under review. PDF generation will unlock once verified.',
+  'Pour générer des rapports PDF certifiés, renseignez et soumettez votre profil officiel depuis « Mon compte ».':
+      'To generate certified PDF reports, enter and submit your official profile from “My account”.',
+  'Le service met plus de temps que prévu à répondre. Réessayez dans un instant.':
+      'The service is taking longer than expected to respond. Please try again in a moment.',
+  'Évaluation historique sur {v1} mois observés.':
+      'Historical evaluation over {v1} observed months.',
+  '{v1} ({v2} marchés · mois suivant : {v3})':
+      '{v1} ({v2} markets · next month: {v3})',
+  '1. Normalisation : tous les relevés sont convertis en XAF/kg.\n2. Validation historique (70/30) : mesure de l’écart moyen (MAE, RMSE, MAPE) sur des périodes passées.\n3. Intervalle de confiance (80 %) : fourchette haute et basse estimée selon la variabilité historique.\n4. Simulation financière : sépare strictement les données observées de vos hypothèses de campagne.':
+      '1. Normalization: all price readings are converted to XAF/kg.\n2. Historical validation (70/30): measures average error (MAE, RMSE, MAPE) on past periods.\n3. Confidence interval (80%): upper and lower range estimated from historical variability.\n4. Financial simulation: strictly separates observed data from your campaign assumptions.',
+  'Simulez un cycle d’achat, stockage et revente à partir de votre capital et de vos coûts réels (0 si un poste est nul).':
+      'Simulate a purchase, storage and resale cycle from your capital and actual costs (0 if an item does not apply).',
+  'Fenêtre d’achat': 'Buying window',
+  'Prix élevé': 'High price',
+  'Zone neutre': 'Neutral zone',
+  'Références : {v1} observations historiques · prévision {v2}.':
+      'References: {v1} historical observations · forecast {v2}.',
+  'FreeData.AI est conçu pour le contexte tchadien autour de 8 domaines : Marchés et prix des produits et Agriculture (données actives), ainsi que 6 domaines complémentaires (Économie, Santé, Population, Environnement, Infrastructures et Transport).':
+      'FreeData.AI is designed for Chad around 8 domains: Markets & commodity prices and Agriculture (active data), plus 6 additional domains (Economy, Health, Population, Environment, Infrastructure and Transport).',
+  'Les relevés de prix proviennent des marchés tchadiens (PAM-WFP et partenaires locaux), normalisés en XAF/kg. Les indicateurs de tendance, les prévisions mensuelles, le Credit Passport et la détection d’anomalies sont calculés automatiquement à partir de ces séries vérifiées.':
+      'Price readings come from Chadian markets (WFP and local partners), normalized in XAF/kg. Trend indicators, monthly forecasts, Credit Passport and anomaly detection are computed automatically from these verified series.',
+  'Depuis le chat, vous pouvez joindre vos rapports, tableaux ou notes. Chaque document est indexé pour vos questions dans l’espace de travail et reste strictement privé sur votre compte. Vous pouvez consulter ou supprimer vos documents à tout moment dans Mon compte.':
+      'From the chat, you can attach reports, tables or notes. Each document is indexed for your workspace queries and remains strictly private to your account. You can view or delete your documents anytime in My account.',
+  'Allocation indicative du capital commercial':
+      'Indicative commercial capital allocation',
+  'Allocation par défaut : 80 % fonds de roulement, 8 % équipement et 12 % réserve de sécurité (ou 88 % / 12 % sans investissement matériel). Le seuil de rentabilité est calculé sur la base des coûts saisis.':
+      'Default allocation: 80% working capital, 8% equipment and 12% safety reserve (or 88% / 12% with no equipment capex). Break-even is computed from the entered costs.',
+  'Contrôle qualité des rapports PDF PRO': 'PRO PDF report quality checks',
+  'Chaque étude de marché PRO est vérifiée automatiquement (qualité des données, cohérence financière, traçabilité des sources et complétude) avant la génération du document PDF.':
+      'Every PRO market study is automatically checked (data quality, financial consistency, source traceability and completeness) before generating the PDF document.',
+  'Aucune date de mise à jour disponible.': 'No update date available.',
+  'Climat, sols, pluviométrie et indicateurs agricoles sur les pôles et régions suivis.':
+      'Climate, soils, rainfall and agricultural indicators across tracked hubs and regions.',
+  'D’autres domaines sectoriels (économie, santé, transport) viendront progressivement enrichir cette section.':
+      'Additional sectoral domains (economy, health, transport) will progressively expand this section.',
+  'Aucune donnée disponible pour le moment.':
+      'No data available at the moment.',
+  'Simulation indicative basée sur vos coûts réels et les prix de marché.':
+      'Indicative simulation based on your actual costs and market prices.',
+  'Estimez la rentabilité de votre parcelle à partir de vos montants réels par hectare (0 si un poste est nul).':
+      'Estimate plot profitability from your actual per-hectare amounts (0 if an item does not apply).',
+  'Prévision : {v1}.': 'Forecast: {v1}.',
+  'Net (incomplet)': 'Net (incomplete)',
+  'ESTIMATION INDICATIVE — pas une promesse de financement. Les coûts OPEX proviennent des montants saisis par l’utilisateur.\nCompte d’Exploitation FreeData.AI — {v1} ({v2}, {v3} ha)\n• Production : {v4} kg ({v5} kg/ha)\n• OPEX Total : {v6} | CAPEX : {v7}\n• Point Mort OPEX : {v8} F/kg\n• Scénario Central : CA {v9} | {v10} {v11} (ROI {v12}%)':
+      'INDICATIVE ESTIMATE — not a financing commitment. Operating costs are taken from the amounts entered.\nFreeData.AI Operating Account — {v1} ({v2}, {v3} ha)\n• Production: {v4} kg ({v5} kg/ha)\n• Total OPEX: {v6} | CAPEX: {v7}\n• OPEX break-even: {v8} F/kg\n• Central Scenario: revenue {v9} | {v10} {v11} (ROI {v12}%)',
+  'Série en XAF/kg (source : {v1}, dernier relevé : {v2}). {v3}':
+      'Series in XAF/kg (source: {v1}, latest reading: {v2}). {v3}',
+  'Détection automatique des écarts entre le dernier prix observé et le prix attendu (>15 %).':
+      'Automatic detection of gaps between the latest observed price and expected price (>15%).',
+  'Fiabilité vérifiée ({v1} mois · {v2}) : +{v3} % plus précis que le prix du mois précédent':
+      'Verified accuracy ({v1} months · {v2}): +{v3}% more accurate than the previous month price',
+  'Prudence ({v1} mois · {v2}) : écart supérieur de {v3} % au prix du mois précédent':
+      'Caution ({v1} months · {v2}): error {v3}% higher than the previous month price',
+  'Centralisez la surveillance des prix et vos alertes personnalisées.':
+      'Centralize price monitoring and your custom alerts.',
+  'Seuils comparés au prix prévu (ou au dernier prix observé à défaut).':
+      'Thresholds compared against the forecast price (or latest observed price if unavailable).',
+  'Prix de détail observés à titre informatif.':
+      'Observed retail prices for informational purposes.',
+  'SATELLITE & PRÉVISIONS': 'SATELLITE & FORECASTS',
+  'Indicateur informatif fondé sur la volatilité historique des prix par province. Il ne constitue pas une note de crédit ni une décision de financement.':
+      'Informational indicator based on historical price volatility by province. It is neither a credit score nor a financing decision.',
+  'Valeur du stock nanti déclarée : {v1} XAF (ratio de garantie indicatif).':
+      'Declared pledged inventory value: {v1} XAF (indicative collateral ratio).',
+  'Version {v1} · Statut : {v2}': 'Version {v1} · Status: {v2}',
+  'Économie (bientôt disponible)': 'Economy (coming soon)',
+  'Santé (bientôt disponible)': 'Health (coming soon)',
+  'Population (bientôt disponible)': 'Population (coming soon)',
+  'Environnement (bientôt disponible)': 'Environment (coming soon)',
+  'Infrastructures (bientôt disponible)': 'Infrastructure (coming soon)',
+  'Transport (bientôt disponible)': 'Transport (coming soon)',
+  'Le service met un peu plus de temps que prévu. Réessayez dans un instant.':
+      'The service is taking a bit longer than expected. Please try again in a moment.',
+  'Nos offres': 'Our plans',
+  'Messages IA/jour : {v1} · PDF/mois : {v2} · Recherches documentaires/jour : {v3} · Nouveaux documents/jour : {v4} · Projets max : {v5}':
+      'AI messages/day: {v1} · PDFs/month: {v2} · Document searches/day: {v3} · New documents/day: {v4} · Max projects: {v5}',
 };

@@ -134,7 +134,7 @@ extension _AgronomistProResultCard on _AgronomistProScreenState {
                       'v3': assessment['area_hectares'] != null ? ' ha' : ''
                     })),
                 _kvRow(
-                    tr('Rattachement Spatial (IDW)'),
+                    tr('Zone & Logistique'),
                     tr(
                         'Pôle : {v1} ({v2} km) · N’Djamena : {v3} km · Décote : -{v4}%{v5}',
                         {
@@ -144,8 +144,9 @@ extension _AgronomistProResultCard on _AgronomistProScreenState {
                           'v2': gps['distance_hub_km'] ?? '—',
                           'v3': gps['distance_ndjamena_km'] ?? '—',
                           'v4': gps['farmgate_discount_pct'] ?? 8,
-                          'v5':
-                              idwHubs.isNotEmpty ? '\nIDW (k=3) : $idwHubs' : ''
+                          'v5': idwHubs.isNotEmpty
+                              ? '\nPôles proches : $idwHubs'
+                              : ''
                         }),
                     shaded: true),
                 _kvRow(
@@ -416,7 +417,8 @@ extension _AgronomistProResultCard on _AgronomistProScreenState {
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Text(
-                tr('Porte QA PDF : {v1}', {'v1': blockers.join(' ')}),
+                tr('Conditions requises pour le PDF : {v1}',
+                    {'v1': blockers.join(' ')}),
                 style: const TextStyle(
                     fontSize: AppText.body, color: AppColors.ink),
               ),
@@ -432,7 +434,7 @@ extension _AgronomistProResultCard on _AgronomistProScreenState {
                     ? tr('Génération PDF…')
                     : (_isOfficialApproved
                         ? tr('Télécharger le rapport PDF co-brandé')
-                        : tr('PDF verrouillé (validation admin requise)')),
+                        : tr('PDF (profil officiel requis)')),
                 icon: Icons.picture_as_pdf_outlined,
                 onPressed: (!canPdf || _downloadingPdf || !_isOfficialApproved)
                     ? null

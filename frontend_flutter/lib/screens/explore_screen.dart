@@ -209,34 +209,6 @@ class _ExploreScreenState extends State<ExploreScreen> {
         fallbackForecastMonth ??
         _nextYearMonth(endPeriod);
 
-    final futureDomains = [
-      {
-        'slug': 'economy',
-        'label': 'Économie',
-        'desc': tr('Indices des prix, inflation et commerce transfrontalier')
-      },
-      {
-        'slug': 'health',
-        'label': 'Santé',
-        'desc': tr('Centres de santé, accès aux soins et nutrition')
-      },
-      {
-        'slug': 'population',
-        'label': 'Population',
-        'desc': tr('Démographie, mouvements et sécurité alimentaire')
-      },
-      {
-        'slug': 'infrastructure',
-        'label': 'Infrastructures',
-        'desc': tr('Réseaux routiers, marchés physiques et stockage')
-      },
-      {
-        'slug': 'transport',
-        'label': 'Transport',
-        'desc': tr('Corridors logistiques et coûts d’acheminement')
-      },
-    ];
-
     return Material(
       color: Colors.white,
       child: SingleChildScrollView(
@@ -491,7 +463,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                                             : ''
                                       })
                                     : tr(
-                                        'Aucune date de mise à jour fournie par le backend.'),
+                                        'Aucune date de mise à jour disponible.'),
                                 style: const TextStyle(
                                     color: FDTheme.muted,
                                     fontSize: AppText.body,
@@ -544,7 +516,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                                 ),
                                 SizedBox(height: 3),
                                 Text(
-                                  tr('Pré-diagnostic agro-climatique : humidité des sols, rayonnement, précipitations et températures mensuelles NASA POWER/Copernicus sur 23 pôles et régions, plus indicateurs agricoles nationaux.'),
+                                  tr('Climat, sols, pluviométrie et indicateurs agricoles sur les pôles et régions suivis.'),
                                   style: TextStyle(
                                       fontSize: AppText.body,
                                       color: FDTheme.muted,
@@ -559,71 +531,14 @@ class _ExploreScreenState extends State<ExploreScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 18),
                   Text(
-                    tr('Architecture Multidomaine Extensible'),
-                    style: TextStyle(
-                        fontSize: AppText.display,
-                        fontWeight: FontWeight.w800,
-                        color: FDTheme.ink),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    tr('Les domaines ci-dessous constituent la feuille de route d’extension de FreeData.AI. Le raccordement de chaque pipeline est documenté de manière transparente.'),
-                    style: TextStyle(
-                        color: FDTheme.muted,
-                        fontSize: AppText.body,
-                        height: 1.45),
-                  ),
-                  const SizedBox(height: 14),
-                  LayoutBuilder(
-                    builder: (context, constraints) {
-                      final cols = constraints.maxWidth < 560
-                          ? 1
-                          : (constraints.maxWidth < 980 ? 2 : 4);
-                      final cardWidth =
-                          (constraints.maxWidth - (cols - 1) * 12) / cols;
-                      return Wrap(
-                        spacing: 12,
-                        runSpacing: 12,
-                        children: futureDomains.map((entry) {
-                          return SizedBox(
-                            width: cardWidth,
-                            child: _ComingCard(
-                              icon: _domainIcon(entry['slug']!),
-                              title: entry['label']!,
-                              desc: entry['desc']!,
-                              onTap: () {
-                                showDialog(
-                                  context: context,
-                                  builder: (ctx) => AlertDialog(
-                                    title: Row(
-                                      children: [
-                                        Icon(_domainIcon(entry['slug']!),
-                                            color: AppColors.subtle),
-                                        const SizedBox(width: 8),
-                                        Flexible(child: Text(entry['label']!)),
-                                      ],
-                                    ),
-                                    content: Text(
-                                      tr('Le domaine « {v1} » est en cours d’intégration pour le Tchad. Vous pouvez déjà analyser vos propres documents privés dans ce domaine depuis le chat.',
-                                          {'v1': entry['label']}),
-                                      style: const TextStyle(height: 1.5),
-                                    ),
-                                    actions: [
-                                      TextButton(
-                                        onPressed: () => Navigator.pop(ctx),
-                                        child: Text(tr('Compris')),
-                                      ),
-                                    ],
-                                  ),
-                                );
-                              },
-                            ),
-                          );
-                        }).toList(),
-                      );
-                    },
+                    tr('D’autres domaines sectoriels (économie, santé, transport) viendront progressivement enrichir cette section.'),
+                    style: const TextStyle(
+                      color: FDTheme.muted,
+                      fontSize: AppText.caption,
+                      height: 1.4,
+                    ),
                   ),
                 ],
               ],
@@ -649,27 +564,6 @@ class _ExploreScreenState extends State<ExploreScreen> {
           .toList();
     }
     return const <String>[];
-  }
-
-  IconData _domainIcon(String slug) {
-    switch (slug) {
-      case 'agriculture':
-        return Icons.eco_outlined;
-      case 'economy':
-        return Icons.trending_up_rounded;
-      case 'health':
-        return Icons.medical_services_outlined;
-      case 'population':
-        return Icons.groups_outlined;
-      case 'environment':
-        return Icons.park_outlined;
-      case 'infrastructure':
-        return Icons.construction_outlined;
-      case 'transport':
-        return Icons.route_outlined;
-      default:
-        return Icons.pending_outlined;
-    }
   }
 }
 
@@ -774,7 +668,7 @@ class _MetadataSection extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           if (values.isEmpty)
-            Text(tr('Aucune valeur disponible dans les métadonnées backend.'),
+            Text(tr('Aucune donnée disponible pour le moment.'),
                 style: TextStyle(color: FDTheme.muted))
           else
             _ExpandablePillList(
@@ -918,70 +812,6 @@ class _TogglePill extends StatelessWidget {
                 fontSize: AppText.caption,
               ),
             ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ComingCard extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String desc;
-  final VoidCallback? onTap;
-
-  const _ComingCard({
-    required this.icon,
-    required this.title,
-    required this.desc,
-    this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final content = Padding(
-      padding: const EdgeInsets.all(14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(icon, color: FDTheme.muted, size: 20),
-              const Spacer(),
-              FDBadge(
-                label: tr('En préparation'),
-                color: AppColors.subtle,
-                backgroundColor: AppColors.canvasSoft,
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Text(title,
-              style: const TextStyle(
-                  fontWeight: FontWeight.w700, color: FDTheme.ink)),
-          const SizedBox(height: 4),
-          Text(desc,
-              style: const TextStyle(
-                  fontSize: AppText.caption,
-                  color: FDTheme.muted,
-                  height: 1.4)),
-        ],
-      ),
-    );
-
-    return FDCard(
-      padding: EdgeInsets.zero,
-      child: Semantics(
-        button: onTap != null,
-        label: title,
-        child: Material(
-          color: Colors.transparent,
-          borderRadius: BorderRadius.circular(18),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(18),
-            onTap: onTap,
-            child: content,
           ),
         ),
       ),

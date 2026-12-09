@@ -204,10 +204,12 @@ class _MarketAlertsCenterScreenState extends State<MarketAlertsCenterScreen>
                 ),
               ),
             ] else ...[
-              const Divider(height: 22),
+              const SizedBox(height: 6),
               ExpansionTile(
                 key: PageStorageKey<String>('market-alerts-$title'),
                 initiallyExpanded: false,
+                shape: const Border(),
+                collapsedShape: const Border(),
                 tilePadding: EdgeInsets.zero,
                 childrenPadding: EdgeInsets.zero,
                 title: Text(
@@ -277,7 +279,7 @@ class _MarketAlertsCenterScreenState extends State<MarketAlertsCenterScreen>
             ],
           ),
           Text(
-            tr('Un point d’accès commun, sans mélanger les règles ni les sources de calcul.'),
+            tr('Centralisez la surveillance des prix et vos alertes personnalisées.'),
             style: TextStyle(fontSize: AppText.body, color: AppColors.muted),
           ),
           const SizedBox(height: 14),
@@ -382,7 +384,7 @@ class _MarketAlertsCenterScreenState extends State<MarketAlertsCenterScreen>
           _section(
             title: tr('Watchlists · prix prévisionnels'),
             description: tr(
-                'Seuils comparés au prix prévu ; si aucune prévision n’est disponible, le moteur utilise le dernier prix observé.'),
+                'Seuils comparés au prix prévu (ou au dernier prix observé à défaut).'),
             locked: !_hasWatchlists,
             error: _hasWatchlists ? _watchlistError : null,
             summary: tr('Seuils : {v1} · alertes déclenchées : {v2}', {

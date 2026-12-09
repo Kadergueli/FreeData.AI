@@ -170,7 +170,7 @@ class _AgricultureScreenState extends State<AgricultureScreen>
   String _friendlyError(Object e) {
     final text = errText(e);
     if (text.contains('TimeoutException')) {
-      return 'Le serveur met plus de temps que prévu à répondre (démarrage en cours).';
+      return 'Le service met plus de temps que prévu à répondre. Réessayez dans un instant.';
     }
     return text.replaceFirst('Exception: ', '');
   }
@@ -396,21 +396,6 @@ class _AgricultureScreenState extends State<AgricultureScreen>
                             height: 1.45,
                           ),
                         ),
-                        const SizedBox(height: 10),
-                        Wrap(
-                          spacing: 6,
-                          runSpacing: 6,
-                          children: [
-                            _contextTag(
-                              Icons.public_rounded,
-                              tr('Données régionales'),
-                            ),
-                            _contextTag(
-                              Icons.info_outline_rounded,
-                              tr('Pas une mesure parcellaire'),
-                            ),
-                          ],
-                        ),
                       ],
                     ),
                   ),
@@ -610,6 +595,8 @@ class _AgricultureScreenState extends State<AgricultureScreen>
         child: ExpansionTile(
           key: const ValueKey('agro-all-indicators'),
           initiallyExpanded: false,
+          shape: const Border(),
+          collapsedShape: const Border(),
           tilePadding: const EdgeInsets.symmetric(horizontal: 14),
           childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
           leading: const Icon(Icons.tune_rounded, color: AppColors.blue),
@@ -622,57 +609,65 @@ class _AgricultureScreenState extends State<AgricultureScreen>
             ),
           ),
           children: [
-            Wrap(
-              spacing: 12,
-              runSpacing: 12,
-              children: keys.map((k) {
-                final item = latest[k] is Map
-                    ? Map<String, dynamic>.from(latest[k] as Map)
-                    : const <String, dynamic>{};
-                final value = item['value'];
-                final source = item['source']?.toString();
-                final subtitle = [
-                  _unit(item['unit']?.toString()),
-                  _monthYear(item['reference_date']?.toString()),
-                  if (source != null && source.isNotEmpty) source,
-                ].join(' · ');
-                return SizedBox(
-                  width: 290,
-                  child: FDCard(
-                    padding: const EdgeInsets.all(14),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          labels[k]?.toString() ??
-                              item['label']?.toString() ??
-                              k,
-                          style: const TextStyle(
-                              fontSize: AppText.body,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.muted),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final cols = constraints.maxWidth >= 560 ? 2 : 1;
+                final cardWidth = cols == 1
+                    ? constraints.maxWidth
+                    : (constraints.maxWidth - 12) / 2;
+                return Wrap(
+                  spacing: 12,
+                  runSpacing: 12,
+                  children: keys.map((k) {
+                    final item = latest[k] is Map
+                        ? Map<String, dynamic>.from(latest[k] as Map)
+                        : const <String, dynamic>{};
+                    final value = item['value'];
+                    final source = item['source']?.toString();
+                    final subtitle = [
+                      _unit(item['unit']?.toString()),
+                      _monthYear(item['reference_date']?.toString()),
+                      if (source != null && source.isNotEmpty) source,
+                    ].join(' · ');
+                    return SizedBox(
+                      width: cardWidth,
+                      child: FDCard(
+                        padding: const EdgeInsets.all(14),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              labels[k]?.toString() ??
+                                  item['label']?.toString() ??
+                                  k,
+                              style: const TextStyle(
+                                  fontSize: AppText.body,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.muted),
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              value is num ? _formatNumber(value) : '—',
+                              style: const TextStyle(
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.w800,
+                                  color: AppColors.ink),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              subtitle,
+                              style: const TextStyle(
+                                fontSize: AppText.caption,
+                                color: AppColors.muted,
+                              ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: 6),
-                        Text(
-                          value is num ? _formatNumber(value) : '—',
-                          style: const TextStyle(
-                              fontSize: 24,
-                              fontWeight: FontWeight.w800,
-                              color: AppColors.ink),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          subtitle,
-                          style: const TextStyle(
-                            fontSize: AppText.caption,
-                            color: AppColors.muted,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                      ),
+                    );
+                  }).toList(),
                 );
-              }).toList(),
+              },
             ),
           ],
         ),
@@ -830,32 +825,6 @@ class _AgricultureScreenState extends State<AgricultureScreen>
       _buildProvenance(profile),
       const SizedBox(height: 24),
     ];
-  }
-
-  Widget _contextTag(IconData icon, String label) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
-      decoration: BoxDecoration(
-        color: AppColors.surface.withValues(alpha: 0.9),
-        borderRadius: BorderRadius.circular(99),
-        border: Border.all(color: AppColors.line),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 13, color: AppColors.blue),
-          const SizedBox(width: 5),
-          Text(
-            label,
-            style: const TextStyle(
-              fontSize: AppText.caption,
-              fontWeight: FontWeight.w600,
-              color: AppColors.body,
-            ),
-          ),
-        ],
-      ),
-    );
   }
 
   Widget _legendDot(Color color, String text) {

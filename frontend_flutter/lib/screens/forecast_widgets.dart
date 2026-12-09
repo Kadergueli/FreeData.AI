@@ -29,7 +29,7 @@ class _TrackRecordBanner extends StatelessWidget {
       fg = FDTheme.greenDark;
       icon = Icons.verified_outlined;
       title = tr(
-          'Fiabilité vérifiée ({v1} mois · {v2}) : +{v3} % plus précis que la référence naïve',
+          'Fiabilité vérifiée ({v1} mois · {v2}) : +{v3} % plus précis que le prix du mois précédent',
           {
             'v1': months,
             'v2': commodityLabel,
@@ -43,7 +43,7 @@ class _TrackRecordBanner extends StatelessWidget {
       fg = FDTheme.warningDark;
       icon = Icons.info_outline_rounded;
       title = tr(
-          'Prudence modèle ({v1} mois · {v2}) : écart supérieur de {v3} % à la référence naïve',
+          'Prudence ({v1} mois · {v2}) : écart supérieur de {v3} % au prix du mois précédent',
           {
             'v1': months,
             'v2': commodityLabel,

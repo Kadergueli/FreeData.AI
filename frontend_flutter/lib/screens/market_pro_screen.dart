@@ -1445,7 +1445,7 @@ class _MarketProScreenState extends State<MarketProScreen>
                 ),
               ),
               FDBadge(
-                label: 'NASA POWER + DELTA-RIDGE ML',
+                label: tr('SATELLITE & PRÉVISIONS'),
                 color: AppColors.greenDark,
                 backgroundColor: AppColors.greenSoft,
               ),

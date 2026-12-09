@@ -28,31 +28,31 @@ class _DocsScreenState extends State<DocsScreen> {
           'category': tr('Catalogue des données'),
           'title': tr('Les 8 domaines d’analyse dédiés au Tchad'),
           'body': tr(
-              'FreeData.AI est conçu pour le contexte tchadien autour de 8 domaines : Marchés et prix des produits (données actives et prévisions mensuelles), Agriculture (données actives) ainsi que 6 domaines en cours de préparation (Économie, Santé, Population, Environnement, Infrastructures et Transport).'),
+              'FreeData.AI est conçu pour le contexte tchadien autour de 8 domaines : Marchés et prix des produits et Agriculture (données actives), ainsi que 6 domaines complémentaires (Économie, Santé, Population, Environnement, Infrastructures et Transport).'),
         },
         {
           'category': tr('Catalogue des données'),
           'title': tr('Sources primaires, normalisation et prévisions'),
           'body': tr(
-              'Les relevés de prix proviennent des marchés tchadiens (FreeData.td / PAM-WFP), normalisés en XAF/kg. Les indicateurs de tendance, les prévisions mensuelles, le Credit Passport et la détection d’anomalies sont calculés automatiquement à partir de ces séries vérifiées.'),
+              'Les relevés de prix proviennent des marchés tchadiens (PAM-WFP et partenaires locaux), normalisés en XAF/kg. Les indicateurs de tendance, les prévisions mensuelles, le Credit Passport et la détection d’anomalies sont calculés automatiquement à partir de ces séries vérifiées.'),
         },
         {
           'category': tr('Documents privés'),
           'title': tr('Analyser vos propres fichiers (PDF, CSV, TXT)'),
           'body': tr(
-              'Depuis le chat, vous pouvez joindre vos rapports, tableaux ou notes. Chaque document est découpé et indexé pour la recherche sémantique IA, tout en restant strictement privé et isolé sur votre compte. Vous pouvez consulter ou supprimer vos documents à tout moment dans Mon compte.'),
+              'Depuis le chat, vous pouvez joindre vos rapports, tableaux ou notes. Chaque document est indexé pour vos questions dans l’espace de travail et reste strictement privé sur votre compte. Vous pouvez consulter ou supprimer vos documents à tout moment dans Mon compte.'),
         },
         {
           'category': tr('Méthodologie'),
-          'title': tr('Moteur financier déterministe (80/8/12 & 88/0/12)'),
+          'title': tr('Allocation indicative du capital commercial'),
           'body': tr(
-              'Allocation par défaut d’un capital commercial : 80 % fonds de roulement (BFR), 8 % investissement matériel (CAPEX), 12 % réserve de sécurité (ou 88/0/12 si CAPEX = 0). Le point mort est calculé de façon transparente hors charges locales non mesurées.'),
+              'Allocation par défaut : 80 % fonds de roulement, 8 % équipement et 12 % réserve de sécurité (ou 88 % / 12 % sans investissement matériel). Le seuil de rentabilité est calculé sur la base des coûts saisis.'),
         },
         {
           'category': tr('Méthodologie'),
-          'title': tr('Contrôle Qualité (QA) des rapports PDF PRO'),
+          'title': tr('Contrôle qualité des rapports PDF PRO'),
           'body': tr(
-              'Chaque étude de marché PRO est contrôlée automatiquement sur 6 critères (conformité, qualité des données, cohérence financière, traçabilité des sources, complétude et transparence). Si un critère critique échoue, la génération est bloquée et les corrections nécessaires sont indiquées.'),
+              'Chaque étude de marché PRO est vérifiée automatiquement (qualité des données, cohérence financière, traçabilité des sources et complétude) avant la génération du document PDF.'),
         },
         {
           'category': 'FAQ',

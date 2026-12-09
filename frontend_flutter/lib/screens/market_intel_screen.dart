@@ -110,31 +110,33 @@ Widget _bullets(List<dynamic> items) {
 }
 
 Widget _statTile(String label, String value) {
-  return Container(
-    width: 150,
-    padding: const EdgeInsets.all(12),
-    decoration: BoxDecoration(
-      color: AppColors.canvasSoft,
-      borderRadius: BorderRadius.circular(10),
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: const TextStyle(
-              fontSize: AppText.caption, color: AppColors.subtle),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          value,
-          style: const TextStyle(
-            fontSize: AppText.heading,
-            fontWeight: FontWeight.w800,
-            color: AppColors.ink,
+  return ConstrainedBox(
+    constraints: const BoxConstraints(minWidth: 136, maxWidth: 185),
+    child: Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.canvasSoft,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: const TextStyle(
+                fontSize: AppText.caption, color: AppColors.subtle),
           ),
-        ),
-      ],
+          const SizedBox(height: 4),
+          Text(
+            value,
+            style: const TextStyle(
+              fontSize: AppText.heading,
+              fontWeight: FontWeight.w800,
+              color: AppColors.ink,
+            ),
+          ),
+        ],
+      ),
     ),
   );
 }
@@ -569,7 +571,7 @@ class _MarketIntelScreenState extends State<MarketIntelScreen>
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      tr('Prix de détail observés : ce bloc descriptif n’est ni une prévision ni un conseil d’investissement.'),
+                      tr('Prix de détail observés à titre informatif.'),
                       style: const TextStyle(
                         fontSize: AppText.caption,
                         color: AppColors.body,
@@ -804,6 +806,8 @@ class _MarketIntelScreenState extends State<MarketIntelScreen>
         key: PageStorageKey<String>('market-intel-$title'),
         initiallyExpanded: false,
         maintainState: true,
+        shape: const Border(),
+        collapsedShape: const Border(),
         tilePadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
         childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
         leading: Icon(icon, color: AppColors.blue, size: 20),
