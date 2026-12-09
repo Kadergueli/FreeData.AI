@@ -1670,10 +1670,10 @@ const Map<String, String> enStrings = {
   'Passez à FreeData.AI PRO': 'Upgrade to FreeData.AI PRO',
   'J’ai une clé partenaire': 'I have a partner key',
   'Échéance : {v1}': 'Due: {v1}',
-  'Accès complet aux rapports PDF, études avancées et projets illimités.':
-      'Full access to PDF reports, advanced studies and unlimited projects.',
-  'Activez PRO par Mobile Money (Tchad), virement bancaire, carte ou clé partenaire.':
-      'Activate PRO via Mobile Money (Chad), bank transfer, card or partner key.',
+  'Accès complet aux rapports PDF, études avancées et gestion de projets.':
+      'Full access to PDF reports, advanced studies and project management.',
+  'Activez PRO par Mobile Money (Tchad), virement bancaire ou clé partenaire.':
+      'Activate PRO via Mobile Money (Chad), bank transfer or partner key.',
   'Clé partenaire': 'Partner key',
   'Utilisation & quotas restants': 'Usage & remaining quotas',
   'Activer une clé PRO unique': 'Activate a unique PRO key',
