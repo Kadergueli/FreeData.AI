@@ -1,0 +1,47 @@
+name: Read-only T+1 and Log-Ratio Forecast Benchmark
+
+on:
+  push:
+    branches:
+      - research/forecast-t1-logratio-benchmark-2026-12-07
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    if: github.ref == 'refs/heads/research/forecast-t1-logratio-benchmark-2026-12-07'
+    name: T+1 and log-ratio rolling-origin benchmark (read-only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - name: Install research dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install "scikit-learn>=1.5,<2"
+      - name: Verify read-only data credentials
+        shell: bash
+        run: |
+          test -n "$SUPABASE_URL" || { echo "SUPABASE_URL secret is missing"; exit 1; }
+          test -n "$SUPABASE_SERVICE_ROLE_KEY" || { echo "SUPABASE_SERVICE_ROLE_KEY secret is missing"; exit 1; }
+      - name: Run T+1 and log-ratio benchmark
+        run: python -m scripts.benchmark_forecast_t1_logratio --max-horizon 8 --origins 8 --min-history 18
+      - name: Upload read-only benchmark outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: forecast-t1-logratio-benchmark
+          path: reports/forecast_t1_logratio/
+          if-no-files-found: warn
+          retention-days: 30
