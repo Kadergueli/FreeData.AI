@@ -95,6 +95,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Mil : seuil observé atteint'), findsOneWidget);
 
+    await tester.ensureVisible(
+      find.text('Seuils : 1 · alertes déclenchées : 1'),
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Seuils : 1 · alertes déclenchées : 1'));
     await tester.pumpAndSettle();
     expect(find.textContaining('315 XAF/kg'), findsOneWidget);
