@@ -12,6 +12,7 @@ class PairedOutlierSensitivityTests(unittest.TestCase):
             ("WFP", "Market A", "Millet", "2026-02", 100.0, 100.0, 102.0),
             ("FEWS NET", "Market B", "Maize", "2026-02", 200.0, 198.0, 200.0),
             ("WFP", "Market C", "Millet", "2026-03", 150.0, 149.0, 151.0),
+            ("WFP", "Market A", "Maize", "2026-03", 110.0, 109.0, 112.0),
         ]
         for source, market, product, origin, actual, without, with_flags in values:
             row = {
@@ -34,13 +35,13 @@ class PairedOutlierSensitivityTests(unittest.TestCase):
         )
 
         self.assertEqual(len(summary["models"]), 3)
-        self.assertEqual(len(predictions), 9)
+        self.assertEqual(len(predictions), 12)
         deployed = next(
             item for item in summary["models"]
             if item["model"] == "deployed_hybrid_t1"
         )
-        self.assertEqual(deployed["n"], 3)
-        self.assertEqual(deployed["series_clusters"], 3)
+        self.assertEqual(deployed["n"], 4)
+        self.assertEqual(deployed["series_clusters"], 4)
         self.assertEqual(deployed["origins"], 2)
         self.assertEqual(deployed["delta_mae_with_minus_without_xaf_kg"], 0.0)
         self.assertEqual(deployed["bootstrap_replicates"], 100)
@@ -76,9 +77,17 @@ class PairedOutlierSensitivityTests(unittest.TestCase):
         self.assertEqual(len(result), 1)
         self.assertEqual(result[0]["block_length_origins"], 2)
         self.assertEqual(result[0]["bootstrap_replicates"], 40)
+        self.assertEqual(result[0]["market_clusters"], 3)
+        self.assertEqual(
+            result[0]["market_cluster_keys"],
+            ["source", "province", "market_name"],
+        )
         self.assertEqual(
             result[0]["resampling_axes"],
-            ["market-series cluster", "non-circular moving contiguous origin-month blocks"],
+            [
+                "source + province + market cluster (all products retained together)",
+                "non-circular moving contiguous origin-month blocks",
+            ],
         )
         self.assertEqual(len(result[0]["delta_mae_with_minus_without_xaf_kg_ci95"]), 2)
         self.assertEqual(len(result[0]["delta_smape_with_minus_without_pct_points_ci95"]), 2)
@@ -93,10 +102,10 @@ class PairedOutlierSensitivityTests(unittest.TestCase):
             item for item in summary["models"]
             if item["model"] == "deployed_hybrid_t1"
         )
-        self.assertEqual(deployed["n"], 2)
+        self.assertEqual(deployed["n"], 3)
         self.assertEqual(
             len(predictions[predictions["model"] == "deployed_hybrid_t1"]),
-            2,
+            3,
         )
 
 
