@@ -4,6 +4,12 @@ on:
   push:
     branches:
       - research/forecast-t1-logratio-benchmark-2026-12-07
+      - research/t1-outlier-sensitivity-same-sample-2026-12-07
+    paths:
+      - "scripts/benchmark_forecast_t1_logratio.py"
+      - "src/**"
+      - "requirements*.txt"
+      - "tests/test_forecast_t1_outlier_sensitivity.py"
   workflow_dispatch:
 
 permissions:
