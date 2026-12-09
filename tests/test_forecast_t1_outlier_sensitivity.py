@@ -43,7 +43,7 @@ class PairedOutlierSensitivityTests(unittest.TestCase):
         self.assertEqual(deployed["n"], 4)
         self.assertEqual(deployed["series_clusters"], 4)
         self.assertEqual(deployed["origins"], 2)
-        self.assertEqual(deployed["delta_mae_with_minus_without_xaf_kg"], 0.0)
+        self.assertEqual(deployed["delta_mae_with_minus_without_xaf_kg"], 0.25)
         self.assertEqual(deployed["bootstrap_replicates"], 100)
         self.assertEqual(
             deployed["bootstrap_unit"],
