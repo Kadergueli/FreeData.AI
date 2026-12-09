@@ -33,6 +33,7 @@ void main() {
     expect(find.text('Exploitation'), findsOneWidget);
     expect(find.text('Crédit'), findsOneWidget);
   });
+
   testWidgets('Markets hub navigation remains usable on a narrow phone',
       (tester) async {
     tester.view.physicalSize = const Size(360, 740);
@@ -70,5 +71,4 @@ void main() {
     expect(find.text('Crédit'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
-
 }
