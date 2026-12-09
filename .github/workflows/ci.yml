@@ -61,13 +61,6 @@ jobs:
           cache: true
       - name: Installer les paquets Flutter
         run: flutter pub get
-      - name: Diagnostic temporaire du formatage Forecast
-        run: |
-          for file in lib/l10n/en_strings.dart lib/screens/forecast_helpers.dart; do
-            echo "FORMAT_DIFF_BEGIN $file"
-            dart format --output=show "$file" | diff -u "$file" - || true
-            echo "FORMAT_DIFF_END $file"
-          done
       - name: Vérifier le formatage Dart
         run: dart format --output=none --set-exit-if-changed lib test
       - name: Analyse statique Flutter
