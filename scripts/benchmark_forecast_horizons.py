@@ -111,27 +111,52 @@ def _add_rolling_residual_intervals(
 
 def _interval_publication_gate(
     expected_groups: set[tuple[str, int]],
+    expected_family_groups: set[tuple[str, str, int]],
     unit_metrics: list[dict[str, Any]],
+    family_metrics: list[dict[str, Any]],
     origin_metrics: list[dict[str, Any]],
+    family_origin_metrics: list[dict[str, Any]],
     *,
     min_test_predictions: int,
+    min_calibrated_origins: int,
     target_level: float,
     tolerance_pct: float,
 ) -> dict[str, Any]:
-    """Fail closed on missing groups and under-coverage by unit or origin."""
+    """Fail closed on missing unit/family groups and unstable origin coverage."""
+    threshold = target_level * 100 - tolerance_pct
     available_groups = {
         (item["unit"], item["horizon_months"])
         for item in unit_metrics
-        if item["model"] == "moving_average_3"
+        if item["model"] == "moving_average_3" and item["n"] >= min_test_predictions
     }
     missing_groups = sorted(expected_groups - available_groups)
-    threshold = target_level * 100 - tolerance_pct
-
+    available_family_groups = {
+        (item["unit"], item["family"], item["horizon_months"])
+        for item in family_metrics
+        if item["model"] == "moving_average_3" and item["n"] >= min_test_predictions
+    }
+    missing_family_groups = sorted(expected_family_groups - available_family_groups)
+    family_origin_counts: dict[tuple[str, str, int], set[str]] = {}
+    for item in family_origin_metrics:
+        if item["model"] != "moving_average_3" or item["n"] < min_test_predictions:
+            continue
+        key = (item["unit"], item["family"], item["horizon_months"])
+        family_origin_counts.setdefault(key, set()).add(item["origin_month"])
+    insufficient_family_origins = sorted(
+        key for key in expected_family_groups
+        if len(family_origin_counts.get(key, set())) < min_calibrated_origins
+    )
     unit_undercoverage = any(
         item["model"] == "moving_average_3"
         and item["n"] >= min_test_predictions
         and item["empirical_coverage_pct"] < threshold
         for item in unit_metrics
+    )
+    family_undercoverage = any(
+        item["model"] == "moving_average_3"
+        and item["n"] >= min_test_predictions
+        and item["empirical_coverage_pct"] < threshold
+        for item in family_metrics
     )
     origin_undercoverage = any(
         item["model"] == "moving_average_3"
@@ -139,15 +164,25 @@ def _interval_publication_gate(
         and item["empirical_coverage_pct"] < threshold
         for item in origin_metrics
     )
+    family_origin_undercoverage = any(
+        item["model"] == "moving_average_3"
+        and item["n"] >= min_test_predictions
+        and item["empirical_coverage_pct"] < threshold
+        for item in family_origin_metrics
+    )
     return {
         "missing_groups": missing_groups,
+        "missing_family_groups": missing_family_groups,
+        "insufficient_family_origins": [list(x) for x in insufficient_family_origins],
         "unit_undercoverage": unit_undercoverage,
+        "family_undercoverage": family_undercoverage,
         "origin_undercoverage": origin_undercoverage,
+        "family_origin_undercoverage": family_origin_undercoverage,
         "publishable": bool(
-            expected_groups
-            and not missing_groups
-            and not unit_undercoverage
-            and not origin_undercoverage
+            expected_groups and not missing_groups and not missing_family_groups
+            and not insufficient_family_origins and not unit_undercoverage
+            and not family_undercoverage and not origin_undercoverage
+            and not family_origin_undercoverage
         ),
     }
 
@@ -642,6 +677,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                 "unit": str(unit), "family": str(family),
                 "horizon_months": int(h), "model": model,
                 "n": int(len(group)),
+                "origins": int(group["origin_month"].nunique()),
                 "empirical_coverage_pct": round(coverage_pct, 3),
                 "mean_interval_width_native_unit": round(
                     float((group["interval_upper"] - group["interval_lower"]).mean()), 3
@@ -657,7 +693,25 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
 
     interval_unit_metrics = []
     interval_origin_metrics = []
+    interval_family_origin_metrics = []
     if not calibrated.empty:
+        for (unit, family, origin, h, model), group in calibrated.groupby(
+            ["unit_clean", "product_family", "origin_month", "horizon", "model"], sort=True
+        ):
+            covered = (
+                (group["actual"] >= group["interval_lower"])
+                & (group["actual"] <= group["interval_upper"])
+            )
+            interval_family_origin_metrics.append({
+                "unit": str(unit), "family": str(family), "origin_month": str(origin),
+                "horizon_months": int(h), "model": model,
+                "n": int(len(group)),
+                "empirical_coverage_pct": round(float(100 * covered.mean()), 3),
+                "mean_interval_width_native_unit": round(
+                    float((group["interval_upper"] - group["interval_lower"]).mean()), 3
+                ),
+            })
+
         for (unit, origin, h, model), group in calibrated.groupby(
             ["unit_clean", "origin_month", "horizon", "model"], sort=True
         ):
@@ -691,23 +745,41 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                 ),
             })
 
+    ma3_predictions = pred[pred["model"] == "moving_average_3"]
     expected_interval_groups = {
         (str(unit), int(h))
-        for unit, h in pred[pred["model"] == "moving_average_3"][
-            ["unit_clean", "horizon"]
+        for unit, h in ma3_predictions[["unit_clean", "horizon"]]
+        .drop_duplicates().itertuples(index=False, name=None)
+    }
+    expected_interval_family_groups = {
+        (str(unit), str(family), int(h))
+        for unit, family, h in ma3_predictions[
+            ["unit_clean", "product_family", "horizon"]
         ].drop_duplicates().itertuples(index=False, name=None)
+        if len(ma3_predictions[
+            (ma3_predictions["unit_clean"] == unit)
+            & (ma3_predictions["product_family"] == family)
+            & (ma3_predictions["horizon"] == h)
+        ]) >= args.min_interval_test_predictions
     }
     interval_gate = _interval_publication_gate(
-        expected_interval_groups,
-        interval_unit_metrics,
-        interval_origin_metrics,
+        expected_interval_groups, expected_interval_family_groups,
+        interval_unit_metrics, interval_metrics, interval_origin_metrics,
+        interval_family_origin_metrics,
         min_test_predictions=args.min_interval_test_predictions,
+        min_calibrated_origins=args.min_interval_calibrated_origins,
         target_level=args.interval_level,
         tolerance_pct=args.interval_coverage_tolerance_pct,
     )
     missing_interval_groups = interval_gate["missing_groups"]
-    interval_undercoverage = interval_gate["unit_undercoverage"]
-    interval_origin_undercoverage = interval_gate["origin_undercoverage"]
+    missing_interval_family_groups = interval_gate["missing_family_groups"]
+    insufficient_interval_family_origins = interval_gate["insufficient_family_origins"]
+    interval_undercoverage = (
+        interval_gate["unit_undercoverage"] or interval_gate["family_undercoverage"]
+    )
+    interval_origin_undercoverage = (
+        interval_gate["origin_undercoverage"] or interval_gate["family_origin_undercoverage"]
+    )
     intervals_publishable = interval_gate["publishable"]
 
     metrics_lookup = {
@@ -782,6 +854,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             "method": "rolling-origin absolute-residual quantile by unit/family/horizon/model",
             "nominal_level_pct": round(args.interval_level * 100, 1),
             "minimum_prior_calibration_errors": args.min_calibration_errors,
+            "minimum_calibrated_origins_per_eligible_family_group": args.min_interval_calibrated_origins,
             "coverage_tolerance_percentage_points": args.interval_coverage_tolerance_pct,
             "publishable_for_forecast_ui": intervals_publishable,
             "uses_only_strictly_earlier_test_origins": True,
@@ -793,6 +866,8 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "interval_origin_undercoverage": interval_origin_undercoverage,
         "intervals_publishable": intervals_publishable,
         "missing_interval_groups": [list(x) for x in missing_interval_groups],
+        "missing_interval_family_groups": [list(x) for x in missing_interval_family_groups],
+        "insufficient_interval_family_origins": insufficient_interval_family_origins,
         "models": model_names + ["naive_last", "moving_average_3", "seasonal_naive_12"],
         "metrics_by_unit_horizon": by_unit_horizon,
         "metrics_by_unit_horizon_seasonal_matched": by_unit_horizon_seasonal_matched,
@@ -832,6 +907,7 @@ def main() -> int:
     parser.add_argument("--min-product-predictions", type=int, default=20)
     parser.add_argument("--min-market-predictions", type=int, default=5)
     parser.add_argument("--min-interval-test-predictions", type=int, default=20)
+    parser.add_argument("--min-interval-calibrated-origins", type=int, default=3)
     parser.add_argument("--interval-coverage-tolerance-pct", type=float, default=3.0)
     parser.add_argument("--interval-level", type=float, default=0.80)
     parser.add_argument("--min-calibration-errors", type=int, default=30)
