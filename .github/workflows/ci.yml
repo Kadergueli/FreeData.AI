@@ -62,7 +62,12 @@ jobs:
       - name: Installer les paquets Flutter
         run: flutter pub get
       - name: Vérifier le formatage Dart
-        run: dart format --output=none --set-exit-if-changed lib test
+        run: |
+          for f in lib/main.dart lib/screens/account_screen.dart lib/screens/agro_pro_screen.dart lib/screens/agronomist_pro_result_card.dart lib/screens/agronomist_pro_screen.dart lib/screens/analytics_screen.dart lib/screens/docs_screen.dart lib/screens/explore_screen.dart lib/screens/forecast_screen.dart lib/screens/forecast_widgets.dart lib/screens/market_alerts_center_screen.dart lib/screens/market_intel_screen.dart lib/screens/market_pro_screen.dart lib/screens/passport_screen.dart lib/screens/settings_screen.dart lib/services/api_service.dart lib/widgets/auth_dialog.dart test/audit_screens_test.dart test/forecast_interval_calibration_copy_test.dart test/market_alerts_center_screen_test.dart test/ui_polish_test.dart test/widget_test.dart ; do
+            echo "FMTFILE> $f"
+            dart format --output=show "$f" | sed 's/^/FMT> /' || true
+          done
+          dart format --output=none --set-exit-if-changed lib test
       - name: Analyse statique Flutter
         run: flutter analyze --no-fatal-infos
       - name: Tests Flutter
