@@ -55,6 +55,44 @@ Le benchmark de recherche compare Ridge et HistGradientBoosting à MA3 sur XAF/k
 
 MA3 obtient le meilleur sMAPE à tous les horizons affichés. Ridge et HGB ne justifient donc aucune promotion. Les horizons H6–H8 restent particulièrement fragiles : ils ne disposent respectivement que de 3, 2 et 1 origines. Leurs scores sont descriptifs et ne constituent pas une preuve de prévisibilité à long terme.
 
+## Diagnostic complémentaire — hétérogénéité et bootstrap par série
+
+Le benchmark relancé le 9 décembre (workflow [48235728096](https://github.com/Kadergueli/FreeData.AI/actions/runs/48235728096), commit `f7f50c6097ae69a3d52585fdbb854f1188c72e18`) ajoute une analyse appariée sur les mêmes 9 751 lignes, avec 1 560 séries marché-produit et les mêmes huit origines (février–septembre 2026).
+
+| Modèle | Δ MAE avec − sans OUTLIER (XAF/kg) | IC percentile 95 % par bootstrap de séries | Δ sMAPE (points) | IC percentile 95 % |
+|---|---:|---:|---:|---:|
+| T+1 déployé | +1,919 | [+0,398 ; +3,628] | +0,031 | [−0,009 ; +0,073] |
+| MA3 | +2,518 | [+0,605 ; +4,737] | +0,039 | [−0,005 ; +0,085] |
+| Dernier prix | 0,000 | [0,000 ; 0,000] | 0,000 | [0,000 ; 0,000] |
+
+Un delta positif signifie que l'inclusion des lignes marquées augmente l'erreur. Pour le T+1, l'intervalle exploratoire de MAE est positif, mais celui du sMAPE recouvre zéro. Cela ne suffit pas à établir une supériorité générale de l'exclusion.
+
+### Hétérogénéité selon la source
+
+| Source | N | Séries | Δ MAE (XAF/kg) | Δ sMAPE (points) |
+|---|---:|---:|---:|---:|
+| FEWS NET | 2 187 | 359 | −0,093 | −0,081 |
+| WFP | 7 564 | 1 201 | +2,501 | +0,065 |
+
+Les effets agrégés diffèrent entre les deux sources : l'inclusion est très légèrement favorable à FEWS NET sur cet échantillon et défavorable à WFP. Cette différence ne justifie pas encore deux politiques de filtrage distinctes : les observations ne sont pas indépendantes et le calcul amont des flags n'a pas été audité.
+
+### Hétérogénéité par produit
+
+Quelques deltas MAE notables pour le T+1 :
+- Fish (dry) : +60,938 XAF/kg (N=290 ; 52 séries).
+- Salt : +4,249 XAF/kg (N=355 ; 60 séries).
+- Rice (local) : +0,993 XAF/kg (N=376 ; 47 séries).
+- Sweet Potatoes : −3,091 XAF/kg (N=109 ; 23 séries).
+- Cassava (cossette) : −2,978 XAF/kg (N=188 ; 29 séries).
+
+Ces sous-groupes sont exploratoires. Les libellés produits présentant des variantes de casse restent séparés dans cet export ; aucune normalisation ou fusion supplémentaire n'a été appliquée pour ce rapport.
+
+### Limites du bootstrap
+
+Les intervalles sont des intervalles percentile issus de 2 000 rééchantillonnages des 1 560 clusters `source + province + marché + produit`, graine fixe `20261209`. Ils rééchantillonnent les séries, pas les huit origines temporelles. Ils ne corrigent donc pas la dépendance temporelle entre origines ni les chocs communs aux marchés d'un même mois. Il s'agit d'un diagnostic de sensibilité exploratoire, et non d'une inférence confirmatoire ou d'une garantie de couverture.
+
+Le fichier CSV des prédictions appariées est produit comme artefact CI, avec les erreurs absolues, sMAPE et deltas ligne par ligne. Les résumés par source, produit et origine ne sont pas des tests d'hypothèse indépendants ; aucune sélection statistique de produits n'est revendiquée.
+
 ## Limites
 
 - Le test consomme le flag OUTLIER tel qu'il est présent dans les données. Il ne vérifie ni sa méthode de génération, ni la date à laquelle il a été attribué. Une fuite temporelle éventuelle dans le calcul amont n'est donc pas exclue.
