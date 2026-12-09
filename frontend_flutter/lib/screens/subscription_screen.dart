@@ -636,9 +636,9 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                                               })
                                             : (isPro
                                                 ? tr(
-                                                    'Accès complet aux rapports PDF, études avancées et projets illimités.')
+                                                    'Accès complet aux rapports PDF, études avancées et gestion de projets.')
                                                 : tr(
-                                                    'Activez PRO par Mobile Money (Tchad), virement bancaire, carte ou clé partenaire.')),
+                                                    'Activez PRO par Mobile Money (Tchad), virement bancaire ou clé partenaire.')),
                                         style: const TextStyle(
                                           fontSize: AppText.body,
                                           color: AppColors.muted,
