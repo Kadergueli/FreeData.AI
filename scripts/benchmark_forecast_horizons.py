@@ -1,6 +1,6 @@
 """Read-only, grouped rolling-origin benchmark for 1–8 month market forecasts.
 
-Research-only reader: GETs public.v_clean_markets; never writes to Supabase,
+Research-only reader: GETs indexed public.table_public partitions and mirrors public.v_clean_markets; never writes to Supabase,
 the production model registry, Gold tables, Render, or Firebase.
 """
 from __future__ import annotations
