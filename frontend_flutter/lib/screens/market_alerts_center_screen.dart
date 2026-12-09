@@ -184,7 +184,7 @@ class _MarketAlertsCenterScreenState extends State<MarketAlertsCenterScreen>
               FDSoftNotice(
                 icon: Icons.lock_outline_rounded,
                 message: tr(
-                    'Cette section fait partie de l’offre PRO. Activez PRO depuis Compte pour surveiller vos prix.'),
+                    'Cette section fait partie de l’offre PRO. Activez PRO depuis Mon compte → Abonnement & Quotas pour surveiller vos prix.'),
               ),
             ] else if (error != null && children.isEmpty) ...[
               const SizedBox(height: 10),
@@ -360,7 +360,7 @@ class _MarketAlertsCenterScreenState extends State<MarketAlertsCenterScreen>
             }).toList(),
           ),
           _section(
-            title: tr('Watchlists · prix prévisionnels'),
+            title: tr('Alertes sur prix prévu'),
             description: tr(
                 'Seuils comparés au prix prévu ; si aucune prévision n’est disponible, le moteur utilise le dernier prix observé.'),
             locked: !_hasWatchlists,
@@ -394,13 +394,13 @@ class _MarketAlertsCenterScreenState extends State<MarketAlertsCenterScreen>
                   }),
                 ),
                 trailing: IconButton(
-                  tooltip: tr('Supprimer la watchlist'),
+                  tooltip: tr('Supprimer l’alerte'),
                   onPressed: id.isEmpty || _pendingActions.contains(id)
                       ? null
                       : () => _runAction(
                             id,
                             () => widget.apiService.deleteMarketWatchlist(id),
-                            confirmTitle: tr('Supprimer cette watchlist ?'),
+                            confirmTitle: tr('Supprimer cette alerte ?'),
                             confirmMessage: tr(
                                 'Le seuil ne sera plus surveillé. Cette action est définitive.'),
                           ),

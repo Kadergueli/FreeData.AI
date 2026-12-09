@@ -746,7 +746,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                         Expanded(
                                           child: Text(
                                             tr(
-                                                '{v1} ({v2} marchés · prévu t+1 : {v3})',
+                                                '{v1} ({v2} marchés · prévu mois suivant : {v3})',
                                                 {
                                                   'v1': p['province'],
                                                   'v2': p['markets_count'],

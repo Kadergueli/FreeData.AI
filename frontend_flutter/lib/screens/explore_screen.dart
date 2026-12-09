@@ -351,7 +351,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                         ],
                         const SizedBox(height: 12),
                         Text(
-                          tr('Périmètre : séries actives des 3 derniers mois (données mensuelles) · L’onglet Credit Passport couvre l’historique multi-annuel complet.'),
+                          tr('Périmètre : séries actives des 3 derniers mois (données mensuelles) · L’onglet Passeport Crédit couvre l’historique multi-annuel complet.'),
                           style: TextStyle(
                               fontSize: AppText.caption,
                               color: FDTheme.subtle,
@@ -544,7 +544,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                                 ),
                                 SizedBox(height: 3),
                                 Text(
-                                  tr('Pré-diagnostic agro-climatique : humidité des sols, rayonnement, précipitations et températures mensuelles NASA POWER/Copernicus sur 23 pôles et régions, plus indicateurs agricoles nationaux.'),
+                                  tr('Pré-diagnostic agro-climatique : humidité des sols, rayonnement, précipitations et températures mensuelles NASA POWER/Copernicus sur 12 pôles ; les indicateurs agricoles nationaux couvrent 23 pôles et régions.'),
                                   style: TextStyle(
                                       fontSize: AppText.body,
                                       color: FDTheme.muted,

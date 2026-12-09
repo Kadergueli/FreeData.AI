@@ -693,7 +693,7 @@ class _MarketProScreenState extends State<MarketProScreen>
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                           content:
-                              Text(tr('Résumé Credit Passport Agro copié.'))),
+                              Text(tr('Résumé Passeport Crédit Agro copié.'))),
                     );
                   },
                 ),
@@ -852,7 +852,7 @@ class _MarketProScreenState extends State<MarketProScreen>
                                 ),
                               if (widget.apiService.can('credit_passport'))
                                 FDPrimaryButton(
-                                  label: tr('Générer Credit Passport Agro'),
+                                  label: tr('Générer Passeport Crédit Agro'),
                                   icon: Icons.shield_outlined,
                                   onPressed: _openCreditPassportAgroDialog,
                                 ),
@@ -1243,7 +1243,7 @@ class _MarketProScreenState extends State<MarketProScreen>
                             )),
                       const SizedBox(height: 16),
                       Text(
-                        tr('Surveillance des prix prévisionnels · Watchlists'),
+                        tr('Alertes sur prix prévu'),
                         style: TextStyle(
                           fontSize: AppText.heading,
                           fontWeight: FontWeight.w700,
@@ -1252,7 +1252,7 @@ class _MarketProScreenState extends State<MarketProScreen>
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        tr('Le seuil est comparé au prix prévu (ou au dernier prix observé si la prévision manque). Pour surveiller des seuils sur les prix historiques, utilisez Intelligence → Alertes personnalisées.'),
+                        tr('Le seuil est comparé au prix prévu (ou au dernier prix observé si la prévision manque). Pour surveiller des seuils sur les prix historiques, utilisez Intelligence → Alertes sur prix observés.'),
                         style: TextStyle(
                             fontSize: AppText.caption, color: AppColors.muted),
                       ),
@@ -1411,7 +1411,7 @@ class _MarketProScreenState extends State<MarketProScreen>
       backgroundColor: AppColors.canvas,
       appBar: AppBar(
         title: Text(
-          tr('Marché PRO — Watchlists & Arbitrage'),
+          tr('Marché PRO — Alertes & Arbitrage'),
           style: TextStyle(fontWeight: FontWeight.w700),
         ),
       ),

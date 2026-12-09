@@ -858,8 +858,8 @@ class _AccountScreenState extends State<AccountScreen> {
                                 const SizedBox(height: 6),
                                 FDBadge(
                                   label: isPro
-                                      ? tr('PARTENAIRE PRO')
-                                      : tr('PLAN GRATUIT'),
+                                      ? tr('PLAN PRO')
+                                      : tr('PLAN STANDARD'),
                                   color: isPro
                                       ? AppColors.greenDark
                                       : AppColors.blue,

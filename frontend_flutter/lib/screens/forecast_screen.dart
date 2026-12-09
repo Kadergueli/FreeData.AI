@@ -21,7 +21,7 @@ String forecastIntervalLabelForStatus(String status) {
     case 'insufficient_history':
       return tr('Fourchette indicative (historique insuffisant)');
     default:
-      return tr('Intervalle indicatif (calibration non confirmée)');
+      return tr('Fourchette indicative (calibration non confirmée)');
   }
 }
 
@@ -270,7 +270,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
         if (e.statusCode == 403 || e.statusCode == 503) {
           setState(
             () => _error = tr(
-                '{v1}\nPassez à l’abonnement PRO depuis « Abonnement » pour débloquer cette étude, ou utilisez l’Assistant IA.',
+                '{v1}\nPassez à l’abonnement PRO depuis Mon compte → Abonnement & Quotas pour débloquer cette étude, ou utilisez l’Assistant IA.',
                 {'v1': e.message}),
           );
         } else {
@@ -423,7 +423,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
                             ? FDTheme.danger
                             : FDTheme.subtle,
                       ),
-                      label: Text(tr('Alertes (>15%)')),
+                      label: Text(tr('Alertes automatiques (>15 %)')),
                       selected: effectiveMode == 'alerts',
                       selectedColor: FDTheme.dangerSoft,
                       labelStyle: TextStyle(
@@ -784,7 +784,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
                                             'v3': formatXaf(ciHigh),
                                           })
                                         : tr(
-                                            'Intervalle de prévision : indisponible',
+                                            'Fourchette indicative : indisponible',
                                           ),
                                     key: const ValueKey(
                                       'forecast-interval-range',
@@ -856,7 +856,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
                                         padding: const EdgeInsets.only(top: 4),
                                         child: Text(
                                           tr(
-                                              'Série normalisée en XAF/kg (source : {v1}, dernier relevé : {v2}). Statut de l’intervalle : {v3}. {v4}',
+                                              'Série normalisée en XAF/kg (source : {v1}, dernier relevé : {v2}). Statut de la fourchette : {v3}. {v4}',
                                               {
                                                 'v1': r['source'] ?? '—',
                                                 'v2':

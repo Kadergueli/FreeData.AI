@@ -860,7 +860,7 @@ class _MainShellState extends State<MainShell> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    tr('Alertes Watchlist ({v1} déclenchée{v2})', {
+                    tr('Alertes sur prix prévu ({v1} déclenchée{v2})', {
                       'v1': triggeredItems.length,
                       'v2': triggeredItems.length > 1 ? 's' : ''
                     }),
@@ -884,20 +884,20 @@ class _MainShellState extends State<MainShell> {
                   children: [
                     if (!_apiService.can('watchlists'))
                       Text(
-                        tr('Activez un accès PRO pour créer des watchlists et recevoir les alertes de seuils de prix en temps réel.'),
+                        tr('Activez un accès PRO pour créer des alertes sur prix prévu et être prévenu quand un seuil est franchi (données mensuelles).'),
                         style: TextStyle(fontSize: 13, color: FDTheme.muted),
                       )
                     else if (_watchlistAlerts.isEmpty && refreshing)
                       Padding(
                         padding: EdgeInsets.symmetric(vertical: 12),
                         child: Text(
-                          tr('Chargement de vos alertes Watchlist…'),
+                          tr('Chargement de vos alertes sur prix prévu…'),
                           style: TextStyle(fontSize: 13, color: FDTheme.muted),
                         ),
                       )
                     else if (_watchlistAlerts.isEmpty)
                       Text(
-                        tr('Aucune watchlist configurée pour le moment. Ajoutez des seuils dans l\'onglet Marchés pour recevoir des alertes.'),
+                        tr('Aucune alerte sur prix prévu pour le moment. Ajoutez des seuils dans Agriculture → Marchés & crédit pour recevoir des alertes.'),
                         style: TextStyle(fontSize: 13, color: FDTheme.muted),
                       )
                     else ...[
@@ -1023,8 +1023,8 @@ class _MainShellState extends State<MainShell> {
     final count = _triggeredWatchlistCount;
     return IconButton(
       tooltip: count > 0
-          ? tr('{v1} alerte(s) Watchlist déclenchée(s)', {'v1': count})
-          : tr('Notifications Watchlist'),
+          ? tr('{v1} alerte(s) sur prix prévu déclenchée(s)', {'v1': count})
+          : tr('Notifications d’alertes sur prix prévu'),
       onPressed: _openWatchlistNotificationsDialog,
       icon: Stack(
         clipBehavior: Clip.none,
@@ -2067,7 +2067,7 @@ class _SidebarContentState extends State<_SidebarContent> {
         ? tr('FreeData PRO · Cloud sync')
         : (name.isNotEmpty && email.isNotEmpty
             ? email
-            : tr('Plan Gratuit · Cloud sync'));
+            : tr('Plan Standard · Cloud sync'));
 
     return Padding(
       padding: const EdgeInsets.all(10),

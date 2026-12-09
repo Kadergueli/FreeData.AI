@@ -93,7 +93,7 @@ class _PassportScreenState extends State<PassportScreen> {
     } catch (_) {
       if (mounted && token == _requestToken) {
         setState(() => _error = tr(
-            'Les données Credit Passport ne sont pas accessibles pour le moment.'));
+            'Les données Passeport Crédit ne sont pas accessibles pour le moment.'));
       }
     } finally {
       if (mounted && token == _requestToken) setState(() => _loading = false);
@@ -653,7 +653,7 @@ class _PassportScreenState extends State<PassportScreen> {
       ?..clearSnackBars()
       ..showSnackBar(
         SnackBar(
-          content: Text(tr('Tableau Credit Passport CSV copié pour Excel')),
+          content: Text(tr('Tableau Passeport Crédit CSV copié pour Excel')),
           duration: Duration(seconds: 2),
         ),
       );

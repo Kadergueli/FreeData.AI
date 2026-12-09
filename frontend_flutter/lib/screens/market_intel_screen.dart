@@ -777,7 +777,7 @@ class _MarketIntelScreenState extends State<MarketIntelScreen>
         content: _worldSection(),
       ),
       _collapsibleProSection(
-        title: tr('Alertes personnalisées · prix observés'),
+        title: tr('Alertes sur prix observés'),
         icon: Icons.notifications_active_outlined,
         content: _alertsSection(),
       ),
@@ -1026,7 +1026,7 @@ class _MarketIntelScreenState extends State<MarketIntelScreen>
     final a = _alerts;
     final rules = a == null ? <Map<String, dynamic>>[] : _asList(a['rules']);
     return [
-      _sectionTitle(tr('Alertes personnalisées · prix observés')),
+      _sectionTitle(tr('Alertes sur prix observés')),
       if (a == null && !_loadingProSections)
         Padding(
           padding: const EdgeInsets.only(bottom: 8),

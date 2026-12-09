@@ -34,7 +34,7 @@ class _DocsScreenState extends State<DocsScreen> {
           'category': tr('Catalogue des données'),
           'title': tr('Sources primaires, normalisation et prévisions'),
           'body': tr(
-              'Les relevés de prix proviennent des marchés tchadiens (FreeData.td / PAM-WFP), normalisés en XAF/kg. Les indicateurs de tendance, les prévisions mensuelles, le Credit Passport et la détection d’anomalies sont calculés automatiquement à partir de ces séries vérifiées.'),
+              'Les relevés de prix proviennent des marchés tchadiens (FreeData.td / PAM-WFP), normalisés en XAF/kg. Les indicateurs de tendance, les prévisions mensuelles, le Passeport Crédit et la détection d’anomalies sont calculés automatiquement à partir de ces séries normalisées.'),
         },
         {
           'category': tr('Documents privés'),
@@ -66,7 +66,7 @@ class _DocsScreenState extends State<DocsScreen> {
           'title': tr(
               'Comment ajuster un budget ou exclure une section en cours de discussion ?'),
           'body': tr(
-              'Écrivez simplement « Finalement budget 1 200 000 XAF », « BFR constant » ou « Exclure projection 6 mois ». Le contexte de votre étude est mis à jour immédiatement sans avoir à tout ressaisir.'),
+              'Écrivez simplement « Finalement budget 1 200 000 XAF », « BFR constant » ou « Exclure projection financière 6 mois ». Le contexte de votre étude est mis à jour immédiatement sans avoir à tout ressaisir. Cette projection est financière (hypothèses saisies) ; les prévisions de prix portent sur le mois suivant.'),
         },
       ];
 

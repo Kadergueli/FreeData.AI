@@ -79,7 +79,7 @@ void main() {
     expect(find.text('Surveillance des marchés'), findsOneWidget);
     expect(find.text('Écarts de prix observés'), findsOneWidget);
     expect(find.text('Règles personnalisées · prix observés'), findsOneWidget);
-    expect(find.text('Watchlists · prix prévisionnels'), findsOneWidget);
+    expect(find.text('Alertes sur prix prévu'), findsOneWidget);
     expect(find.textContaining('Moundou'), findsOneWidget);
     expect(find.text('Mil : seuil observé atteint'), findsOneWidget);
     expect(find.textContaining('315 XAF/kg'), findsOneWidget);
@@ -96,7 +96,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Mil : seuil observé atteint'), findsOneWidget);
-    expect(find.text('Watchlists · prix prévisionnels'), findsOneWidget);
+    expect(find.text('Alertes sur prix prévu'), findsOneWidget);
     expect(
       find.textContaining('Cette section fait partie de l’offre PRO'),
       findsOneWidget,

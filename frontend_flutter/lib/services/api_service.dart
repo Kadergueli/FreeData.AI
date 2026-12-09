@@ -836,7 +836,7 @@ class ApiService {
           jsonDecode(utf8.decode(resp.bodyBytes)) as Map);
     }
     throw ApiHttpException(resp.statusCode,
-        _extractErrorDetail(resp, tr('Génération Credit Passport impossible')));
+        _extractErrorDetail(resp, tr('Génération Passeport Crédit impossible')));
   }
 
   Future<Map<String, dynamic>> createProjectShareLink(
@@ -1332,7 +1332,7 @@ class ApiService {
     throw ApiHttpException(
         resp.statusCode,
         _extractErrorDetail(
-            resp, tr('Calcul Credit Passport Agro impossible')));
+            resp, tr('Calcul Passeport Crédit Agro impossible')));
   }
 
   Future<List<dynamic>> getForecasts(
@@ -1436,7 +1436,7 @@ class ApiService {
       }
       throw ApiHttpException(
         403,
-        tr('Clé Premium requise ou invalide pour consulter les études saisonnières.'),
+        tr('Abonnement PRO requis ou clé invalide pour consulter les études saisonnières.'),
       );
     }
     if (resp.statusCode == 503) {
@@ -1472,7 +1472,7 @@ class ApiService {
     }
     throw ApiHttpException(
         resp.statusCode,
-        tr('Erreur chargement Credit Passport ({v1})',
+        tr('Erreur chargement Passeport Crédit ({v1})',
             {'v1': resp.statusCode}));
   }
 

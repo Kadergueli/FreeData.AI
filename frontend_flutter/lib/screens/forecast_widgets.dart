@@ -28,14 +28,14 @@ class _TrackRecordBanner extends StatelessWidget {
       fg = FDTheme.greenDark;
       icon = Icons.verified_outlined;
       title = tr(
-          'Fiabilité vérifiée ({v1} mois · {v2}) : +{v3} % plus précis que la référence naïve',
+          'Test passé sur {v1} mois ({v2}) : écart réduit de {v3} % par rapport à la référence naïve',
           {
             'v1': months,
             'v2': commodityLabel,
             'v3': vsNaive.abs().toStringAsFixed(0)
           });
       subtitle = tr(
-          'Exploitable pour calibrer vos achats, stocks et besoins de trésorerie B2B.');
+          'Repère indicatif pour préparer vos achats, stocks et trésorerie ; confirmez sur le terrain.');
     } else if (verdict == 'worse') {
       bg = FDTheme.warning.withValues(alpha: 0.10);
       border = FDTheme.warning.withValues(alpha: 0.35);
@@ -56,7 +56,7 @@ class _TrackRecordBanner extends StatelessWidget {
       fg = FDTheme.blueDark;
       icon = Icons.balance_outlined;
       title = tr(
-          'Fiabilité ({v1} mois · {v2}) : précision équivalente au prix du mois précédent',
+          'Test passé ({v1} mois · {v2}) : précision équivalente au prix du mois précédent',
           {'v1': months, 'v2': commodityLabel});
       subtitle = tr(
           'Croisez la prévision avec les écarts inter-marchés et la saisonnalité.');

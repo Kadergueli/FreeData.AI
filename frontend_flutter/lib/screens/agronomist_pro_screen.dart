@@ -514,7 +514,7 @@ class _AgronomistProScreenState extends State<AgronomistProScreen>
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setLocal) => AlertDialog(
-          title: Text(tr('Générer un Credit Passport Agro')),
+          title: Text(tr('Générer un Passeport Crédit Agro')),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -575,7 +575,7 @@ class _AgronomistProScreenState extends State<AgronomistProScreen>
       await showDialog<void>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: Text(tr('Credit Passport · {v1} ({v2})',
+          title: Text(tr('Passeport Crédit · {v1} ({v2})',
               {'v1': cp['label_fr'] ?? '', 'v2': cp['province'] ?? ''})),
           content: SizedBox(
             width: 460,
@@ -1381,7 +1381,7 @@ class _AgronomistProScreenState extends State<AgronomistProScreen>
                       )
                     else
                       Text(
-                        tr('Activez l’offre PRO depuis l’onglet Abonnement & Quotas pour débloquer cet outil.'),
+                        tr('Activez l’offre PRO depuis Mon compte → Abonnement & Quotas pour débloquer cet outil.'),
                         style: TextStyle(
                           fontWeight: FontWeight.w600,
                           color: AppColors.blue,
@@ -1719,7 +1719,7 @@ class _AgronomistProScreenState extends State<AgronomistProScreen>
                                 ? tr(
                                     'Profil officiel en attente de validation par l’administrateur. La génération de PDF sera débloquée dès confirmation.')
                                 : tr(
-                                    'Pour générer des rapports PDF certifiés, soumettez vos informations officielles depuis « Mon compte » pour validation administrateur.')),
+                                    'Pour générer des rapports PDF à l’en-tête de votre cabinet, soumettez vos informations officielles depuis « Mon compte » pour validation administrateur.')),
                         style: const TextStyle(
                             fontSize: AppText.body,
                             color: AppColors.ink,

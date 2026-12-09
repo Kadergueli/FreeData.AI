@@ -242,7 +242,7 @@ class _AgroProLockCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  tr('Arbitrage Spatial, Watchlists & Credit Passport Agro'),
+                  tr('Arbitrage spatial, alertes & Passeport Crédit Agro'),
                   style: TextStyle(
                     fontSize: AppText.title,
                     fontWeight: FontWeight.w800,
@@ -251,7 +251,7 @@ class _AgroProLockCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  tr('Accédez aux prévisions ML sur les 4 cultures validées (avec MAPE), au simulateur d’arbitrage inter-provinces, aux 3 scénarios DSCR du Credit Passport Agro et à l’export CSV institutionnel.'),
+                  tr('Accédez aux prévisions ML sur les 4 cultures validées (avec leur écart moyen passé), au simulateur d’arbitrage inter-provinces, aux 3 scénarios DSCR du Passeport Crédit Agro et à l’export CSV institutionnel.'),
                   style: TextStyle(
                     fontSize: AppText.bodyLarge,
                     color: AppColors.muted,
