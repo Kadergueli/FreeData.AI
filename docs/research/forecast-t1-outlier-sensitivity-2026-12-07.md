@@ -55,9 +55,9 @@ Le benchmark de recherche compare Ridge et HistGradientBoosting à MA3 sur XAF/k
 
 MA3 obtient le meilleur sMAPE à tous les horizons affichés. Ridge et HGB ne justifient donc aucune promotion. Les horizons H6–H8 restent particulièrement fragiles : ils ne disposent respectivement que de 3, 2 et 1 origines. Leurs scores sont descriptifs et ne constituent pas une preuve de prévisibilité à long terme.
 
-## Diagnostic complémentaire — hétérogénéité et bootstrap par série
+## Diagnostic complémentaire — hétérogénéité et bootstrap multi-axes
 
-Le benchmark relancé le 9 décembre (workflow [48235728096](https://github.com/Kadergueli/FreeData.AI/actions/runs/48235728096), commit `f7f50c6097ae69a3d52585fdbb854f1188c72e18`) ajoute une analyse appariée sur les mêmes 9 751 lignes, avec 1 560 séries marché-produit et les mêmes huit origines (février–septembre 2026).
+Le benchmark relancé le 9 décembre (workflow [48238109007](https://github.com/Kadergueli/FreeData.AI/actions/runs/48238109007), commit `6676ba394496e23acaa653dbb6614f596c7273e8`) ajoute une analyse appariée sur les mêmes 9 751 lignes, avec 1 560 séries marché-produit et les mêmes huit origines (février–septembre 2026).
 
 | Modèle | Δ MAE avec − sans OUTLIER (XAF/kg) | IC percentile 95 % par bootstrap de séries | Δ sMAPE (points) | IC percentile 95 % |
 |---|---:|---:|---:|---:|
@@ -87,9 +87,27 @@ Quelques deltas MAE notables pour le T+1 :
 
 Ces sous-groupes sont exploratoires. Les libellés produits présentant des variantes de casse restent séparés dans cet export ; aucune normalisation ou fusion supplémentaire n'a été appliquée pour ce rapport.
 
-### Limites du bootstrap
+### Bootstrap à deux axes : marché et temps
 
-Les intervalles sont des intervalles percentile issus de 2 000 rééchantillonnages des 1 560 clusters `source + province + marché + produit`, graine fixe `20261209`. Ils rééchantillonnent les séries, pas les huit origines temporelles. Ils ne corrigent donc pas la dépendance temporelle entre origines ni les chocs communs aux marchés d'un même mois. Il s'agit d'un diagnostic de sensibilité exploratoire, et non d'une inférence confirmatoire ou d'une garantie de couverture.
+Pour ne pas traiter les produits d'un même marché comme indépendants et pour préserver une partie de la dépendance temporelle, un second bootstrap croisé a été ajouté :
+
+- **85 clusters marché** définis par `source + province + marché` ; tous les produits d'un cluster sont rééchantillonnés ensemble.
+- Rééchantillonnage conjoint des clusters marché et de blocs temporels mobiles **non circulaires** de 2 puis 3 origines consécutives.
+- 2 000 réplications par longueur de bloc ; graines `20261211` et `20261212`.
+- Les huit origines restent février–septembre 2026 ; aucun mois artificiel de raccordement septembre → février n'est créé.
+
+| Modèle | Bloc temporel | IC 95 % Δ MAE (XAF/kg) | IC 95 % Δ sMAPE (points) |
+|---|---:|---:|---:|
+| T+1 déployé | 2 origines | [0,116 ; 5,873] | [−0,039 ; +0,099] |
+| T+1 déployé | 3 origines | [0,152 ; 6,008] | [−0,038 ; +0,102] |
+| MA3 | 2 origines | [+0,020 ; +7,603] | [−0,045 ; +0,151] |
+| MA3 | 3 origines | [+0,066 ; +7,759] | [−0,040 ; +0,150] |
+| Dernier prix | 2 origines | [0 ; 0] | [0 ; 0] |
+| Dernier prix | 3 origines | [0 ; 0] | [0 ; 0] |
+
+Pour le T+1, les intervalles exploratoires de Δ MAE restent positifs avec les deux longueurs de blocs, tandis que les intervalles de Δ sMAPE recouvrent zéro. Le résultat indique une sensibilité de la MAE sur ce snapshot et ces huit origines ; il ne démontre pas que tous les flags sont corrects ni qu'une exclusion globale serait optimale.
+
+Le bootstrap à deux axes ne supprime pas les limites liées au faible nombre de fenêtres temporelles. Huit origines ne permettent pas d'estimer solidement les dépendances de plus longue durée, les changements de régime ou les effets saisonniers. Les intervalles restent exploratoires et ne sont ni des tests confirmatoires ni des garanties de couverture.
 
 Le fichier CSV des prédictions appariées est produit comme artefact CI, avec les erreurs absolues, sMAPE et deltas ligne par ligne. Les résumés par source, produit et origine ne sont pas des tests d'hypothèse indépendants ; aucune sélection statistique de produits n'est revendiquée.
 
