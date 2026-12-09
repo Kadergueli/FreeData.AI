@@ -78,7 +78,7 @@ class PairedOutlierSensitivityTests(unittest.TestCase):
         self.assertEqual(result[0]["bootstrap_replicates"], 40)
         self.assertEqual(
             result[0]["resampling_axes"],
-            ["market-series cluster", "circular contiguous origin-month blocks"],
+            ["market-series cluster", "non-circular moving contiguous origin-month blocks"],
         )
         self.assertEqual(len(result[0]["delta_mae_with_minus_without_xaf_kg_ci95"]), 2)
         self.assertEqual(len(result[0]["delta_smape_with_minus_without_pct_points_ci95"]), 2)
