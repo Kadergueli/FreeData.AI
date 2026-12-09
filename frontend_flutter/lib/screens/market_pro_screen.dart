@@ -7,6 +7,7 @@ import '../core/theme/app_theme.dart';
 import '../core/utils/pdf_download.dart';
 import '../services/api_service.dart';
 import '../core/utils/error_text.dart';
+import '../core/utils/formatters.dart';
 
 /// Espace Marché PRO (P3) : Prévisions 4 cultures avec MAPE, Arbitrage inter-provinces,
 /// Watchlists & Alertes de prix, et Export CSV institutionnel.
@@ -934,7 +935,7 @@ class _MarketProScreenState extends State<MarketProScreen>
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        tr('Ce calcul évalue une route précise avec le coût réel du transport et le tonnage saisis. L’écart brut affiché plus haut n’est pas un bénéfice net.'),
+                        tr('Ce calcul évalue une route précise avec le coût réel du transport et le tonnage saisis. L’écart brut entre provinces n’intègre ni le transport ni les pertes.'),
                         style: TextStyle(
                             fontSize: AppText.caption, color: AppColors.muted),
                       ),
@@ -1090,9 +1091,13 @@ class _MarketProScreenState extends State<MarketProScreen>
                                                         'marge après transport saisi'),
                                                 'v4': r['net_margin_xaf_kg'] ??
                                                     r['spread_xaf_kg'],
-                                                'v5':
-                                                    r['estimated_net_margin_xaf'] ??
-                                                        tr('non calculé'),
+                                                'v5': r['estimated_net_margin_xaf']
+                                                        is num
+                                                    ? formatXaf(
+                                                        r['estimated_net_margin_xaf']
+                                                            as num)
+                                                    : (r['estimated_net_margin_xaf'] ??
+                                                        tr('non calculé')),
                                                 'v6': r['roi_pct'] == null
                                                     ? tr('non calculé')
                                                     : '${r['roi_pct']} %',
@@ -1536,9 +1541,11 @@ class _MarketProScreenState extends State<MarketProScreen>
                         DataCell(Text(
                             '${h['critical_july_aug_years'] ?? 0} (${h['dry_year_freq_pct'] ?? 0}%)')),
                         DataCell(Text('${best['label_fr'] ?? '—'}')),
-                        DataCell(Text(best['ca_per_ha_xaf'] != null
-                            ? '${best['ca_per_ha_xaf']} F'
-                            : '—')),
+                        DataCell(Text(best['ca_per_ha_xaf'] is num
+                            ? '${formatXaf(best['ca_per_ha_xaf'] as num)} FCFA'
+                            : (best['ca_per_ha_xaf'] != null
+                                ? '${best['ca_per_ha_xaf']} F'
+                                : '—'))),
                         DataCell(Text(risk,
                             style: TextStyle(
                               fontWeight: FontWeight.w700,
@@ -1551,8 +1558,8 @@ class _MarketProScreenState extends State<MarketProScreen>
                         DataCell(dbl
                             ? FDBadge(
                                 label: tr('DOUBLE VULNÉRABILITÉ'),
-                                color: AppColors.danger,
-                                backgroundColor: AppColors.dangerTint,
+                                color: AppColors.warningDark,
+                                backgroundColor: AppColors.warningSoft,
                               )
                             : const Text('Normal',
                                 style: TextStyle(color: AppColors.muted))),
@@ -1661,8 +1668,8 @@ class _MarketProScreenState extends State<MarketProScreen>
               if (doubleVulnerability)
                 FDBadge(
                   label: tr('DOUBLE VULNÉRABILITÉ'),
-                  color: AppColors.danger,
-                  backgroundColor: AppColors.dangerTint,
+                  color: AppColors.warningDark,
+                  backgroundColor: AppColors.warningSoft,
                 )
               else
                 Text(tr('Alerte : Normal'),

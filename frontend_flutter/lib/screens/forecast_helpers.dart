@@ -78,7 +78,9 @@ extension _ForecastScreenHelpers on _ForecastScreenState {
                     : (trendPct < -1.5
                         ? Icons.trending_down_rounded
                         : Icons.trending_flat_rounded),
-                color: trendPct > 1.5 ? FDTheme.danger : FDTheme.green,
+                color: trendPct > 1.5
+                    ? FDTheme.blue
+                    : (trendPct < -1.5 ? FDTheme.green : FDTheme.muted),
                 size: 22,
               ),
               const SizedBox(width: 10),

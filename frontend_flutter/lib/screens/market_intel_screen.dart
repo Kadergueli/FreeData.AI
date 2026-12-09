@@ -697,9 +697,9 @@ class _MarketIntelScreenState extends State<MarketIntelScreen>
         description: tr(
             'Brief d’entrée marché (où, quand, risques), panier, contexte mondial et alertes.'),
         preview: [
-          FDPreviewRow(tr('Prix médian national'), '285 FCFA/kg'),
-          FDPreviewRow(tr('Sur 3 mois'), '+ 6 %'),
-          FDPreviewRow(tr('Mois d’entrée favorable'), tr('Octobre')),
+          FDPreviewRow(tr('Prix médian (exemple)'), '285 FCFA/kg'),
+          FDPreviewRow(tr('Variation 3 mois (exemple)'), '+ 6 %'),
+          FDPreviewRow(tr('Mois favorable (exemple)'), tr('Octobre')),
         ],
         onUnlock: widget.onRequestPro,
       ),
@@ -885,7 +885,9 @@ class _MarketIntelScreenState extends State<MarketIntelScreen>
             if (spread.isNotEmpty) ...[
               _row(tr('Écart brut entre marchés'),
                   _pct(spread['gross_gap_pct'])),
-              _note('${spread['note']}'),
+              if (spread['note'] != null &&
+                  spread['note'].toString().trim().isNotEmpty)
+                _note(_txt(spread['note'])),
             ],
             const SizedBox(height: 10),
             Text(
@@ -909,9 +911,12 @@ class _MarketIntelScreenState extends State<MarketIntelScreen>
                         'v2': _asMap(when['backtest'])['hit_rate_pct']
                       }),
                 ),
-              _note('${when['details']}'),
-            ] else
-              _note('${when['message']}'),
+              if (when['details'] != null &&
+                  when['details'].toString().trim().isNotEmpty)
+                _note(_txt(when['details'])),
+            ] else if (when['message'] != null &&
+                when['message'].toString().trim().isNotEmpty)
+              _note(_txt(when['message'])),
             if (arbitrage.isNotEmpty) ...[
               const SizedBox(height: 10),
               Text(
@@ -924,7 +929,7 @@ class _MarketIntelScreenState extends State<MarketIntelScreen>
                   '${_pct(a['spread_pct'])}',
                 ),
               _note(tr(
-                  'Écart brut hors transport et pertes : voir Marché PRO pour la marge nette.')),
+                  'Écart brut hors transport et pertes (voir Agriculture → Marchés & crédit pour la marge nette).')),
             ],
             const SizedBox(height: 10),
             Text(
@@ -976,7 +981,8 @@ class _MarketIntelScreenState extends State<MarketIntelScreen>
                 '${c['label_fr']}',
                 tr('{v1} sur 12 mois', {'v1': _pct(c['change_12m_pct'])}),
               ),
-            _note('${b['note']}'),
+            if (b['note'] != null && b['note'].toString().trim().isNotEmpty)
+              _note(_txt(b['note'])),
           ],
         ),
       ),
@@ -1019,7 +1025,8 @@ class _MarketIntelScreenState extends State<MarketIntelScreen>
                 '${_txt(_asMap(inputs[key])['value'])} '
                 '(${_pct(_asMap(inputs[key])['yoy_pct'])})',
               ),
-            _note('${w['note']}'),
+            if (w['note'] != null && w['note'].toString().trim().isNotEmpty)
+              _note(_txt(w['note'])),
           ],
         ),
       ),

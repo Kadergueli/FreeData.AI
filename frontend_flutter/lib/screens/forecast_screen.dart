@@ -1340,7 +1340,47 @@ class _ForecastScreenState extends State<ForecastScreen> {
                 style:
                     TextStyle(fontSize: AppText.caption, color: FDTheme.muted),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  SizedBox(
+                    width: 78,
+                    child: Text(
+                      tr('Mois'),
+                      style: const TextStyle(
+                          fontSize: AppText.caption,
+                          fontWeight: FontWeight.w600,
+                          color: FDTheme.subtle),
+                    ),
+                  ),
+                  const Expanded(child: SizedBox()),
+                  const SizedBox(width: 10),
+                  SizedBox(
+                    width: 58,
+                    child: Text(
+                      tr('Écart'),
+                      textAlign: TextAlign.right,
+                      style: const TextStyle(
+                          fontSize: AppText.caption,
+                          fontWeight: FontWeight.w600,
+                          color: FDTheme.subtle),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  SizedBox(
+                    width: 48,
+                    child: Text(
+                      tr('Régul.'),
+                      textAlign: TextAlign.right,
+                      style: const TextStyle(
+                          fontSize: AppText.caption,
+                          fontWeight: FontWeight.w600,
+                          color: FDTheme.subtle),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
               ...profile.map((row) {
                 final label = row['label']?.toString() ??
                     tr('Mois {v1}', {'v1': row['month'] ?? ''});

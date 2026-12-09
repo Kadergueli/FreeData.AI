@@ -45,8 +45,20 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
   final _amountCtrl = TextEditingController();
   final _noteCtrl = TextEditingController();
   final _activationKeyCtrl = TextEditingController();
+  final _activationKeySectionKey = GlobalKey();
 
   String _lastLoadedKey = '';
+
+  void _scrollToActivationKey() {
+    final ctx = _activationKeySectionKey.currentContext;
+    if (ctx != null) {
+      Scrollable.ensureVisible(
+        ctx,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOut,
+      );
+    }
+  }
 
   @override
   void initState() {
@@ -536,19 +548,21 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                                       onPressed: () =>
                                           _openAuth(register: true),
                                     ),
-                                    if (widget.onConfigureKey != null)
-                                      FDSecondaryButton(
-                                        label: tr('J’ai une clé partenaire'),
-                                        icon: Icons.vpn_key_outlined,
-                                        onPressed: () async {
-                                          await widget.onConfigureKey!();
-                                          if (mounted) {
-                                            _lastLoadedKey = widget
-                                                .apiService.activePremiumKey;
-                                            await _load();
-                                          }
-                                        },
-                                      ),
+                                    FDSecondaryButton(
+                                      label: tr('J’ai une clé partenaire'),
+                                      icon: Icons.vpn_key_outlined,
+                                      onPressed: widget.onConfigureKey != null
+                                          ? () async {
+                                              await widget.onConfigureKey!();
+                                              if (mounted) {
+                                                _lastLoadedKey = widget
+                                                    .apiService
+                                                    .activePremiumKey;
+                                                await _load();
+                                              }
+                                            }
+                                          : _scrollToActivationKey,
+                                    ),
                                   ],
                                 ),
                               ],
@@ -609,21 +623,21 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                                     ],
                                   ),
                                 ),
-                                if (widget.onConfigureKey != null) ...[
-                                  const SizedBox(width: 12),
-                                  FDSecondaryButton(
-                                    label: tr('Clé partenaire'),
-                                    icon: Icons.vpn_key_outlined,
-                                    onPressed: () async {
-                                      await widget.onConfigureKey!();
-                                      if (mounted) {
-                                        _lastLoadedKey =
-                                            widget.apiService.activePremiumKey;
-                                        await _load();
-                                      }
-                                    },
-                                  ),
-                                ],
+                                const SizedBox(width: 12),
+                                FDSecondaryButton(
+                                  label: tr('Clé partenaire'),
+                                  icon: Icons.vpn_key_outlined,
+                                  onPressed: widget.onConfigureKey != null
+                                      ? () async {
+                                          await widget.onConfigureKey!();
+                                          if (mounted) {
+                                            _lastLoadedKey = widget
+                                                .apiService.activePremiumKey;
+                                            await _load();
+                                          }
+                                        }
+                                      : _scrollToActivationKey,
+                                ),
                               ],
                             ),
                           ),
@@ -697,9 +711,9 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                             }),
                           ],
                         ],
-                        const SizedBox(height: 14),
+                        const SizedBox(height: 16),
                         Text(
-                          tr('Activer une clé PRO unique'),
+                          tr('Nos offres'),
                           style: TextStyle(
                             fontSize: AppText.heading,
                             fontWeight: FontWeight.w700,
@@ -707,50 +721,65 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                           ),
                         ),
                         const SizedBox(height: 8),
-                        FDCard(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                tr('Si vous avez reçu une clé d’activation unique (ex. FDPRO-XXXX-XXXX-XXXX), liez-la définitivement à votre compte personnel.'),
-                                style: TextStyle(
-                                  fontSize: AppText.body,
-                                  color: AppColors.muted,
-                                  height: 1.4,
-                                ),
-                              ),
-                              const SizedBox(height: 10),
-                              if (!isAuthenticated)
-                                FDSecondaryButton(
-                                  label:
-                                      tr('Se connecter pour activer une clé'),
-                                  icon: Icons.login_rounded,
-                                  onPressed: () => _openAuth(register: false),
-                                )
-                              else ...[
-                                TextField(
-                                  controller: _activationKeyCtrl,
-                                  textCapitalization:
-                                      TextCapitalization.characters,
-                                  decoration: InputDecoration(
-                                    labelText: tr('Clé d’activation PRO'),
-                                    hintText: 'FDPRO-XXXX-XXXX-XXXX',
+                        ..._plans.map((p) {
+                          final pid = p['plan_id']?.toString() ?? '';
+                          final isCurrent =
+                              hasAccessContext && pid == effectivePlanId;
+                          final price = p['price_xaf_month'];
+                          final priceText = (price is num && price > 0)
+                              ? tr('{v1} XAF / mois', {'v1': formatXaf(price)})
+                              : (pid == 'free'
+                                  ? tr('Gratuit')
+                                  : tr('Sur devis'));
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: 10),
+                            child: FDCard(
+                              padding: const EdgeInsets.all(14),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          '${p['label'] ?? _planLabel(pid)} — $priceText',
+                                          style: const TextStyle(
+                                            fontWeight: FontWeight.w700,
+                                            color: AppColors.ink,
+                                          ),
+                                        ),
+                                      ),
+                                      if (isCurrent)
+                                        FDBadge(
+                                          label: tr('OFFRE ACTUELLE'),
+                                          color: AppColors.greenDark,
+                                          backgroundColor: AppColors.greenSoft,
+                                        ),
+                                    ],
                                   ),
-                                ),
-                                const SizedBox(height: 10),
-                                FDPrimaryButton(
-                                  label: _redeemingKey
-                                      ? tr('Activation…')
-                                      : tr('Activer la clé PRO'),
-                                  icon: Icons.verified_outlined,
-                                  onPressed: _redeemingKey
-                                      ? null
-                                      : _redeemActivationKey,
-                                ),
-                              ],
-                            ],
-                          ),
-                        ),
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    tr(
+                                        'Messages IA/jour : {v1} · PDF/mois : {v2} · Recherches documentaires/jour : {v3} · Nouveaux documents/jour : {v4} · Projets max : {v5}',
+                                        {
+                                          'v1': p['daily_chat_limit'],
+                                          'v2': p['monthly_pdf_limit'],
+                                          'v3': p['daily_rag_limit'],
+                                          'v4':
+                                              p['daily_document_ingest_limit'],
+                                          'v5': p['max_projects']
+                                        }),
+                                    style: const TextStyle(
+                                      fontSize: AppText.body,
+                                      color: AppColors.muted,
+                                      height: 1.4,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        }),
                         const SizedBox(height: 14),
                         Text(
                           isPro
@@ -978,74 +1007,68 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                           }),
                         ],
                         const SizedBox(height: 16),
-                        Text(
-                          tr('Nos offres'),
-                          style: TextStyle(
-                            fontSize: AppText.heading,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.ink,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        ..._plans.map((p) {
-                          final pid = p['plan_id']?.toString() ?? '';
-                          final isCurrent =
-                              hasAccessContext && pid == effectivePlanId;
-                          final price = p['price_xaf_month'];
-                          final priceText = (price is num && price > 0)
-                              ? tr('{v1} XAF / mois', {'v1': formatXaf(price)})
-                              : (pid == 'free'
-                                  ? tr('Gratuit')
-                                  : tr('Tarif non communiqué'));
-                          return Padding(
-                            padding: const EdgeInsets.only(bottom: 10),
-                            child: FDCard(
-                              padding: const EdgeInsets.all(14),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    children: [
-                                      Expanded(
-                                        child: Text(
-                                          '${p['label'] ?? _planLabel(pid)} — $priceText',
-                                          style: const TextStyle(
-                                            fontWeight: FontWeight.w700,
-                                            color: AppColors.ink,
-                                          ),
+                        Container(
+                          key: _activationKeySectionKey,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                tr('Vous avez une clé d’activation PRO ?'),
+                                style: const TextStyle(
+                                  fontSize: AppText.heading,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.ink,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              FDCard(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      tr('Si vous avez reçu une clé d’activation unique (ex. FDPRO-XXXX-XXXX-XXXX), liez-la à votre compte personnel.'),
+                                      style: const TextStyle(
+                                        fontSize: AppText.body,
+                                        color: AppColors.muted,
+                                        height: 1.4,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 10),
+                                    if (!isAuthenticated)
+                                      FDSecondaryButton(
+                                        label: tr(
+                                            'Se connecter pour activer une clé'),
+                                        icon: Icons.login_rounded,
+                                        onPressed: () =>
+                                            _openAuth(register: false),
+                                      )
+                                    else ...[
+                                      TextField(
+                                        controller: _activationKeyCtrl,
+                                        textCapitalization:
+                                            TextCapitalization.characters,
+                                        decoration: InputDecoration(
+                                          labelText: tr('Clé d’activation PRO'),
+                                          hintText: 'FDPRO-XXXX-XXXX-XXXX',
                                         ),
                                       ),
-                                      if (isCurrent)
-                                        FDBadge(
-                                          label: tr('OFFRE ACTUELLE'),
-                                          color: AppColors.greenDark,
-                                          backgroundColor: AppColors.greenSoft,
-                                        ),
+                                      const SizedBox(height: 10),
+                                      FDPrimaryButton(
+                                        label: _redeemingKey
+                                            ? tr('Activation…')
+                                            : tr('Activer la clé PRO'),
+                                        icon: Icons.verified_outlined,
+                                        onPressed: _redeemingKey
+                                            ? null
+                                            : _redeemActivationKey,
+                                      ),
                                     ],
-                                  ),
-                                  const SizedBox(height: 6),
-                                  Text(
-                                    tr(
-                                        'Messages IA/jour : {v1} · PDF/mois : {v2} · Recherches documentaires/jour : {v3} · Nouveaux documents/jour : {v4} · Projets max : {v5}',
-                                        {
-                                          'v1': p['daily_chat_limit'],
-                                          'v2': p['monthly_pdf_limit'],
-                                          'v3': p['daily_rag_limit'],
-                                          'v4':
-                                              p['daily_document_ingest_limit'],
-                                          'v5': p['max_projects']
-                                        }),
-                                    style: const TextStyle(
-                                      fontSize: AppText.body,
-                                      color: AppColors.muted,
-                                      height: 1.4,
-                                    ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
-                            ),
-                          );
-                        }),
+                            ],
+                          ),
+                        ),
                       ],
                     ),
                   ),

@@ -10,11 +10,13 @@ import 'agriculture_screen.dart';
 class ExploreScreen extends StatefulWidget {
   final ApiService apiService;
   final void Function(String prompt)? onSelectPrompt;
+  final VoidCallback? onOpenAgriculture;
 
   const ExploreScreen({
     super.key,
     required this.apiService,
     this.onSelectPrompt,
+    this.onOpenAgriculture,
   });
 
   @override
@@ -84,6 +86,10 @@ class _ExploreScreenState extends State<ExploreScreen> {
   }
 
   void _openAgriculture() {
+    if (widget.onOpenAgriculture != null) {
+      widget.onOpenAgriculture!();
+      return;
+    }
     final ask = widget.onSelectPrompt;
     Navigator.of(context).push(
       MaterialPageRoute(
@@ -279,7 +285,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                         const SizedBox(height: 8),
                         Text(
                           domain['description']?.toString() ??
-                              tr('Premier domaine exploitable de FreeData.AI : marchés, produits alimentaires, provinces et sources suivies (données mensuelles).'),
+                              tr('Données de marché actives : marchés, produits alimentaires, provinces et sources suivies (relevés mensuels).'),
                           style: const TextStyle(
                               color: FDTheme.muted, height: 1.45),
                         ),
@@ -289,19 +295,20 @@ class _ExploreScreenState extends State<ExploreScreen> {
                           runSpacing: 12,
                           children: [
                             FDMetricCard(
-                                label: 'Produits',
+                                label: tr('Produits'),
                                 value: '${products.length}',
                                 icon: Icons.inventory_2_outlined),
-                            FDMetricCard(
-                                label: tr('Céréales'),
-                                value: '${cereals.length}',
-                                icon: Icons.grass_outlined),
+                            if (rawCereals.isNotEmpty)
+                              FDMetricCard(
+                                  label: tr('Céréales'),
+                                  value: '${cereals.length}',
+                                  icon: Icons.grass_outlined),
                             FDMetricCard(
                                 label: tr('Marchés'),
                                 value: '${markets.length}',
                                 icon: Icons.storefront_rounded),
                             FDMetricCard(
-                                label: 'Provinces',
+                                label: tr('Provinces'),
                                 value: '${provinces.length}',
                                 icon: Icons.location_on_outlined),
                             FDMetricCard(
@@ -323,7 +330,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                         ],
                         const SizedBox(height: 12),
                         Text(
-                          tr('Périmètre : séries actives des 3 derniers mois (données mensuelles) · L’onglet Credit Passport couvre l’historique multi-annuel complet.'),
+                          tr('Périmètre : séries actives des 3 derniers mois (données mensuelles) · L’onglet Marchés & Crédit couvre l’historique multi-annuel complet.'),
                           style: TextStyle(
                               fontSize: AppText.caption,
                               color: FDTheme.subtle,
@@ -355,18 +362,19 @@ class _ExploreScreenState extends State<ExploreScreen> {
                                   _triggerPrompt(commodityLabelFr(item), true),
                             ),
                           ),
-                          SizedBox(
-                            width: itemWidth,
-                            child: _MetadataSection(
-                              title: tr('Céréales'),
-                              values: cereals,
-                              color: FDTheme.green,
-                              initialLimit: _defaultVisiblePills,
-                              labelBuilder: commodityLabelFr,
-                              onTapItem: (item) =>
-                                  _triggerPrompt(commodityLabelFr(item), true),
+                          if (rawCereals.isNotEmpty)
+                            SizedBox(
+                              width: itemWidth,
+                              child: _MetadataSection(
+                                title: tr('Céréales'),
+                                values: cereals,
+                                color: FDTheme.green,
+                                initialLimit: _defaultVisiblePills,
+                                labelBuilder: commodityLabelFr,
+                                onTapItem: (item) => _triggerPrompt(
+                                    commodityLabelFr(item), true),
+                              ),
                             ),
-                          ),
                           SizedBox(
                             width: itemWidth,
                             child: _InfoPanelCard(
@@ -743,12 +751,26 @@ class _Pill extends StatelessWidget {
   Widget build(BuildContext context) {
     final pillContent = Padding(
       padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
-      child: Text(
-        text,
-        style: TextStyle(
-            color: color,
-            fontWeight: FontWeight.w700,
-            fontSize: AppText.caption),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(
+            child: Text(
+              text,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                  color: color,
+                  fontWeight: FontWeight.w700,
+                  fontSize: AppText.caption),
+            ),
+          ),
+          if (onTap != null) ...[
+            const SizedBox(width: 4),
+            Icon(Icons.arrow_outward_rounded,
+                size: 12, color: color.withValues(alpha: 0.75)),
+          ],
+        ],
       ),
     );
 

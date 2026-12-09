@@ -773,22 +773,6 @@ extension _ProjectsScreenViews on _ProjectsScreenState {
                                       children: [
                                         TextButton.icon(
                                           icon: const Icon(
-                                              Icons.picture_as_pdf_outlined,
-                                              color: FDTheme.green,
-                                              size: 18),
-                                          label: Text(tr('Étude PDF')),
-                                          onPressed: () => _guard(
-                                              () => _generateStudyDialog(p)),
-                                        ),
-                                        TextButton.icon(
-                                          icon: const Icon(Icons.share_outlined,
-                                              color: FDTheme.blue, size: 17),
-                                          label: Text(tr('Partager')),
-                                          onPressed: () =>
-                                              _guard(() => _shareProject(p)),
-                                        ),
-                                        TextButton.icon(
-                                          icon: const Icon(
                                               Icons.folder_open_rounded,
                                               color: FDTheme.blue,
                                               size: 18),
@@ -797,10 +781,10 @@ extension _ProjectsScreenViews on _ProjectsScreenState {
                                         ),
                                         TextButton.icon(
                                           icon: const Icon(
-                                              Icons.play_arrow_rounded,
+                                              Icons.chat_bubble_outline_rounded,
                                               color: FDTheme.blue,
-                                              size: 18),
-                                          label: Text(tr('Reprendre')),
+                                              size: 17),
+                                          label: Text(tr('Discuter')),
                                           onPressed: () => _guard(() async {
                                             final full = await widget.apiService
                                                 .getProject(
@@ -820,6 +804,15 @@ extension _ProjectsScreenViews on _ProjectsScreenState {
                                                       : null,
                                             );
                                           }),
+                                        ),
+                                        TextButton.icon(
+                                          icon: const Icon(
+                                              Icons.picture_as_pdf_outlined,
+                                              color: FDTheme.green,
+                                              size: 18),
+                                          label: Text(tr('Étude PDF')),
+                                          onPressed: () => _guard(
+                                              () => _generateStudyDialog(p)),
                                         ),
                                         TextButton.icon(
                                           icon: const Icon(

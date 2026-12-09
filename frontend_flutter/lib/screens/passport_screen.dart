@@ -472,7 +472,7 @@ class _PassportScreenState extends State<PassportScreen> {
                                       '{v1} mois observés', {'v1': obsMonths})),
                               if (r['s_coverage'] != null)
                                 _MetricBadge(
-                                  text: tr('Couverture : {v1}/100', {
+                                  text: tr('Solidité des données : {v1}/100', {
                                     'v1': parseNum(r['s_coverage'])
                                             ?.toStringAsFixed(0) ??
                                         '—'
@@ -528,7 +528,7 @@ class _PassportScreenState extends State<PassportScreen> {
                                       padding: const EdgeInsets.only(top: 4),
                                       child: Text(
                                         tr(
-                                            'Indice de stabilité : {v1}/100 calculé sur {v2} mois observés (coefficient de variation = {v3} %, baisse maximale = {v4} %). Le repère indicatif de garantie ({v5}) est une simulation mécanique de la valeur du stock nanti et du ratio de référence. Ce résultat ne mesure ni la solvabilité de l’emprunteur ni le risque de défaut ni une note de crédit.',
+                                            'Indice de stabilité : {v1}/100 calculé sur {v2} mois observés (volatilité = {v3} %, baisse maximale = {v4} %). Le repère de garantie ({v5}) estime la couverture indicative à partir de la valeur du stock déclaré. Repère préparatoire destiné à vos échanges bancaires.',
                                             {
                                               'v1': score.toStringAsFixed(0),
                                               'v2': obsMonths,

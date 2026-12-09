@@ -81,12 +81,6 @@ class _ChatScreenState extends State<ChatScreen> {
         {'id': 'auto', 'label': tr('Auto (Tchad)')},
         {'id': 'markets_and_prices', 'label': tr('Marchés & Prix')},
         {'id': 'agriculture', 'label': tr('Agriculture')},
-        {'id': 'economy', 'label': tr('Économie')},
-        {'id': 'health', 'label': tr('Santé')},
-        {'id': 'population', 'label': tr('Population')},
-        {'id': 'environment', 'label': tr('Environnement')},
-        {'id': 'infrastructure', 'label': tr('Infrastructures')},
-        {'id': 'transport', 'label': tr('Transport')},
       ];
 
   static List<_QuickAction> get _quickActions => [
@@ -94,6 +88,12 @@ class _ChatScreenState extends State<ChatScreen> {
           icon: Icons.show_chart_rounded,
           label: tr('Prévision Mil · N\'Djamena'),
           prompt: tr('Quelle est la prévision du prix du mil à N\'Djamena ?'),
+        ),
+        _QuickAction(
+          icon: Icons.eco_outlined,
+          label: tr('Climat & cultures · Moundou'),
+          prompt: tr(
+              'Analyse les conditions agro-climatiques actuelles autour de Moundou.'),
         ),
         _QuickAction(
           icon: Icons.shield_outlined,
@@ -105,12 +105,6 @@ class _ChatScreenState extends State<ChatScreen> {
           icon: Icons.warning_amber_rounded,
           label: tr('Alertes de hausse (>15%)'),
           prompt: tr('Quelles sont les alertes de hausse de prix actuelles ?'),
-        ),
-        _QuickAction(
-          icon: Icons.swap_horiz_rounded,
-          label: tr('Tendance Sorgho rouge'),
-          prompt:
-              tr('Quelle est la prévision du prix du sorgho rouge au Tchad ?'),
         ),
       ];
 
@@ -1468,177 +1462,182 @@ class _ChatScreenState extends State<ChatScreen> {
                   ),
                 ),
                 const SizedBox(height: 6),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  crossAxisAlignment: WrapCrossAlignment.center,
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    // Bouton Joindre un document privé (PDF / CSV / TXT / MD / JSON)
-                    Tooltip(
-                      message:
-                          tr('Joindre un document privé (PDF, CSV, TXT, MD)'),
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(99),
-                        onTap: _uploadingDoc ? null : _handleAttachDocument,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 9, vertical: 6),
-                          decoration: BoxDecoration(
-                            color: _userDocuments.isNotEmpty
-                                ? FDTheme.blueSoft
-                                : FDTheme.canvasSoft,
-                            borderRadius: BorderRadius.circular(99),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              if (_uploadingDoc)
-                                const SizedBox(
-                                  width: 13,
-                                  height: 13,
-                                  child:
-                                      CircularProgressIndicator(strokeWidth: 2),
-                                )
-                              else
-                                Icon(
-                                  Icons.attach_file_rounded,
-                                  size: 15,
+                    Expanded(
+                      child: Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          // Bouton Joindre un document privé (PDF / CSV / TXT / MD / JSON)
+                          Tooltip(
+                            message: tr(
+                                'Joindre un document privé (PDF, CSV, TXT, MD)'),
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(99),
+                              onTap:
+                                  _uploadingDoc ? null : _handleAttachDocument,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 9, vertical: 6),
+                                decoration: BoxDecoration(
                                   color: _userDocuments.isNotEmpty
-                                      ? FDTheme.blue
-                                      : FDTheme.ink,
+                                      ? FDTheme.blueSoft
+                                      : FDTheme.canvasSoft,
+                                  borderRadius: BorderRadius.circular(99),
                                 ),
-                              if (_userDocuments.isNotEmpty) ...[
-                                const SizedBox(width: 3),
-                                Text(
-                                  '${_userDocuments.length}',
-                                  style: const TextStyle(
-                                    fontSize: AppText.caption,
-                                    fontWeight: FontWeight.w700,
-                                    color: FDTheme.blue,
-                                  ),
-                                ),
-                              ],
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    // Sélecteur de domaine compact (style ChatGPT / Claude)
-                    PopupMenuButton<String>(
-                      tooltip: tr('Choisir le domaine IA'),
-                      onSelected: _setSelectedDomain,
-                      itemBuilder: (_) => _domainChoices
-                          .map((d) => PopupMenuItem<String>(
-                                value: d['id']!,
                                 child: Row(
+                                  mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Icon(
-                                      _selectedDomain == d['id']
-                                          ? Icons.check_rounded
-                                          : Icons.circle_outlined,
-                                      size: 16,
-                                      color: _selectedDomain == d['id']
-                                          ? FDTheme.blue
-                                          : FDTheme.subtle,
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Text(d['label'] ?? tr('Auto')),
+                                    if (_uploadingDoc)
+                                      const SizedBox(
+                                        width: 13,
+                                        height: 13,
+                                        child: CircularProgressIndicator(
+                                            strokeWidth: 2),
+                                      )
+                                    else
+                                      Icon(
+                                        Icons.attach_file_rounded,
+                                        size: 15,
+                                        color: _userDocuments.isNotEmpty
+                                            ? FDTheme.blue
+                                            : FDTheme.ink,
+                                      ),
+                                    if (_userDocuments.isNotEmpty) ...[
+                                      const SizedBox(width: 3),
+                                      Text(
+                                        '${_userDocuments.length}',
+                                        style: const TextStyle(
+                                          fontSize: AppText.caption,
+                                          fontWeight: FontWeight.w700,
+                                          color: FDTheme.blue,
+                                        ),
+                                      ),
+                                    ],
                                   ],
                                 ),
-                              ))
-                          .toList(),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 6),
-                        decoration: BoxDecoration(
-                          color: FDTheme.canvasSoft,
-                          borderRadius: BorderRadius.circular(99),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(Icons.auto_awesome_outlined,
-                                size: 14, color: FDTheme.blue),
-                            const SizedBox(width: 5),
-                            Text(
-                              _selectedDomainLabel(),
-                              style: const TextStyle(
-                                  fontSize: AppText.body,
-                                  fontWeight: FontWeight.w600,
-                                  color: FDTheme.ink),
+                              ),
                             ),
-                            const SizedBox(width: 2),
-                            const Icon(Icons.keyboard_arrow_down_rounded,
-                                size: 16, color: FDTheme.muted),
-                          ],
-                        ),
+                          ),
+                          // Sélecteur de domaine compact (style ChatGPT / Claude)
+                          PopupMenuButton<String>(
+                            tooltip: tr('Choisir le domaine IA'),
+                            onSelected: _setSelectedDomain,
+                            itemBuilder: (_) => _domainChoices
+                                .map((d) => PopupMenuItem<String>(
+                                      value: d['id']!,
+                                      child: Row(
+                                        children: [
+                                          Icon(
+                                            _selectedDomain == d['id']
+                                                ? Icons.check_rounded
+                                                : Icons.circle_outlined,
+                                            size: 16,
+                                            color: _selectedDomain == d['id']
+                                                ? FDTheme.blue
+                                                : FDTheme.subtle,
+                                          ),
+                                          const SizedBox(width: 8),
+                                          Text(d['label'] ?? tr('Auto')),
+                                        ],
+                                      ),
+                                    ))
+                                .toList(),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 10, vertical: 6),
+                              decoration: BoxDecoration(
+                                color: FDTheme.canvasSoft,
+                                borderRadius: BorderRadius.circular(99),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(Icons.auto_awesome_outlined,
+                                      size: 14, color: FDTheme.blue),
+                                  const SizedBox(width: 5),
+                                  Text(
+                                    _selectedDomainLabel(),
+                                    style: const TextStyle(
+                                        fontSize: AppText.body,
+                                        fontWeight: FontWeight.w600,
+                                        color: FDTheme.ink),
+                                  ),
+                                  const SizedBox(width: 2),
+                                  const Icon(Icons.keyboard_arrow_down_rounded,
+                                      size: 16, color: FDTheme.muted),
+                                ],
+                              ),
+                            ),
+                          ),
+                          if (followUps.isNotEmpty)
+                            PopupMenuButton<String>(
+                              tooltip: tr('Suggestions de suite'),
+                              onSelected: _sendMessage,
+                              itemBuilder: (_) => followUps
+                                  .map((p) => PopupMenuItem<String>(
+                                        value: p,
+                                        child: Text(p,
+                                            maxLines: 2,
+                                            overflow: TextOverflow.ellipsis),
+                                      ))
+                                  .toList(),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 6),
+                                decoration: BoxDecoration(
+                                  color: FDTheme.canvasSoft,
+                                  borderRadius: BorderRadius.circular(99),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(Icons.lightbulb_outline_rounded,
+                                        size: 14, color: FDTheme.muted),
+                                    SizedBox(width: 4),
+                                    Text(tr('Suite'),
+                                        style: TextStyle(
+                                            fontSize: AppText.body,
+                                            fontWeight: FontWeight.w600,
+                                            color: FDTheme.ink)),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          if (canExportPdf)
+                            InkWell(
+                              borderRadius: BorderRadius.circular(99),
+                              onTap: () =>
+                                  _exportMarketStudyPdf(kp, instructions),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 6),
+                                decoration: BoxDecoration(
+                                  color: FDTheme.blueSoft,
+                                  borderRadius: BorderRadius.circular(99),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(Icons.picture_as_pdf_outlined,
+                                        size: 14, color: FDTheme.blue),
+                                    SizedBox(width: 4),
+                                    Text(tr('PDF PRO'),
+                                        style: TextStyle(
+                                            fontSize: AppText.body,
+                                            fontWeight: FontWeight.w700,
+                                            color: FDTheme.blue)),
+                                  ],
+                                ),
+                              ),
+                            ),
+                        ],
                       ),
                     ),
-                    if (followUps.isNotEmpty) ...[
-                      const SizedBox(width: 6),
-                      PopupMenuButton<String>(
-                        tooltip: tr('Suggestions de suite'),
-                        onSelected: _sendMessage,
-                        itemBuilder: (_) => followUps
-                            .map((p) => PopupMenuItem<String>(
-                                  value: p,
-                                  child: Text(p,
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis),
-                                ))
-                            .toList(),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 6),
-                          decoration: BoxDecoration(
-                            color: FDTheme.canvasSoft,
-                            borderRadius: BorderRadius.circular(99),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(Icons.lightbulb_outline_rounded,
-                                  size: 14, color: FDTheme.muted),
-                              SizedBox(width: 4),
-                              Text(tr('Suite'),
-                                  style: TextStyle(
-                                      fontSize: AppText.body,
-                                      fontWeight: FontWeight.w600,
-                                      color: FDTheme.ink)),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                    if (canExportPdf) ...[
-                      const SizedBox(width: 6),
-                      InkWell(
-                        borderRadius: BorderRadius.circular(99),
-                        onTap: () => _exportMarketStudyPdf(kp, instructions),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 6),
-                          decoration: BoxDecoration(
-                            color: FDTheme.blueSoft,
-                            borderRadius: BorderRadius.circular(99),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(Icons.picture_as_pdf_outlined,
-                                  size: 14, color: FDTheme.blue),
-                              SizedBox(width: 4),
-                              Text(tr('PDF PRO'),
-                                  style: TextStyle(
-                                      fontSize: AppText.body,
-                                      fontWeight: FontWeight.w700,
-                                      color: FDTheme.blue)),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
+                    const SizedBox(width: 8),
                     IconButton(
                       tooltip: _loading
                           ? tr('Arrêter la réponse')
@@ -1663,19 +1662,6 @@ class _ChatScreenState extends State<ChatScreen> {
                     ),
                   ],
                 ),
-                if (_selectedDomain != 'auto' &&
-                    _selectedDomain != 'markets_and_prices' &&
-                    _selectedDomain != 'agriculture') ...[
-                  const SizedBox(height: 4),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      tr('Domaine Tchad en préparation : analyse basée sur vos documents privés et les données Marchés & Prix disponibles.'),
-                      style: TextStyle(
-                          fontSize: AppText.caption, color: FDTheme.subtle),
-                    ),
-                  ),
-                ],
               ],
             ),
           ),

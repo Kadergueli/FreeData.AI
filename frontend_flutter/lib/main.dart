@@ -600,7 +600,6 @@ class _MainShellState extends State<MainShell> {
           loadLibrary: account_lib.loadLibrary,
           builder: (_) => account_lib.AccountScreen(
             apiService: _apiService,
-            onConfigureKey: _openSubscriptionScreen,
             onSessionChanged: () {
               if (mounted) {
                 setState(() {
@@ -860,7 +859,7 @@ class _MainShellState extends State<MainShell> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    tr('Alertes Watchlist ({v1} déclenchée{v2})', {
+                    tr('Alertes prix ({v1} déclenchée{v2})', {
                       'v1': triggeredItems.length,
                       'v2': triggeredItems.length > 1 ? 's' : ''
                     }),
@@ -884,20 +883,20 @@ class _MainShellState extends State<MainShell> {
                   children: [
                     if (!_apiService.can('watchlists'))
                       Text(
-                        tr('Activez un accès PRO pour créer des watchlists et recevoir les alertes de seuils de prix en temps réel.'),
+                        tr('Activez PRO pour configurer vos alertes prix et recevoir les notifications de seuil en temps réel.'),
                         style: TextStyle(fontSize: 13, color: FDTheme.muted),
                       )
                     else if (_watchlistAlerts.isEmpty && refreshing)
                       Padding(
                         padding: EdgeInsets.symmetric(vertical: 12),
                         child: Text(
-                          tr('Chargement de vos alertes Watchlist…'),
+                          tr('Chargement de vos alertes prix…'),
                           style: TextStyle(fontSize: 13, color: FDTheme.muted),
                         ),
                       )
                     else if (_watchlistAlerts.isEmpty)
                       Text(
-                        tr('Aucune watchlist configurée pour le moment. Ajoutez des seuils dans l\'onglet Marchés pour recevoir des alertes.'),
+                        tr('Aucune alerte configurée pour le moment. Ajoutez des seuils dans l’onglet Marchés pour suivre vos produits.'),
                         style: TextStyle(fontSize: 13, color: FDTheme.muted),
                       )
                     else ...[
@@ -1007,10 +1006,20 @@ class _MainShellState extends State<MainShell> {
               FilledButton.icon(
                 onPressed: () {
                   Navigator.of(ctx).pop();
-                  _selectTab(4);
+                  if (_apiService.can('watchlists')) {
+                    _selectTab(4);
+                  } else {
+                    _openSubscriptionScreen();
+                  }
                 },
-                icon: const Icon(Icons.show_chart_rounded, size: 16),
-                label: Text(tr('Ouvrir Marchés')),
+                icon: Icon(
+                    _apiService.can('watchlists')
+                        ? Icons.show_chart_rounded
+                        : Icons.workspace_premium_outlined,
+                    size: 16),
+                label: Text(_apiService.can('watchlists')
+                    ? tr('Ouvrir Marchés')
+                    : tr('Passer à PRO')),
               ),
             ],
           );
@@ -1023,7 +1032,7 @@ class _MainShellState extends State<MainShell> {
     final count = _triggeredWatchlistCount;
     return IconButton(
       tooltip: count > 0
-          ? tr('{v1} alerte(s) Watchlist déclenchée(s)', {'v1': count})
+          ? tr('{v1} alerte(s) prix déclenchée(s)', {'v1': count})
           : tr('Notifications Watchlist'),
       onPressed: _openWatchlistNotificationsDialog,
       icon: Stack(
@@ -1177,6 +1186,12 @@ class _MainShellState extends State<MainShell> {
         ExploreScreen(
           apiService: _apiService,
           onSelectPrompt: _openPromptInChat,
+          onOpenAgriculture: () {
+            setState(() {
+              _selectedIndex = 5;
+              _visitedTabs.add(5);
+            });
+          },
         )
       else
         const SizedBox.shrink(),
@@ -1190,6 +1205,7 @@ class _MainShellState extends State<MainShell> {
             setState(() {
               _selectedIndex = 0;
               _visitedTabs.add(0);
+              _activeProject = null;
               _activeConversationId = id;
             });
           },
@@ -1274,6 +1290,7 @@ class _MainShellState extends State<MainShell> {
                   setState(() {
                     _selectedIndex = 0;
                     _visitedTabs.add(0);
+                    _activeProject = null;
                     _activeConversationId = id;
                   });
                 },
@@ -1631,6 +1648,7 @@ class _MainShellState extends State<MainShell> {
               setState(() {
                 _selectedIndex = 0;
                 _visitedTabs.add(0);
+                _activeProject = null;
                 _activeConversationId = id;
               });
               Navigator.of(context).pop();

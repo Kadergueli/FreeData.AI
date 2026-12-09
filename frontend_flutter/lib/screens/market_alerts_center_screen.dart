@@ -4,6 +4,7 @@ import '../l10n/app_locale.dart';
 import '../core/design_system/fd_design_system.dart';
 import '../core/theme/app_theme.dart';
 import '../core/utils/error_text.dart';
+import '../core/utils/formatters.dart';
 import '../services/api_service.dart';
 
 /// Vue transversale des trois mécanismes de surveillance existants.
@@ -11,8 +12,13 @@ import '../services/api_service.dart';
 /// les présenter ensemble et déléguer les actions aux API déjà en place.
 class MarketAlertsCenterScreen extends StatefulWidget {
   final ApiService apiService;
+  final VoidCallback? onRequestPro;
 
-  const MarketAlertsCenterScreen({super.key, required this.apiService});
+  const MarketAlertsCenterScreen({
+    super.key,
+    required this.apiService,
+    this.onRequestPro,
+  });
 
   @override
   State<MarketAlertsCenterScreen> createState() =>
@@ -187,6 +193,17 @@ class _MarketAlertsCenterScreenState extends State<MarketAlertsCenterScreen>
                 message: tr(
                     'Cette section fait partie de l’offre PRO. Activez PRO depuis Compte pour surveiller vos prix.'),
               ),
+              if (widget.onRequestPro != null) ...[
+                const SizedBox(height: 8),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: FDSecondaryButton(
+                    label: tr('Passer à PRO'),
+                    icon: Icons.workspace_premium_outlined,
+                    onPressed: widget.onRequestPro,
+                  ),
+                ),
+              ],
             ] else if (error != null && children.isEmpty) ...[
               const SizedBox(height: 10),
               FDSoftNotice(
@@ -300,9 +317,16 @@ class _MarketAlertsCenterScreenState extends State<MarketAlertsCenterScreen>
                       ),
                       subtitle: Text(
                         tr('{v1} · observé {v2} XAF/kg · attendu {v3} XAF/kg', {
-                          'v1': r['commodity_std'] ?? tr('Produit'),
-                          'v2': r['value'] ?? r['last_observed_price'] ?? '—',
-                          'v3': r['predicted_price'] ?? '—'
+                          'v1': r['commodity_std'] != null
+                              ? commodityLabelFr(r['commodity_std'].toString())
+                              : tr('Produit'),
+                          'v2': (r['value'] ?? r['last_observed_price']) is num
+                              ? formatXaf((r['value'] ??
+                                  r['last_observed_price']) as num)
+                              : (r['value'] ?? r['last_observed_price'] ?? '—'),
+                          'v3': r['predicted_price'] is num
+                              ? formatXaf(r['predicted_price'] as num)
+                              : (r['predicted_price'] ?? '—')
                         }),
                       ),
                       trailing: Text(

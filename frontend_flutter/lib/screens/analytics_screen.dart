@@ -41,7 +41,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     'Lac',
     'Salamat',
     'Logone Occidental',
-    'Ouaddai'
+    'Ouaddaï'
   ];
   String? _selectedCommodity;
   String? _selectedProvince;
@@ -242,7 +242,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     final volatilityChart = <String, dynamic>{
       for (final v in volatileList.take(6))
         if (v['avg_cv_pct'] != null)
-          v['commodity'].toString():
+          commodityLabelFr(v['commodity'].toString()):
               num.tryParse(v['avg_cv_pct'].toString()) ?? 0,
     };
 
@@ -513,7 +513,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                           (num.tryParse(change12m.toString()) ??
                                                       0) >
                                                   0
-                                              ? AppColors.dangerSoft
+                                              ? AppColors.blueSoft
                                               : AppColors.greenSoft,
                                       borderRadius: BorderRadius.circular(99),
                                     ),
@@ -526,7 +526,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                                         change12m.toString()) ??
                                                     0) >
                                                 0
-                                            ? AppColors.dangerDark
+                                            ? AppColors.blue
                                             : AppColors.greenDark,
                                       ),
                                     ),
@@ -608,7 +608,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                               tr(
                                   'Preuve Statistique — Backtest 70/30 ({v1} · {v2})',
                                   {
-                                    'v1': _selectedCommodity ?? 'Millet',
+                                    'v1': commodityLabelFr(
+                                        _selectedCommodity ?? 'Millet'),
                                     'v2': _selectedProvince ?? "N'Djamena"
                                   }),
                               style: const TextStyle(
@@ -793,7 +794,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                           Padding(
                             padding: EdgeInsets.only(bottom: 10),
                             child: Text(
-                              tr('1. Normalisation : tous les relevés sont convertis en XAF/kg.\n2. Validation historique (70/30) : mesure de l’écart moyen (MAE, RMSE, MAPE) sur des périodes passées.\n3. Intervalle de confiance (80 %) : fourchette haute et basse estimée selon la variabilité historique.\n4. Simulation financière : sépare strictement les données observées de vos hypothèses de campagne.'),
+                              tr('1. Normalisation : tous les relevés sont convertis en XAF/kg.\n2. Validation historique (70/30) : mesure de l’écart moyen (MAE, RMSE, MAPE) sur des périodes passées.\n3. Fourchette indicative (80 %) : bornes haute et basse estimées selon la variabilité historique.\n4. Simulation financière : sépare strictement les données observées de vos hypothèses de campagne.'),
                               style: TextStyle(
                                   fontSize: AppText.body,
                                   height: 1.5,

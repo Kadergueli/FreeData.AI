@@ -34,6 +34,7 @@ class AgroProScreen extends StatefulWidget {
 class _AgroProScreenState extends State<AgroProScreen>
     with SingleTickerProviderStateMixin {
   late final TabController _tabController;
+  String? _activeRegion;
 
   @override
   void initState() {
@@ -205,11 +206,17 @@ class _AgroProScreenState extends State<AgroProScreen>
                   apiService: widget.apiService,
                   onAskAssistant: widget.onAskAssistant,
                   onOpenFieldDiagnosis: () => _tabController.animateTo(1),
+                  onRegionSelected: (region) {
+                    if (_activeRegion != region) {
+                      setState(() => _activeRegion = region);
+                    }
+                  },
                   embedded: true,
                 ),
                 if (hasAgroPro)
                   AgronomistProScreen(
                     apiService: widget.apiService,
+                    initialHub: _activeRegion,
                     onAskAssistant: widget.onAskAssistant,
                     embedded: true,
                   )

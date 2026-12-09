@@ -209,7 +209,10 @@ class _MarketsHubScreenState extends State<MarketsHubScreen>
                   onRequestPro: widget.onRequestPro,
                   onOpenSurveillance: () => _open(2),
                 ),
-                MarketAlertsCenterScreen(apiService: widget.apiService),
+                MarketAlertsCenterScreen(
+                  apiService: widget.apiService,
+                  onRequestPro: widget.onRequestPro,
+                ),
                 _SegmentedPane(
                   selected: _planSegment,
                   segments: [
@@ -371,9 +374,10 @@ class _ProLockView extends StatelessWidget {
               title: title,
               description: description,
               preview: [
-                FDPreviewRow(tr('Volatilité du marché (12 mois)'), '± 9 %'),
-                FDPreviewRow(tr('Écart entre deux provinces'), '+ 38 FCFA/kg'),
-                FDPreviewRow(tr('Prévision testée sur le passé'), '70 / 30'),
+                FDPreviewRow(tr('Volatilité (exemple 12 mois)'), '± 9 %'),
+                FDPreviewRow(
+                    tr('Écart inter-provinces (exemple)'), '+ 38 FCFA/kg'),
+                FDPreviewRow(tr('Validation historique'), '70 / 30'),
               ],
               onUnlock: onUnlock,
             ),

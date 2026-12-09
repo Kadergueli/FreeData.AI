@@ -14,7 +14,6 @@ class _TrackRecordBanner extends StatelessWidget {
     final verdict = trackRecord['verdict']?.toString() ?? 'equivalent';
     final vsNaive = parseNum(trackRecord['vs_naive_pct'])?.toDouble() ?? 0.0;
     final months = parseNum(trackRecord['months'])?.toInt() ?? 12;
-    final sampleNote = forecastTrackRecordSampleLabel(trackRecord);
 
     final Color bg;
     final Color border;
@@ -38,26 +37,26 @@ class _TrackRecordBanner extends StatelessWidget {
       subtitle = tr(
           'Exploitable pour calibrer vos achats, stocks et besoins de trésorerie B2B.');
     } else if (verdict == 'worse') {
-      bg = FDTheme.warning.withValues(alpha: 0.10);
-      border = FDTheme.warning.withValues(alpha: 0.35);
-      fg = FDTheme.warningDark;
-      icon = Icons.info_outline_rounded;
+      bg = FDTheme.blueSoft;
+      border = FDTheme.blue.withValues(alpha: 0.25);
+      fg = FDTheme.blueDark;
+      icon = Icons.insights_outlined;
       title = tr(
-          'Prudence ({v1} mois · {v2}) : écart supérieur de {v3} % au prix du mois précédent',
+          'Écart historique ({v1} mois · {v2}) : ±{v3} % par rapport au mois précédent',
           {
             'v1': months,
             'v2': commodityLabel,
             'v3': vsNaive.abs().toStringAsFixed(0)
           });
       subtitle = tr(
-          'Privilégiez des engagements courts et croisez avec les cours locaux.');
+          'Marché à forte variabilité : croisez avec les cours locaux et les stocks.');
     } else {
       bg = FDTheme.blueSoft;
       border = FDTheme.blue.withValues(alpha: 0.25);
       fg = FDTheme.blueDark;
       icon = Icons.balance_outlined;
       title = tr(
-          'Fiabilité ({v1} mois · {v2}) : précision équivalente au prix du mois précédent',
+          'Précision historique ({v1} mois · {v2}) : proche du prix du mois précédent',
           {'v1': months, 'v2': commodityLabel});
       subtitle = tr(
           'Croisez la prévision avec les écarts inter-marchés et la saisonnalité.');
@@ -90,7 +89,7 @@ class _TrackRecordBanner extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  '$subtitle $sampleNote',
+                  subtitle,
                   style: TextStyle(
                     fontSize: AppText.caption,
                     color: fg.withValues(alpha: 0.85),
@@ -138,7 +137,7 @@ class _ChangeBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = positive ? FDTheme.green : const Color(0xFFB54745);
+    final color = positive ? FDTheme.greenDark : FDTheme.blue;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(

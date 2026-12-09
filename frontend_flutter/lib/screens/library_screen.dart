@@ -233,10 +233,10 @@ class _LibraryScreenState extends State<LibraryScreen> {
                 children: [
                   Row(
                     children: [
-                      const Expanded(
+                      Expanded(
                         child: Text(
-                          'Bibliothèque',
-                          style: TextStyle(
+                          tr('Bibliothèque'),
+                          style: const TextStyle(
                             fontSize: 26,
                             fontWeight: FontWeight.w800,
                             color: FDTheme.ink,
@@ -413,15 +413,30 @@ class _LibraryScreenState extends State<LibraryScreen> {
                       child: FDEmptyState(
                         title: _showTrash
                             ? tr('Corbeille vide')
-                            : tr('Aucune conversation pour le moment'),
+                            : (_searchQuery.trim().isNotEmpty
+                                ? tr('Aucun résultat')
+                                : (_filterSavedOnly
+                                    ? tr('Aucun favori enregistré')
+                                    : tr(
+                                        'Aucune conversation pour le moment'))),
                         subtitle: _showTrash
                             ? tr(
                                 'Les conversations mises à la corbeille peuvent être restaurées ici.')
-                            : tr(
-                                'Vos échanges apparaîtront ici après votre première conversation avec l’IA.'),
+                            : (_searchQuery.trim().isNotEmpty
+                                ? tr(
+                                    'Essayez un autre mot-clé ou réinitialisez la recherche.')
+                                : (_filterSavedOnly
+                                    ? tr(
+                                        'Ajoutez vos discussions clés en favoris pour les retrouver rapidement ici.')
+                                    : tr(
+                                        'Vos échanges apparaîtront ici après votre première conversation avec l’IA.'))),
                         icon: _showTrash
                             ? Icons.delete_outline_rounded
-                            : Icons.history_rounded,
+                            : (_searchQuery.trim().isNotEmpty
+                                ? Icons.search_off_rounded
+                                : (_filterSavedOnly
+                                    ? Icons.bookmark_border_rounded
+                                    : Icons.history_rounded)),
                       ),
                     )
                   else

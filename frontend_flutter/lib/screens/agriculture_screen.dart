@@ -18,6 +18,7 @@ class AgricultureScreen extends StatefulWidget {
   final ApiService apiService;
   final void Function(String prompt)? onAskAssistant;
   final VoidCallback? onOpenFieldDiagnosis;
+  final ValueChanged<String>? onRegionSelected;
   final bool embedded;
 
   const AgricultureScreen({
@@ -25,6 +26,7 @@ class AgricultureScreen extends StatefulWidget {
     required this.apiService,
     this.onAskAssistant,
     this.onOpenFieldDiagnosis,
+    this.onRegionSelected,
     this.embedded = false,
   });
 
@@ -125,6 +127,9 @@ class _AgricultureScreenState extends State<AgricultureScreen>
         _selectedRegion = region;
         _loadingZones = false;
       });
+      if (region != null) {
+        widget.onRegionSelected?.call(region);
+      }
       if (available && region != null) {
         await _loadProfile(region, forceRefresh: forceRefresh);
       }
@@ -389,7 +394,7 @@ class _AgricultureScreenState extends State<AgricultureScreen>
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          tr('Suivi régional de l’humidité des sols, des précipitations et des températures. Ce n’est pas une analyse de parcelle.'),
+                          tr('Indicateurs agro-climatiques de la zone (sols, pluies et températures). Pour une analyse de parcelle détaillée, ouvrez Diagnostic terrain.'),
                           style: const TextStyle(
                             fontSize: AppText.body,
                             color: AppColors.muted,
@@ -590,6 +595,57 @@ class _AgricultureScreenState extends State<AgricultureScreen>
         ],
       ),
       const SizedBox(height: 10),
+      if (keys.isNotEmpty) ...[
+        Wrap(
+          spacing: 10,
+          runSpacing: 10,
+          children: keys.take(3).map((k) {
+            final item = latest[k] is Map
+                ? Map<String, dynamic>.from(latest[k] as Map)
+                : const <String, dynamic>{};
+            final value = item['value'];
+            final unit = _unit(item['unit']?.toString());
+            final title =
+                labels[k]?.toString() ?? item['label']?.toString() ?? k;
+            return Container(
+              constraints: const BoxConstraints(minWidth: 160, maxWidth: 260),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: AppColors.line),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: AppText.caption,
+                      color: AppColors.muted,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    value is num
+                        ? '${_formatNumber(value)}${unit.isNotEmpty ? ' $unit' : ''}'
+                        : '—',
+                    style: const TextStyle(
+                      fontSize: AppText.heading,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.ink,
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }).toList(),
+        ),
+        const SizedBox(height: 10),
+      ],
       FDCard(
         padding: EdgeInsets.zero,
         child: ExpansionTile(
@@ -905,7 +961,7 @@ class _AgricultureScreenState extends State<AgricultureScreen>
     if (indicators.isEmpty) return const [];
     return [
       Text(
-        tr('Indicateurs agricoles nationaux (World Bank)'),
+        tr('Indicateurs agricoles nationaux (Banque mondiale)'),
         style: TextStyle(
             fontSize: AppText.heading,
             fontWeight: FontWeight.w700,

@@ -13,55 +13,61 @@ class DocsScreen extends StatefulWidget {
 
 class _DocsScreenState extends State<DocsScreen> {
   String _query = '';
-  String _selectedCategory = tr('Toutes');
+  String _selectedCategory = 'all';
 
-  static List<String> get _categories => [
-        tr('Toutes'),
-        tr('Catalogue des données'),
-        tr('Documents privés'),
-        tr('Méthodologie'),
-        'FAQ',
+  static List<Map<String, String>> get _categories => [
+        {'id': 'all', 'label': tr('Toutes')},
+        {'id': 'catalog', 'label': tr('Catalogue des données')},
+        {'id': 'private_docs', 'label': tr('Documents privés')},
+        {'id': 'methodology', 'label': tr('Méthodologie')},
+        {'id': 'faq', 'label': 'FAQ'},
       ];
 
   static List<Map<String, String>> get _entries => [
         {
+          'categoryId': 'catalog',
           'category': tr('Catalogue des données'),
-          'title': tr('Les 8 domaines d’analyse dédiés au Tchad'),
+          'title': tr('Les domaines d’analyse dédiés au Tchad'),
           'body': tr(
-              'FreeData.AI est conçu pour le contexte tchadien autour de 8 domaines : Marchés et prix des produits et Agriculture (données actives), ainsi que 6 domaines complémentaires (Économie, Santé, Population, Environnement, Infrastructures et Transport).'),
+              'FreeData.AI couvre activement les marchés et prix des produits ainsi que l’agriculture et la météorologie satellitaire au Tchad, avec une extension progressive vers d’autres secteurs (économie, santé, transport).'),
         },
         {
+          'categoryId': 'catalog',
           'category': tr('Catalogue des données'),
           'title': tr('Sources primaires, normalisation et prévisions'),
           'body': tr(
-              'Les relevés de prix proviennent des marchés tchadiens (PAM-WFP et partenaires locaux), normalisés en XAF/kg. Les indicateurs de tendance, les prévisions mensuelles, le Credit Passport et la détection d’anomalies sont calculés automatiquement à partir de ces séries vérifiées.'),
+              'Les relevés de prix proviennent des marchés tchadiens (PAM-WFP et partenaires locaux), normalisés en XAF/kg. Les indicateurs de tendance, les prévisions mensuelles, le Passeport Crédit et la détection d’anomalies sont calculés automatiquement à partir de ces séries vérifiées.'),
         },
         {
+          'categoryId': 'private_docs',
           'category': tr('Documents privés'),
           'title': tr('Analyser vos propres fichiers (PDF, CSV, TXT)'),
           'body': tr(
               'Depuis le chat, vous pouvez joindre vos rapports, tableaux ou notes. Chaque document est indexé pour vos questions dans l’espace de travail et reste strictement privé sur votre compte. Vous pouvez consulter ou supprimer vos documents à tout moment dans Mon compte.'),
         },
         {
+          'categoryId': 'methodology',
           'category': tr('Méthodologie'),
           'title': tr('Allocation indicative du capital commercial'),
           'body': tr(
               'Allocation par défaut : 80 % fonds de roulement, 8 % équipement et 12 % réserve de sécurité (ou 88 % / 12 % sans investissement matériel). Le seuil de rentabilité est calculé sur la base des coûts saisis.'),
         },
         {
+          'categoryId': 'methodology',
           'category': tr('Méthodologie'),
           'title': tr('Contrôle qualité des rapports PDF PRO'),
           'body': tr(
               'Chaque étude de marché PRO est vérifiée automatiquement (qualité des données, cohérence financière, traçabilité des sources et complétude) avant la génération du document PDF.'),
         },
         {
+          'categoryId': 'faq',
           'category': 'FAQ',
-          'title': tr(
-              'Pourquoi certaines sections (concurrence, demande) sont indiquées non mesurées ?'),
+          'title': tr('Périmètre des indicateurs mesurés'),
           'body': tr(
-              'FreeData.AI mesure les prix de marché et leur volatilité, mais ne dispose pas des volumes de demande des ménages ni des parts de marché des concurrents. Par exigence de fiabilité, aucun chiffre n’est jamais inventé.'),
+              'FreeData.AI s’appuie exclusivement sur des relevés de marché et données climatiques vérifiés. Les indicateurs hors périmètre (volumes de demande des ménages, parts de marché des concurrents) sont distingués explicitement afin de garantir la traçabilité de chaque chiffre.'),
         },
         {
+          'categoryId': 'faq',
           'category': 'FAQ',
           'title': tr(
               'Comment ajuster un budget ou exclure une section en cours de discussion ?'),
@@ -74,8 +80,8 @@ class _DocsScreenState extends State<DocsScreen> {
   Widget build(BuildContext context) {
     final q = _query.trim().toLowerCase();
     final filtered = _entries.where((e) {
-      final matchCat = _selectedCategory == tr('Toutes') ||
-          e['category'] == _selectedCategory;
+      final matchCat =
+          _selectedCategory == 'all' || e['categoryId'] == _selectedCategory;
       if (!matchCat) return false;
       if (q.isEmpty) return true;
       return e['title']!.toLowerCase().contains(q) ||
@@ -116,12 +122,12 @@ class _DocsScreenState extends State<DocsScreen> {
                   separatorBuilder: (_, __) => const SizedBox(width: 8),
                   itemBuilder: (_, i) {
                     final cat = _categories[i];
-                    final selected = cat == _selectedCategory;
+                    final id = cat['id']!;
+                    final selected = id == _selectedCategory;
                     return ChoiceChip(
-                      label: Text(cat),
+                      label: Text(cat['label']!),
                       selected: selected,
-                      onSelected: (_) =>
-                          setState(() => _selectedCategory = cat),
+                      onSelected: (_) => setState(() => _selectedCategory = id),
                     );
                   },
                 ),

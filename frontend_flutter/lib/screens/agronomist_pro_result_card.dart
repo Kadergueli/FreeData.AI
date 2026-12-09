@@ -177,22 +177,15 @@ extension _AgronomistProResultCard on _AgronomistProScreenState {
               child: Column(
                 children: [
                   _kvRow(
-                    tr('Superficie déclarée'),
-                    siteContext['area_hectares'] == null
-                        ? tr('Non renseignée')
-                        : '${siteContext['area_hectares']} ha · ${siteContext['area_m2'] ?? '—'} m²',
-                    shaded: true,
-                  ),
-                  _kvRow(
                     tr('Méthode climatique'),
                     siteContext['climate_method']?.toString() ??
                         tr('Données régionales du pôle'),
+                    shaded: true,
                   ),
                   _kvRow(
                     tr('Méthode pédologique'),
                     siteContext['soil_method']?.toString() ??
-                        tr('Non documentée'),
-                    shaded: true,
+                        tr('Standard régional'),
                   ),
                   if (pointSatellite.isNotEmpty) ...[
                     _kvRow(
@@ -228,7 +221,7 @@ extension _AgronomistProResultCard on _AgronomistProScreenState {
                       tr('Résolution annoncée'),
                       pointProvenance['resolution']?.toString() ??
                           pointSatellite['spatial_resolution']?.toString() ??
-                          tr('Variable selon le paramètre'),
+                          tr('Maille satellite régionale'),
                       shaded: true,
                     ),
                     _kvRow(
@@ -346,7 +339,7 @@ extension _AgronomistProResultCard on _AgronomistProScreenState {
                     DataCell(Text(
                         '${c['water_score'] ?? '—'} + ${c['soil_score'] ?? '—'} + ${c['market_score'] ?? '—'}')),
                     DataCell(
-                        Text(fg != null ? tr('{v1} F/kg', {'v1': fg}) : 'N/A')),
+                        Text(fg != null ? tr('{v1} F/kg', {'v1': fg}) : '—')),
                     DataCell(Text(rev is num
                         ? tr('{v1} F', {'v1': formatXaf(rev)})
                         : '—')),
@@ -455,58 +448,56 @@ extension _AgronomistProResultCard on _AgronomistProScreenState {
                 label: tr('Compte d’Exploitation'),
                 icon: Icons.assessment_outlined,
                 onPressed: () {
-                  final prov = assessment['province']?.toString() ??
+                  const hubToProvince = <String, String>{
+                    "N'Djamena": "N'Djamena",
+                    'Abeche': 'Ouaddai',
+                    'Abéché': 'Ouaddai',
+                    'Ati': 'Batha',
+                    'Bol': 'Lac',
+                    'Bongor': 'Mayo-Kebbi Est',
+                    'Doba': 'Logone Oriental',
+                    'Koumra': 'Mandoul',
+                    'Mao': 'Kanem',
+                    'Mongo': 'Guera',
+                    'Moundou': 'Logone Occidental',
+                    'Pala': 'Mayo-Kebbi Ouest',
+                    'Sarh': 'Moyen-Chari',
+                  };
+                  final rawProv = assessment['province']?.toString() ??
+                      hubToProvince[
+                          assessment['province_hub']?.toString() ?? _hub] ??
                       assessment['province_hub']?.toString() ??
                       _hub;
+                  final prov = hubToProvince[rawProv] ?? rawProv;
                   final topId = crops.isNotEmpty
                       ? crops.first['crop_id']?.toString()
                       : null;
-                  // Pas de valeur de repli inventée : si le diagnostic n'a pas
-                  // de superficie ou de décote, le champ reste vide et l'utilisateur le renseigne.
                   final areaVal =
                       (assessment['area_hectares'] as num?)?.toDouble();
                   final discVal =
                       (gps['farmgate_discount_pct'] as num?)?.toDouble();
-                  showDialog<void>(
-                    context: context,
-                    builder: (ctx) => Dialog(
-                      insetPadding: const EdgeInsets.all(16),
-                      child: ConstrainedBox(
-                        constraints:
-                            const BoxConstraints(maxWidth: 960, maxHeight: 760),
-                        child: Column(
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(16, 10, 8, 6),
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: Text(
-                                      tr('Simulateur Compte d’Exploitation (OPEX / CAPEX)'),
-                                      style: TextStyle(
-                                          fontSize: AppText.heading,
-                                          fontWeight: FontWeight.w800),
-                                    ),
-                                  ),
-                                  IconButton(
-                                    tooltip: tr('Fermer'),
-                                    onPressed: () => Navigator.of(ctx).pop(),
-                                    icon: const Icon(Icons.close_rounded),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const Divider(height: 1),
-                            Expanded(
-                              child: FarmOperatingAccountScreen(
-                                apiService: widget.apiService,
-                                initialProvince: prov,
-                                initialCropId: topId,
-                                initialAreaHectares: areaVal,
-                                initialDiscountPct: discVal,
-                              ),
-                            ),
-                          ],
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (routeCtx) => Scaffold(
+                        backgroundColor: AppColors.canvas,
+                        appBar: AppBar(
+                          title: Text(
+                            tr('Compte d’Exploitation · {v1}', {'v1': prov}),
+                            style: const TextStyle(fontWeight: FontWeight.w700),
+                          ),
+                        ),
+                        body: FarmOperatingAccountScreen(
+                          apiService: widget.apiService,
+                          initialProvince: prov,
+                          initialCropId: topId,
+                          initialAreaHectares: areaVal,
+                          initialDiscountPct: discVal,
+                          onSelectPrompt: widget.onAskAssistant == null
+                              ? null
+                              : (prompt) {
+                                  Navigator.of(routeCtx).pop();
+                                  widget.onAskAssistant!(prompt);
+                                },
                         ),
                       ),
                     ),

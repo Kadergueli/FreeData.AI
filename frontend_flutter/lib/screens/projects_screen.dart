@@ -318,6 +318,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     String? commodity;
     String? origin;
     String? dest;
+    String? nameErr;
     try {
       final ok = await showDialog<bool>(
         context: context,
@@ -333,6 +334,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                     decoration: InputDecoration(
                       labelText: tr('Nom du projet (min. 2 car.) *'),
                       hintText: tr('Ex. Négoce Mil Salamat → N’Djamena'),
+                      errorText: nameErr,
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -421,7 +423,14 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                   onPressed: () => Navigator.pop(ctx, false),
                   child: Text(tr('Annuler'))),
               ElevatedButton(
-                  onPressed: () => Navigator.pop(ctx, true),
+                  onPressed: () {
+                    if (nameCtrl.text.trim().length < 2) {
+                      setLocal(() => nameErr = tr(
+                          'Le nom du projet doit contenir au moins 2 caractères.'));
+                      return;
+                    }
+                    Navigator.pop(ctx, true);
+                  },
                   child: Text(tr('Créer le projet'))),
             ],
           ),
@@ -429,16 +438,6 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
       );
       if (ok != true) return;
       final name = nameCtrl.text.trim();
-      if (name.length < 2) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-                content: Text(tr(
-                    'Le nom du projet doit contenir au moins 2 caractères.'))),
-          );
-        }
-        return;
-      }
       final cap = capCtrl.text.trim().isNotEmpty
           ? _parseCapital(capCtrl.text.trim())
           : null;
@@ -481,37 +480,38 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
 
   Future<void> _renameProject(Map<String, dynamic> proj) async {
     final ctrl = TextEditingController(text: proj['name']?.toString() ?? '');
+    String? err;
     try {
       final ok = await showDialog<bool>(
         context: context,
-        builder: (ctx) => AlertDialog(
-          title: Text(tr('Renommer le projet')),
-          content: TextField(
-              controller: ctrl,
-              decoration:
-                  InputDecoration(labelText: tr('Nouveau nom (min. 2 car.)'))),
-          actions: [
-            TextButton(
-                onPressed: () => Navigator.pop(ctx, false),
-                child: Text(tr('Annuler'))),
-            ElevatedButton(
-                onPressed: () => Navigator.pop(ctx, true),
-                child: Text(tr('Enregistrer'))),
-          ],
+        builder: (ctx) => StatefulBuilder(
+          builder: (ctx, setLocal) => AlertDialog(
+            title: Text(tr('Renommer le projet')),
+            content: TextField(
+                controller: ctrl,
+                decoration: InputDecoration(
+                    labelText: tr('Nouveau nom (min. 2 car.)'),
+                    errorText: err)),
+            actions: [
+              TextButton(
+                  onPressed: () => Navigator.pop(ctx, false),
+                  child: Text(tr('Annuler'))),
+              ElevatedButton(
+                  onPressed: () {
+                    if (ctrl.text.trim().length < 2) {
+                      setLocal(() => err = tr(
+                          'Le nouveau nom doit contenir au moins 2 caractères.'));
+                      return;
+                    }
+                    Navigator.pop(ctx, true);
+                  },
+                  child: Text(tr('Enregistrer'))),
+            ],
+          ),
         ),
       );
       if (ok != true) return;
       final name = ctrl.text.trim();
-      if (name.length < 2) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-                content: Text(
-                    tr('Le nouveau nom doit contenir au moins 2 caractères.'))),
-          );
-        }
-        return;
-      }
       await _guard(() async {
         await widget.apiService
             .updateProject(proj['project_id'].toString(), name: name);
@@ -768,106 +768,109 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
       } catch (_) {}
       if (!mounted) return;
       String? targetStudyId; // null = nouvelle étude
+      String? capErr;
       final ok = await showDialog<bool>(
         context: context,
-        builder: (ctx) => AlertDialog(
-          title: Text(tr('Nouvelle étude PDF — {v1}', {'v1': proj['name']})),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (existing.isNotEmpty) ...[
-                  DropdownButtonFormField<String?>(
-                    initialValue: null,
+        builder: (ctx) => StatefulBuilder(
+          builder: (ctx, setLocal) => AlertDialog(
+            title: Text(tr('Nouvelle étude PDF — {v1}', {'v1': proj['name']})),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (existing.isNotEmpty) ...[
+                    DropdownButtonFormField<String?>(
+                      initialValue: null,
+                      isExpanded: true,
+                      decoration: InputDecoration(labelText: tr('Étude cible')),
+                      items: [
+                        DropdownMenuItem<String?>(
+                            value: null, child: Text(tr('Nouvelle étude'))),
+                        ...existing.map((st) => DropdownMenuItem<String?>(
+                              value: st['study_id'].toString(),
+                              child: Text(
+                                tr('Nouvelle version de : {v1}',
+                                    {'v1': st['title'] ?? st['study_id']}),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            )),
+                      ],
+                      onChanged: (v) => targetStudyId = v,
+                    ),
+                    const SizedBox(height: 8),
+                  ],
+                  DropdownButtonFormField<String>(
+                    initialValue: commodity,
                     isExpanded: true,
-                    decoration: InputDecoration(labelText: tr('Étude cible')),
-                    items: [
-                      DropdownMenuItem<String?>(
-                          value: null, child: Text(tr('Nouvelle étude'))),
-                      ...existing.map((st) => DropdownMenuItem<String?>(
-                            value: st['study_id'].toString(),
-                            child: Text(
-                              tr('Nouvelle version de : {v1}',
-                                  {'v1': st['title'] ?? st['study_id']}),
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          )),
-                    ],
-                    onChanged: (v) => targetStudyId = v,
+                    decoration:
+                        InputDecoration(labelText: tr('Produit / Céréale')),
+                    items: _commodities
+                        .map((c) => DropdownMenuItem(
+                              value: c,
+                              child: Text(commodityLabelFr(c),
+                                  overflow: TextOverflow.ellipsis),
+                            ))
+                        .toList(),
+                    onChanged: (v) => commodity = v ?? commodity,
                   ),
                   const SizedBox(height: 8),
+                  DropdownButtonFormField<String>(
+                    initialValue: origin,
+                    isExpanded: true,
+                    decoration:
+                        InputDecoration(labelText: tr('Province d\'origine')),
+                    items: _provinces
+                        .map((p) => DropdownMenuItem(
+                            value: p,
+                            child: Text(p, overflow: TextOverflow.ellipsis)))
+                        .toList(),
+                    onChanged: (v) => origin = v ?? origin,
+                  ),
+                  const SizedBox(height: 8),
+                  DropdownButtonFormField<String>(
+                    initialValue: dest,
+                    isExpanded: true,
+                    decoration: InputDecoration(
+                        labelText: tr('Province de destination')),
+                    items: _provinces
+                        .map((p) => DropdownMenuItem(
+                            value: p,
+                            child: Text(p, overflow: TextOverflow.ellipsis)))
+                        .toList(),
+                    onChanged: (v) => dest = v ?? dest,
+                  ),
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: capCtrl,
+                    keyboardType: TextInputType.number,
+                    decoration: InputDecoration(
+                      labelText: tr('Capital (FCFA)'),
+                      errorText: capErr,
+                    ),
+                  ),
                 ],
-                DropdownButtonFormField<String>(
-                  initialValue: commodity,
-                  isExpanded: true,
-                  decoration:
-                      InputDecoration(labelText: tr('Produit / Céréale')),
-                  items: _commodities
-                      .map((c) => DropdownMenuItem(
-                            value: c,
-                            child: Text(commodityLabelFr(c),
-                                overflow: TextOverflow.ellipsis),
-                          ))
-                      .toList(),
-                  onChanged: (v) => commodity = v ?? commodity,
-                ),
-                const SizedBox(height: 8),
-                DropdownButtonFormField<String>(
-                  initialValue: origin,
-                  isExpanded: true,
-                  decoration:
-                      InputDecoration(labelText: tr('Province d\'origine')),
-                  items: _provinces
-                      .map((p) => DropdownMenuItem(
-                          value: p,
-                          child: Text(p, overflow: TextOverflow.ellipsis)))
-                      .toList(),
-                  onChanged: (v) => origin = v ?? origin,
-                ),
-                const SizedBox(height: 8),
-                DropdownButtonFormField<String>(
-                  initialValue: dest,
-                  isExpanded: true,
-                  decoration:
-                      InputDecoration(labelText: tr('Province de destination')),
-                  items: _provinces
-                      .map((p) => DropdownMenuItem(
-                          value: p,
-                          child: Text(p, overflow: TextOverflow.ellipsis)))
-                      .toList(),
-                  onChanged: (v) => dest = v ?? dest,
-                ),
-                const SizedBox(height: 8),
-                TextField(
-                  controller: capCtrl,
-                  keyboardType: TextInputType.number,
-                  decoration: InputDecoration(labelText: tr('Capital (XAF)')),
-                ),
-              ],
+              ),
             ),
+            actions: [
+              TextButton(
+                  onPressed: () => Navigator.pop(ctx, false),
+                  child: Text(tr('Annuler'))),
+              ElevatedButton(
+                  onPressed: () {
+                    if (_parseCapital(capCtrl.text) == null) {
+                      setLocal(() => capErr = tr(
+                          'Capital invalide : saisissez un nombre positif (ex. 2 000 000).'));
+                      return;
+                    }
+                    Navigator.pop(ctx, true);
+                  },
+                  child: Text(tr('Générer & Sauvegarder'))),
+            ],
           ),
-          actions: [
-            TextButton(
-                onPressed: () => Navigator.pop(ctx, false),
-                child: Text(tr('Annuler'))),
-            ElevatedButton(
-                onPressed: () => Navigator.pop(ctx, true),
-                child: Text(tr('Générer & Sauvegarder'))),
-          ],
         ),
       );
       if (ok != true) return;
-      final cap = _parseCapital(capCtrl.text);
-      if (cap == null) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-                content: Text(tr(
-                    'Capital invalide : saisissez un nombre positif (ex. 2 000 000).'))),
-          );
-        }
-        return;
-      }
+      final cap = _parseCapital(capCtrl.text)!;
       try {
         final created = await widget.apiService.createProjectStudy(
           proj['project_id'].toString(),
@@ -943,10 +946,12 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                   ...studies.map((s) => ListTile(
                         title: Text(
                             s['title']?.toString() ?? s['study_id'].toString()),
-                        subtitle: Text(tr(
-                            'Dernière version : v{v1} · Maj : {v2}', {
+                        subtitle:
+                            Text(tr('Dernière version : v{v1} · Maj : {v2}', {
                           'v1': s['latest_version'],
-                          'v2': s['updated_at']
+                          'v2': (s['updated_at']?.toString() ?? '').length >= 10
+                              ? s['updated_at'].toString().substring(0, 10)
+                              : (s['updated_at'] ?? '—')
                         })),
                         trailing: TextButton(
                           onPressed: () => _guard(() async {
@@ -959,7 +964,8 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                             _showVersionHistoryDialog(
                                 full['project_id'].toString(),
                                 s['study_id'].toString(),
-                                versions);
+                                versions,
+                                studyTitle: s['title']?.toString());
                           }),
                           child: Text(tr('Historique')),
                         ),
@@ -997,12 +1003,35 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     return lines.join('\n');
   }
 
+  String _qaLabel(String raw) {
+    switch (raw.toLowerCase()) {
+      case 'pass':
+      case 'passed':
+      case 'approved':
+      case 'ok':
+        return tr('Validé');
+      case 'warn':
+      case 'warning':
+        return tr('À vérifier');
+      case 'fail':
+      case 'failed':
+      case 'blocked':
+        return tr('Incomplet');
+      default:
+        return raw;
+    }
+  }
+
   void _showVersionHistoryDialog(
-      String projectId, String studyId, List<Map<String, dynamic>> versions) {
+      String projectId, String studyId, List<Map<String, dynamic>> versions,
+      {String? studyTitle}) {
+    final headerTitle = (studyTitle != null && studyTitle.trim().isNotEmpty)
+        ? studyTitle.trim()
+        : tr('Étude PDF');
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(tr('Versions — {v1}', {'v1': studyId})),
+        title: Text(tr('Versions — {v1}', {'v1': headerTitle})),
         content: SizedBox(
           width: 420,
           child: SingleChildScrollView(
@@ -1011,14 +1040,19 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
               children: [
                 ...versions.map((v) {
                   final vNum = (v['version_number'] as num).toInt();
-                  final qaStatus =
-                      (v['validation'] as Map?)?['overall_status'] ?? '—';
+                  final rawQa = (v['validation'] as Map?)?['overall_status']
+                          ?.toString() ??
+                      '—';
+                  final qaStatus = _qaLabel(rawQa);
+                  final rawDate = v['created_at']?.toString() ?? '';
+                  final dateLabel =
+                      rawDate.length >= 10 ? rawDate.substring(0, 10) : rawDate;
                   final avail = v['artifact_available'] == true;
                   return ListTile(
                     dense: true,
                     title: Text(tr('Version {v1} · Statut : {v2}',
                         {'v1': vNum, 'v2': qaStatus})),
-                    subtitle: Text(v['created_at']?.toString() ?? ''),
+                    subtitle: Text(dateLabel),
                     trailing: avail
                         ? IconButton(
                             tooltip: tr('Télécharger le PDF'),

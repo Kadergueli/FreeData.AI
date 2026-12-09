@@ -37,23 +37,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
           'label': tr('Marchés et prix des produits')
         },
         {'id': 'agriculture', 'label': tr('Agriculture')},
-        {'id': 'economy', 'label': tr('Économie (bientôt disponible)')},
-        {'id': 'health', 'label': tr('Santé (bientôt disponible)')},
-        {'id': 'population', 'label': tr('Population (bientôt disponible)')},
-        {
-          'id': 'environment',
-          'label': tr('Environnement (bientôt disponible)')
-        },
-        {
-          'id': 'infrastructure',
-          'label': tr('Infrastructures (bientôt disponible)')
-        },
-        {'id': 'transport', 'label': tr('Transport (bientôt disponible)')},
       ];
 
   static const List<String> _agroHubOptions = [
     "N'Djamena",
-    'Abeche',
+    'Abéché',
     'Ati',
     'Bol',
     'Bongor',
