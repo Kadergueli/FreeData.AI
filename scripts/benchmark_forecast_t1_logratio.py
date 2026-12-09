@@ -333,6 +333,7 @@ def main():
     all_results = []
     summaries = []
     t1_origins = []
+    rolling_origins_by_mode = {}
     latest = raw["year_month"].max()
     for include_outliers in (False, True):
         mode = "with_outliers" if include_outliers else "without_outliers"
@@ -341,6 +342,7 @@ def main():
             frame = frame[frame["is_flagged_outlier"].fillna(0).astype(int) == 0]
         samples = base._build_samples(frame, args.max_horizon, args.min_history)
         origins = _origins(samples, latest, args.max_horizon, args.origins)
+        rolling_origins_by_mode[mode] = origins
         ml = _logratio_experiment(samples, origins, args)
         if not ml.empty:
             ml["outlier_mode"] = mode
@@ -425,7 +427,8 @@ def main():
         "latest_observation_month": str(latest),
         "source_rows": int(len(raw)),
         "flagged_outlier_rows": int(raw["is_flagged_outlier"].fillna(0).astype(int).sum()),
-        "rolling_origins": origins,
+        "rolling_origins": t1_origins,
+        "rolling_origins_by_outlier_mode": rolling_origins_by_mode,
         "outlier_modes": ["without_outliers", "with_outliers"],
         "deployed_t1_scope": (
             "XAF/kg only; production loader filters xaf/kg. Both OUTLIER modes use "
