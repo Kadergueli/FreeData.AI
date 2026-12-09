@@ -2715,6 +2715,11 @@ const Map<String, String> enStrings = {
   'Afficher les analyses détaillées': 'Show detailed analytics',
   'Masquer les analyses détaillées': 'Hide detailed analytics',
   'Mode d’analyse': 'Analysis mode',
+  'Alertes de prix : {v1}': 'Price alerts: {v1}',
+  'Règles : {v1} · alertes déclenchées : {v2}':
+      'Rules: {v1} · alerts triggered: {v2}',
+  'Seuils : {v1} · alertes déclenchées : {v2}':
+      'Thresholds: {v1} · alerts triggered: {v2}',
   'N/D': 'N/A',
   'Fragile': 'Weak',
   'Prix': 'Price',

@@ -153,6 +153,7 @@ class _MarketAlertsCenterScreenState extends State<MarketAlertsCenterScreen>
   Widget _section({
     required String title,
     required String description,
+    required String summary,
     required List<Widget> children,
     String? error,
     bool locked = false,
@@ -204,7 +205,21 @@ class _MarketAlertsCenterScreenState extends State<MarketAlertsCenterScreen>
               ),
             ] else ...[
               const Divider(height: 22),
-              ...children,
+              ExpansionTile(
+                key: PageStorageKey<String>('market-alerts-$title'),
+                initiallyExpanded: false,
+                tilePadding: EdgeInsets.zero,
+                childrenPadding: EdgeInsets.zero,
+                title: Text(
+                  summary,
+                  style: const TextStyle(
+                    fontSize: AppText.body,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.ink,
+                  ),
+                ),
+                children: children,
+              ),
               if (error != null) ...[
                 const SizedBox(height: 8),
                 FDSoftNotice(
@@ -271,6 +286,7 @@ class _MarketAlertsCenterScreenState extends State<MarketAlertsCenterScreen>
             description: tr(
                 'Détection automatique des écarts supérieurs au seuil choisi par défaut (15 %) entre le prix observé et le prix attendu.'),
             error: _observedError,
+            summary: tr('Alertes de prix : {v1}', {'v1': observedRows.length}),
             children: observedRows
                 .map((r) => ListTile(
                       dense: true,
@@ -301,6 +317,10 @@ class _MarketAlertsCenterScreenState extends State<MarketAlertsCenterScreen>
                 'Règles créées dans Intelligence : seuil, variation, écart médian ou nouvelle donnée. Elles sont évaluées sur l’historique observé.'),
             locked: !_hasMarketIntel,
             error: _hasMarketIntel ? _customError : null,
+            summary: tr('Règles : {v1} · alertes déclenchées : {v2}', {
+              'v1': customRows.length,
+              'v2': customRows.where((r) => r['triggered'] == true).length,
+            }),
             children: customRows.map((r) {
               final id = r['rule_id']?.toString() ?? '';
               final isNewData = r['kind'] == 'new_data';
@@ -365,6 +385,10 @@ class _MarketAlertsCenterScreenState extends State<MarketAlertsCenterScreen>
                 'Seuils comparés au prix prévu ; si aucune prévision n’est disponible, le moteur utilise le dernier prix observé.'),
             locked: !_hasWatchlists,
             error: _hasWatchlists ? _watchlistError : null,
+            summary: tr('Seuils : {v1} · alertes déclenchées : {v2}', {
+              'v1': watchRows.length,
+              'v2': watchRows.where((r) => r['triggered'] == true).length,
+            }),
             children: watchRows.map((r) {
               final id = r['watch_id']?.toString() ?? '';
               final triggered = r['triggered'] == true;

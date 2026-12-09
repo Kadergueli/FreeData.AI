@@ -80,8 +80,29 @@ void main() {
     expect(find.text('Écarts de prix observés'), findsOneWidget);
     expect(find.text('Règles personnalisées · prix observés'), findsOneWidget);
     expect(find.text('Watchlists · prix prévisionnels'), findsOneWidget);
+    expect(find.text('Alertes de prix : 1'), findsOneWidget);
+    expect(find.text('Règles : 1 · alertes déclenchées : 1'), findsOneWidget);
+    expect(find.text('Seuils : 1 · alertes déclenchées : 1'), findsOneWidget);
+    expect(find.textContaining('Moundou'), findsNothing);
+    expect(find.text('Mil : seuil observé atteint'), findsNothing);
+    expect(find.textContaining('315 XAF/kg'), findsNothing);
+
+    await tester.tap(find.text('Alertes de prix : 1'));
+    await tester.pumpAndSettle();
     expect(find.textContaining('Moundou'), findsOneWidget);
+
+    await tester.tap(find.text('Règles : 1 · alertes déclenchées : 1'));
+    await tester.pumpAndSettle();
     expect(find.text('Mil : seuil observé atteint'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Watchlists · prix prévisionnels'),
+      240,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Seuils : 1 · alertes déclenchées : 1'));
+    await tester.pumpAndSettle();
     expect(find.textContaining('315 XAF/kg'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -95,6 +116,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    expect(find.text('Mil : seuil observé atteint'), findsNothing);
+    expect(find.text('Règles : 1 · alertes déclenchées : 1'), findsOneWidget);
+    await tester.tap(find.text('Règles : 1 · alertes déclenchées : 1'));
+    await tester.pumpAndSettle();
     expect(find.text('Mil : seuil observé atteint'), findsOneWidget);
     expect(find.text('Watchlists · prix prévisionnels'), findsOneWidget);
     expect(
