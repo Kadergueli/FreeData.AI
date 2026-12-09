@@ -16,7 +16,6 @@ String forecastTrackRecordSampleLabel(Map<String, dynamic> trackRecord) {
   return tr('Évaluation sur {v1} points appariés.', {'v1': comparisons});
 }
 
-
 /// KPI de prévision et libellés d'anomalies (extraits de l'écran principal).
 extension _ForecastScreenHelpers on _ForecastScreenState {
   Widget _buildForecastKpis() {
