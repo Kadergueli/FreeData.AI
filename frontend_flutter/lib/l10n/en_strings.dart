@@ -1299,6 +1299,17 @@ const Map<String, String> enStrings = {
   'Engrais urée': 'Urea fertilizer',
   'Pétrole brut': 'Crude oil',
   'Alertes personnalisées · prix observés': 'Custom alerts · observed prices',
+  'Simuler un arbitrage': 'Simulate a trading route',
+  'Comparez une route avec vos coûts de transport et votre tonnage.':
+      'Compare a route using your transport costs and planned tonnage.',
+  'Écarts inter-provinces : {v1}': 'Inter-province price gaps: {v1}',
+  'Prix prévus comparés sur une période commune ; écarts bruts hors coûts logistiques.':
+      'Forecast prices compared for a shared month; gross gaps exclude logistics costs.',
+  'Alertes sur prix prévu : {v1} · déclenchées : {v2}':
+      'Forecast-price alerts: {v1} · triggered: {v2}',
+  'Radar national Agro-Marché': 'National agro-market radar',
+  '{v1} pôles · {v2} alertes de double vulnérabilité':
+      '{v1} hubs · {v2} double-vulnerability alerts',
   'Vos alertes ne peuvent pas être chargées pour le moment.':
       'Your alerts cannot be loaded at the moment.',
   'Ces règles sont évaluées sur les prix observés dans l’historique : seuil, variation, écart à la médiane ou nouvelle donnée. Elles ne surveillent pas le prix prévisionnel.':

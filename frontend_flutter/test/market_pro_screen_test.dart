@@ -249,6 +249,23 @@ Future<void> _selectCampaignContext(
   );
 }
 
+Future<void> _expandMarketProSection(
+  WidgetTester tester,
+  String title,
+) async {
+  final scrollable = find.byType(Scrollable).first;
+  await tester.drag(scrollable, const Offset(0, 5000), warnIfMissed: false);
+  await tester.pumpAndSettle();
+  final heading = find.text(title);
+  await tester.scrollUntilVisible(
+    heading,
+    220,
+    scrollable: scrollable,
+  );
+  await tester.tap(heading);
+  await tester.pumpAndSettle();
+}
+
 Future<void> _selectFarmContext(WidgetTester tester) async {
   await tester.tap(find.byKey(const ValueKey('farm-province-dropdown')));
   await tester.pumpAndSettle();
@@ -286,9 +303,11 @@ void main() {
       (tester) async {
     tester.view.physicalSize = const Size(360, 740);
     tester.view.devicePixelRatio = 1.0;
-    addTearDown(() {
+    addTearDown(() async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
       tester.view.resetPhysicalSize();
-      tester.view.resetDevicePixelRatio();
+      await tester.pump();
     });
 
     final api = _MarketRadarApi();
@@ -303,11 +322,30 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    expect(find.text('Simuler un arbitrage'), findsOneWidget);
+    expect(find.text('Calculer écart / marge'), findsNothing);
+    expect(find.text('Écarts inter-provinces : 0'), findsOneWidget);
+    expect(
+      find.text('Alertes sur prix prévu : 0 · déclenchées : 0'),
+      findsOneWidget,
+    );
+    expect(find.text('Radar national Agro-Marché'), findsOneWidget);
+    expect(find.text('Moundou'), findsNothing);
     expect(tester.takeException(), isNull);
     for (var i = 0; i < 25; i++) {
       await tester.drag(find.byType(Scrollable).first, const Offset(0, -500),
           warnIfMissed: false);
       await tester.pump(const Duration(milliseconds: 100));
+      expect(tester.takeException(), isNull);
+    }
+
+    for (final section in [
+      'Simuler un arbitrage',
+      'Écarts inter-provinces : 0',
+      'Alertes sur prix prévu : 0 · déclenchées : 0',
+      'Radar national Agro-Marché',
+    ]) {
+      await _expandMarketProSection(tester, section);
       expect(tester.takeException(), isNull);
     }
   });
@@ -316,9 +354,11 @@ void main() {
       (tester) async {
     tester.view.physicalSize = const Size(1280, 1100);
     tester.view.devicePixelRatio = 1;
-    addTearDown(() {
+    addTearDown(() async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
       tester.view.resetPhysicalSize();
-      tester.view.resetDevicePixelRatio();
+      await tester.pump();
     });
 
     final api = _MarketRadarApi();
@@ -327,6 +367,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    await _expandMarketProSection(
+      tester,
+      'Alertes sur prix prévu : 0 · déclenchées : 0',
+    );
     final threshold = find.byWidgetPredicate(
       (widget) =>
           widget is TextField &&
@@ -355,9 +399,11 @@ void main() {
       (tester) async {
     tester.view.physicalSize = const Size(1280, 1100);
     tester.view.devicePixelRatio = 1;
-    addTearDown(() {
+    addTearDown(() async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
       tester.view.resetPhysicalSize();
-      tester.view.resetDevicePixelRatio();
+      await tester.pump();
     });
 
     final api = _MarketRadarApi();
@@ -366,6 +412,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    await _expandMarketProSection(tester, 'Simuler un arbitrage');
     final transport = find.byWidgetPredicate(
       (widget) =>
           widget is TextField &&
@@ -396,9 +443,11 @@ void main() {
       (tester) async {
     tester.view.physicalSize = const Size(1280, 1200);
     tester.view.devicePixelRatio = 1;
-    addTearDown(() {
+    addTearDown(() async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
       tester.view.resetPhysicalSize();
-      tester.view.resetDevicePixelRatio();
+      await tester.pump();
     });
 
     final api = _CampaignNoRecommendationApi();
@@ -439,9 +488,11 @@ void main() {
       (tester) async {
     tester.view.physicalSize = const Size(1280, 1000);
     tester.view.devicePixelRatio = 1;
-    addTearDown(() {
+    addTearDown(() async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
       tester.view.resetPhysicalSize();
-      tester.view.resetDevicePixelRatio();
+      await tester.pump();
     });
 
     final api = _CampaignNoRecommendationApi();
@@ -467,9 +518,11 @@ void main() {
       (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
-    addTearDown(() {
+    addTearDown(() async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
       tester.view.resetPhysicalSize();
-      tester.view.resetDevicePixelRatio();
+      await tester.pump();
     });
 
     await tester.pumpWidget(
@@ -478,6 +531,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('indicative-banner')), findsOneWidget);
+    await _expandMarketProSection(tester, 'Radar national Agro-Marché');
     final radarHub = find.text('Moundou');
     await tester.scrollUntilVisible(
       radarHub,
@@ -504,9 +558,11 @@ void main() {
       (tester) async {
     tester.view.physicalSize = const Size(1280, 900);
     tester.view.devicePixelRatio = 1;
-    addTearDown(() {
+    addTearDown(() async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
       tester.view.resetPhysicalSize();
-      tester.view.resetDevicePixelRatio();
+      await tester.pump();
     });
 
     await tester.pumpWidget(
@@ -514,6 +570,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    await _expandMarketProSection(tester, 'Radar national Agro-Marché');
     expect(find.byType(DataTable), findsOneWidget);
     expect(find.text('Pôle / Province'), findsOneWidget);
     expect(find.text('Anomalie Eau'), findsOneWidget);
@@ -526,9 +583,11 @@ void main() {
       (tester) async {
     tester.view.physicalSize = const Size(1280, 1000);
     tester.view.devicePixelRatio = 1;
-    addTearDown(() {
+    addTearDown(() async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
       tester.view.resetPhysicalSize();
-      tester.view.resetDevicePixelRatio();
+      await tester.pump();
     });
 
     await tester.pumpWidget(
@@ -536,6 +595,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    await _expandMarketProSection(tester, 'Simuler un arbitrage');
     final simulate = find.text('Calculer écart / marge');
     await tester.scrollUntilVisible(
       simulate,
@@ -556,9 +616,11 @@ void main() {
       (tester) async {
     tester.view.physicalSize = const Size(1280, 1000);
     tester.view.devicePixelRatio = 1;
-    addTearDown(() {
+    addTearDown(() async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
       tester.view.resetPhysicalSize();
-      tester.view.resetDevicePixelRatio();
+      await tester.pump();
     });
 
     await tester.pumpWidget(
@@ -567,6 +629,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    await _expandMarketProSection(tester, 'Simuler un arbitrage');
     final simulate = find.text('Calculer écart / marge');
     await tester.scrollUntilVisible(
       simulate,
@@ -589,9 +652,11 @@ void main() {
       (tester) async {
     tester.view.physicalSize = const Size(1280, 1000);
     tester.view.devicePixelRatio = 1;
-    addTearDown(() {
+    addTearDown(() async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
       tester.view.resetPhysicalSize();
-      tester.view.resetDevicePixelRatio();
+      await tester.pump();
     });
 
     String? capturedPrompt;
@@ -605,6 +670,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    await _expandMarketProSection(tester, 'Simuler un arbitrage');
     final simulate = find.text('Calculer écart / marge');
     await tester.scrollUntilVisible(
       simulate,
@@ -637,9 +703,11 @@ void main() {
       (tester) async {
     tester.view.physicalSize = const Size(1280, 1100);
     tester.view.devicePixelRatio = 1;
-    addTearDown(() {
+    addTearDown(() async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
       tester.view.resetPhysicalSize();
-      tester.view.resetDevicePixelRatio();
+      await tester.pump();
     });
 
     String? capturedPrompt;
@@ -730,9 +798,11 @@ void main() {
       (tester) async {
     tester.view.physicalSize = const Size(1280, 1100);
     tester.view.devicePixelRatio = 1;
-    addTearDown(() {
+    addTearDown(() async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
       tester.view.resetPhysicalSize();
-      tester.view.resetDevicePixelRatio();
+      await tester.pump();
     });
 
     String? capturedPrompt;
