@@ -100,6 +100,99 @@ def _logratio_experiment(df, origins, args):
     return pd.concat(results, ignore_index=True)
 
 
+def _two_way_block_bootstrap(
+    paired,
+    *,
+    bootstrap_replicates=2000,
+    seed=20261209,
+    block_lengths=(2, 3),
+):
+    """Exploratory two-way resampling of market series and contiguous origins."""
+    series_keys = ["source", "province", "market_name", "commodity_std"]
+    cluster_codes = paired.groupby(
+        series_keys, dropna=False, sort=False
+    ).ngroup().to_numpy(dtype=int)
+    n_clusters = int(cluster_codes.max()) + 1 if len(cluster_codes) else 0
+    origins = sorted(paired["origin_month"].astype(str).unique())
+    origin_codes = pd.Categorical(
+        paired["origin_month"].astype(str), categories=origins, ordered=True
+    ).codes
+    n_origins = len(origins)
+    delta_mae_rows = paired[
+        "delta_abs_error_with_minus_without"
+    ].to_numpy(dtype=float)
+    delta_smape_rows = paired[
+        "delta_smape_with_minus_without"
+    ].to_numpy(dtype=float)
+
+    output = []
+    if n_clusters == 0 or n_origins == 0 or bootstrap_replicates <= 0:
+        return output
+
+    for requested_block_length in block_lengths:
+        block_length = min(int(requested_block_length), n_origins)
+        if block_length < 1:
+            continue
+        rng = np.random.default_rng(seed + block_length)
+        mae_draws = np.empty(bootstrap_replicates, dtype=float)
+        smape_draws = np.empty(bootstrap_replicates, dtype=float)
+        blocks_per_draw = int(np.ceil(n_origins / block_length))
+
+        for draw_index in range(bootstrap_replicates):
+            sampled_clusters = rng.integers(
+                0, n_clusters, size=n_clusters
+            )
+            cluster_counts = np.bincount(
+                sampled_clusters, minlength=n_clusters
+            )
+
+            starts = rng.integers(0, n_origins, size=blocks_per_draw)
+            sampled_origins = []
+            for start in starts:
+                sampled_origins.extend(
+                    (start + offset) % n_origins
+                    for offset in range(block_length)
+                )
+            sampled_origins = sampled_origins[:n_origins]
+            origin_counts = np.bincount(
+                sampled_origins, minlength=n_origins
+            )
+
+            weights = cluster_counts[cluster_codes] * origin_counts[origin_codes]
+            denominator = weights.sum()
+            if denominator <= 0:
+                mae_draws[draw_index] = np.nan
+                smape_draws[draw_index] = np.nan
+                continue
+            mae_draws[draw_index] = np.sum(
+                weights * delta_mae_rows
+            ) / denominator
+            smape_draws[draw_index] = np.sum(
+                weights * delta_smape_rows
+            ) / denominator
+
+        valid_mae = mae_draws[np.isfinite(mae_draws)]
+        valid_smape = smape_draws[np.isfinite(smape_draws)]
+        output.append({
+            "block_length_origins": block_length,
+            "bootstrap_replicates": int(bootstrap_replicates),
+            "bootstrap_seed": int(seed + block_length),
+            "resampling_axes": [
+                "market-series cluster",
+                "circular contiguous origin-month blocks",
+            ],
+            "delta_mae_with_minus_without_xaf_kg_ci95": (
+                np.quantile(valid_mae, [0.025, 0.975]).round(3).tolist()
+                if len(valid_mae) else [None, None]
+            ),
+            "delta_smape_with_minus_without_pct_points_ci95": (
+                np.quantile(valid_smape, [0.025, 0.975]).round(3).tolist()
+                if len(valid_smape) else [None, None]
+            ),
+        })
+    return output
+
+
 def _paired_t1_sensitivity(common, bootstrap_replicates=2000, seed=20261209):
     """Summarize paired OUTLIER sensitivity, with market-series cluster bootstrap."""
     series_keys = ["source", "province", "market_name", "commodity_std"]
@@ -182,6 +275,11 @@ def _paired_t1_sensitivity(common, bootstrap_replicates=2000, seed=20261209):
             mae_ci = np.quantile(mae_delta, [0.025, 0.975]).round(3).tolist()
             smape_ci = np.quantile(smape_delta, [0.025, 0.975]).round(3).tolist()
 
+        two_way_bootstrap = _two_way_block_bootstrap(
+            paired,
+            bootstrap_replicates=bootstrap_replicates,
+            seed=seed,
+        )
         model_summaries.append({
             "model": model_name,
             "n": int(len(paired)),
@@ -200,6 +298,7 @@ def _paired_t1_sensitivity(common, bootstrap_replicates=2000, seed=20261209):
             "bootstrap_unit": "source + province + market + standardized product",
             "bootstrap_replicates": int(bootstrap_replicates),
             "bootstrap_seed": int(seed),
+            "two_way_time_block_bootstrap": two_way_bootstrap,
         })
 
         for group_field in ("source", "commodity_std", "origin_month"):
