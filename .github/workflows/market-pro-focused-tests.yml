@@ -1,0 +1,29 @@
+name: Focused Market PRO widget tests
+
+on:
+  push:
+    branches:
+      - feat/market-pro-progressive-disclosure-2026-12-09
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  market-pro-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: frontend_flutter
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Install Flutter dependencies
+        run: flutter pub get
+      - name: Run focused Market PRO tests
+        run: flutter test test/market_pro_screen_test.dart --reporter expanded

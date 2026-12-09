@@ -924,469 +924,526 @@ class _MarketProScreenState extends State<MarketProScreen>
                         },
                       ),
                       const SizedBox(height: 16),
-                      Text(
-                        tr('Analyse d’arbitrage interprovincial (écart brut et rentabilité conditionnelle)'),
-                        style: TextStyle(
-                          fontSize: AppText.heading,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.ink,
+                      ExpansionTile(
+                        key: const PageStorageKey<String>(
+                            'market-pro-arbitrage-simulator'),
+                        initiallyExpanded: false,
+                        expansionAnimationStyle: AnimationStyle.noAnimation,
+                        tilePadding: EdgeInsets.zero,
+                        title: Text(tr('Simuler un arbitrage')),
+                        subtitle: Text(
+                          tr('Comparez une route avec vos coûts de transport et votre tonnage.'),
                         ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        tr('Ce calcul évalue une route précise avec le coût réel du transport et le tonnage saisis. L’écart brut affiché plus haut n’est pas un bénéfice net.'),
-                        style: TextStyle(
-                            fontSize: AppText.caption, color: AppColors.muted),
-                      ),
-                      const SizedBox(height: 8),
-                      FDCard(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Wrap(
-                              spacing: 10,
-                              runSpacing: 10,
+                        children: [
+                          const SizedBox(height: 4),
+                          Text(
+                            tr('Ce calcul évalue une route précise avec le coût réel du transport et le tonnage saisis. L’écart brut affiché plus haut n’est pas un bénéfice net.'),
+                            style: TextStyle(
+                                fontSize: AppText.caption,
+                                color: AppColors.muted),
+                          ),
+                          const SizedBox(height: 8),
+                          FDCard(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                SizedBox(
-                                  width: 180,
-                                  child: DropdownButtonFormField<String>(
-                                    isExpanded: true,
-                                    key: ValueKey(_arbCrop),
-                                    initialValue: _arbCrop,
-                                    decoration: InputDecoration(
-                                        labelText: tr('Culture')),
-                                    items: _cropLabels.entries
-                                        .map((e) => DropdownMenuItem(
-                                            value: e.key,
-                                            child: Text(tr(e.value))))
-                                        .toList(),
-                                    onChanged: (v) => setState(
-                                        () => _arbCrop = v ?? 'millet'),
-                                  ),
-                                ),
-                                SizedBox(
-                                  width: 170,
-                                  child: TextField(
-                                    controller: _arbTransportCtrl,
-                                    keyboardType:
-                                        const TextInputType.numberWithOptions(
-                                            decimal: true),
-                                    decoration: InputDecoration(
-                                        labelText:
-                                            tr('Transport réel (XAF/kg)')),
-                                  ),
-                                ),
-                                SizedBox(
-                                  width: 150,
-                                  child: TextField(
-                                    controller: _arbTonnageCtrl,
-                                    keyboardType:
-                                        const TextInputType.numberWithOptions(
-                                            decimal: true),
-                                    decoration: InputDecoration(
-                                        labelText: tr('Tonnage prévu (t)')),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 10),
-                            FDPrimaryButton(
-                              label: _loadingArb
-                                  ? tr('Calcul…')
-                                  : tr('Calculer écart / marge'),
-                              icon: Icons.calculate_outlined,
-                              onPressed: _loadingArb ? null : _runArbitrageSim,
-                            ),
-                            if (_arbResult != null) ...[
-                              const SizedBox(height: 10),
-                              if ((_arbResult!['forecast_month']?.toString() ??
-                                      '')
-                                  .isNotEmpty)
-                                Container(
-                                  width: double.infinity,
-                                  padding: const EdgeInsets.all(10),
-                                  decoration: BoxDecoration(
-                                    color:
-                                        AppColors.blue.withValues(alpha: 0.06),
-                                    borderRadius: BorderRadius.circular(10),
-                                    border: Border.all(color: AppColors.line),
-                                  ),
-                                  child: Text(
-                                    tr('Période commune de comparaison : {v1}',
-                                        {'v1': _arbResult!['forecast_month']}),
-                                    style: const TextStyle(
-                                      fontSize: AppText.body,
-                                      fontWeight: FontWeight.w700,
-                                      color: AppColors.ink,
-                                    ),
-                                  ),
-                                ),
-                              if (((_arbResult!['status']?.toString() ?? '') ==
-                                      'insufficient_data') ||
-                                  (((_arbResult!['routes'] as List?) ??
-                                          const [])
-                                      .isEmpty)) ...[
-                                const SizedBox(height: 8),
-                                FDCard(
-                                  padding: const EdgeInsets.all(12),
-                                  child: Row(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      const Icon(Icons.info_outline_rounded,
-                                          color: AppColors.muted, size: 19),
-                                      const SizedBox(width: 8),
-                                      Expanded(
-                                        child: Text(
-                                          _arbResult!['status_message']
-                                                      ?.toString()
-                                                      .isNotEmpty ==
-                                                  true
-                                              ? _arbResult!['status_message']
-                                                  .toString()
-                                              : tr(
-                                                  'Données insuffisantes pour établir une comparaison interprovinciale fiable sur une période commune. Aucune opportunité n’est affichée.'),
-                                          style: const TextStyle(
-                                            fontSize: AppText.body,
-                                            color: AppColors.muted,
-                                            height: 1.4,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                              Text(
-                                tr(
-                                    'Écart moyen du modèle sur le passé : ± {v1} % (MAPE)',
-                                    {
-                                      'v1':
-                                          _arbResult!['historical_mape_pct'] ??
-                                              'N/D'
-                                    }),
-                                style: const TextStyle(
-                                    fontSize: AppText.body,
-                                    fontWeight: FontWeight.w600,
-                                    color: AppColors.muted),
-                              ),
-                              const SizedBox(height: 6),
-                              ...(((_arbResult!['routes'] as List?) ?? const [])
-                                  .take(3)
-                                  .whereType<Map>()
-                                  .map((r) => Padding(
-                                        padding:
-                                            const EdgeInsets.only(bottom: 4),
-                                        child: Text(
-                                          tr(
-                                              '• {v1} → {v2} : {v3} {v4} XAF/kg · Résultat total {v5} XAF · ROI {v6} · {v7}',
-                                              {
-                                                'v1': r['origin_province'],
-                                                'v2': r['dest_province'],
-                                                'v3': r['net_margin_xaf_kg'] ==
-                                                        null
-                                                    ? tr('écart brut')
-                                                    : tr(
-                                                        'marge après transport saisi'),
-                                                'v4': r['net_margin_xaf_kg'] ??
-                                                    r['spread_xaf_kg'],
-                                                'v5':
-                                                    r['estimated_net_margin_xaf'] ??
-                                                        tr('non calculé'),
-                                                'v6': r['roi_pct'] == null
-                                                    ? tr('non calculé')
-                                                    : '${r['roi_pct']} %',
-                                                'v7': r['commercial_signal'] ??
-                                                    tr('signal non évalué')
-                                              }),
-                                          style: const TextStyle(
-                                              fontSize: AppText.body,
-                                              color: AppColors.ink),
-                                        ),
-                                      ))),
-                              if (((_arbResult!['routes'] as List?) ?? const [])
-                                  .isNotEmpty) ...[
-                                const SizedBox(height: 8),
-                                Text(
-                                  tr('L’écart de prix est un indicateur brut. Il ne constitue pas un bénéfice garanti : stockage, pertes, manutention, taxes, financement et disponibilité réelle des marchandises doivent être vérifiés séparément.'),
-                                  style: TextStyle(
-                                    fontSize: AppText.caption,
-                                    color: AppColors.muted,
-                                    height: 1.4,
-                                  ),
-                                ),
-                              ],
-                              if ((_arbResult!['recommendations'] as List?)
-                                      ?.isNotEmpty ==
-                                  true) ...[
-                                const SizedBox(height: 6),
-                                Text(
-                                  ((_arbResult!['recommendations'] as List)
-                                          .take(3))
-                                      .join(' '),
-                                  style: const TextStyle(
-                                    fontSize: AppText.caption,
-                                    color: AppColors.muted,
-                                  ),
-                                ),
-                              ],
-                              if (widget.onAskAssistant != null &&
-                                  (((_arbResult!['routes'] as List?) ??
-                                          const [])
-                                      .isNotEmpty)) ...[
-                                const SizedBox(height: 8),
                                 Wrap(
-                                  spacing: 8,
-                                  runSpacing: 8,
+                                  spacing: 10,
+                                  runSpacing: 10,
                                   children: [
-                                    FDSecondaryButton(
-                                      label: 'Expliquer avec l’IA',
-                                      icon: Icons.auto_awesome_outlined,
-                                      onPressed: () =>
-                                          _askAssistantAboutArbitrage(
-                                        createBusinessPlan: false,
+                                    SizedBox(
+                                      width: 180,
+                                      child: DropdownButtonFormField<String>(
+                                        isExpanded: true,
+                                        key: ValueKey(_arbCrop),
+                                        initialValue: _arbCrop,
+                                        decoration: InputDecoration(
+                                            labelText: tr('Culture')),
+                                        items: _cropLabels.entries
+                                            .map((e) => DropdownMenuItem(
+                                                value: e.key,
+                                                child: Text(tr(e.value))))
+                                            .toList(),
+                                        onChanged: (v) => setState(
+                                            () => _arbCrop = v ?? 'millet'),
                                       ),
                                     ),
-                                    FDSecondaryButton(
-                                      label: 'Créer un business plan',
-                                      icon: Icons.description_outlined,
-                                      onPressed: () =>
-                                          _askAssistantAboutArbitrage(
-                                        createBusinessPlan: true,
+                                    SizedBox(
+                                      width: 170,
+                                      child: TextField(
+                                        controller: _arbTransportCtrl,
+                                        keyboardType: const TextInputType
+                                            .numberWithOptions(decimal: true),
+                                        decoration: InputDecoration(
+                                            labelText:
+                                                tr('Transport réel (XAF/kg)')),
+                                      ),
+                                    ),
+                                    SizedBox(
+                                      width: 150,
+                                      child: TextField(
+                                        controller: _arbTonnageCtrl,
+                                        keyboardType: const TextInputType
+                                            .numberWithOptions(decimal: true),
+                                        decoration: InputDecoration(
+                                            labelText: tr('Tonnage prévu (t)')),
                                       ),
                                     ),
                                   ],
                                 ),
-                              ],
-                            ],
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        tr('Arbitrage inter-provinces (écarts bruts)'),
-                        style: TextStyle(
-                          fontSize: AppText.heading,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.ink,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      if (arbitrage.isEmpty)
-                        FDCard(
-                          child: Text(
-                            tr('Aucun écart inter-provinces significatif détecté.'),
-                            style: TextStyle(color: AppColors.muted),
-                          ),
-                        )
-                      else
-                        ...arbitrage.map((a) => Padding(
-                              padding: const EdgeInsets.only(bottom: 8),
-                              child: FDCard(
-                                padding: const EdgeInsets.all(14),
-                                child: Row(
-                                  children: [
-                                    Expanded(
-                                      child: Column(
+                                const SizedBox(height: 10),
+                                FDPrimaryButton(
+                                  label: _loadingArb
+                                      ? tr('Calcul…')
+                                      : tr('Calculer écart / marge'),
+                                  icon: Icons.calculate_outlined,
+                                  onPressed:
+                                      _loadingArb ? null : _runArbitrageSim,
+                                ),
+                                if (_arbResult != null) ...[
+                                  const SizedBox(height: 10),
+                                  if ((_arbResult!['forecast_month']
+                                              ?.toString() ??
+                                          '')
+                                      .isNotEmpty)
+                                    Container(
+                                      width: double.infinity,
+                                      padding: const EdgeInsets.all(10),
+                                      decoration: BoxDecoration(
+                                        color: AppColors.blue
+                                            .withValues(alpha: 0.06),
+                                        borderRadius: BorderRadius.circular(10),
+                                        border:
+                                            Border.all(color: AppColors.line),
+                                      ),
+                                      child: Text(
+                                        tr(
+                                            'Période commune de comparaison : {v1}',
+                                            {
+                                              'v1':
+                                                  _arbResult!['forecast_month']
+                                            }),
+                                        style: const TextStyle(
+                                          fontSize: AppText.body,
+                                          fontWeight: FontWeight.w700,
+                                          color: AppColors.ink,
+                                        ),
+                                      ),
+                                    ),
+                                  if (((_arbResult!['status']?.toString() ??
+                                              '') ==
+                                          'insufficient_data') ||
+                                      (((_arbResult!['routes'] as List?) ??
+                                              const [])
+                                          .isEmpty)) ...[
+                                    const SizedBox(height: 8),
+                                    FDCard(
+                                      padding: const EdgeInsets.all(12),
+                                      child: Row(
                                         crossAxisAlignment:
                                             CrossAxisAlignment.start,
                                         children: [
-                                          Text(
-                                            '${a['label_fr']} : ${a['origin_province']} → ${a['dest_province']}',
-                                            style: const TextStyle(
-                                              fontWeight: FontWeight.w700,
-                                              color: AppColors.ink,
-                                            ),
-                                          ),
-                                          const SizedBox(height: 3),
-                                          Text(
-                                            tr(
-                                                'Prix prévus {v1} : {v2} → {v3} XAF/kg (indicatif)',
-                                                {
-                                                  'v1':
-                                                      a['forecast_month'] ?? '',
-                                                  'v2': a[
-                                                      'origin_predicted_xaf_kg'],
-                                                  'v3':
-                                                      a['dest_predicted_xaf_kg']
-                                                }),
-                                            style: const TextStyle(
-                                              fontSize: AppText.body,
-                                              color: AppColors.muted,
-                                            ),
-                                          ),
-                                          const SizedBox(height: 3),
-                                          Text(
-                                            tr(
-                                                'Prévisions comparées sur {v1} · écart brut, hors coûts logistiques',
-                                                {
-                                                  'v1': a['forecast_month'] ??
-                                                      tr('période non précisée')
-                                                }),
-                                            style: const TextStyle(
-                                              fontSize: AppText.caption,
-                                              color: AppColors.muted,
+                                          const Icon(Icons.info_outline_rounded,
+                                              color: AppColors.muted, size: 19),
+                                          const SizedBox(width: 8),
+                                          Expanded(
+                                            child: Text(
+                                              _arbResult!['status_message']
+                                                          ?.toString()
+                                                          .isNotEmpty ==
+                                                      true
+                                                  ? _arbResult![
+                                                          'status_message']
+                                                      .toString()
+                                                  : tr(
+                                                      'Données insuffisantes pour établir une comparaison interprovinciale fiable sur une période commune. Aucune opportunité n’est affichée.'),
+                                              style: const TextStyle(
+                                                fontSize: AppText.body,
+                                                color: AppColors.muted,
+                                                height: 1.4,
+                                              ),
                                             ),
                                           ),
                                         ],
                                       ),
                                     ),
-                                    FDBadge(
-                                      label: tr('Écart brut +{v1} XAF/kg',
-                                          {'v1': a['spread_xaf_kg']}),
-                                      color: AppColors.blue,
-                                      backgroundColor: AppColors.blueSoft,
+                                  ],
+                                  Text(
+                                    tr(
+                                        'Écart moyen du modèle sur le passé : ± {v1} % (MAPE)',
+                                        {
+                                          'v1': _arbResult![
+                                                  'historical_mape_pct'] ??
+                                              'N/D'
+                                        }),
+                                    style: const TextStyle(
+                                        fontSize: AppText.body,
+                                        fontWeight: FontWeight.w600,
+                                        color: AppColors.muted),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  ...(((_arbResult!['routes'] as List?) ??
+                                          const [])
+                                      .take(3)
+                                      .whereType<Map>()
+                                      .map((r) => Padding(
+                                            padding: const EdgeInsets.only(
+                                                bottom: 4),
+                                            child: Text(
+                                              tr(
+                                                  '• {v1} → {v2} : {v3} {v4} XAF/kg · Résultat total {v5} XAF · ROI {v6} · {v7}',
+                                                  {
+                                                    'v1': r['origin_province'],
+                                                    'v2': r['dest_province'],
+                                                    'v3': r['net_margin_xaf_kg'] ==
+                                                            null
+                                                        ? tr('écart brut')
+                                                        : tr(
+                                                            'marge après transport saisi'),
+                                                    'v4':
+                                                        r['net_margin_xaf_kg'] ??
+                                                            r['spread_xaf_kg'],
+                                                    'v5':
+                                                        r['estimated_net_margin_xaf'] ??
+                                                            tr('non calculé'),
+                                                    'v6': r['roi_pct'] == null
+                                                        ? tr('non calculé')
+                                                        : '${r['roi_pct']} %',
+                                                    'v7': r['commercial_signal'] ??
+                                                        tr('signal non évalué')
+                                                  }),
+                                              style: const TextStyle(
+                                                  fontSize: AppText.body,
+                                                  color: AppColors.ink),
+                                            ),
+                                          ))),
+                                  if (((_arbResult!['routes'] as List?) ??
+                                          const [])
+                                      .isNotEmpty) ...[
+                                    const SizedBox(height: 8),
+                                    Text(
+                                      tr('L’écart de prix est un indicateur brut. Il ne constitue pas un bénéfice garanti : stockage, pertes, manutention, taxes, financement et disponibilité réelle des marchandises doivent être vérifiés séparément.'),
+                                      style: TextStyle(
+                                        fontSize: AppText.caption,
+                                        color: AppColors.muted,
+                                        height: 1.4,
+                                      ),
+                                    ),
+                                  ],
+                                  if ((_arbResult!['recommendations'] as List?)
+                                          ?.isNotEmpty ==
+                                      true) ...[
+                                    const SizedBox(height: 6),
+                                    Text(
+                                      ((_arbResult!['recommendations'] as List)
+                                              .take(3))
+                                          .join(' '),
+                                      style: const TextStyle(
+                                        fontSize: AppText.caption,
+                                        color: AppColors.muted,
+                                      ),
+                                    ),
+                                  ],
+                                  if (widget.onAskAssistant != null &&
+                                      (((_arbResult!['routes'] as List?) ??
+                                              const [])
+                                          .isNotEmpty)) ...[
+                                    const SizedBox(height: 8),
+                                    Wrap(
+                                      spacing: 8,
+                                      runSpacing: 8,
+                                      children: [
+                                        FDSecondaryButton(
+                                          label: 'Expliquer avec l’IA',
+                                          icon: Icons.auto_awesome_outlined,
+                                          onPressed: () =>
+                                              _askAssistantAboutArbitrage(
+                                            createBusinessPlan: false,
+                                          ),
+                                        ),
+                                        FDSecondaryButton(
+                                          label: 'Créer un business plan',
+                                          icon: Icons.description_outlined,
+                                          onPressed: () =>
+                                              _askAssistantAboutArbitrage(
+                                            createBusinessPlan: true,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ],
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      ExpansionTile(
+                        key: const PageStorageKey<String>(
+                            'market-pro-observed-spreads'),
+                        initiallyExpanded: false,
+                        expansionAnimationStyle: AnimationStyle.noAnimation,
+                        tilePadding: EdgeInsets.zero,
+                        title: Text(tr('Écarts inter-provinces : {v1}', {
+                          'v1': arbitrage.length,
+                        })),
+                        subtitle: Text(
+                          tr('Prix prévus comparés sur une période commune ; écarts bruts hors coûts logistiques.'),
+                        ),
+                        children: [
+                          const SizedBox(height: 8),
+                          if (arbitrage.isEmpty)
+                            FDCard(
+                              child: Text(
+                                tr('Aucun écart inter-provinces significatif détecté.'),
+                                style: TextStyle(color: AppColors.muted),
+                              ),
+                            )
+                          else
+                            ...arbitrage.map((a) => Padding(
+                                  padding: const EdgeInsets.only(bottom: 8),
+                                  child: FDCard(
+                                    padding: const EdgeInsets.all(14),
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                '${a['label_fr']} : ${a['origin_province']} → ${a['dest_province']}',
+                                                style: const TextStyle(
+                                                  fontWeight: FontWeight.w700,
+                                                  color: AppColors.ink,
+                                                ),
+                                              ),
+                                              const SizedBox(height: 3),
+                                              Text(
+                                                tr(
+                                                    'Prix prévus {v1} : {v2} → {v3} XAF/kg (indicatif)',
+                                                    {
+                                                      'v1':
+                                                          a['forecast_month'] ??
+                                                              '',
+                                                      'v2': a[
+                                                          'origin_predicted_xaf_kg'],
+                                                      'v3': a[
+                                                          'dest_predicted_xaf_kg']
+                                                    }),
+                                                style: const TextStyle(
+                                                  fontSize: AppText.body,
+                                                  color: AppColors.muted,
+                                                ),
+                                              ),
+                                              const SizedBox(height: 3),
+                                              Text(
+                                                tr(
+                                                    'Prévisions comparées sur {v1} · écart brut, hors coûts logistiques',
+                                                    {
+                                                      'v1': a['forecast_month'] ??
+                                                          tr('période non précisée')
+                                                    }),
+                                                style: const TextStyle(
+                                                  fontSize: AppText.caption,
+                                                  color: AppColors.muted,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        FDBadge(
+                                          label: tr('Écart brut +{v1} XAF/kg',
+                                              {'v1': a['spread_xaf_kg']}),
+                                          color: AppColors.blue,
+                                          backgroundColor: AppColors.blueSoft,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                )),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      ExpansionTile(
+                        key: const PageStorageKey<String>(
+                            'market-pro-forecast-alerts'),
+                        initiallyExpanded: false,
+                        expansionAnimationStyle: AnimationStyle.noAnimation,
+                        tilePadding: EdgeInsets.zero,
+                        title: Text(tr(
+                          'Alertes sur prix prévu : {v1} · déclenchées : {v2}',
+                          {
+                            'v1': watchlists.length,
+                            'v2': watchlists
+                                .where((w) => w['triggered'] == true)
+                                .length,
+                          },
+                        )),
+                        subtitle: Text(
+                          tr('Le seuil est comparé au prix prévu (ou au dernier prix observé si la prévision manque). Pour surveiller des seuils sur les prix historiques, utilisez Intelligence → Alertes personnalisées.'),
+                        ),
+                        children: [
+                          const SizedBox(height: 8),
+                          FDCard(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Wrap(
+                                  spacing: 10,
+                                  runSpacing: 10,
+                                  children: [
+                                    SizedBox(
+                                      width: 180,
+                                      child: DropdownButtonFormField<String>(
+                                        isExpanded: true,
+                                        key: ValueKey(_watchCrop),
+                                        initialValue: _watchCrop,
+                                        decoration: InputDecoration(
+                                            labelText: tr('Culture')),
+                                        items: _cropLabels.entries
+                                            .map((e) => DropdownMenuItem(
+                                                value: e.key,
+                                                child: Text(tr(e.value))))
+                                            .toList(),
+                                        onChanged: (v) => setState(
+                                            () => _watchCrop = v ?? 'millet'),
+                                      ),
+                                    ),
+                                    SizedBox(
+                                      width: 170,
+                                      child: DropdownButtonFormField<String>(
+                                        isExpanded: true,
+                                        key: ValueKey(_watchDirection),
+                                        initialValue: _watchDirection,
+                                        decoration: InputDecoration(
+                                            labelText: tr('Condition')),
+                                        items: [
+                                          DropdownMenuItem(
+                                              value: 'above',
+                                              child: Text(
+                                                  tr('Supérieur ou égal'))),
+                                          DropdownMenuItem(
+                                              value: 'below',
+                                              child: Text(
+                                                  tr('Inférieur ou égal'))),
+                                        ],
+                                        onChanged: (v) => setState(() =>
+                                            _watchDirection = v ?? 'above'),
+                                      ),
+                                    ),
+                                    SizedBox(
+                                      width: 160,
+                                      child: TextField(
+                                        controller: _thresholdCtrl,
+                                        keyboardType: const TextInputType
+                                            .numberWithOptions(decimal: true),
+                                        decoration: InputDecoration(
+                                            labelText: tr('Seuil (XAF/kg)')),
+                                      ),
+                                    ),
+                                    SizedBox(
+                                      width: 180,
+                                      child: TextField(
+                                        controller: _provinceCtrl,
+                                        decoration: InputDecoration(
+                                            labelText: tr('Province (opt.)')),
+                                      ),
                                     ),
                                   ],
                                 ),
-                              ),
-                            )),
-                      const SizedBox(height: 16),
-                      Text(
-                        tr('Surveillance des prix prévisionnels · Watchlists'),
-                        style: TextStyle(
-                          fontSize: AppText.heading,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.ink,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        tr('Le seuil est comparé au prix prévu (ou au dernier prix observé si la prévision manque). Pour surveiller des seuils sur les prix historiques, utilisez Intelligence → Alertes personnalisées.'),
-                        style: TextStyle(
-                            fontSize: AppText.caption, color: AppColors.muted),
-                      ),
-                      const SizedBox(height: 8),
-                      FDCard(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Wrap(
-                              spacing: 10,
-                              runSpacing: 10,
-                              children: [
-                                SizedBox(
-                                  width: 180,
-                                  child: DropdownButtonFormField<String>(
-                                    isExpanded: true,
-                                    key: ValueKey(_watchCrop),
-                                    initialValue: _watchCrop,
-                                    decoration: InputDecoration(
-                                        labelText: tr('Culture')),
-                                    items: _cropLabels.entries
-                                        .map((e) => DropdownMenuItem(
-                                            value: e.key,
-                                            child: Text(tr(e.value))))
-                                        .toList(),
-                                    onChanged: (v) => setState(
-                                        () => _watchCrop = v ?? 'millet'),
-                                  ),
+                                const SizedBox(height: 12),
+                                FDPrimaryButton(
+                                  label: _creatingWatch
+                                      ? tr('Ajout…')
+                                      : tr('Ajouter l’alerte'),
+                                  icon: Icons.notifications_active_outlined,
+                                  onPressed: _creatingWatch ? null : _addWatch,
                                 ),
-                                SizedBox(
-                                  width: 170,
-                                  child: DropdownButtonFormField<String>(
-                                    isExpanded: true,
-                                    key: ValueKey(_watchDirection),
-                                    initialValue: _watchDirection,
-                                    decoration: InputDecoration(
-                                        labelText: tr('Condition')),
-                                    items: [
-                                      DropdownMenuItem(
-                                          value: 'above',
-                                          child: Text(tr('Supérieur ou égal'))),
-                                      DropdownMenuItem(
-                                          value: 'below',
-                                          child: Text(tr('Inférieur ou égal'))),
-                                    ],
-                                    onChanged: (v) => setState(
-                                        () => _watchDirection = v ?? 'above'),
-                                  ),
-                                ),
-                                SizedBox(
-                                  width: 160,
-                                  child: TextField(
-                                    controller: _thresholdCtrl,
-                                    keyboardType:
-                                        const TextInputType.numberWithOptions(
-                                            decimal: true),
-                                    decoration: InputDecoration(
-                                        labelText: tr('Seuil (XAF/kg)')),
-                                  ),
-                                ),
-                                SizedBox(
-                                  width: 180,
-                                  child: TextField(
-                                    controller: _provinceCtrl,
-                                    decoration: InputDecoration(
-                                        labelText: tr('Province (opt.)')),
-                                  ),
-                                ),
+                                if (watchlists.isNotEmpty) ...[
+                                  const Divider(height: 24),
+                                  ...watchlists.map((w) {
+                                    final trig = w['triggered'] == true;
+                                    return ListTile(
+                                      dense: true,
+                                      contentPadding: EdgeInsets.zero,
+                                      leading: Icon(
+                                        trig
+                                            ? Icons.notifications_active_rounded
+                                            : Icons.notifications_none_rounded,
+                                        color: trig
+                                            ? AppColors.danger
+                                            : AppColors.muted,
+                                      ),
+                                      title: Text(
+                                        '${w['label_fr']} ${w['direction'] == 'above' ? '≥' : '≤'} ${w['threshold_xaf_kg']} XAF/kg'
+                                        '${(w['province']?.toString().isNotEmpty ?? false) ? ' · ${w['province']}' : ''}',
+                                        style: const TextStyle(
+                                            fontWeight: FontWeight.w600),
+                                      ),
+                                      subtitle: Text(
+                                        tr('Prévu : {v1} XAF/kg · {v2}', {
+                                          'v1': w['predicted_xaf_kg'] ?? '—',
+                                          'v2': trig
+                                              ? tr('ALERTE DÉCLENCHÉE')
+                                              : 'Sous surveillance'
+                                        }),
+                                        style: TextStyle(
+                                          fontSize: AppText.caption,
+                                          color: trig
+                                              ? AppColors.danger
+                                              : AppColors.muted,
+                                        ),
+                                      ),
+                                      trailing: IconButton(
+                                        tooltip:
+                                            tr('Supprimer cette surveillance'),
+                                        icon: const Icon(
+                                            Icons.delete_outline_rounded,
+                                            color: AppColors.danger,
+                                            size: 19),
+                                        onPressed: () => _deleteWatch(
+                                            w['watch_id'].toString()),
+                                      ),
+                                    );
+                                  }),
+                                ],
                               ],
                             ),
-                            const SizedBox(height: 12),
-                            FDPrimaryButton(
-                              label: _creatingWatch
-                                  ? tr('Ajout…')
-                                  : tr('Ajouter l’alerte'),
-                              icon: Icons.notifications_active_outlined,
-                              onPressed: _creatingWatch ? null : _addWatch,
-                            ),
-                            if (watchlists.isNotEmpty) ...[
-                              const Divider(height: 24),
-                              ...watchlists.map((w) {
-                                final trig = w['triggered'] == true;
-                                return ListTile(
-                                  dense: true,
-                                  contentPadding: EdgeInsets.zero,
-                                  leading: Icon(
-                                    trig
-                                        ? Icons.notifications_active_rounded
-                                        : Icons.notifications_none_rounded,
-                                    color: trig
-                                        ? AppColors.danger
-                                        : AppColors.muted,
-                                  ),
-                                  title: Text(
-                                    '${w['label_fr']} ${w['direction'] == 'above' ? '≥' : '≤'} ${w['threshold_xaf_kg']} XAF/kg'
-                                    '${(w['province']?.toString().isNotEmpty ?? false) ? ' · ${w['province']}' : ''}',
-                                    style: const TextStyle(
-                                        fontWeight: FontWeight.w600),
-                                  ),
-                                  subtitle: Text(
-                                    tr('Prévu : {v1} XAF/kg · {v2}', {
-                                      'v1': w['predicted_xaf_kg'] ?? '—',
-                                      'v2': trig
-                                          ? tr('ALERTE DÉCLENCHÉE')
-                                          : 'Sous surveillance'
-                                    }),
-                                    style: TextStyle(
-                                      fontSize: AppText.caption,
-                                      color: trig
-                                          ? AppColors.danger
-                                          : AppColors.muted,
-                                    ),
-                                  ),
-                                  trailing: IconButton(
-                                    tooltip: tr('Supprimer cette surveillance'),
-                                    icon: const Icon(
-                                        Icons.delete_outline_rounded,
-                                        color: AppColors.danger,
-                                        size: 19),
-                                    onPressed: () =>
-                                        _deleteWatch(w['watch_id'].toString()),
-                                  ),
-                                );
-                              }),
-                            ],
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
                       if (widget.apiService.can('agro_pro') &&
                           _radar != null &&
                           ((_radar!['hubs'] as List?) ?? const [])
                               .isNotEmpty) ...[
                         const SizedBox(height: 16),
-                        _buildCampaignRadarCard(_radar!),
+                        ExpansionTile(
+                          key: const PageStorageKey<String>(
+                              'market-pro-campaign-radar'),
+                          initiallyExpanded: false,
+                          expansionAnimationStyle: AnimationStyle.noAnimation,
+                          tilePadding: EdgeInsets.zero,
+                          title: Text(tr('Radar national Agro-Marché')),
+                          subtitle: Text(tr(
+                            '{v1} pôles · {v2} alertes de double vulnérabilité',
+                            {
+                              'v1': (_radar!['summary'] is Map
+                                      ? (_radar!['summary']
+                                          as Map)['hubs_count']
+                                      : null) ??
+                                  ((_radar!['hubs'] as List?) ?? const [])
+                                      .length,
+                              'v2': (_radar!['summary'] is Map
+                                      ? (_radar!['summary']
+                                          as Map)['double_vulnerability_count']
+                                      : null) ??
+                                  0,
+                            },
+                          )),
+                          children: [_buildCampaignRadarCard(_radar!)],
+                        ),
                       ],
                       const SizedBox(height: 14),
                       FDCard(
