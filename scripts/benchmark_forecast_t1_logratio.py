@@ -100,6 +100,147 @@ def _logratio_experiment(df, origins, args):
     return pd.concat(results, ignore_index=True)
 
 
+def _paired_t1_sensitivity(common, bootstrap_replicates=2000, seed=20261209):
+    """Summarize paired OUTLIER sensitivity, with market-series cluster bootstrap."""
+    series_keys = ["source", "province", "market_name", "commodity_std"]
+    model_columns = {
+        "deployed_hybrid_t1": ("deployed_t1_without_outliers", "deployed_t1_with_outliers"),
+        "moving_average_3": ("moving_average_3_without_outliers", "moving_average_3_with_outliers"),
+        "naive_last": ("naive_last_without_outliers", "naive_last_with_outliers"),
+    }
+    model_summaries = []
+    grouped_summaries = []
+    prediction_frames = []
+    rng = np.random.default_rng(seed)
+
+    for model_name, (without_col, with_col) in model_columns.items():
+        actual = pd.to_numeric(common["actual"], errors="coerce")
+        without = pd.to_numeric(common[without_col], errors="coerce")
+        with_flags = pd.to_numeric(common[with_col], errors="coerce")
+        valid = (
+            np.isfinite(actual) & (actual > 0)
+            & np.isfinite(without) & (without > 0)
+            & np.isfinite(with_flags) & (with_flags > 0)
+        )
+        paired = common.loc[valid, series_keys + ["origin_month", "actual"]].copy()
+        if paired.empty:
+            continue
+
+        paired["model"] = model_name
+        paired["pred_without_outliers"] = without.loc[valid].to_numpy(float)
+        paired["pred_with_outliers"] = with_flags.loc[valid].to_numpy(float)
+        paired["abs_error_without"] = (
+            paired["actual"].to_numpy(float) - paired["pred_without_outliers"].to_numpy(float)
+        )
+        paired["abs_error_without"] = paired["abs_error_without"].abs()
+        paired["abs_error_with"] = (
+            paired["actual"].to_numpy(float) - paired["pred_with_outliers"].to_numpy(float)
+        )
+        paired["abs_error_with"] = paired["abs_error_with"].abs()
+        paired["smape_without"] = (
+            200.0 * paired["abs_error_without"]
+            / (paired["actual"].abs() + paired["pred_without_outliers"].abs())
+        )
+        paired["smape_with"] = (
+            200.0 * paired["abs_error_with"]
+            / (paired["actual"].abs() + paired["pred_with_outliers"].abs())
+        )
+        paired["delta_abs_error_with_minus_without"] = (
+            paired["abs_error_with"] - paired["abs_error_without"]
+        )
+        paired["delta_smape_with_minus_without"] = (
+            paired["smape_with"] - paired["smape_without"]
+        )
+
+        no_score = _score(paired["actual"], paired["pred_without_outliers"])
+        yes_score = _score(paired["actual"], paired["pred_with_outliers"])
+
+        clusters = (
+            paired.groupby(series_keys, dropna=False)
+            .agg(
+                n=("actual", "size"),
+                delta_abs_error_sum=("delta_abs_error_with_minus_without", "sum"),
+                delta_smape_sum=("delta_smape_with_minus_without", "sum"),
+            )
+            .reset_index()
+        )
+        mae_ci = [None, None]
+        smape_ci = [None, None]
+        if len(clusters) and bootstrap_replicates > 0:
+            draw = rng.integers(
+                0, len(clusters), size=(bootstrap_replicates, len(clusters))
+            )
+            sampled_n = clusters["n"].to_numpy()[draw].sum(axis=1)
+            mae_delta = (
+                clusters["delta_abs_error_sum"].to_numpy()[draw].sum(axis=1)
+                / sampled_n
+            )
+            smape_delta = (
+                clusters["delta_smape_sum"].to_numpy()[draw].sum(axis=1)
+                / sampled_n
+            )
+            mae_ci = np.quantile(mae_delta, [0.025, 0.975]).round(3).tolist()
+            smape_ci = np.quantile(smape_delta, [0.025, 0.975]).round(3).tolist()
+
+        model_summaries.append({
+            "model": model_name,
+            "n": int(len(paired)),
+            "series_clusters": int(len(clusters)),
+            "origins": int(paired["origin_month"].nunique()),
+            "without_outliers": no_score,
+            "with_outliers": yes_score,
+            "delta_mae_with_minus_without_xaf_kg": round(
+                yes_score["mae"] - no_score["mae"], 3
+            ),
+            "delta_smape_with_minus_without_pct_points": round(
+                yes_score["smape_pct"] - no_score["smape_pct"], 3
+            ),
+            "cluster_bootstrap_95pct_ci_delta_mae_xaf_kg": mae_ci,
+            "cluster_bootstrap_95pct_ci_delta_smape_pct_points": smape_ci,
+            "bootstrap_unit": "source + province + market + standardized product",
+            "bootstrap_replicates": int(bootstrap_replicates),
+            "bootstrap_seed": int(seed),
+        })
+
+        for group_field in ("source", "commodity_std", "origin_month"):
+            for group_value, group in paired.groupby(group_field, dropna=False):
+                score_without = _score(group["actual"], group["pred_without_outliers"])
+                score_with = _score(group["actual"], group["pred_with_outliers"])
+                grouped_summaries.append({
+                    "group_by": group_field,
+                    "group": str(group_value),
+                    "model": model_name,
+                    "n": int(len(group)),
+                    "series_clusters": int(group[series_keys].drop_duplicates().shape[0]),
+                    "smape_without_outliers_pct": score_without["smape_pct"],
+                    "smape_with_outliers_pct": score_with["smape_pct"],
+                    "delta_smape_with_minus_without_pct_points": round(
+                        score_with["smape_pct"] - score_without["smape_pct"], 3
+                    ),
+                    "mae_without_outliers_xaf_kg": score_without["mae"],
+                    "mae_with_outliers_xaf_kg": score_with["mae"],
+                    "delta_mae_with_minus_without_xaf_kg": round(
+                        score_with["mae"] - score_without["mae"], 3
+                    ),
+                })
+        prediction_frames.append(paired)
+
+    predictions = (
+        pd.concat(prediction_frames, ignore_index=True)
+        if prediction_frames else pd.DataFrame()
+    )
+    return {
+        "models": model_summaries,
+        "groups": grouped_summaries,
+        "interpretation": (
+            "Positive delta means including OUTLIER rows increases error. "
+            "Confidence intervals resample market-series clusters, not individual rows. "
+            "Grouped source/product/origin summaries are exploratory and are not "
+            "independent hypothesis tests."
+        ),
+    }, predictions
+
+
 def _deployed_t1_experiment(raw, origins, include_outliers):
     """Replay deployed T+1 with a fixed evaluation truth and series universe.
 
@@ -247,6 +388,8 @@ def main():
     ]
     no_outliers = t1_modes["without_outliers"]
     with_outliers = t1_modes["with_outliers"]
+    t1_sensitivity = {"models": [], "groups": []}
+    t1_sensitivity_predictions = pd.DataFrame()
     if not no_outliers.empty and not with_outliers.empty:
         common = no_outliers.merge(
             with_outliers,
@@ -272,6 +415,7 @@ def main():
                     "evaluated_rows": int(len(common)),
                     "scope": "strict intersection: same series, origins and unfiltered actual target prices in both OUTLIER modes",
                 })
+        t1_sensitivity, t1_sensitivity_predictions = _paired_t1_sensitivity(common)
 
     output = Path(args.output_dir)
     output.mkdir(parents=True, exist_ok=True)
@@ -289,6 +433,7 @@ def main():
             "target-month prices; only historical forecast inputs differ."
         ),
         "metrics": summaries,
+        "t1_outlier_sensitivity": t1_sensitivity,
         "limitations": [
             "T+1 replay uses the deployed run_forecasting_pipeline implementation unchanged.",
             "The deployed T+1 loader is XAF/kg only; no deployed T+1 comparison exists for xaf/l, xaf/ea or xaf/head.",
@@ -301,6 +446,10 @@ def main():
     (output / "forecast_t1_logratio_report.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"
     )
+    if not t1_sensitivity_predictions.empty:
+        t1_sensitivity_predictions.to_csv(
+            output / "forecast_t1_outlier_sensitivity_predictions.csv", index=False
+        )
     if all_results:
         pd.concat(all_results, ignore_index=True).to_csv(
             output / "forecast_logratio_predictions.csv", index=False
