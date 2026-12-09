@@ -133,6 +133,9 @@ class _MarketsHubScreenState extends State<MarketsHubScreen>
                     const SizedBox(height: 8),
                     TabBar(
                       controller: _tabController,
+                      isScrollable: true,
+                      tabAlignment: TabAlignment.start,
+                      labelPadding: const EdgeInsets.symmetric(horizontal: 12),
                       labelColor: AppColors.blue,
                       unselectedLabelColor: AppColors.muted,
                       indicatorColor: AppColors.blue,
