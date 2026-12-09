@@ -1,5 +1,22 @@
 part of 'forecast_screen.dart';
 
+/// Taille réelle de l'échantillon apparié et nombre d'origines évaluées.
+String forecastTrackRecordSampleLabel(Map<String, dynamic> trackRecord) {
+  final comparisons = parseNum(trackRecord['n'])?.toInt() ?? 0;
+  final origins = parseNum(trackRecord['months'])?.toInt() ?? 0;
+  if (comparisons <= 0) {
+    return tr('Échantillon de validation non communiqué.');
+  }
+  if (origins > 0) {
+    return tr(
+      'Évaluation sur {v1} points appariés, {v2} origines temporelles.',
+      {'v1': comparisons, 'v2': origins},
+    );
+  }
+  return tr('Évaluation sur {v1} points appariés.', {'v1': comparisons});
+}
+
+
 /// KPI de prévision et libellés d'anomalies (extraits de l'écran principal).
 extension _ForecastScreenHelpers on _ForecastScreenState {
   Widget _buildForecastKpis() {

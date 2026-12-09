@@ -947,6 +947,12 @@ const Map<String, String> enStrings = {
       'Atypical monthly change: confirm whether it is a supply shock or a recording anomaly.',
   'Fiabilité vérifiée ({v1} mois · {v2}) : +{v3} % plus précis que la référence naïve':
       'Verified reliability ({v1} months · {v2}): +{v3} % more accurate than the naive baseline',
+  'Échantillon de validation non communiqué.':
+      'Validation sample size not provided.',
+  'Évaluation sur {v1} points appariés, {v2} origines temporelles.':
+      'Evaluated on {v1} paired points across {v2} time origins.',
+  'Évaluation sur {v1} points appariés.':
+      'Evaluated on {v1} paired points.',
   'Exploitable pour calibrer vos achats, stocks et besoins de trésorerie B2B.':
       'Usable to calibrate your purchases, stock and B2B cash needs.',
   'Prudence modèle ({v1} mois · {v2}) : écart supérieur de {v3} % à la référence naïve':

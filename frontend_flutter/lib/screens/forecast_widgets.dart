@@ -14,6 +14,7 @@ class _TrackRecordBanner extends StatelessWidget {
     final verdict = trackRecord['verdict']?.toString() ?? 'equivalent';
     final vsNaive = parseNum(trackRecord['vs_naive_pct'])?.toDouble() ?? 0.0;
     final months = parseNum(trackRecord['months'])?.toInt() ?? 12;
+    final sampleNote = forecastTrackRecordSampleLabel(trackRecord);
 
     final Color bg;
     final Color border;
@@ -89,7 +90,7 @@ class _TrackRecordBanner extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  subtitle,
+                  '$subtitle $sampleNote',
                   style: TextStyle(
                     fontSize: AppText.caption,
                     color: fg.withValues(alpha: 0.85),
