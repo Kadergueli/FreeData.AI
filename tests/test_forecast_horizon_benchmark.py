@@ -17,50 +17,61 @@ from scripts.benchmark_forecast_horizons import (
 class IntervalPublicationGateTests(unittest.TestCase):
     def test_origin_undercoverage_blocks_publication(self):
         result = _interval_publication_gate(
-            {("xaf/kg", 1)},
-            [{
-                "unit": "xaf/kg", "horizon_months": 1,
-                "model": "moving_average_3", "n": 100,
-                "empirical_coverage_pct": 82.0,
-            }],
-            [{
-                "unit": "xaf/kg", "origin_month": "2026-04",
-                "horizon_months": 1, "model": "moving_average_3",
-                "n": 25, "empirical_coverage_pct": 60.0,
-            }],
-            min_test_predictions=20, target_level=0.80, tolerance_pct=3.0,
+            {("xaf/kg", 1)}, {("xaf/kg", "cereals", 1)},
+            [{"unit":"xaf/kg","horizon_months":1,"model":"moving_average_3","n":100,"empirical_coverage_pct":82.0}],
+            [{"unit":"xaf/kg","family":"cereals","horizon_months":1,"model":"moving_average_3","n":100,"origins":3,"empirical_coverage_pct":82.0}],
+            [{"unit":"xaf/kg","origin_month":"2026-04","horizon_months":1,"model":"moving_average_3","n":25,"empirical_coverage_pct":60.0}],
+            [{"unit":"xaf/kg","family":"cereals","origin_month":o,"horizon_months":1,"model":"moving_average_3","n":25,"empirical_coverage_pct":82.0} for o in ("2026-02","2026-03","2026-04")],
+            min_test_predictions=20,min_calibrated_origins=3,target_level=0.80,tolerance_pct=3.0,
         )
         self.assertTrue(result["origin_undercoverage"])
         self.assertFalse(result["publishable"])
 
     def test_small_origin_group_does_not_trigger_undercoverage(self):
         result = _interval_publication_gate(
-            {("xaf/kg", 1)},
-            [{
-                "unit": "xaf/kg", "horizon_months": 1,
-                "model": "moving_average_3", "n": 100,
-                "empirical_coverage_pct": 82.0,
-            }],
-            [{
-                "unit": "xaf/kg", "origin_month": "2026-04",
-                "horizon_months": 1, "model": "moving_average_3",
-                "n": 19, "empirical_coverage_pct": 0.0,
-            }],
-            min_test_predictions=20, target_level=0.80, tolerance_pct=3.0,
+            {("xaf/kg", 1)}, {("xaf/kg", "cereals", 1)},
+            [{"unit":"xaf/kg","horizon_months":1,"model":"moving_average_3","n":100,"empirical_coverage_pct":82.0}],
+            [{"unit":"xaf/kg","family":"cereals","horizon_months":1,"model":"moving_average_3","n":100,"origins":3,"empirical_coverage_pct":82.0}],
+            [{"unit":"xaf/kg","origin_month":"2026-04","horizon_months":1,"model":"moving_average_3","n":19,"empirical_coverage_pct":0.0}],
+            [{"unit":"xaf/kg","family":"cereals","origin_month":o,"horizon_months":1,"model":"moving_average_3","n":25,"empirical_coverage_pct":82.0} for o in ("2026-02","2026-03","2026-04")],
+            min_test_predictions=20,min_calibrated_origins=3,target_level=0.80,tolerance_pct=3.0,
         )
         self.assertFalse(result["origin_undercoverage"])
         self.assertTrue(result["publishable"])
 
+    def test_family_undercoverage_blocks_publication(self):
+        result = _interval_publication_gate(
+            {("xaf/kg",1)}, {("xaf/kg","cereals",1)},
+            [{"unit":"xaf/kg","horizon_months":1,"model":"moving_average_3","n":100,"empirical_coverage_pct":82.0}],
+            [{"unit":"xaf/kg","family":"cereals","horizon_months":1,"model":"moving_average_3","n":100,"empirical_coverage_pct":50.0}],
+            [],
+            [{"unit":"xaf/kg","family":"cereals","origin_month":o,"horizon_months":1,"model":"moving_average_3","n":25,"empirical_coverage_pct":82.0} for o in ("2026-02","2026-03","2026-04")],
+            min_test_predictions=20,min_calibrated_origins=3,target_level=0.80,tolerance_pct=3.0,
+        )
+        self.assertTrue(result["family_undercoverage"])
+        self.assertFalse(result["publishable"])
+
+    def test_family_group_requires_three_calibrated_origins(self):
+        result = _interval_publication_gate(
+            {("xaf/kg",1)}, {("xaf/kg","cereals",1)},
+            [{"unit":"xaf/kg","horizon_months":1,"model":"moving_average_3","n":100,"empirical_coverage_pct":82.0}],
+            [{"unit":"xaf/kg","family":"cereals","horizon_months":1,"model":"moving_average_3","n":100,"empirical_coverage_pct":82.0}],
+            [],
+            [{"unit":"xaf/kg","family":"cereals","origin_month":"2026-04","horizon_months":1,"model":"moving_average_3","n":100,"empirical_coverage_pct":82.0}],
+            min_test_predictions=20,min_calibrated_origins=3,target_level=0.80,tolerance_pct=3.0,
+        )
+        self.assertEqual(result["insufficient_family_origins"], [["xaf/kg","cereals",1]])
+        self.assertFalse(result["publishable"])
+
+
     def test_missing_unit_horizon_group_blocks_publication(self):
         result = _interval_publication_gate(
-            {("xaf/kg", 1), ("xaf/kg", 2)},
-            [{
-                "unit": "xaf/kg", "horizon_months": 1,
-                "model": "moving_average_3", "n": 100,
-                "empirical_coverage_pct": 82.0,
-            }],
+            {("xaf/kg", 1), ("xaf/kg", 2)}, {("xaf/kg", "cereals", 1)},
+            [{"unit":"xaf/kg","horizon_months":1,"model":"moving_average_3","n":100,"empirical_coverage_pct":82.0}],
+            [{"unit":"xaf/kg","family":"cereals","horizon_months":1,"model":"moving_average_3","n":100,"origins":3,"empirical_coverage_pct":82.0}],
             [],
-            min_test_predictions=20, target_level=0.80, tolerance_pct=3.0,
+            [{"unit":"xaf/kg","family":"cereals","origin_month":o,"horizon_months":1,"model":"moving_average_3","n":25,"empirical_coverage_pct":82.0} for o in ("2026-02","2026-03","2026-04")],
+            min_test_predictions=20,min_calibrated_origins=3,target_level=0.80,tolerance_pct=3.0,
         )
         self.assertEqual(result["missing_groups"], [("xaf/kg", 2)])
         self.assertFalse(result["publishable"])
