@@ -133,6 +133,9 @@ class _MarketsHubScreenState extends State<MarketsHubScreen>
                     const SizedBox(height: 8),
                     TabBar(
                       controller: _tabController,
+                      isScrollable: true,
+                      tabAlignment: TabAlignment.start,
+                      labelPadding: const EdgeInsets.symmetric(horizontal: 12),
                       labelColor: AppColors.blue,
                       unselectedLabelColor: AppColors.muted,
                       indicatorColor: AppColors.blue,
@@ -488,7 +491,7 @@ class _MarketWorkflowOverview extends StatelessWidget {
                     return Column(
                       children: [
                         for (final card in cards) ...[
-                          SizedBox(height: 154, child: card),
+                          SizedBox(height: 210, child: card),
                           const SizedBox(height: 10),
                         ],
                       ],
