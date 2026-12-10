@@ -317,11 +317,16 @@ def _transform_market_rows(raw_rows: list[dict[str, Any]]) -> pd.DataFrame:
                 raw_commodity = "Sorghum (red)"
         else:
             province = region
-            parts = indicator.split(" - ") if indicator is not None else []
-            market_name = parts[1] if len(parts) > 1 and parts[1] != "" else (
-                f"{region} (Agrégé)" if region is not None else None
+            fews_match = re.match(
+                r"^(.*?)\s+price\s+\(retail\)(?:\s+-\s+(.*))?$",
+                indicator or "",
             )
-            raw_commodity = re.sub(r"\s+price\s+\(retail\)$", "", parts[0]) if indicator is not None else None
+            raw_commodity = fews_match.group(1) if fews_match else None
+            market_name = (
+                fews_match.group(2).strip()
+                if fews_match and fews_match.group(2)
+                else (f"{region} (Agrégé)" if region is not None else None)
+            )
 
         commodity_std = {
             "Millet (Pearl)": "Millet",
