@@ -635,7 +635,7 @@ void main() {
   });
 
   testWidgets(
-      'ForecastScreen Alertes automatiques (>15 %) chip loads and renders active alerts',
+      'ForecastScreen Alertes (>15 %) chip loads and renders active alerts',
       (tester) async {
     final alertsApi = _ReducedForecastFakeApi();
     await tester.pumpWidget(
@@ -647,7 +647,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Alertes automatiques (>15 %)'));
+    await tester.tap(find.text('Alertes (>15 %)'));
     await tester.pumpAndSettle();
 
     expect(find.text('1 alerte(s) active(s)'), findsOneWidget);

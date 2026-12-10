@@ -423,7 +423,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
                             ? FDTheme.danger
                             : FDTheme.subtle,
                       ),
-                      label: Text(tr('Alertes automatiques (>15 %)')),
+                      label: Text(tr('Alertes (>15 %)')),
                       selected: effectiveMode == 'alerts',
                       selectedColor: FDTheme.dangerSoft,
                       labelStyle: TextStyle(

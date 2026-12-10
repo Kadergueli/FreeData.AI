@@ -814,7 +814,7 @@ const Map<String, String> enStrings = {
   'Non précisé': 'Not specified',
   'Produit': 'Product',
   'Séries prévues': 'Forecast series',
-  'Alertes automatiques (>15 %)': 'Automatic alerts (>15%)',
+  'Alertes (>15 %)': 'Alerts (>15%)',
   'Saisonnalité & Stockage': 'Seasonality & Storage',
   'Anomalies & Qualité': 'Anomalies & Quality',
   'Aucune prévision disponible pour ces filtres.':
