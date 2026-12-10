@@ -56,7 +56,7 @@ void main() {
       for (final status in ['', 'uncalibrated', 'unknown']) {
         expect(
           forecastIntervalLabelForStatus(status),
-          'Intervalle indicatif (calibration non confirmée)',
+          'Fourchette indicative (calibration non confirmée)',
         );
         expect(
           forecastIntervalEvidenceForStatus(status),

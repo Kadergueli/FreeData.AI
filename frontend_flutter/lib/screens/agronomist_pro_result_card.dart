@@ -439,7 +439,7 @@ extension _AgronomistProResultCard on _AgronomistProScreenState {
                 onPressed: _openCompareParcelsDialog,
               ),
               FDSecondaryButton(
-                label: tr('Créer Credit Passport'),
+                label: tr('Créer un Passeport Crédit'),
                 icon: Icons.account_balance_outlined,
                 onPressed: () => _openCreditPassportFromAssessment(
                     assessment['id'].toString()),

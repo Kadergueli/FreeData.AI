@@ -28,14 +28,14 @@ class _TrackRecordBanner extends StatelessWidget {
       fg = FDTheme.greenDark;
       icon = Icons.verified_outlined;
       title = tr(
-          'Fiabilité vérifiée ({v1} mois · {v2}) : +{v3} % plus précis que le prix du mois précédent',
+          'Précision historique ({v1} mois · {v2}) : +{v3} % de mieux que le prix du mois précédent',
           {
             'v1': months,
             'v2': commodityLabel,
             'v3': vsNaive.abs().toStringAsFixed(0)
           });
       subtitle = tr(
-          'Exploitable pour calibrer vos achats, stocks et besoins de trésorerie B2B.');
+          'Repère indicatif pour préparer vos achats, stocks et trésorerie ; confirmez sur le terrain.');
     } else if (verdict == 'worse') {
       bg = FDTheme.blueSoft;
       border = FDTheme.blue.withValues(alpha: 0.25);

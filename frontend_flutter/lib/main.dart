@@ -883,7 +883,7 @@ class _MainShellState extends State<MainShell> {
                   children: [
                     if (!_apiService.can('watchlists'))
                       Text(
-                        tr('Activez PRO pour configurer vos alertes prix et recevoir les notifications de seuil en temps réel.'),
+                        tr('Activez PRO pour configurer vos alertes prix et recevoir les notifications quand un seuil est franchi (données mensuelles).'),
                         style: TextStyle(fontSize: 13, color: FDTheme.muted),
                       )
                     else if (_watchlistAlerts.isEmpty && refreshing)
@@ -896,7 +896,7 @@ class _MainShellState extends State<MainShell> {
                       )
                     else if (_watchlistAlerts.isEmpty)
                       Text(
-                        tr('Aucune alerte configurée pour le moment. Ajoutez des seuils dans l’onglet Marchés pour suivre vos produits.'),
+                        tr('Aucune alerte configurée pour le moment. Ajoutez des seuils dans Agriculture → Marchés & crédit pour suivre vos produits.'),
                         style: TextStyle(fontSize: 13, color: FDTheme.muted),
                       )
                     else ...[
@@ -1033,7 +1033,7 @@ class _MainShellState extends State<MainShell> {
     return IconButton(
       tooltip: count > 0
           ? tr('{v1} alerte(s) prix déclenchée(s)', {'v1': count})
-          : tr('Notifications Watchlist'),
+          : tr('Notifications d’alertes prix'),
       onPressed: _openWatchlistNotificationsDialog,
       icon: Stack(
         clipBehavior: Clip.none,

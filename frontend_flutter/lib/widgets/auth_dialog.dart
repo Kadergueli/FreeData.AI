@@ -194,7 +194,7 @@ class _AuthDialogState extends State<AuthDialog> {
           ),
           const SizedBox(height: 12),
           Text(
-            tr('Suivez les prix des marchés, le climat satellitaire et vos documents privés pour décider avec des chiffres vérifiés.'),
+            tr('Suivez les prix des marchés, le climat satellitaire et vos documents privés pour décider avec des données datées et sourcées.'),
             style: TextStyle(
               color: AppColors.faint,
               fontSize: AppText.body,

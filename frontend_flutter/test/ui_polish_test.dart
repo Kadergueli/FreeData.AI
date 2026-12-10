@@ -306,7 +306,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       find.text(
-        'Intervalle indicatif (calibration non confirmée) : 233 – 311 XAF/kg',
+        'Fourchette indicative (calibration non confirmée) : 233 – 311 XAF/kg',
       ),
       findsOneWidget,
     );
@@ -333,7 +333,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Credit Passport'), findsNothing);
+    expect(find.text('Passeport Crédit'), findsNothing);
     expect(find.text('650 000 XAF'), findsWidgets);
     expect(find.text('Copier CSV'), findsOneWidget);
     expect(find.text('Repère indicatif de garantie (max)'), findsOneWidget);
@@ -635,7 +635,7 @@ void main() {
   });
 
   testWidgets(
-      'ForecastScreen Alertes (>15%) chip loads and renders active alerts',
+      'ForecastScreen Alertes (>15 %) chip loads and renders active alerts',
       (tester) async {
     final alertsApi = _ReducedForecastFakeApi();
     await tester.pumpWidget(
@@ -649,7 +649,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('forecast-mode-forecasts')));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Alertes (>15%)'));
+    await tester.tap(find.text('Alertes (>15 %)'));
     await tester.pumpAndSettle();
 
     expect(find.text('1 alerte(s) active(s)'), findsOneWidget);
@@ -1295,7 +1295,7 @@ void main() {
 
     expect(
         find.textContaining(
-            'Fiabilité vérifiée (12 mois · Mil (Millet)) : +18 %'),
+            'Précision historique (12 mois · Mil (Millet)) : +18 %'),
         findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('forecast-mode-forecasts')));
     await tester.pumpAndSettle();

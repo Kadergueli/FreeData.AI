@@ -909,7 +909,7 @@ class _AccountScreenState extends State<AccountScreen> {
                                 FDBadge(
                                   label: isPro
                                       ? tr('OFFRE PRO')
-                                      : tr('PLAN GRATUIT'),
+                                      : tr('PLAN STANDARD'),
                                   color: isPro
                                       ? AppColors.greenDark
                                       : AppColors.blue,
