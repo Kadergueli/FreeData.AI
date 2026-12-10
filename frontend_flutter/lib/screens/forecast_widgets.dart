@@ -28,7 +28,7 @@ class _TrackRecordBanner extends StatelessWidget {
       fg = FDTheme.greenDark;
       icon = Icons.verified_outlined;
       title = tr(
-          'Fiabilité vérifiée ({v1} mois · {v2}) : +{v3} % plus précis que le prix du mois précédent',
+          'Précision historique ({v1} mois · {v2}) : +{v3} % de mieux que le prix du mois précédent',
           {
             'v1': months,
             'v2': commodityLabel,

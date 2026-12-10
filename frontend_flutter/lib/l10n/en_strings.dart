@@ -2820,8 +2820,8 @@ const Map<String, String> enStrings = {
       'Series in XAF/kg (source: {v1}, latest reading: {v2}). {v3}',
   'Détection automatique des écarts entre le dernier prix observé et le prix attendu (>15 %).':
       'Automatic detection of gaps between the latest observed price and expected price (>15%).',
-  'Fiabilité vérifiée ({v1} mois · {v2}) : +{v3} % plus précis que le prix du mois précédent':
-      'Verified accuracy ({v1} months · {v2}): +{v3}% more accurate than the previous month price',
+  'Précision historique ({v1} mois · {v2}) : +{v3} % de mieux que le prix du mois précédent':
+      'Past accuracy ({v1} months · {v2}): +{v3}% better than the previous month price',
   'Prudence ({v1} mois · {v2}) : écart supérieur de {v3} % au prix du mois précédent':
       'Caution ({v1} months · {v2}): error {v3}% higher than the previous month price',
   'Centralisez la surveillance des prix et vos alertes personnalisées.':

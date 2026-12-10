@@ -1295,7 +1295,7 @@ void main() {
 
     expect(
         find.textContaining(
-            'Fiabilité vérifiée (12 mois · Mil (Millet)) : +18 %'),
+            'Précision historique (12 mois · Mil (Millet)) : +18 %'),
         findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('forecast-mode-forecasts')));
     await tester.pumpAndSettle();
