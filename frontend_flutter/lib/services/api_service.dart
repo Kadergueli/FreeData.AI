@@ -835,8 +835,10 @@ class ApiService {
       return Map<String, dynamic>.from(
           jsonDecode(utf8.decode(resp.bodyBytes)) as Map);
     }
-    throw ApiHttpException(resp.statusCode,
-        _extractErrorDetail(resp, tr('Génération Passeport Crédit impossible')));
+    throw ApiHttpException(
+        resp.statusCode,
+        _extractErrorDetail(
+            resp, tr('Génération Passeport Crédit impossible')));
   }
 
   Future<Map<String, dynamic>> createProjectShareLink(
