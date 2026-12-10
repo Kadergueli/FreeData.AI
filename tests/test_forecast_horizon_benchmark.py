@@ -104,6 +104,12 @@ class ForecastGroupingTests(unittest.TestCase):
                 "region": "Chari-Baguirmi", "valeur": 100.0,
                 "unite": "xaf/kg", "notes_publiques": "OUTLIER reviewed",
             },
+            {
+                "id": 3, "date_reference": "2024-02-01", "source_api": "FEWS NET",
+                "indicateur": "Millet price (retail) - Abeche - Marché Central",
+                "region": "Ouaddai", "valeur": 150.0,
+                "unite": "xaf/kg", "notes_publiques": None,
+            },
         ])
         wfp = frame.loc[frame["id"] == 1].iloc[0]
         self.assertEqual(wfp["month_date"].isoformat(), "2024-01-01")
@@ -117,6 +123,10 @@ class ForecastGroupingTests(unittest.TestCase):
         self.assertEqual(few["market_name"], "N'Djamena")
         self.assertEqual(few["commodity_std"], "Rice (imported)")
         self.assertEqual(few["is_flagged_outlier"], 1)
+        hyphenated = frame.loc[frame["id"] == 3].iloc[0]
+        self.assertEqual(hyphenated["province"], "Ouaddai")
+        self.assertEqual(hyphenated["market_name"], "Abeche - Marché Central")
+        self.assertEqual(hyphenated["commodity_std"], "Millet")
 
     def test_lags_and_rolling_windows_use_calendar_months(self):
         months = pd.period_range("2024-01", periods=20, freq="M")
