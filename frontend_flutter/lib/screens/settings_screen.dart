@@ -334,7 +334,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           FDBadge(
                             label: isPro
                                 ? tr('ABONNEMENT PRO')
-                                : tr('PLAN GRATUIT'),
+                                : tr('PLAN STANDARD'),
                             color: isPro ? AppColors.greenDark : AppColors.blue,
                             backgroundColor: isPro
                                 ? AppColors.greenSoft

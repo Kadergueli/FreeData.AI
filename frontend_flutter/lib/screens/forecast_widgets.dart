@@ -35,7 +35,7 @@ class _TrackRecordBanner extends StatelessWidget {
             'v3': vsNaive.abs().toStringAsFixed(0)
           });
       subtitle = tr(
-          'Exploitable pour calibrer vos achats, stocks et besoins de trésorerie B2B.');
+          'Repère indicatif pour préparer vos achats, stocks et trésorerie ; confirmez sur le terrain.');
     } else if (verdict == 'worse') {
       bg = FDTheme.blueSoft;
       border = FDTheme.blue.withValues(alpha: 0.25);

@@ -934,7 +934,7 @@ void main() {
 
     expect(find.text('Amina'), findsWidgets);
     expect(find.text('amina@freedata.td'), findsWidgets);
-    expect(find.text('PLAN GRATUIT'), findsOneWidget);
+    expect(find.text('PLAN STANDARD'), findsOneWidget);
 
     final editNameBtn = find.byKey(const ValueKey('edit-name-btn'));
     await tester.ensureVisible(editNameBtn);

@@ -79,7 +79,7 @@ void main() {
     expect(find.text('Surveillance des marchés'), findsOneWidget);
     expect(find.text('Écarts de prix observés'), findsOneWidget);
     expect(find.text('Règles personnalisées · prix observés'), findsOneWidget);
-    expect(find.text('Watchlists · prix prévisionnels'), findsOneWidget);
+    expect(find.text('Alertes sur prix prévu'), findsOneWidget);
     expect(find.text('Alertes de prix : 1'), findsOneWidget);
     expect(find.text('Règles : 1 · alertes déclenchées : 1'), findsOneWidget);
     expect(find.text('Seuils : 1 · alertes déclenchées : 1'), findsOneWidget);
@@ -96,7 +96,7 @@ void main() {
     expect(find.text('Mil : seuil observé atteint'), findsOneWidget);
 
     await tester.scrollUntilVisible(
-      find.text('Watchlists · prix prévisionnels'),
+      find.text('Alertes sur prix prévu'),
       240,
       scrollable: find.byType(Scrollable).first,
     );
@@ -121,7 +121,7 @@ void main() {
     await tester.tap(find.text('Règles : 1 · alertes déclenchées : 1'));
     await tester.pumpAndSettle();
     expect(find.text('Mil : seuil observé atteint'), findsOneWidget);
-    expect(find.text('Watchlists · prix prévisionnels'), findsOneWidget);
+    expect(find.text('Alertes sur prix prévu'), findsOneWidget);
     expect(
       find.textContaining('Cette section fait partie de l’offre PRO'),
       findsOneWidget,

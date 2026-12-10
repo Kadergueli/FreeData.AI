@@ -62,13 +62,14 @@ const Map<String, String> enStrings = {
       'Signed out. The local cache could not be fully cleared.',
   'Déconnexion impossible. Votre session est conservée ; réessayez.':
       'Sign-out failed. Your session is kept; please try again.',
-  'Alertes Watchlist ({v1} déclenchée{v2})':
-      'Watchlist alerts ({v1} triggered)',
-  'Activez un accès PRO pour créer des watchlists et recevoir les alertes de seuils de prix en temps réel.':
-      'Enable PRO access to create watchlists and receive real-time price threshold alerts.',
-  'Chargement de vos alertes Watchlist…': 'Loading your watchlist alerts…',
-  'Aucune watchlist configurée pour le moment. Ajoutez des seuils dans l\'onglet Marchés pour recevoir des alertes.':
-      'No watchlist configured yet. Add thresholds in the Markets tab to receive alerts.',
+  'Alertes sur prix prévu ({v1} déclenchée{v2})':
+      'Price forecast alerts ({v1} triggered)',
+  'Activez un accès PRO pour créer des alertes sur prix prévu et être prévenu quand un seuil est franchi (données mensuelles).':
+      'Enable PRO access to create forecast-price alerts and be notified when a threshold is crossed (monthly data).',
+  'Chargement de vos alertes sur prix prévu…':
+      'Loading your forecast-price alerts…',
+  'Aucune alerte sur prix prévu pour le moment. Ajoutez des seuils dans Agriculture → Marchés & crédit pour recevoir des alertes.':
+      'No forecast-price alert yet. Add thresholds in Agriculture → Markets & credit to receive alerts.',
   'Seuils franchis': 'Thresholds crossed',
   'Prix prévu : {v1} FCFA/kg · Seuil : {v2} FCFA/kg ({v3})':
       'Forecast price: {v1} XAF/kg · Threshold: {v2} XAF/kg ({v3})',
@@ -76,8 +77,9 @@ const Map<String, String> enStrings = {
   '{v1} · {v2} — Seuil {v3} {v4} FCFA/kg (prévu : {v5})':
       '{v1} · {v2} — Threshold {v3} {v4} XAF/kg (forecast: {v5})',
   'Ouvrir Marchés': 'Open Markets',
-  '{v1} alerte(s) Watchlist déclenchée(s)': '{v1} watchlist alert(s) triggered',
-  'Notifications Watchlist': 'Watchlist notifications',
+  '{v1} alerte(s) sur prix prévu déclenchée(s)':
+      '{v1} forecast-price alert(s) triggered',
+  'Notifications d’alertes prix': 'Price alert notifications',
   'Plus d\'options': 'More options',
   'Mon compte': 'My account',
   'Connexion / Compte': 'Sign in / Account',
@@ -110,7 +112,7 @@ const Map<String, String> enStrings = {
   'Aucune conversation ne correspond.': 'No matching conversation.',
   'Aucune conversation enregistrée.': 'No saved conversations.',
   'FreeData PRO · Cloud sync': 'FreeData PRO · Cloud sync',
-  'Plan Gratuit · Cloud sync': 'Free plan · Cloud sync',
+  'Plan Standard · Cloud sync': 'Standard plan · Cloud sync',
   'Menu du compte': 'Account menu',
   'Mon compte & Profil': 'My account & Profile',
   'Gratuit': 'Free',
@@ -780,8 +782,8 @@ const Map<String, String> enStrings = {
   ' · DSCR : {v1}': ' · DSCR: {v1}',
   'Fourchette indicative (historique insuffisant)':
       'Indicative range (insufficient history)',
-  'Intervalle indicatif (calibration non confirmée)':
-      'Indicative interval (calibration not confirmed)',
+  'Fourchette indicative (calibration non confirmée)':
+      'Indicative range (calibration not confirmed)',
   'Échantillon de calibration insuffisant : cette fourchette est indicative et ne constitue pas un intervalle calibré à 80 %.':
       'Insufficient calibration sample: this range is indicative and is not an 80 % calibrated interval.',
   'Calibration non confirmée : la couverture statistique de cette fourchette n’est pas établie.':
@@ -804,14 +806,14 @@ const Map<String, String> enStrings = {
       'Alerts are not available at the moment.',
   'Le radar d’anomalies n’est pas accessible pour le moment.':
       'The anomaly radar is not available at the moment.',
-  '{v1}\nPassez à l’abonnement PRO depuis « Abonnement » pour débloquer cette étude, ou utilisez l’Assistant IA.':
-      '{v1}\nUpgrade to PRO from “Subscription” to unlock this study, or use the AI Assistant.',
+  '{v1}\nPassez à l’abonnement PRO depuis Mon compte → Abonnement & Quotas pour débloquer cette étude, ou utilisez l’Assistant IA.':
+      '{v1}\nUpgrade to PRO from My account → Subscription & Quotas to unlock this study, or use the AI Assistant.',
   'L’étude saisonnière n’est pas accessible pour le moment.':
       'The seasonal study is not available at the moment.',
   'Non précisé': 'Not specified',
   'Produit': 'Product',
   'Séries prévues': 'Forecast series',
-  'Alertes (>15%)': 'Alerts (>15%)',
+  'Alertes (>15 %)': 'Alerts (>15%)',
   'Saisonnalité & Stockage': 'Seasonality & Storage',
   'Anomalies & Qualité': 'Anomalies & Quality',
   'Aucune prévision disponible pour ces filtres.':
@@ -834,12 +836,12 @@ const Map<String, String> enStrings = {
   'Source : {v1}  •  Dernière observation : {v2}  •  Mois prévu : {v3}':
       'Source: {v1}  •  Last observation: {v2}  •  Forecast month: {v3}',
   '{v1} : {v2} – {v3} XAF/kg': '{v1}: {v2} – {v3} XAF/kg',
-  'Intervalle de prévision : indisponible': 'Forecast interval: unavailable',
+  'Fourchette indicative : indisponible': 'Indicative range: unavailable',
   'Estimation indicative, pas une promesse de prix.':
       'Indicative estimate, not a price promise.',
   'Preuve & Détails du calcul': 'Evidence & Calculation details',
-  'Série normalisée en XAF/kg (source : {v1}, dernier relevé : {v2}). Statut de l’intervalle : {v3}. {v4}':
-      'Series normalized in XAF/kg (source: {v1}, last reading: {v2}). Interval status: {v3}. {v4}',
+  'Série normalisée en XAF/kg (source : {v1}, dernier relevé : {v2}). Statut de la fourchette : {v3}. {v4}':
+      'Series normalized in XAF/kg (source: {v1}, last reading: {v2}). Range status: {v3}. {v4}',
   'Explique la prévision et fais un business plan pour du {v1} à {v2}.':
       'Explain the forecast and draft a business plan for {v1} in {v2}.',
   'Analyser / Business Plan (IA)': 'Analyze / Business Plan (AI)',
@@ -945,27 +947,27 @@ const Map<String, String> enStrings = {
       'Divergence from peer markets: check local supply and transport conditions.',
   'Variation mensuelle atypique : confirmez s’il s’agit d’un choc d’offre ou d’une anomalie de relevé.':
       'Atypical monthly change: confirm whether it is a supply shock or a recording anomaly.',
-  'Fiabilité vérifiée ({v1} mois · {v2}) : +{v3} % plus précis que la référence naïve':
-      'Verified reliability ({v1} months · {v2}): +{v3} % more accurate than the naive baseline',
+  'Test passé sur {v1} mois ({v2}) : écart réduit de {v3} % par rapport à la référence naïve':
+      'Past test over {v1} months ({v2}): error reduced by {v3} % versus the naive baseline',
   'Échantillon de validation non communiqué.':
       'Validation sample size not provided.',
   'Évaluation sur {v1} points appariés, {v2} origines temporelles.':
       'Evaluated on {v1} paired points across {v2} time origins.',
   'Évaluation sur {v1} points appariés.': 'Evaluated on {v1} paired points.',
-  'Exploitable pour calibrer vos achats, stocks et besoins de trésorerie B2B.':
-      'Usable to calibrate your purchases, stock and B2B cash needs.',
+  'Repère indicatif pour préparer vos achats, stocks et trésorerie ; confirmez sur le terrain.':
+      'Indicative guide for planning purchases, stock and cash; confirm on the ground.',
   'Prudence modèle ({v1} mois · {v2}) : écart supérieur de {v3} % à la référence naïve':
       'Model caution ({v1} months · {v2}): error {v3} % higher than the naive baseline',
   'Privilégiez des engagements courts et croisez avec les cours locaux.':
       'Favor short commitments and cross-check with local prices.',
-  'Fiabilité ({v1} mois · {v2}) : précision équivalente au prix du mois précédent':
-      'Reliability ({v1} months · {v2}): accuracy equivalent to the previous month\'s price',
+  'Test passé ({v1} mois · {v2}) : précision équivalente au prix du mois précédent':
+      'Past test ({v1} months · {v2}): accuracy equivalent to the previous month\'s price',
   'Croisez la prévision avec les écarts inter-marchés et la saisonnalité.':
       'Cross-check the forecast with cross-market gaps and seasonality.',
   'Action impossible pour le moment : {v1}':
       'Action not possible at the moment: {v1}',
-  'Cette section fait partie de l’offre PRO. Activez PRO depuis Compte pour surveiller vos prix.':
-      'This section is part of the PRO plan. Enable PRO from Account to monitor your prices.',
+  'Cette section fait partie de l’offre PRO. Activez PRO depuis Mon compte → Abonnement & Quotas pour surveiller vos prix.':
+      'This section is part of the PRO plan. Enable PRO from My account → Subscription & Quotas to monitor your prices.',
   'Cette section est momentanément indisponible. Vos autres informations restent consultables.':
       'This section is temporarily unavailable. Your other information remains available.',
   'Aucun élément pour le moment.': 'No items yet.',
@@ -993,7 +995,7 @@ const Map<String, String> enStrings = {
   'Supprimer cette règle ?': 'Delete this rule?',
   'La règle ne sera plus évaluée. Vous pourrez en créer une nouvelle depuis Intelligence.':
       'The rule will no longer be evaluated. You can create a new one from Intelligence.',
-  'Watchlists · prix prévisionnels': 'Watchlists · forecast prices',
+  'Alertes sur prix prévu': 'Forecast-price alerts',
   'Seuils comparés au prix prévu ; si aucune prévision n’est disponible, le moteur utilise le dernier prix observé.':
       'Thresholds compared with the forecast price; if no forecast is available, the engine uses the last observed price.',
   'Toutes provinces': 'All provinces',
@@ -1001,13 +1003,12 @@ const Map<String, String> enStrings = {
   'Sous surveillance': 'Under watch',
   'Prévision : {v1} XAF/kg · {v2} · {v3}':
       'Forecast: {v1} XAF/kg · {v2} · {v3}',
-  'Supprimer la watchlist': 'Delete watchlist',
-  'Supprimer cette watchlist ?': 'Delete this watchlist?',
+  'Supprimer l’alerte': 'Delete alert',
   'Le seuil ne sera plus surveillé. Cette action est définitive.':
       'The threshold will no longer be monitored. This action is permanent.',
   'Indicateur informatif fondé sur la volatilité des prix de marché. Il n\'a pas été calibré sur des historiques de défaut de paiement et ne constitue ni une décision de crédit ni un conseil financier.':
       'Informational indicator based on market price volatility. It has not been calibrated on payment default histories and is neither a credit decision nor financial advice.',
-  'Les données Credit Passport ne sont pas accessibles pour le moment.':
+  'Les données Passeport Crédit ne sont pas accessibles pour le moment.':
       'Credit Passport data is not available at the moment.',
   'Valeur estimée du stock nanti': 'Estimated value of pledged stock',
   'Ce que mesure cet indicateur': 'What this indicator measures',
@@ -1037,7 +1038,7 @@ const Map<String, String> enStrings = {
   'Provinces évaluées': 'Provinces assessed',
   'Meilleure stabilité': 'Best stability',
   'Repère indicatif de garantie (max)': 'Indicative collateral benchmark (max)',
-  'Tableau Credit Passport CSV copié pour Excel':
+  'Tableau Passeport Crédit CSV copié pour Excel':
       'Credit Passport CSV table copied for Excel',
   'Tous les produits': 'All products',
   'Toutes les provinces': 'All provinces',
@@ -1073,8 +1074,8 @@ const Map<String, String> enStrings = {
   'Volatilité (CV)': 'Volatility (CV)',
   'Graphique — Prix médians observés par province (XAF/kg)':
       'Chart — Median observed prices by province (XAF/kg)',
-  '{v1} ({v2} marchés · prévu t+1 : {v3})':
-      '{v1} ({v2} markets · forecast t+1: {v3})',
+  '{v1} ({v2} marchés · prévu mois suivant : {v3})':
+      '{v1} ({v2} markets · forecast next month: {v3})',
   'Graphique — Produits les plus volatils (CV %)':
       'Chart — Most volatile products (CV %)',
   'Méthode & Formules Mathématiques': 'Method & Mathematical Formulas',
@@ -1138,7 +1139,7 @@ const Map<String, String> enStrings = {
       'The transport cost must be a finite number, zero or positive.',
   'Le tonnage doit être un nombre fini supérieur à 0.':
       'The tonnage must be a finite number greater than 0.',
-  'Credit Passport Agro (3 scénarios DSCR)':
+  'Passeport Crédit Agro (3 scénarios DSCR)':
       'Agro Credit Passport (3 DSCR scenarios)',
   'Montant du prêt demandé (XAF)': 'Requested loan amount (XAF)',
   'Rendement réf. World Bank : {v1} kg/ha':
@@ -1148,9 +1149,9 @@ const Map<String, String> enStrings = {
   '• {v1} : {v2} XAF/kg · DSCR {v3}': '• {v1}: {v2} XAF/kg · DSCR {v3}',
   'Copier le résumé': 'Copy summary',
   '- {v1} : {v2} XAF/kg · DSCR {v3}': '- {v1}: {v2} XAF/kg · DSCR {v3}',
-  'Credit Passport Agro — {v1} ({v2}, {v3} ha, prêt {v4} XAF)\nRendement réf. World Bank : {v5} kg/ha\n{v6}\n{v7}':
+  'Passeport Crédit Agro — {v1} ({v2}, {v3} ha, prêt {v4} XAF)\nRendement réf. World Bank : {v5} kg/ha\n{v6}\n{v7}':
       'Agro Credit Passport — {v1} ({v2}, {v3} ha, loan {v4} XAF)\nWorld Bank reference yield: {v5} kg/ha\n{v6}\n{v7}',
-  'Résumé Credit Passport Agro copié.': 'Agro Credit Passport summary copied.',
+  'Résumé Passeport Crédit Agro copié.': 'Agro Credit Passport summary copied.',
   'Superficie et montant valides requis.':
       'A valid area and amount are required.',
   'Calcul…': 'Calculating…',
@@ -1162,7 +1163,7 @@ const Map<String, String> enStrings = {
       'Price forecasts (4 validated crops)',
   'Export…': 'Exporting…',
   'Export CSV institutionnel': 'Institutional CSV export',
-  'Générer Credit Passport Agro': 'Generate Agro Credit Passport',
+  'Générer Passeport Crédit Agro': 'Generate Agro Credit Passport',
   '{v1} XAF/kg (prévision)': '{v1} XAF/kg (forecast)',
   'Écart moyen constaté par le passé : ± {v1} % (indicatif)':
       'Average past error: ± {v1} % (indicative)',
@@ -1195,10 +1196,8 @@ const Map<String, String> enStrings = {
   'Prévisions comparées sur {v1} · écart brut, hors coûts logistiques':
       'Forecasts compared over {v1} · gross gap, excluding logistics costs',
   'Écart brut +{v1} XAF/kg': 'Gross gap +{v1} XAF/kg',
-  'Surveillance des prix prévisionnels · Watchlists':
-      'Forecast price monitoring · Watchlists',
-  'Le seuil est comparé au prix prévu (ou au dernier prix observé si la prévision manque). Pour surveiller des seuils sur les prix historiques, utilisez Intelligence → Alertes personnalisées.':
-      'The threshold is compared with the forecast price (or the last observed price if the forecast is missing). To monitor thresholds on historical prices, use Intelligence → Custom alerts.',
+  'Le seuil est comparé au prix prévu (ou au dernier prix observé si la prévision manque). Pour surveiller des seuils sur les prix historiques, utilisez Intelligence → Alertes sur prix observés.':
+      'The threshold is compared with the forecast price (or the last observed price if the forecast is missing). To monitor thresholds on historical prices, use Intelligence → Alerts on observed prices.',
   'Condition': 'Condition',
   'Supérieur ou égal': 'Greater than or equal',
   'Inférieur ou égal': 'Less than or equal',
@@ -1210,7 +1209,7 @@ const Map<String, String> enStrings = {
   'Prévu : {v1} XAF/kg · {v2}': 'Forecast: {v1} XAF/kg · {v2}',
   'Sources & Licences : WFP (CC BY-IGO 3.0) · FEWS NET (Attribution Required) · NASA POWER Agro (Public Domain) · World Bank (CC BY 4.0)':
       'Sources & Licenses: WFP (CC BY-IGO 3.0) · FEWS NET (Attribution Required) · NASA POWER Agro (Public Domain) · World Bank (CC BY 4.0)',
-  'Marché PRO — Watchlists & Arbitrage': 'Market PRO — Watchlists & Arbitrage',
+  'Marché PRO — Alertes & Arbitrage': 'Market PRO — Alerts & Arbitrage',
   'Radar National Agro-Marché (Alerte Précoce & Campagne)':
       'National Agro-Market Radar (Early Warning & Campaign)',
   'Pôles analysés : {v1}': 'Hubs analyzed: {v1}',
@@ -1298,7 +1297,7 @@ const Map<String, String> enStrings = {
   'Engrais DAP': 'DAP fertilizer',
   'Engrais urée': 'Urea fertilizer',
   'Pétrole brut': 'Crude oil',
-  'Alertes personnalisées · prix observés': 'Custom alerts · observed prices',
+  'Alertes sur prix observés': 'Alerts on observed prices',
   'Vos alertes ne peuvent pas être chargées pour le moment.':
       'Your alerts cannot be loaded at the moment.',
   'Ces règles sont évaluées sur les prix observés dans l’historique : seuil, variation, écart à la médiane ou nouvelle donnée. Elles ne surveillent pas le prix prévisionnel.':
@@ -1394,10 +1393,10 @@ const Map<String, String> enStrings = {
   'Diagnostic (PRO)': 'Diagnosis (PRO)',
   'Marchés & crédit': 'Markets & credit',
   'Marchés & crédit (PRO)': 'Markets & credit (PRO)',
-  'Arbitrage Spatial, Watchlists & Credit Passport Agro':
-      'Spatial Arbitrage, Watchlists & Agro Credit Passport',
-  'Accédez aux prévisions ML sur les 4 cultures validées (avec MAPE), au simulateur d’arbitrage inter-provinces, aux 3 scénarios DSCR du Credit Passport Agro et à l’export CSV institutionnel.':
-      'Access ML forecasts for the 4 validated crops (with MAPE), the inter-province arbitrage simulator, the 3 DSCR scenarios of the Agro Credit Passport and the institutional CSV export.',
+  'Arbitrage spatial, alertes & Passeport Crédit Agro':
+      'Spatial arbitrage, alerts & Agro Credit Passport',
+  'Accédez aux prévisions ML sur les 4 cultures validées (avec leur écart moyen passé), au simulateur d’arbitrage inter-provinces, aux 3 scénarios DSCR du Passeport Crédit Agro et à l’export CSV institutionnel.':
+      'Access ML forecasts for the 4 validated crops (with their past average error), the inter-province arbitrage simulator, the 3 DSCR scenarios of the Agro Credit Passport and the institutional CSV export.',
   'Passer à Agro PRO': 'Upgrade to Agro PRO',
   'Les métadonnées ne sont pas accessibles pour le moment.':
       'Metadata is not available at the moment.',
@@ -1433,7 +1432,7 @@ const Map<String, String> enStrings = {
   'Sources': 'Sources',
   'Aucune donnée de marché exploitable n’est actuellement renvoyée par le catalogue. Réessayez plus tard.':
       'No usable market data is currently returned by the catalog. Please try again later.',
-  'Périmètre : séries actives des 3 derniers mois (données mensuelles) · L’onglet Credit Passport couvre l’historique multi-annuel complet.':
+  'Périmètre : séries actives des 3 derniers mois (données mensuelles) · L’onglet Passeport Crédit couvre l’historique multi-annuel complet.':
       'Scope: active series from the last 3 months (monthly data) · The Credit Passport tab covers the full multi-year history.',
   'Aucun marché référencé': 'No market listed',
   '{v1} marchés disponibles': '{v1} markets available',
@@ -1453,8 +1452,8 @@ const Map<String, String> enStrings = {
   'Aucune date de mise à jour fournie par le backend.':
       'No update date provided by the backend.',
   'Domaines actifs': 'Active domains',
-  'Pré-diagnostic agro-climatique : humidité des sols, rayonnement, précipitations et températures mensuelles NASA POWER/Copernicus sur 23 pôles et régions, plus indicateurs agricoles nationaux.':
-      'Agro-climatic pre-diagnosis: soil moisture, radiation, rainfall and monthly temperatures from NASA POWER/Copernicus across 23 hubs and regions, plus national agricultural indicators.',
+  'Pré-diagnostic agro-climatique : humidité des sols, rayonnement, précipitations et températures mensuelles NASA POWER/Copernicus sur 12 pôles ; les indicateurs agricoles nationaux couvrent 23 pôles et régions.':
+      'Agro-climatic pre-diagnosis: soil moisture, radiation, rainfall and monthly temperatures from NASA POWER/Copernicus across 12 hubs; national agricultural indicators cover 23 hubs and regions.',
   'Architecture Multidomaine Extensible':
       'Extensible Multi-Domain Architecture',
   'Les domaines ci-dessous constituent la feuille de route d’extension de FreeData.AI. Le raccordement de chaque pipeline est documenté de manière transparente.':
@@ -1528,8 +1527,8 @@ const Map<String, String> enStrings = {
       'FreeData.AI is designed for the Chadian context around 8 domains: Markets and product prices (active data and monthly forecasts), Agriculture (active data) plus 6 domains in preparation (Economy, Health, Population, Environment, Infrastructure and Transport).',
   'Sources primaires, normalisation et prévisions':
       'Primary sources, normalization and forecasts',
-  'Les relevés de prix proviennent des marchés tchadiens (FreeData.td / PAM-WFP), normalisés en XAF/kg. Les indicateurs de tendance, les prévisions mensuelles, le Credit Passport et la détection d’anomalies sont calculés automatiquement à partir de ces séries vérifiées.':
-      'Price readings come from Chadian markets (FreeData.td / WFP), normalized in XAF/kg. Trend indicators, monthly forecasts, the Credit Passport and anomaly detection are computed automatically from these verified series.',
+  'Les relevés de prix proviennent des marchés tchadiens (FreeData.td / PAM-WFP), normalisés en XAF/kg. Les indicateurs de tendance, les prévisions mensuelles, le Passeport Crédit et la détection d’anomalies sont calculés automatiquement à partir de ces séries normalisées.':
+      'Price readings come from Chadian markets (FreeData.td / WFP), normalized in XAF/kg. Trend indicators, monthly forecasts, the Credit Passport and anomaly detection are computed automatically from these normalized series.',
   'Analyser vos propres fichiers (PDF, CSV, TXT)':
       'Analyze your own files (PDF, CSV, TXT)',
   'Depuis le chat, vous pouvez joindre vos rapports, tableaux ou notes. Chaque document est découpé et indexé pour la recherche sémantique IA, tout en restant strictement privé et isolé sur votre compte. Vous pouvez consulter ou supprimer vos documents à tout moment dans Mon compte.':
@@ -1548,8 +1547,8 @@ const Map<String, String> enStrings = {
       'FreeData.AI measures market prices and their volatility, but does not have household demand volumes or competitors\' market shares. For reliability, no figure is ever invented.',
   'Comment ajuster un budget ou exclure une section en cours de discussion ?':
       'How do I adjust a budget or exclude a section during the discussion?',
-  'Écrivez simplement « Finalement budget 1 200 000 XAF », « BFR constant » ou « Exclure projection 6 mois ». Le contexte de votre étude est mis à jour immédiatement sans avoir à tout ressaisir.':
-      'Simply write “Finally budget 1,200,000 XAF”, “Constant WCR” or “Exclude 6-month projection”. Your study\'s context is updated immediately without having to re-enter everything.',
+  'Écrivez simplement « Finalement budget 1 200 000 XAF », « BFR constant » ou « Exclure projection financière 6 mois ». Le contexte de votre étude est mis à jour immédiatement sans avoir à tout ressaisir. Cette projection est financière (hypothèses saisies) ; les prévisions de prix portent sur le mois suivant.':
+      'Simply write “Finally budget 1,200,000 XAF”, “Constant WCR” or “Exclude 6-month financial projection”. Your study\'s context is updated immediately without having to re-enter everything. This projection is financial (entered assumptions); price forecasts cover the next month.',
   'Documentation & Méthodologie': 'Documentation & Methodology',
   'Rechercher (Tchad, documents privés, formules, FAQ)...':
       'Search (Chad, private documents, formulas, FAQ)...',
@@ -1612,8 +1611,8 @@ const Map<String, String> enStrings = {
   'Créez un compte gratuit pour discuter avec l’assistant IA, synchroniser vos conversations entre mobile et ordinateur, et gérer votre abonnement PRO.':
       'Create a free account to chat with the AI assistant, sync your conversations between mobile and computer, and manage your PRO subscription.',
   'Créer un compte': 'Create an account',
-  'PARTENAIRE PRO': 'PRO PARTNER',
-  'PLAN GRATUIT': 'FREE PLAN',
+  'PLAN PRO': 'PRO PLAN',
+  'PLAN STANDARD': 'STANDARD PLAN',
   'Messages IA : {v1} / {v2}': 'AI messages: {v1} / {v2}',
   'Documents privés : {v1}': 'Private documents: {v1}',
   'Gérer mon abonnement & quotas': 'Manage my subscription & quotas',
@@ -2003,7 +2002,7 @@ const Map<String, String> enStrings = {
       'For GPS analysis, enter latitude and longitude together.',
   'Coordonnées GPS invalides : latitude entre -90 et 90, longitude entre -180 et 180.':
       'Invalid GPS coordinates: latitude between -90 and 90, longitude between -180 and 180.',
-  'Générer un Credit Passport Agro': 'Generate an Agro Credit Passport',
+  'Générer un Passeport Crédit Agro': 'Generate an Agro Credit Passport',
   'Montant du prêt envisagé (FCFA)': 'Planned loan amount (FCFA)',
   'Scénario de simulation saisi par vous, utilisé pour le DSCR et l\'échéancier.':
       'Simulation scenario entered by you, used for the DSCR and the repayment schedule.',
@@ -2011,7 +2010,7 @@ const Map<String, String> enStrings = {
       'Indicative result: it is neither a credit decision nor a promise of financing.',
   'Saisissez un montant supérieur à 0.': 'Enter an amount greater than 0.',
   'Calculer': 'Calculate',
-  'Credit Passport · {v1} ({v2})': 'Credit Passport · {v1} ({v2})',
+  'Passeport Crédit · {v1} ({v2})': 'Credit Passport · {v1} ({v2})',
   'Code dossier : {v1} · Surface : {v2} ha': 'File code: {v1} · Area: {v2} ha',
   'Capacité de remboursement (DSCR) par scénario :':
       'Repayment capacity (DSCR) by scenario:',
@@ -2065,8 +2064,8 @@ const Map<String, String> enStrings = {
       'Field diagnosis (pre-purchase) & Co-branded PDF report',
   'Saisissez vos mesures de sol laboratoire (pH, texture, NPK, matière organique), croisez-les avec l’humidité zonale NASA POWER et les prix de marché, et générez un rapport PDF signé avec code de vérification unique.':
       'Enter your laboratory soil measurements (pH, texture, NPK, organic matter), cross them with NASA POWER zonal moisture and market prices, and generate a signed PDF report with a unique verification code.',
-  'Activez l’offre PRO depuis l’onglet Abonnement & Quotas pour débloquer cet outil.':
-      'Activate the PRO plan from the Subscription & Quotas tab to unlock this tool.',
+  'Activez l’offre PRO depuis Mon compte → Abonnement & Quotas pour débloquer cet outil.':
+      'Activate the PRO plan from My account → Subscription & Quotas to unlock this tool.',
   '1. Localisation & Mesures laboratoire de la parcelle':
       '1. Plot location & Laboratory measurements',
   'Renseignez uniquement les mesures réellement disponibles. Les valeurs déclarées sans justificatif de laboratoire sont signalées comme non vérifiées ; sans mesure, le résultat reste un pré-diagnostic régional.':
@@ -2104,8 +2103,8 @@ const Map<String, String> enStrings = {
       'Firm verified by the administrator: your official information is automatically prefilled on all your PDFs.',
   'Profil officiel en attente de validation par l’administrateur. La génération de PDF sera débloquée dès confirmation.':
       'Official profile pending administrator approval. PDF generation will be unlocked once confirmed.',
-  'Pour générer des rapports PDF certifiés, soumettez vos informations officielles depuis « Mon compte » pour validation administrateur.':
-      'To generate certified PDF reports, submit your official information from “My account” for administrator approval.',
+  'Pour générer des rapports PDF à l’en-tête de votre cabinet, soumettez vos informations officielles depuis « Mon compte » pour validation administrateur.':
+      'To generate PDF reports with your firm’s letterhead, submit your official information from “My account” for administrator approval.',
   'Raison sociale / Nom officiel de l’agronome (en-tête PDF)':
       'Company name / Official agronomist name (PDF header)',
   'N° d’agrément / Ordre / RCCM (opt.)':
@@ -2187,7 +2186,7 @@ const Map<String, String> enStrings = {
   'Télécharger le rapport PDF co-brandé': 'Download the co-branded PDF report',
   'PDF verrouillé (validation admin requise)':
       'PDF locked (admin approval required)',
-  'Créer Credit Passport': 'Create Credit Passport',
+  'Créer un Passeport Crédit': 'Create Credit Passport',
   'Simulateur Compte d’Exploitation (OPEX / CAPEX)':
       'Operating Account Simulator (OPEX / CAPEX)',
   'Discuter avec l’Assistant IA': 'Chat with the AI Assistant',
@@ -2222,7 +2221,7 @@ const Map<String, String> enStrings = {
       'gpsLat and gpsLon must be provided together.',
   'Coordonnées GPS hors limites.': 'GPS coordinates out of range.',
   'Diagnostic de terrain impossible': 'Field diagnosis failed',
-  'Génération Credit Passport impossible': 'Credit Passport generation failed',
+  'Génération Passeport Crédit impossible': 'Credit Passport generation failed',
   'Création du lien de partage impossible': 'Unable to create the share link',
   'Désactivation des liens impossible': 'Unable to disable the links',
   'Erreur chargement diagnostics': 'Error loading diagnoses',
@@ -2248,18 +2247,18 @@ const Map<String, String> enStrings = {
   'Export CSV Marché PRO impossible': 'Market PRO CSV export failed',
   'Calcul d’arbitrage spatial impossible':
       'Spatial arbitrage calculation failed',
-  'Calcul Credit Passport Agro impossible':
+  'Calcul Passeport Crédit Agro impossible':
       'Agro Credit Passport calculation failed',
   'Erreur chargement prévisions ({v1})': 'Error loading forecasts ({v1})',
   'Erreur chargement alertes ({v1})': 'Error loading alerts ({v1})',
   'Erreur chargement anomalies ({v1})': 'Error loading anomalies ({v1})',
-  'Clé Premium requise ou invalide pour consulter les études saisonnières.':
-      'A Premium key is required or invalid to view seasonal studies.',
+  'Abonnement PRO requis ou clé invalide pour consulter les études saisonnières.':
+      'A PRO subscription is required or the key is invalid to view seasonal studies.',
   'Les études saisonnières avancées ne sont pas activées sur ce serveur.':
       'Advanced seasonal studies are not enabled on this server.',
   'Erreur chargement étude saisonnière ({v1})':
       'Error loading seasonal study ({v1})',
-  'Erreur chargement Credit Passport ({v1})':
+  'Erreur chargement Passeport Crédit ({v1})':
       'Error loading Credit Passport ({v1})',
   'Abonnement PRO requis pour générer le PDF.':
       'A PRO subscription is required to generate the PDF.',
@@ -2730,8 +2729,8 @@ const Map<String, String> enStrings = {
   'Prix': 'Price',
   'L’intelligence data & IA multi-sectorielle pour le Tchad.':
       'Multi-sector data & AI intelligence for Chad.',
-  'Suivez les prix des marchés, le climat satellitaire et vos documents privés pour décider avec des chiffres vérifiés.':
-      'Track market prices, satellite climate data and your private documents to decide with verified figures.',
+  'Suivez les prix des marchés, le climat satellitaire et vos documents privés pour décider avec des données datées et sourcées.':
+      'Track market prices, satellite climate data and your private documents to decide with dated, sourced data.',
   'Assistant IA & Documents privés': 'AI Assistant & Private Documents',
   'Interrogez nos données Tchad et vos fichiers PDF/CSV avec des synthèses sourcées.':
       'Query Chad market data and your PDF/CSV files with sourced summaries.',
@@ -2772,8 +2771,8 @@ const Map<String, String> enStrings = {
       'Verified firm: your official details are automatically prefilled on your PDF reports.',
   'Profil officiel en cours de vérification. La génération de PDF sera disponible dès validation.':
       'Official profile under review. PDF generation will unlock once verified.',
-  'Pour générer des rapports PDF certifiés, renseignez et soumettez votre profil officiel depuis « Mon compte ».':
-      'To generate certified PDF reports, enter and submit your official profile from “My account”.',
+  'Pour générer des rapports PDF à l’en-tête de votre cabinet, renseignez et soumettez votre profil officiel depuis « Mon compte ».':
+      'To generate PDF reports with your firm’s letterhead, enter and submit your official profile from “My account”.',
   'Le service met plus de temps que prévu à répondre. Réessayez dans un instant.':
       'The service is taking longer than expected to respond. Please try again in a moment.',
   'Évaluation historique sur {v1} mois observés.':
@@ -2791,8 +2790,8 @@ const Map<String, String> enStrings = {
       'References: {v1} historical observations · forecast {v2}.',
   'FreeData.AI est conçu pour le contexte tchadien autour de 8 domaines : Marchés et prix des produits et Agriculture (données actives), ainsi que 6 domaines complémentaires (Économie, Santé, Population, Environnement, Infrastructures et Transport).':
       'FreeData.AI is designed for Chad around 8 domains: Markets & commodity prices and Agriculture (active data), plus 6 additional domains (Economy, Health, Population, Environment, Infrastructure and Transport).',
-  'Les relevés de prix proviennent des marchés tchadiens (PAM-WFP et partenaires locaux), normalisés en XAF/kg. Les indicateurs de tendance, les prévisions mensuelles, le Credit Passport et la détection d’anomalies sont calculés automatiquement à partir de ces séries vérifiées.':
-      'Price readings come from Chadian markets (WFP and local partners), normalized in XAF/kg. Trend indicators, monthly forecasts, Credit Passport and anomaly detection are computed automatically from these verified series.',
+  'Les relevés de prix proviennent des marchés tchadiens (PAM-WFP et partenaires locaux), normalisés en XAF/kg. Les indicateurs de tendance, les prévisions mensuelles, le Passeport Crédit et la détection d’anomalies sont calculés automatiquement à partir de ces séries normalisées.':
+      'Price readings come from Chadian markets (WFP and local partners), normalized in XAF/kg. Trend indicators, monthly forecasts, Credit Passport and anomaly detection are computed automatically from these normalized series.',
   'Depuis le chat, vous pouvez joindre vos rapports, tableaux ou notes. Chaque document est indexé pour vos questions dans l’espace de travail et reste strictement privé sur votre compte. Vous pouvez consulter ou supprimer vos documents à tout moment dans Mon compte.':
       'From the chat, you can attach reports, tables or notes. Each document is indexed for your workspace queries and remains strictly private to your account. You can view or delete your documents anytime in My account.',
   'Allocation indicative du capital commercial':
@@ -2849,11 +2848,11 @@ const Map<String, String> enStrings = {
   'Messages IA/jour : {v1} · PDF/mois : {v2} · Recherches documentaires/jour : {v3} · Nouveaux documents/jour : {v4} · Projets max : {v5}':
       'AI messages/day: {v1} · PDFs/month: {v2} · Document searches/day: {v3} · New documents/day: {v4} · Max projects: {v5}',
   'Alertes prix ({v1} déclenchée{v2})': 'Price alerts ({v1} triggered)',
-  'Activez PRO pour configurer vos alertes prix et recevoir les notifications de seuil en temps réel.':
-      'Activate PRO to configure your price alerts and receive real-time threshold notifications.',
+  'Activez PRO pour configurer vos alertes prix et recevoir les notifications quand un seuil est franchi (données mensuelles).':
+      'Activate PRO to configure your price alerts and be notified when a threshold is crossed (monthly data).',
   'Chargement de vos alertes prix…': 'Loading your price alerts…',
-  'Aucune alerte configurée pour le moment. Ajoutez des seuils dans l’onglet Marchés pour suivre vos produits.':
-      'No alerts configured yet. Add thresholds in the Markets tab to track your products.',
+  'Aucune alerte configurée pour le moment. Ajoutez des seuils dans Agriculture → Marchés & crédit pour suivre vos produits.':
+      'No alerts configured yet. Add thresholds in Agriculture → Markets & credit to track your products.',
   '{v1} alerte(s) prix déclenchée(s)': '{v1} price alert(s) triggered',
   'Alertes prix': 'Price alerts',
   'Tchad · Marchés & Agriculture': 'Chad · Markets & Agriculture',
@@ -2897,8 +2896,6 @@ const Map<String, String> enStrings = {
       'Analysis domains dedicated to Chad',
   'FreeData.AI couvre activement les marchés et prix des produits ainsi que l’agriculture et la météorologie satellitaire au Tchad, avec une extension progressive vers d’autres secteurs (économie, santé, transport).':
       'FreeData.AI actively covers commodity markets & prices as well as agriculture and satellite meteorology in Chad, with progressive expansion into additional sectors (economy, health, transport).',
-  'Les relevés de prix proviennent des marchés tchadiens (PAM-WFP et partenaires locaux), normalisés en XAF/kg. Les indicateurs de tendance, les prévisions mensuelles, le Passeport Crédit et la détection d’anomalies sont calculés automatiquement à partir de ces séries vérifiées.':
-      'Price readings come from Chadian markets (WFP and local partners), normalized in XAF/kg. Trend indicators, monthly forecasts, the Credit Passport and anomaly detection are computed automatically from these verified series.',
   'Périmètre des indicateurs mesurés': 'Scope of measured indicators',
   'FreeData.AI s’appuie exclusivement sur des relevés de marché et données climatiques vérifiés. Les indicateurs hors périmètre (volumes de demande des ménages, parts de marché des concurrents) sont distingués explicitement afin de garantir la traçabilité de chaque chiffre.':
       'FreeData.AI relies exclusively on verified market readings and climate records. Out-of-scope indicators (household demand volumes, competitor market share) are explicitly distinguished to guarantee full traceability for every figure.',
