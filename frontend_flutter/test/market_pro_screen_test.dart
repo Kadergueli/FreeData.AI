@@ -323,14 +323,27 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Simuler un arbitrage'), findsOneWidget);
-    expect(find.text('Calculer écart / marge'), findsNothing);
     expect(find.text('Écarts inter-provinces : 0'), findsOneWidget);
     expect(
       find.text('Alertes sur prix prévu : 0 · déclenchées : 0'),
       findsOneWidget,
     );
     expect(find.text('Radar national Agro-Marché'), findsOneWidget);
-    expect(find.text('Moundou'), findsNothing);
+
+    // ExpansionTile may keep collapsed descendants in the widget tree.
+    // Assert the configured initial state rather than assuming hidden
+    // descendants are absent from finders.
+    for (final key in [
+      'market-pro-arbitrage-simulator',
+      'market-pro-observed-spreads',
+      'market-pro-forecast-alerts',
+      'market-pro-campaign-radar',
+    ]) {
+      final tile = tester.widget<ExpansionTile>(
+        find.byKey(PageStorageKey<String>(key)),
+      );
+      expect(tile.initiallyExpanded, isFalse, reason: key);
+    }
     expect(tester.takeException(), isNull);
     for (var i = 0; i < 25; i++) {
       await tester.drag(find.byType(Scrollable).first, const Offset(0, -500),
