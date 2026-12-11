@@ -86,6 +86,13 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
   @override
   void initState() {
     super.initState();
+    if (_canAccessProjects) {
+      final cached = widget.apiService.cachedProjects;
+      if (cached != null) {
+        _projects = cached;
+        _loading = false;
+      }
+    }
     _loadMetadata();
     _load();
   }
@@ -215,7 +222,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     final token = ++_loadToken;
     _requestedScopeKey = scopeKey;
     setState(() {
-      _loading = true;
+      _loading = _projects.isEmpty;
       _error = null;
     });
     try {

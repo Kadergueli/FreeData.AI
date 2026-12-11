@@ -91,6 +91,12 @@ class _AccountScreenState extends State<AccountScreen> {
     super.initState();
     if (widget.apiService.isAuthenticated) {
       _billing = widget.apiService.cachedMyBilling;
+      final cachedDocs = widget.apiService.cachedUserDocuments();
+      if (cachedDocs != null) _myDocs = cachedDocs;
+      final cachedAgro = widget.apiService.cachedMyAgroProfile;
+      if (cachedAgro != null) _agroProfile = cachedAgro;
+      _loadingBilling =
+          _billing == null && _myDocs.isEmpty && _agroProfile == null;
     }
     _loadBilling();
   }

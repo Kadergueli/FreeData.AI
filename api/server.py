@@ -612,7 +612,29 @@ async def observability_middleware(request: Request, call_next):
         response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
     if request.url.path.startswith(("/api/v1/auth", "/api/v1/admin", "/api/v1/privacy")):
         response.headers["Cache-Control"] = "no-store"
-    elif request.method == "GET" and response.status_code == 200 and request.url.path in ("/api/v1/metadata", "/api/v1/agro/zones"):
+    elif (
+        request.method == "GET"
+        and response.status_code == 200
+        and not request.headers.get("authorization")
+        and not request.headers.get("x-premium-key")
+        and (
+            request.url.path in (
+                "/api/v1/metadata",
+                "/api/v1/agro/zones",
+                "/api/v1/agro/zone-profile",
+                "/api/v1/forecasts",
+                "/api/v1/alerts",
+                "/api/v1/credit-passport",
+                "/api/v1/market-intel/products",
+                "/api/v1/analytics/profile",
+                "/api/v1/analytics/summary",
+                "/api/v1/analytics/regional-comparison",
+                "/api/v1/analytics/trends",
+                "/api/v1/analytics/forecast-benchmark",
+            )
+            or request.url.path.startswith("/api/v1/market-intel/product/")
+        )
+    ):
         response.headers.setdefault("Cache-Control", "public, max-age=300")
     return response
 
@@ -699,6 +721,7 @@ app.add_middleware(
         "X-Admin-Token",
         "X-Request-Id",
     ],
+    max_age=86400,
 )
 
 
@@ -910,10 +933,19 @@ def get_agro_store() -> AgroIndicatorStore:
     return _AGRO_STORE
 
 
+_AGRO_HTTP_CACHE = TTLCache(ttl_seconds=1800.0, max_size=64)
+
+
 @app.get("/api/v1/agro/zones", dependencies=[Depends(_data_rate_limit_dependency)])
 def agro_zones_endpoint(store: AgroIndicatorStore = Depends(get_agro_store)):
     """Pôles agro-climatiques couverts (NASA POWER Agro, NASA POWER et Copernicus ERA5-Land) et fraîcheur/provenance."""
-    return build_zones_overview(store.rows())
+    cache_key = f"{id(store)}:{getattr(store, 'cache_version', 0)}:zones"
+    cached = _AGRO_HTTP_CACHE.get(cache_key)
+    if cached is not None:
+        return cached
+    out = build_zones_overview(store.rows())
+    _AGRO_HTTP_CACHE.set(cache_key, out)
+    return out
 
 
 @app.get("/api/v1/agro/zone-profile", dependencies=[Depends(_data_rate_limit_dependency)])
@@ -928,16 +960,21 @@ def agro_zone_profile_endpoint(
             status_code=404,
             detail=f"Zone inconnue. Pôles couverts : {', '.join(AGRO_HUBS)}.",
         )
+    fc_df = STATE.get("forecast_df")
+    cache_key = f"{id(store)}:{getattr(store, 'cache_version', 0)}:profile:{hub}:{id(fc_df)}"
+    cached = _AGRO_HTTP_CACHE.get(cache_key)
+    if cached is not None:
+        return cached
     regional = store.regional_rows(hub)
     if not regional:
         raise HTTPException(status_code=503, detail="Données agro-climatiques non encore disponibles pour cette zone.")
     profile = build_zone_profile(hub, regional, store.national_rows())
     profile["site_profile"] = site_profile(hub)  # sol SoilGrids + climat NASA POWER, avec provenance
-    fc_df = STATE.get("forecast_df")
     if fc_df is not None and not getattr(fc_df, "empty", True):
         profile["validated_crop_prices"] = build_validated_forecasts_overview(
             fc_df, STATE.get("track_record") or {}
         )
+    _AGRO_HTTP_CACHE.set(cache_key, profile)
     return profile
 
 

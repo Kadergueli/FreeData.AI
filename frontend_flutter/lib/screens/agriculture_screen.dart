@@ -87,6 +87,18 @@ class _AgricultureScreenState extends State<AgricultureScreen>
   @override
   void initState() {
     super.initState();
+    final cached = widget.apiService.cachedAgroZones;
+    if (cached != null) {
+      final zones = ((cached['zones'] as List?) ?? const [])
+          .whereType<Map>()
+          .map((z) => Map<String, dynamic>.from(z))
+          .toList();
+      if (cached['data_available'] == true && zones.isNotEmpty) {
+        _zones = zones;
+        _zonesAvailable = true;
+        _loadingZones = false;
+      }
+    }
     _loadZones();
   }
 

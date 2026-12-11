@@ -31,6 +31,7 @@ class _PassportScreenState extends State<PassportScreen> {
   int _collateralValue = 1000000;
   List<dynamic> _passports = [];
   bool _loading = true;
+  bool _refreshing = false;
   String? _error;
 
   @override
@@ -77,8 +78,10 @@ class _PassportScreenState extends State<PassportScreen> {
 
   Future<void> _load() async {
     final token = ++_requestToken;
+    final hasData = _passports.isNotEmpty;
     setState(() {
-      _loading = true;
+      _loading = !hasData;
+      _refreshing = hasData;
       _error = null;
     });
     try {
@@ -93,7 +96,12 @@ class _PassportScreenState extends State<PassportScreen> {
             'Les données Passeport Crédit ne sont pas accessibles pour le moment.'));
       }
     } finally {
-      if (mounted && token == _requestToken) setState(() => _loading = false);
+      if (mounted && token == _requestToken) {
+        setState(() {
+          _loading = false;
+          _refreshing = false;
+        });
+      }
     }
   }
 
@@ -261,6 +269,11 @@ class _PassportScreenState extends State<PassportScreen> {
                   ],
                 ),
               ),
+              if (_refreshing && !_loading)
+                const Padding(
+                  padding: EdgeInsets.only(bottom: 10),
+                  child: LinearProgressIndicator(minHeight: 2),
+                ),
               if (_loading)
                 const Padding(
                   padding: EdgeInsets.all(40),

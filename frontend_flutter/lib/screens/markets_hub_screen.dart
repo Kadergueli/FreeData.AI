@@ -335,6 +335,7 @@ class _SegmentedPaneState extends State<_SegmentedPane>
                   for (var i = 0; i < widget.segments.length; i++)
                     if (_visited.contains(i))
                       Offstage(
+                        key: ValueKey('seg-$i'),
                         offstage: i != current,
                         child: TickerMode(
                           enabled: i == current,

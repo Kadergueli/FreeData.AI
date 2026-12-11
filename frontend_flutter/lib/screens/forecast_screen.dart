@@ -100,6 +100,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
   Map<String, dynamic> _trackRecords = const {};
   Map<String, dynamic>? _seasonality;
   bool _loading = true;
+  bool _refreshing = false;
   bool _showTechnicalDetails = false;
   String? _error;
 
@@ -187,8 +188,10 @@ class _ForecastScreenState extends State<ForecastScreen> {
 
   Future<void> _loadForecasts() async {
     final token = ++_requestToken;
+    final hasData = _items.isNotEmpty;
     setState(() {
-      _loading = true;
+      _loading = !hasData;
+      _refreshing = hasData;
       _error = null;
     });
     try {
@@ -203,14 +206,21 @@ class _ForecastScreenState extends State<ForecastScreen> {
             tr('Les prévisions ne sont pas accessibles pour le moment.'));
       }
     } finally {
-      if (mounted && token == _requestToken) setState(() => _loading = false);
+      if (mounted && token == _requestToken) {
+        setState(() {
+          _loading = false;
+          _refreshing = false;
+        });
+      }
     }
   }
 
   Future<void> _loadAlerts() async {
     final token = ++_requestToken;
+    final hasData = _alerts.isNotEmpty;
     setState(() {
-      _loading = true;
+      _loading = !hasData;
+      _refreshing = hasData;
       _error = null;
     });
     try {
@@ -225,14 +235,21 @@ class _ForecastScreenState extends State<ForecastScreen> {
             _error = tr('Les alertes ne sont pas accessibles pour le moment.'));
       }
     } finally {
-      if (mounted && token == _requestToken) setState(() => _loading = false);
+      if (mounted && token == _requestToken) {
+        setState(() {
+          _loading = false;
+          _refreshing = false;
+        });
+      }
     }
   }
 
   Future<void> _loadAnomalies() async {
     final token = ++_requestToken;
+    final hasData = _anomalies.isNotEmpty;
     setState(() {
-      _loading = true;
+      _loading = !hasData;
+      _refreshing = hasData;
       _error = null;
     });
     try {
@@ -247,14 +264,21 @@ class _ForecastScreenState extends State<ForecastScreen> {
             tr('Le radar d’anomalies n’est pas accessible pour le moment.'));
       }
     } finally {
-      if (mounted && token == _requestToken) setState(() => _loading = false);
+      if (mounted && token == _requestToken) {
+        setState(() {
+          _loading = false;
+          _refreshing = false;
+        });
+      }
     }
   }
 
   Future<void> _loadSeasonality() async {
     final token = ++_requestToken;
+    final hasData = _seasonality != null;
     setState(() {
-      _loading = true;
+      _loading = !hasData;
+      _refreshing = hasData;
       _error = null;
     });
     try {
@@ -283,7 +307,12 @@ class _ForecastScreenState extends State<ForecastScreen> {
             tr('L’étude saisonnière n’est pas accessible pour le moment.'));
       }
     } finally {
-      if (mounted && token == _requestToken) setState(() => _loading = false);
+      if (mounted && token == _requestToken) {
+        setState(() {
+          _loading = false;
+          _refreshing = false;
+        });
+      }
     }
   }
 
@@ -464,6 +493,11 @@ class _ForecastScreenState extends State<ForecastScreen> {
                 ),
               ],
               const SizedBox(height: 14),
+              if (_refreshing && !_loading)
+                const Padding(
+                  padding: EdgeInsets.only(bottom: 10),
+                  child: LinearProgressIndicator(minHeight: 2),
+                ),
               if (_loading)
                 const Padding(
                   padding: EdgeInsets.all(40),

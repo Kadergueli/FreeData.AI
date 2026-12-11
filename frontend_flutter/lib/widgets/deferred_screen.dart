@@ -15,6 +15,25 @@ class DeferredScreen extends StatefulWidget {
     required this.builder,
   });
 
+  /// Précharge silencieusement un module différé en arrière-plan pour une ouverture instantanée.
+  static Future<void> preload(
+    String key,
+    Future<void> Function() loadLibrary,
+  ) {
+    if (_DeferredScreenState._loaded.contains(key)) {
+      return Future<void>.value();
+    }
+    final fut = _DeferredScreenState._inFlight.putIfAbsent(key, () async {
+      try {
+        await loadLibrary();
+        _DeferredScreenState._loaded.add(key);
+      } finally {
+        _DeferredScreenState._inFlight.remove(key);
+      }
+    });
+    return fut;
+  }
+
   @override
   State<DeferredScreen> createState() => _DeferredScreenState();
 }

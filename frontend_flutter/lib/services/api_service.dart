@@ -16,6 +16,12 @@ class ApiHttpException implements Exception {
   String toString() => message;
 }
 
+class _ReadCacheEntry {
+  final dynamic data;
+  final DateTime at;
+  const _ReadCacheEntry(this.data, this.at);
+}
+
 class ApiService {
   // Remplacer en production via --dart-define=API_BASE_URL=https://votre-api.onrender.com
   static const String baseUrl = String.fromEnvironment(
@@ -57,6 +63,112 @@ class ApiService {
   Future<Map<String, dynamic>>? _paymentMethodsInFlight;
   Future<Map<String, dynamic>>? _agroZonesInFlight;
   Future<Map<String, dynamic>>? _entitlementsInFlight;
+  final Map<String, _ReadCacheEntry> _readCache = {};
+  final Map<String, Future<dynamic>> _readInFlight = {};
+
+  String _scopedReadKey(String key) => '$key|lang=${AppLocale.code}';
+
+  T? _peekReadCache<T>(
+    String key, {
+    Duration ttl = const Duration(minutes: 5),
+  }) {
+    final entry = _readCache[_scopedReadKey(key)];
+    if (entry == null) return null;
+    if (DateTime.now().difference(entry.at) >= ttl) return null;
+    return entry.data as T;
+  }
+
+  Future<T> _cachedRead<T>(
+    String key,
+    Future<T> Function() loader, {
+    Duration ttl = const Duration(minutes: 5),
+    bool forceRefresh = false,
+  }) {
+    final scopedKey = _scopedReadKey(key);
+    if (!forceRefresh) {
+      final entry = _readCache[scopedKey];
+      if (entry != null && DateTime.now().difference(entry.at) < ttl) {
+        return Future.value(entry.data as T);
+      }
+      final existing = _readInFlight[scopedKey];
+      if (existing != null) {
+        return existing.then((v) => v as T);
+      }
+    }
+    late final Future<T> fut;
+    fut = loader().then((value) {
+      _readCache[scopedKey] = _ReadCacheEntry(value, DateTime.now());
+      return value;
+    }).whenComplete(() {
+      if (identical(_readInFlight[scopedKey], fut)) {
+        _readInFlight.remove(scopedKey);
+      }
+    });
+    if (!forceRefresh) {
+      _readInFlight[scopedKey] = fut;
+    }
+    return fut;
+  }
+
+  void invalidateReadCache({String? prefix}) {
+    if (prefix == null) {
+      _readCache.clear();
+      _readInFlight.clear();
+      return;
+    }
+    _readCache.removeWhere((k, _) => k.startsWith(prefix));
+    _readInFlight.removeWhere((k, _) => k.startsWith(prefix));
+  }
+
+  void invalidateMarketIntelBlock(String block, String productId) {
+    final prefix = switch (block) {
+      'entry' => 'intel:entry:$productId',
+      'world' => 'intel:world:$productId',
+      'basket' => 'intel:basket',
+      'alerts' => 'intel:alerts',
+      _ => 'intel:product:$productId',
+    };
+    invalidateReadCache(prefix: prefix);
+  }
+
+  List<Map<String, dynamic>>? get cachedProjects =>
+      _peekReadCache<List<Map<String, dynamic>>>(
+        'projects:list:archived=false',
+        ttl: const Duration(seconds: 90),
+      );
+  List<Map<String, dynamic>>? cachedUserDocuments({String? projectId}) =>
+      _peekReadCache<List<Map<String, dynamic>>>(
+        'docs:list:${(projectId ?? '').trim()}',
+        ttl: const Duration(seconds: 90),
+      );
+  Map<String, dynamic>? get cachedMyAgroProfile =>
+      _peekReadCache<Map<String, dynamic>?>(
+        'agro_user:profile',
+        ttl: const Duration(seconds: 90),
+      );
+  List<Map<String, dynamic>>? get cachedMyTickets =>
+      _peekReadCache<List<Map<String, dynamic>>>(
+        'tickets:list',
+        ttl: const Duration(seconds: 90),
+      );
+  Map<String, dynamic>? cachedMarketIntelProduct(String id) =>
+      _peekReadCache<Map<String, dynamic>>('intel:product:$id');
+  Map<String, dynamic>? cachedMarketIntelEntry(String id) =>
+      _peekReadCache<Map<String, dynamic>>('intel:entry:$id');
+  Map<String, dynamic>? cachedMarketIntelWorld(String id) =>
+      _peekReadCache<Map<String, dynamic>>('intel:world:$id');
+  Map<String, dynamic>? get cachedMarketIntelBasket =>
+      _peekReadCache<Map<String, dynamic>>('intel:basket');
+  Map<String, dynamic>? get cachedMarketIntelAlerts =>
+      _peekReadCache<Map<String, dynamic>>(
+        'intel:alerts',
+        ttl: const Duration(seconds: 90),
+      );
+  Map<String, dynamic>? get cachedMarketProOverview =>
+      _peekReadCache<Map<String, dynamic>>(
+        'market_pro:overview:',
+        ttl: const Duration(seconds: 90),
+      );
 
   ApiService({http.Client? client}) : _rawClient = client ?? http.Client();
 
@@ -212,6 +324,17 @@ class ApiService {
     }
   }
 
+  /// Précharge les lectures fréquentes (pôles agro, prévision par défaut, profil et docs).
+  void prefetchWorkspaceWarmup() {
+    getAgroZones().catchError((_) => const <String, dynamic>{});
+    getForecasts(province: "N'Djamena", commodity: 'Millet')
+        .catchError((_) => const <dynamic>[]);
+    if (isAuthenticated) {
+      listUserDocuments().catchError((_) => const <Map<String, dynamic>>[]);
+      getMyAgroProfile().catchError((_) => null);
+    }
+  }
+
   void setAuthSession({
     String? token,
     Map<String, dynamic>? user,
@@ -224,6 +347,7 @@ class ApiService {
     if (_authToken != nextTok) {
       _entitlementsInFlight = null;
       invalidateUserBillingCache();
+      invalidateReadCache();
     }
     _authToken = nextTok;
     _authUser = user;
@@ -250,6 +374,7 @@ class ApiService {
     _roles = const ['user'];
     _entitlementsInFlight = null;
     invalidateUserBillingCache();
+    invalidateReadCache();
   }
 
   Map<String, String> _projectHeaders({bool includeJson = false}) {
@@ -279,7 +404,13 @@ class ApiService {
 
   void setRuntimePremiumKey(String? key) {
     final cleaned = _cleanKey(key);
-    _runtimePremiumKey = cleaned.isEmpty ? null : cleaned;
+    final nextKey = cleaned.isEmpty ? null : cleaned;
+    if (_runtimePremiumKey != nextKey) {
+      _runtimePremiumKey = nextKey;
+      _entitlementsInFlight = null;
+      invalidateUserBillingCache();
+      invalidateReadCache();
+    }
   }
 
   Future<http.Response> _getWithRetry(
@@ -656,17 +787,23 @@ class ApiService {
 
   // --- Agronome PRO : Diagnostic de terrain & PDF co-brandé ----------------
 
-  Future<Map<String, dynamic>?> getMyAgroProfile() async {
-    final uri = Uri.parse('$baseUrl/api/v1/agro/profile');
-    final resp = await _getWithRetry(uri, headers: _projectHeaders());
-    if (resp.statusCode == 200) {
-      final decoded =
-          jsonDecode(utf8.decode(resp.bodyBytes)) as Map<String, dynamic>;
-      final raw = decoded['profile'];
-      return raw is Map ? Map<String, dynamic>.from(raw) : null;
-    }
-    throw ApiHttpException(resp.statusCode,
-        _extractErrorDetail(resp, tr('Erreur chargement profil agronome')));
+  Future<Map<String, dynamic>?> getMyAgroProfile() {
+    return _cachedRead<Map<String, dynamic>?>(
+      'agro_user:profile',
+      () async {
+        final uri = Uri.parse('$baseUrl/api/v1/agro/profile');
+        final resp = await _getWithRetry(uri, headers: _projectHeaders());
+        if (resp.statusCode == 200) {
+          final decoded =
+              jsonDecode(utf8.decode(resp.bodyBytes)) as Map<String, dynamic>;
+          final raw = decoded['profile'];
+          return raw is Map ? Map<String, dynamic>.from(raw) : null;
+        }
+        throw ApiHttpException(resp.statusCode,
+            _extractErrorDetail(resp, tr('Erreur chargement profil agronome')));
+      },
+      ttl: const Duration(seconds: 90),
+    );
   }
 
   Future<Map<String, dynamic>> submitMyAgroProfile({
@@ -689,6 +826,7 @@ class ApiService {
         )
         .timeout(const Duration(seconds: 20));
     if (resp.statusCode == 200) {
+      invalidateReadCache(prefix: 'agro_user:profile');
       final decoded =
           jsonDecode(utf8.decode(resp.bodyBytes)) as Map<String, dynamic>;
       return Map<String, dynamic>.from(decoded['profile'] as Map);
@@ -806,6 +944,7 @@ class ApiService {
         )
         .timeout(const Duration(seconds: 25));
     if (resp.statusCode == 200) {
+      invalidateReadCache(prefix: 'agro_user:assessments');
       return Map<String, dynamic>.from(
           jsonDecode(utf8.decode(resp.bodyBytes)) as Map);
     }
@@ -851,6 +990,7 @@ class ApiService {
         .post(uri, headers: _projectHeaders(includeJson: true), body: '{}')
         .timeout(const Duration(seconds: 20));
     if (resp.statusCode == 200) {
+      invalidateReadCache(prefix: 'projects:');
       return Map<String, dynamic>.from(
           jsonDecode(utf8.decode(resp.bodyBytes)) as Map);
     }
@@ -866,28 +1006,37 @@ class ApiService {
     final resp = await _client
         .delete(uri, headers: _projectHeaders(includeJson: true))
         .timeout(const Duration(seconds: 20));
-    if (resp.statusCode == 200) return;
+    if (resp.statusCode == 200) {
+      invalidateReadCache(prefix: 'projects:');
+      return;
+    }
     throw ApiHttpException(resp.statusCode,
         _extractErrorDetail(resp, tr('Désactivation des liens impossible')));
   }
 
   Future<List<Map<String, dynamic>>> listAgroFieldAssessments(
-      {String? projectId}) async {
-    final uri = Uri.parse('$baseUrl/api/v1/agro/field-assessments').replace(
-      queryParameters: (projectId != null && projectId.isNotEmpty)
-          ? {'project_id': projectId}
-          : null,
+      {String? projectId}) {
+    return _cachedRead<List<Map<String, dynamic>>>(
+      'agro_user:assessments:${projectId ?? ''}',
+      () async {
+        final uri = Uri.parse('$baseUrl/api/v1/agro/field-assessments').replace(
+          queryParameters: (projectId != null && projectId.isNotEmpty)
+              ? {'project_id': projectId}
+              : null,
+        );
+        final resp = await _getWithRetry(uri, headers: _projectHeaders());
+        if (resp.statusCode == 200) {
+          final decoded =
+              jsonDecode(utf8.decode(resp.bodyBytes)) as Map<String, dynamic>;
+          return (decoded['assessments'] as List? ?? [])
+              .map((e) => Map<String, dynamic>.from(e as Map))
+              .toList();
+        }
+        throw ApiHttpException(resp.statusCode,
+            _extractErrorDetail(resp, tr('Erreur chargement diagnostics')));
+      },
+      ttl: const Duration(seconds: 90),
     );
-    final resp = await _getWithRetry(uri, headers: _projectHeaders());
-    if (resp.statusCode == 200) {
-      final decoded =
-          jsonDecode(utf8.decode(resp.bodyBytes)) as Map<String, dynamic>;
-      return (decoded['assessments'] as List? ?? [])
-          .map((e) => Map<String, dynamic>.from(e as Map))
-          .toList();
-    }
-    throw ApiHttpException(resp.statusCode,
-        _extractErrorDetail(resp, tr('Erreur chargement diagnostics')));
   }
 
   Future<Uint8List> downloadAgroAssessmentPdf(
@@ -927,7 +1076,10 @@ class ApiService {
     final resp = await _client
         .delete(uri, headers: _projectHeaders())
         .timeout(const Duration(seconds: 20));
-    if (resp.statusCode == 200) return;
+    if (resp.statusCode == 200) {
+      invalidateReadCache(prefix: 'agro_user:assessments');
+      return;
+    }
     throw ApiHttpException(resp.statusCode,
         _extractErrorDetail(resp, tr('Suppression du diagnostic impossible')));
   }
@@ -989,15 +1141,20 @@ class ApiService {
         _extractErrorDetail(resp, tr('Génération du PDF comparatif refusée')));
   }
 
-  Future<Map<String, dynamic>> getAgroCampaignRadar() async {
-    final uri = Uri.parse('$baseUrl/api/v1/agro/campaign-radar');
-    final resp = await _getWithRetry(uri, headers: _projectHeaders());
-    if (resp.statusCode == 200) {
-      return Map<String, dynamic>.from(
-          jsonDecode(utf8.decode(resp.bodyBytes)) as Map);
-    }
-    throw ApiHttpException(resp.statusCode,
-        _extractErrorDetail(resp, tr('Radar Agro-Marché indisponible')));
+  Future<Map<String, dynamic>> getAgroCampaignRadar() {
+    return _cachedRead<Map<String, dynamic>>(
+      'agro_pro:radar',
+      () async {
+        final uri = Uri.parse('$baseUrl/api/v1/agro/campaign-radar');
+        final resp = await _getWithRetry(uri, headers: _projectHeaders());
+        if (resp.statusCode == 200) {
+          return Map<String, dynamic>.from(
+              jsonDecode(utf8.decode(resp.bodyBytes)) as Map);
+        }
+        throw ApiHttpException(resp.statusCode,
+            _extractErrorDetail(resp, tr('Radar Agro-Marché indisponible')));
+      },
+    );
   }
 
   // --- Marché PRO : Watchlists, Arbitrage & Export CSV ---------------------
@@ -1120,18 +1277,25 @@ class ApiService {
         _extractErrorDetail(resp, tr('Simulation de campagne impossible')));
   }
 
-  Future<Map<String, dynamic>> getMarketProOverview({String? cropId}) async {
-    final uri = Uri.parse('$baseUrl/api/v1/market-pro/overview').replace(
-      queryParameters:
-          (cropId != null && cropId.isNotEmpty) ? {'crop_id': cropId} : null,
+  Future<Map<String, dynamic>> getMarketProOverview({String? cropId}) {
+    return _cachedRead<Map<String, dynamic>>(
+      'market_pro:overview:${cropId ?? ''}',
+      () async {
+        final uri = Uri.parse('$baseUrl/api/v1/market-pro/overview').replace(
+          queryParameters: (cropId != null && cropId.isNotEmpty)
+              ? {'crop_id': cropId}
+              : null,
+        );
+        final resp = await _getWithRetry(uri, headers: _projectHeaders());
+        if (resp.statusCode == 200) {
+          return Map<String, dynamic>.from(
+              jsonDecode(utf8.decode(resp.bodyBytes)) as Map);
+        }
+        throw ApiHttpException(resp.statusCode,
+            _extractErrorDetail(resp, tr('Erreur chargement Marché PRO')));
+      },
+      ttl: const Duration(seconds: 90),
     );
-    final resp = await _getWithRetry(uri, headers: _projectHeaders());
-    if (resp.statusCode == 200) {
-      return Map<String, dynamic>.from(
-          jsonDecode(utf8.decode(resp.bodyBytes)) as Map);
-    }
-    throw ApiHttpException(resp.statusCode,
-        _extractErrorDetail(resp, tr('Erreur chargement Marché PRO')));
   }
 
   Future<Map<String, dynamic>> createMarketWatchlist({
@@ -1154,6 +1318,7 @@ class ApiService {
         )
         .timeout(const Duration(seconds: 20));
     if (resp.statusCode == 200) {
+      invalidateReadCache(prefix: 'market_pro:');
       return Map<String, dynamic>.from(
           jsonDecode(utf8.decode(resp.bodyBytes)) as Map);
     }
@@ -1170,6 +1335,7 @@ class ApiService {
       throw ApiHttpException(resp.statusCode,
           _extractErrorDetail(resp, tr('Suppression de l’alerte impossible')));
     }
+    invalidateReadCache(prefix: 'market_pro:');
   }
 
   Future<Map<String, dynamic>> _marketIntelGet(
@@ -1187,41 +1353,64 @@ class ApiService {
   }
 
   Future<Map<String, dynamic>> getMarketIntelProduct(String id) {
-    return _marketIntelGet('product/$id', tr('Fiche produit indisponible'));
+    return _cachedRead<Map<String, dynamic>>(
+      'intel:product:$id',
+      () => _marketIntelGet('product/$id', tr('Fiche produit indisponible')),
+    );
   }
 
   Future<Map<String, dynamic>> getMarketIntelEntryBrief(String id) {
-    return _marketIntelGet(
-        'entry-brief/$id', tr('Brief d’entrée indisponible'));
+    return _cachedRead<Map<String, dynamic>>(
+      'intel:entry:$id',
+      () =>
+          _marketIntelGet('entry-brief/$id', tr('Brief d’entrée indisponible')),
+    );
   }
 
   Future<Map<String, dynamic>> getMarketIntelWorld(String id) {
-    return _marketIntelGet(
-      'world-context?product_id=$id',
-      tr('Contexte mondial indisponible'),
+    return _cachedRead<Map<String, dynamic>>(
+      'intel:world:$id',
+      () => _marketIntelGet(
+        'world-context?product_id=$id',
+        tr('Contexte mondial indisponible'),
+      ),
     );
   }
 
   Future<Map<String, dynamic>> getMarketIntelAlerts() {
-    return _marketIntelGet('alerts', tr('Alertes indisponibles'));
+    return _cachedRead<Map<String, dynamic>>(
+      'intel:alerts',
+      () => _marketIntelGet('alerts', tr('Alertes indisponibles')),
+      ttl: const Duration(seconds: 90),
+    );
   }
 
-  Future<Map<String, dynamic>> getMarketIntelBasket() async {
-    final uri = Uri.parse('$baseUrl/api/v1/market-intel/basket');
-    final weights = {'millet': 1, 'sorghum': 1, 'maize': 1, 'rice_local': 1};
-    final resp = await _client
-        .post(
-          uri,
-          headers: _projectHeaders(includeJson: true),
-          body: jsonEncode({'weights': weights}),
-        )
-        .timeout(const Duration(seconds: 25));
-    if (resp.statusCode == 200) {
-      return Map<String, dynamic>.from(
-          jsonDecode(utf8.decode(resp.bodyBytes)) as Map);
-    }
-    final detail = _extractErrorDetail(resp, tr('Panier indisponible'));
-    throw ApiHttpException(resp.statusCode, detail);
+  Future<Map<String, dynamic>> getMarketIntelBasket() {
+    return _cachedRead<Map<String, dynamic>>(
+      'intel:basket',
+      () async {
+        final uri = Uri.parse('$baseUrl/api/v1/market-intel/basket');
+        final weights = {
+          'millet': 1,
+          'sorghum': 1,
+          'maize': 1,
+          'rice_local': 1
+        };
+        final resp = await _client
+            .post(
+              uri,
+              headers: _projectHeaders(includeJson: true),
+              body: jsonEncode({'weights': weights}),
+            )
+            .timeout(const Duration(seconds: 25));
+        if (resp.statusCode == 200) {
+          return Map<String, dynamic>.from(
+              jsonDecode(utf8.decode(resp.bodyBytes)) as Map);
+        }
+        final detail = _extractErrorDetail(resp, tr('Panier indisponible'));
+        throw ApiHttpException(resp.statusCode, detail);
+      },
+    );
   }
 
   Future<void> createMarketIntelAlert({
@@ -1249,6 +1438,7 @@ class ApiService {
       final detail = _extractErrorDetail(resp, tr('Alerte non créée'));
       throw ApiHttpException(resp.statusCode, detail);
     }
+    invalidateReadCache(prefix: 'intel:alerts');
   }
 
   Future<void> deleteMarketIntelAlert(String ruleId) async {
@@ -1260,6 +1450,7 @@ class ApiService {
       final detail = _extractErrorDetail(resp, tr('Suppression impossible'));
       throw ApiHttpException(resp.statusCode, detail);
     }
+    invalidateReadCache(prefix: 'intel:alerts');
   }
 
   Future<void> ackMarketIntelAlert(String ruleId) async {
@@ -1271,6 +1462,7 @@ class ApiService {
       final detail = _extractErrorDetail(resp, tr('Action impossible'));
       throw ApiHttpException(resp.statusCode, detail);
     }
+    invalidateReadCache(prefix: 'intel:alerts');
   }
 
   Future<Uint8List> downloadMarketProCsv({String? cropId}) async {
@@ -1290,22 +1482,30 @@ class ApiService {
     required String cropId,
     double? transportCostXafKg,
     double? tonnage,
-  }) async {
-    final uri = Uri.parse('$baseUrl/api/v1/markets/spatial-arbitrage').replace(
-      queryParameters: {
-        'crop_id': cropId,
-        if (transportCostXafKg != null)
-          'transport_cost_xaf_kg': transportCostXafKg.toString(),
-        if (tonnage != null) 'tonnage': tonnage.toString(),
+  }) {
+    return _cachedRead<Map<String, dynamic>>(
+      'markets:arbitrage:$cropId:${transportCostXafKg ?? ''}:${tonnage ?? ''}',
+      () async {
+        final uri =
+            Uri.parse('$baseUrl/api/v1/markets/spatial-arbitrage').replace(
+          queryParameters: {
+            'crop_id': cropId,
+            if (transportCostXafKg != null)
+              'transport_cost_xaf_kg': transportCostXafKg.toString(),
+            if (tonnage != null) 'tonnage': tonnage.toString(),
+          },
+        );
+        final resp = await _getWithRetry(uri, headers: _projectHeaders());
+        if (resp.statusCode == 200) {
+          return Map<String, dynamic>.from(
+              jsonDecode(utf8.decode(resp.bodyBytes)) as Map);
+        }
+        throw ApiHttpException(
+            resp.statusCode,
+            _extractErrorDetail(
+                resp, tr('Calcul d’arbitrage spatial impossible')));
       },
     );
-    final resp = await _getWithRetry(uri, headers: _projectHeaders());
-    if (resp.statusCode == 200) {
-      return Map<String, dynamic>.from(
-          jsonDecode(utf8.decode(resp.bodyBytes)) as Map);
-    }
-    throw ApiHttpException(resp.statusCode,
-        _extractErrorDetail(resp, tr('Calcul d’arbitrage spatial impossible')));
   }
 
   Future<Map<String, dynamic>> computeAgroCreditPassport({
@@ -1337,44 +1537,56 @@ class ApiService {
             resp, tr('Calcul Passeport Crédit Agro impossible')));
   }
 
-  Future<List<dynamic>> getForecasts(
-      {String? province, String? commodity}) async {
-    final params = <String, String>{};
-    if (province != null && province.isNotEmpty) params['province'] = province;
-    if (commodity != null && commodity.isNotEmpty)
-      params['commodity'] = commodity;
-    final uri =
-        Uri.parse('$baseUrl/api/v1/forecasts').replace(queryParameters: params);
-    final resp = await _getWithRetry(uri);
-    if (resp.statusCode == 200) {
-      final data =
-          jsonDecode(utf8.decode(resp.bodyBytes)) as Map<String, dynamic>;
-      return data['items'] as List<dynamic>;
-    }
-    throw ApiHttpException(resp.statusCode,
-        tr('Erreur chargement prévisions ({v1})', {'v1': resp.statusCode}));
+  Future<List<dynamic>> getForecasts({String? province, String? commodity}) {
+    return _cachedRead<List<dynamic>>(
+      'markets:forecasts:${province ?? ''}:${commodity ?? ''}',
+      () async {
+        final params = <String, String>{};
+        if (province != null && province.isNotEmpty) {
+          params['province'] = province;
+        }
+        if (commodity != null && commodity.isNotEmpty) {
+          params['commodity'] = commodity;
+        }
+        final uri = Uri.parse('$baseUrl/api/v1/forecasts')
+            .replace(queryParameters: params);
+        final resp = await _getWithRetry(uri);
+        if (resp.statusCode == 200) {
+          final data =
+              jsonDecode(utf8.decode(resp.bodyBytes)) as Map<String, dynamic>;
+          return data['items'] as List<dynamic>;
+        }
+        throw ApiHttpException(resp.statusCode,
+            tr('Erreur chargement prévisions ({v1})', {'v1': resp.statusCode}));
+      },
+    );
   }
 
   Future<List<dynamic>> getAlerts({
     double thresholdPct = 15.0,
     String? province,
     String? commodity,
-  }) async {
-    final params = <String, String>{
-      'threshold_pct': thresholdPct.toString(),
-      if (province != null && province.isNotEmpty) 'province': province,
-      if (commodity != null && commodity.isNotEmpty) 'commodity': commodity,
-    };
-    final uri =
-        Uri.parse('$baseUrl/api/v1/alerts').replace(queryParameters: params);
-    final resp = await _getWithRetry(uri);
-    if (resp.statusCode == 200) {
-      final data =
-          jsonDecode(utf8.decode(resp.bodyBytes)) as Map<String, dynamic>;
-      return data['items'] as List<dynamic>;
-    }
-    throw ApiHttpException(resp.statusCode,
-        tr('Erreur chargement alertes ({v1})', {'v1': resp.statusCode}));
+  }) {
+    return _cachedRead<List<dynamic>>(
+      'markets:alerts:$thresholdPct:${province ?? ''}:${commodity ?? ''}',
+      () async {
+        final params = <String, String>{
+          'threshold_pct': thresholdPct.toString(),
+          if (province != null && province.isNotEmpty) 'province': province,
+          if (commodity != null && commodity.isNotEmpty) 'commodity': commodity,
+        };
+        final uri = Uri.parse('$baseUrl/api/v1/alerts')
+            .replace(queryParameters: params);
+        final resp = await _getWithRetry(uri);
+        if (resp.statusCode == 200) {
+          final data =
+              jsonDecode(utf8.decode(resp.bodyBytes)) as Map<String, dynamic>;
+          return data['items'] as List<dynamic>;
+        }
+        throw ApiHttpException(resp.statusCode,
+            tr('Erreur chargement alertes ({v1})', {'v1': resp.statusCode}));
+      },
+    );
   }
 
   Future<List<dynamic>> getAnomalies({
@@ -1383,73 +1595,85 @@ class ApiService {
     String? kind,
     String? severity,
     int limit = 100,
-  }) async {
-    final params = <String, String>{
-      'limit': limit.toString(),
-      if (province != null && province.isNotEmpty) 'province': province,
-      if (commodity != null && commodity.isNotEmpty) 'commodity': commodity,
-      if (kind != null && kind.isNotEmpty) 'kind': kind,
-      if (severity != null && severity.isNotEmpty) 'severity': severity,
-    };
-    final uri =
-        Uri.parse('$baseUrl/api/v1/anomalies').replace(queryParameters: params);
-    // L'API réserve ce radar à l'offre premium : la clé ou la session Bearer doit être envoyée.
-    final headers = _proReadHeaders();
-    final resp = await _getWithRetry(
-      uri,
-      headers: headers.isEmpty ? null : headers,
+  }) {
+    return _cachedRead<List<dynamic>>(
+      'markets:anomalies:${province ?? ''}:${commodity ?? ''}:${kind ?? ''}:${severity ?? ''}:$limit',
+      () async {
+        final params = <String, String>{
+          'limit': limit.toString(),
+          if (province != null && province.isNotEmpty) 'province': province,
+          if (commodity != null && commodity.isNotEmpty) 'commodity': commodity,
+          if (kind != null && kind.isNotEmpty) 'kind': kind,
+          if (severity != null && severity.isNotEmpty) 'severity': severity,
+        };
+        final uri = Uri.parse('$baseUrl/api/v1/anomalies')
+            .replace(queryParameters: params);
+        // L'API réserve ce radar à l'offre premium : la clé ou la session Bearer doit être envoyée.
+        final headers = _proReadHeaders();
+        final resp = await _getWithRetry(
+          uri,
+          headers: headers.isEmpty ? null : headers,
+        );
+        if (resp.statusCode == 200) {
+          final data =
+              jsonDecode(utf8.decode(resp.bodyBytes)) as Map<String, dynamic>;
+          return data['items'] as List<dynamic>;
+        }
+        throw ApiHttpException(resp.statusCode,
+            tr('Erreur chargement anomalies ({v1})', {'v1': resp.statusCode}));
+      },
     );
-    if (resp.statusCode == 200) {
-      final data =
-          jsonDecode(utf8.decode(resp.bodyBytes)) as Map<String, dynamic>;
-      return data['items'] as List<dynamic>;
-    }
-    throw ApiHttpException(resp.statusCode,
-        tr('Erreur chargement anomalies ({v1})', {'v1': resp.statusCode}));
   }
 
   Future<Map<String, dynamic>> getSeasonalityStudy({
     required String commodity,
     String? province,
     double? storageCostPctMonth,
-  }) async {
-    final params = <String, String>{
-      'commodity': commodity,
-      'format': 'json',
-      if (province != null && province.isNotEmpty) 'province': province,
-      if (storageCostPctMonth != null)
-        'storage_cost_pct_month': storageCostPctMonth.toString(),
-    };
-    final uri = Uri.parse('$baseUrl/api/v1/studies/seasonality')
-        .replace(queryParameters: params);
-    final headers = _proReadHeaders();
-    final resp = await _getWithRetry(
-      uri,
-      headers: headers.isEmpty ? null : headers,
-    );
-    if (resp.statusCode == 200) {
-      return jsonDecode(utf8.decode(resp.bodyBytes)) as Map<String, dynamic>;
-    }
-    if (resp.statusCode == 403) {
-      _runtimePremiumKey = null;
-      final cb = onPremiumKeyRejected;
-      if (cb != null) {
-        cb();
-      }
-      throw ApiHttpException(
-        403,
-        tr('Abonnement PRO requis ou clé invalide pour consulter les études saisonnières.'),
-      );
-    }
-    if (resp.statusCode == 503) {
-      throw ApiHttpException(
-        503,
-        tr('Les études saisonnières avancées ne sont pas activées sur ce serveur.'),
-      );
-    }
-    throw ApiHttpException(
-      resp.statusCode,
-      tr('Erreur chargement étude saisonnière ({v1})', {'v1': resp.statusCode}),
+  }) {
+    return _cachedRead<Map<String, dynamic>>(
+      'markets:seasonality:$commodity:${province ?? ''}:${storageCostPctMonth ?? ''}',
+      () async {
+        final params = <String, String>{
+          'commodity': commodity,
+          'format': 'json',
+          if (province != null && province.isNotEmpty) 'province': province,
+          if (storageCostPctMonth != null)
+            'storage_cost_pct_month': storageCostPctMonth.toString(),
+        };
+        final uri = Uri.parse('$baseUrl/api/v1/studies/seasonality')
+            .replace(queryParameters: params);
+        final headers = _proReadHeaders();
+        final resp = await _getWithRetry(
+          uri,
+          headers: headers.isEmpty ? null : headers,
+        );
+        if (resp.statusCode == 200) {
+          return jsonDecode(utf8.decode(resp.bodyBytes))
+              as Map<String, dynamic>;
+        }
+        if (resp.statusCode == 403) {
+          _runtimePremiumKey = null;
+          final cb = onPremiumKeyRejected;
+          if (cb != null) {
+            cb();
+          }
+          throw ApiHttpException(
+            403,
+            tr('Abonnement PRO requis ou clé invalide pour consulter les études saisonnières.'),
+          );
+        }
+        if (resp.statusCode == 503) {
+          throw ApiHttpException(
+            503,
+            tr('Les études saisonnières avancées ne sont pas activées sur ce serveur.'),
+          );
+        }
+        throw ApiHttpException(
+          resp.statusCode,
+          tr('Erreur chargement étude saisonnière ({v1})',
+              {'v1': resp.statusCode}),
+        );
+      },
     );
   }
 
@@ -1457,25 +1681,33 @@ class ApiService {
     String? province,
     String? commodity,
     int collateralValueXaf = 1000000,
-  }) async {
-    final params = <String, String>{
-      'collateral_value_xaf': collateralValueXaf.toString(),
-    };
-    if (province != null && province.isNotEmpty) params['province'] = province;
-    if (commodity != null && commodity.isNotEmpty)
-      params['commodity'] = commodity;
-    final uri = Uri.parse('$baseUrl/api/v1/credit-passport')
-        .replace(queryParameters: params);
-    final resp = await _getWithRetry(uri);
-    if (resp.statusCode == 200) {
-      final data =
-          jsonDecode(utf8.decode(resp.bodyBytes)) as Map<String, dynamic>;
-      return data['items'] as List<dynamic>;
-    }
-    throw ApiHttpException(
-        resp.statusCode,
-        tr('Erreur chargement Passeport Crédit ({v1})',
-            {'v1': resp.statusCode}));
+  }) {
+    return _cachedRead<List<dynamic>>(
+      'markets:passport:${province ?? ''}:${commodity ?? ''}:$collateralValueXaf',
+      () async {
+        final params = <String, String>{
+          'collateral_value_xaf': collateralValueXaf.toString(),
+        };
+        if (province != null && province.isNotEmpty) {
+          params['province'] = province;
+        }
+        if (commodity != null && commodity.isNotEmpty) {
+          params['commodity'] = commodity;
+        }
+        final uri = Uri.parse('$baseUrl/api/v1/credit-passport')
+            .replace(queryParameters: params);
+        final resp = await _getWithRetry(uri);
+        if (resp.statusCode == 200) {
+          final data =
+              jsonDecode(utf8.decode(resp.bodyBytes)) as Map<String, dynamic>;
+          return data['items'] as List<dynamic>;
+        }
+        throw ApiHttpException(
+            resp.statusCode,
+            tr('Erreur chargement Passeport Crédit ({v1})',
+                {'v1': resp.statusCode}));
+      },
+    );
   }
 
   Future<Uint8List> downloadMarketStudyPdf({
@@ -1538,18 +1770,24 @@ class ApiService {
   }
 
   Future<List<Map<String, dynamic>>> listProjects(
-      {bool includeArchived = false}) async {
-    final uri =
-        Uri.parse('$baseUrl/api/v1/projects?include_archived=$includeArchived');
-    final resp = await _getWithRetry(uri, headers: _projectHeaders());
-    if (resp.statusCode == 200) {
-      final decoded =
-          jsonDecode(utf8.decode(resp.bodyBytes)) as Map<String, dynamic>;
-      final list = decoded['projects'] as List? ?? [];
-      return list.map((e) => Map<String, dynamic>.from(e as Map)).toList();
-    }
-    throw ApiHttpException(resp.statusCode,
-        tr('Erreur chargement projets ({v1})', {'v1': resp.statusCode}));
+      {bool includeArchived = false}) {
+    return _cachedRead<List<Map<String, dynamic>>>(
+      'projects:list:archived=$includeArchived',
+      () async {
+        final uri = Uri.parse(
+            '$baseUrl/api/v1/projects?include_archived=$includeArchived');
+        final resp = await _getWithRetry(uri, headers: _projectHeaders());
+        if (resp.statusCode == 200) {
+          final decoded =
+              jsonDecode(utf8.decode(resp.bodyBytes)) as Map<String, dynamic>;
+          final list = decoded['projects'] as List? ?? [];
+          return list.map((e) => Map<String, dynamic>.from(e as Map)).toList();
+        }
+        throw ApiHttpException(resp.statusCode,
+            tr('Erreur chargement projets ({v1})', {'v1': resp.statusCode}));
+      },
+      ttl: const Duration(seconds: 90),
+    );
   }
 
   Future<Map<String, dynamic>> createProject({
@@ -1570,6 +1808,7 @@ class ApiService {
         )
         .timeout(const Duration(seconds: 20));
     if (resp.statusCode == 200) {
+      invalidateReadCache(prefix: 'projects:');
       return Map<String, dynamic>.from(
           jsonDecode(utf8.decode(resp.bodyBytes)) as Map);
     }
@@ -1577,15 +1816,21 @@ class ApiService {
         tr('Erreur création projet ({v1})', {'v1': resp.statusCode}));
   }
 
-  Future<Map<String, dynamic>> getProject(String projectId) async {
-    final uri = Uri.parse('$baseUrl/api/v1/projects/$projectId');
-    final resp = await _getWithRetry(uri, headers: _projectHeaders());
-    if (resp.statusCode == 200) {
-      return Map<String, dynamic>.from(
-          jsonDecode(utf8.decode(resp.bodyBytes)) as Map);
-    }
-    throw ApiHttpException(resp.statusCode,
-        tr('Projet introuvable ({v1})', {'v1': resp.statusCode}));
+  Future<Map<String, dynamic>> getProject(String projectId) {
+    return _cachedRead<Map<String, dynamic>>(
+      'projects:detail:$projectId',
+      () async {
+        final uri = Uri.parse('$baseUrl/api/v1/projects/$projectId');
+        final resp = await _getWithRetry(uri, headers: _projectHeaders());
+        if (resp.statusCode == 200) {
+          return Map<String, dynamic>.from(
+              jsonDecode(utf8.decode(resp.bodyBytes)) as Map);
+        }
+        throw ApiHttpException(resp.statusCode,
+            tr('Projet introuvable ({v1})', {'v1': resp.statusCode}));
+      },
+      ttl: const Duration(seconds: 90),
+    );
   }
 
   Future<Map<String, dynamic>> updateProject(
@@ -1609,6 +1854,7 @@ class ApiService {
         )
         .timeout(const Duration(seconds: 20));
     if (resp.statusCode == 200) {
+      invalidateReadCache(prefix: 'projects:');
       return Map<String, dynamic>.from(
           jsonDecode(utf8.decode(resp.bodyBytes)) as Map);
     }
@@ -1625,6 +1871,7 @@ class ApiService {
       throw ApiHttpException(resp.statusCode,
           tr('Erreur suppression projet ({v1})', {'v1': resp.statusCode}));
     }
+    invalidateReadCache(prefix: 'projects:');
   }
 
   Future<Map<String, dynamic>> createProjectStudy(
@@ -1655,6 +1902,7 @@ class ApiService {
         )
         .timeout(const Duration(seconds: 45));
     if (resp.statusCode == 200 || resp.statusCode == 201) {
+      invalidateReadCache(prefix: 'projects:');
       return Map<String, dynamic>.from(
           jsonDecode(utf8.decode(resp.bodyBytes)) as Map);
     }
@@ -1708,86 +1956,110 @@ class ApiService {
             {'v1': versionNumber, 'v2': resp.statusCode}));
   }
 
-  Future<Map<String, dynamic>> getAnalyticsProfile() async {
-    final uri = Uri.parse('$baseUrl/api/v1/analytics/profile');
-    final resp = await _getWithRetry(uri);
-    if (resp.statusCode == 200) {
-      return Map<String, dynamic>.from(
-          jsonDecode(utf8.decode(resp.bodyBytes)) as Map);
-    }
-    throw ApiHttpException(resp.statusCode,
-        tr('Erreur profil analytique ({v1})', {'v1': resp.statusCode}));
+  Future<Map<String, dynamic>> getAnalyticsProfile() {
+    return _cachedRead<Map<String, dynamic>>(
+      'analytics:profile',
+      () async {
+        final uri = Uri.parse('$baseUrl/api/v1/analytics/profile');
+        final resp = await _getWithRetry(uri);
+        if (resp.statusCode == 200) {
+          return Map<String, dynamic>.from(
+              jsonDecode(utf8.decode(resp.bodyBytes)) as Map);
+        }
+        throw ApiHttpException(resp.statusCode,
+            tr('Erreur profil analytique ({v1})', {'v1': resp.statusCode}));
+      },
+    );
   }
 
   Future<Map<String, dynamic>> getAnalyticsSummary(
-      {String? commodity, String? province}) async {
-    final q = <String, String>{
-      if (commodity != null && commodity.isNotEmpty) 'commodity': commodity,
-      if (province != null && province.isNotEmpty) 'province': province,
-    };
-    final uri = Uri.parse('$baseUrl/api/v1/analytics/summary')
-        .replace(queryParameters: q.isEmpty ? null : q);
-    final resp = await _getWithRetry(uri);
-    if (resp.statusCode == 200) {
-      return Map<String, dynamic>.from(
-          jsonDecode(utf8.decode(resp.bodyBytes)) as Map);
-    }
-    throw ApiHttpException(resp.statusCode,
-        tr('Erreur résumé analytique ({v1})', {'v1': resp.statusCode}));
+      {String? commodity, String? province}) {
+    return _cachedRead<Map<String, dynamic>>(
+      'analytics:summary:${commodity ?? ''}:${province ?? ''}',
+      () async {
+        final q = <String, String>{
+          if (commodity != null && commodity.isNotEmpty) 'commodity': commodity,
+          if (province != null && province.isNotEmpty) 'province': province,
+        };
+        final uri = Uri.parse('$baseUrl/api/v1/analytics/summary')
+            .replace(queryParameters: q.isEmpty ? null : q);
+        final resp = await _getWithRetry(uri);
+        if (resp.statusCode == 200) {
+          return Map<String, dynamic>.from(
+              jsonDecode(utf8.decode(resp.bodyBytes)) as Map);
+        }
+        throw ApiHttpException(resp.statusCode,
+            tr('Erreur résumé analytique ({v1})', {'v1': resp.statusCode}));
+      },
+    );
   }
 
-  Future<Map<String, dynamic>> getRegionalComparison(
-      {String? commodity}) async {
-    final q = <String, String>{
-      if (commodity != null && commodity.isNotEmpty) 'commodity': commodity,
-    };
-    final uri = Uri.parse('$baseUrl/api/v1/analytics/regional-comparison')
-        .replace(queryParameters: q.isEmpty ? null : q);
-    final resp = await _getWithRetry(uri);
-    if (resp.statusCode == 200) {
-      return Map<String, dynamic>.from(
-          jsonDecode(utf8.decode(resp.bodyBytes)) as Map);
-    }
-    throw ApiHttpException(resp.statusCode,
-        tr('Erreur comparaison régionale ({v1})', {'v1': resp.statusCode}));
+  Future<Map<String, dynamic>> getRegionalComparison({String? commodity}) {
+    return _cachedRead<Map<String, dynamic>>(
+      'analytics:regional:${commodity ?? ''}',
+      () async {
+        final q = <String, String>{
+          if (commodity != null && commodity.isNotEmpty) 'commodity': commodity,
+        };
+        final uri = Uri.parse('$baseUrl/api/v1/analytics/regional-comparison')
+            .replace(queryParameters: q.isEmpty ? null : q);
+        final resp = await _getWithRetry(uri);
+        if (resp.statusCode == 200) {
+          return Map<String, dynamic>.from(
+              jsonDecode(utf8.decode(resp.bodyBytes)) as Map);
+        }
+        throw ApiHttpException(resp.statusCode,
+            tr('Erreur comparaison régionale ({v1})', {'v1': resp.statusCode}));
+      },
+    );
   }
 
   Future<Map<String, dynamic>> getAnalyticsTrends(
-      {String? commodity, String? province, int limit = 24}) async {
-    final q = <String, String>{
-      if (commodity != null && commodity.isNotEmpty) 'commodity': commodity,
-      if (province != null && province.isNotEmpty) 'province': province,
-      'limit': '$limit',
-    };
-    final uri = Uri.parse('$baseUrl/api/v1/analytics/trends')
-        .replace(queryParameters: q);
-    final resp = await _getWithRetry(uri);
-    if (resp.statusCode == 200) {
-      return Map<String, dynamic>.from(
-          jsonDecode(utf8.decode(resp.bodyBytes)) as Map);
-    }
-    throw ApiHttpException(resp.statusCode,
-        tr('Erreur tendances historiques ({v1})', {'v1': resp.statusCode}));
+      {String? commodity, String? province, int limit = 24}) {
+    return _cachedRead<Map<String, dynamic>>(
+      'analytics:trends:${commodity ?? ''}:${province ?? ''}:$limit',
+      () async {
+        final q = <String, String>{
+          if (commodity != null && commodity.isNotEmpty) 'commodity': commodity,
+          if (province != null && province.isNotEmpty) 'province': province,
+          'limit': '$limit',
+        };
+        final uri = Uri.parse('$baseUrl/api/v1/analytics/trends')
+            .replace(queryParameters: q);
+        final resp = await _getWithRetry(uri);
+        if (resp.statusCode == 200) {
+          return Map<String, dynamic>.from(
+              jsonDecode(utf8.decode(resp.bodyBytes)) as Map);
+        }
+        throw ApiHttpException(resp.statusCode,
+            tr('Erreur tendances historiques ({v1})', {'v1': resp.statusCode}));
+      },
+    );
   }
 
   Future<Map<String, dynamic>> getForecastBenchmark({
     required String commodity,
     required String province,
-  }) async {
-    final uri =
-        Uri.parse('$baseUrl/api/v1/analytics/forecast-benchmark').replace(
-      queryParameters: {
-        'commodity': commodity.trim(),
-        'province': province.trim()
+  }) {
+    return _cachedRead<Map<String, dynamic>>(
+      'analytics:benchmark:$commodity:$province',
+      () async {
+        final uri =
+            Uri.parse('$baseUrl/api/v1/analytics/forecast-benchmark').replace(
+          queryParameters: {
+            'commodity': commodity.trim(),
+            'province': province.trim()
+          },
+        );
+        final resp = await _getWithRetry(uri);
+        if (resp.statusCode == 200) {
+          return Map<String, dynamic>.from(
+              jsonDecode(utf8.decode(resp.bodyBytes)) as Map);
+        }
+        throw ApiHttpException(resp.statusCode,
+            tr('Erreur benchmark modèle ({v1})', {'v1': resp.statusCode}));
       },
     );
-    final resp = await _getWithRetry(uri);
-    if (resp.statusCode == 200) {
-      return Map<String, dynamic>.from(
-          jsonDecode(utf8.decode(resp.bodyBytes)) as Map);
-    }
-    throw ApiHttpException(resp.statusCode,
-        tr('Erreur benchmark modèle ({v1})', {'v1': resp.statusCode}));
   }
 
   Future<Map<String, dynamic>> getBillingPlans() {
@@ -2252,6 +2524,7 @@ class ApiService {
         )
         .timeout(const Duration(seconds: 20));
     if (resp.statusCode == 200) {
+      invalidateReadCache(prefix: 'tickets:');
       return Map<String, dynamic>.from(
           jsonDecode(utf8.decode(resp.bodyBytes)) as Map);
     }
@@ -2259,18 +2532,24 @@ class ApiService {
         tr('Erreur envoi ticket ({v1})', {'v1': resp.statusCode}));
   }
 
-  Future<List<Map<String, dynamic>>> listMyTickets() async {
-    final uri = Uri.parse('$baseUrl/api/v1/support/tickets');
-    final resp = await _getWithRetry(uri, headers: _projectHeaders());
-    if (resp.statusCode == 200) {
-      final decoded =
-          jsonDecode(utf8.decode(resp.bodyBytes)) as Map<String, dynamic>;
-      return (decoded['tickets'] as List? ?? [])
-          .map((e) => Map<String, dynamic>.from(e as Map))
-          .toList();
-    }
-    throw ApiHttpException(resp.statusCode,
-        tr('Erreur chargement tickets ({v1})', {'v1': resp.statusCode}));
+  Future<List<Map<String, dynamic>>> listMyTickets() {
+    return _cachedRead<List<Map<String, dynamic>>>(
+      'tickets:list',
+      () async {
+        final uri = Uri.parse('$baseUrl/api/v1/support/tickets');
+        final resp = await _getWithRetry(uri, headers: _projectHeaders());
+        if (resp.statusCode == 200) {
+          final decoded =
+              jsonDecode(utf8.decode(resp.bodyBytes)) as Map<String, dynamic>;
+          return (decoded['tickets'] as List? ?? [])
+              .map((e) => Map<String, dynamic>.from(e as Map))
+              .toList();
+        }
+        throw ApiHttpException(resp.statusCode,
+            tr('Erreur chargement tickets ({v1})', {'v1': resp.statusCode}));
+      },
+      ttl: const Duration(seconds: 90),
+    );
   }
 
   Future<void> submitFeedback({
@@ -2708,6 +2987,7 @@ class ApiService {
         )
         .timeout(const Duration(seconds: 20));
     if (resp.statusCode == 200) {
+      invalidateUserBillingCache();
       return Map<String, dynamic>.from(
           jsonDecode(utf8.decode(resp.bodyBytes)) as Map);
     }
@@ -2910,6 +3190,7 @@ class ApiService {
         )
         .timeout(const Duration(seconds: 120));
     if (resp.statusCode == 200) {
+      invalidateReadCache(prefix: 'docs:');
       return Map<String, dynamic>.from(
           jsonDecode(utf8.decode(resp.bodyBytes)) as Map);
     }
@@ -2917,23 +3198,28 @@ class ApiService {
         _extractErrorDetail(resp, tr('Téléversement du document impossible')));
   }
 
-  Future<List<Map<String, dynamic>>> listUserDocuments(
-      {String? projectId}) async {
-    final uri = Uri.parse('$baseUrl/api/v1/documents').replace(
-      queryParameters: (projectId != null && projectId.trim().isNotEmpty)
-          ? {'project_id': projectId.trim()}
-          : null,
+  Future<List<Map<String, dynamic>>> listUserDocuments({String? projectId}) {
+    return _cachedRead<List<Map<String, dynamic>>>(
+      'docs:list:${(projectId ?? '').trim()}',
+      () async {
+        final uri = Uri.parse('$baseUrl/api/v1/documents').replace(
+          queryParameters: (projectId != null && projectId.trim().isNotEmpty)
+              ? {'project_id': projectId.trim()}
+              : null,
+        );
+        final resp = await _getWithRetry(uri, headers: _projectHeaders());
+        if (resp.statusCode == 200) {
+          final decoded =
+              jsonDecode(utf8.decode(resp.bodyBytes)) as Map<String, dynamic>;
+          return (decoded['documents'] as List? ?? [])
+              .map((e) => Map<String, dynamic>.from(e as Map))
+              .toList();
+        }
+        throw ApiHttpException(resp.statusCode,
+            _extractErrorDetail(resp, tr('Erreur chargement documents')));
+      },
+      ttl: const Duration(seconds: 90),
     );
-    final resp = await _getWithRetry(uri, headers: _projectHeaders());
-    if (resp.statusCode == 200) {
-      final decoded =
-          jsonDecode(utf8.decode(resp.bodyBytes)) as Map<String, dynamic>;
-      return (decoded['documents'] as List? ?? [])
-          .map((e) => Map<String, dynamic>.from(e as Map))
-          .toList();
-    }
-    throw ApiHttpException(resp.statusCode,
-        _extractErrorDetail(resp, tr('Erreur chargement documents')));
   }
 
   Future<void> deleteUserDocument(String docId) async {
@@ -2945,6 +3231,7 @@ class ApiService {
       throw ApiHttpException(resp.statusCode,
           _extractErrorDetail(resp, tr('Suppression du document impossible')));
     }
+    invalidateReadCache(prefix: 'docs:');
   }
 }
 

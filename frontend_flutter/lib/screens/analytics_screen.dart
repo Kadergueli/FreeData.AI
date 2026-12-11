@@ -49,6 +49,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
   bool _refreshing = false;
   bool _showDetails = false;
   String? _error;
+  bool _hasLoadedSummary = false;
+  String? _loadedSummaryCommodity;
 
   @override
   void initState() {
@@ -108,12 +110,22 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     try {
       final benchComm = _selectedCommodity ?? 'Millet';
       final benchProv = _selectedProvince ?? "N'Djamena";
-      // Les 4 blocs principaux sont obligatoires ; benchmark et prévision sont facultatifs
-      // (404 / série trop courte) et ne doivent pas faire disparaître tout le tableau de bord.
-      final core = Future.wait([
-        widget.apiService.getAnalyticsProfile(),
-        widget.apiService.getAnalyticsSummary(commodity: _selectedCommodity),
-        widget.apiService.getRegionalComparison(commodity: _selectedCommodity),
+      // Les blocs principaux déjà chargés pour cette matière ne sont pas redemandés.
+      final needProfile = _profile == null;
+      final needSummary =
+          !_hasLoadedSummary || _loadedSummaryCommodity != _selectedCommodity;
+      final core = Future.wait<Map<String, dynamic>?>([
+        needProfile
+            ? widget.apiService.getAnalyticsProfile()
+            : Future<Map<String, dynamic>?>.value(_profile),
+        needSummary
+            ? widget.apiService
+                .getAnalyticsSummary(commodity: _selectedCommodity)
+            : Future<Map<String, dynamic>?>.value(_summary),
+        needSummary
+            ? widget.apiService
+                .getRegionalComparison(commodity: _selectedCommodity)
+            : Future<Map<String, dynamic>?>.value(_regional),
         widget.apiService.getAnalyticsTrends(
           commodity: _selectedCommodity,
           province: _selectedProvince,
@@ -169,6 +181,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
         _summary = results[1];
         _regional = results[2];
         _trends = results[3];
+        _hasLoadedSummary = true;
+        _loadedSummaryCommodity = _selectedCommodity;
         _loading = false;
         _refreshing = false;
       });

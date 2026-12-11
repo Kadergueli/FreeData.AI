@@ -345,8 +345,14 @@ class AgroIndicatorStore:
             self.db_path.parent.mkdir(parents=True, exist_ok=True)
         self._cache_lock = threading.Lock()
         self._rows_cache: dict[tuple[Optional[str], Optional[str]], tuple[float, list[dict[str, Any]]]] = {}
-        self._cache_ttl_seconds = 60.0
+        self._cache_ttl_seconds = 1800.0
+        self._cache_version = 0
         self._init_schema()
+
+    @property
+    def cache_version(self) -> int:
+        with self._cache_lock:
+            return self._cache_version
 
     def _connect(self):
         if self._pg_url:
@@ -413,6 +419,7 @@ class AgroIndicatorStore:
                 )
         with self._cache_lock:
             self._rows_cache.clear()
+            self._cache_version += 1
         report["written"] = len(rows)
         return report
 

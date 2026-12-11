@@ -187,6 +187,21 @@ class _MainShellState extends State<MainShell> {
     });
   }
 
+  void _preloadDeferredModules() {
+    for (final entry in <MapEntry<String, Future<void> Function()>>[
+      MapEntry('markets', markets_lib.loadLibrary),
+      MapEntry('agro', agro_lib.loadLibrary),
+      MapEntry('projects', projects_lib.loadLibrary),
+      MapEntry('account', account_lib.loadLibrary),
+      MapEntry('subscription', sub_lib.loadLibrary),
+      MapEntry('settings', settings_lib.loadLibrary),
+      MapEntry('support', support_lib.loadLibrary),
+      MapEntry('docs', docs_lib.loadLibrary),
+    ]) {
+      DeferredScreen.preload(entry.key, entry.value).catchError((_) {});
+    }
+  }
+
   Future<void> _loadPremiumKey() async {
     final uri = widget.initialUri ?? Uri.base;
     final urlKey =
@@ -208,8 +223,10 @@ class _MainShellState extends State<MainShell> {
     _apiService.setUserId(uid);
     // Recharge le bon espace anonyme après restauration de son identifiant persistant.
     await _reloadConversations();
-    // Pré-chauffage parallèle des caches (métadonnées & catalogue plans) sans bloquer l'affichage.
+    // Pré-chauffage parallèle des caches (métadonnées, catalogue plans, pôles agro, prévision) sans bloquer l'affichage.
     _apiService.prefetchBillingCatalog();
+    _apiService.prefetchWorkspaceWarmup();
+    _preloadDeferredModules();
     String? savedAuthToken;
     try {
       savedAuthToken = await AuthTokenStorage.read();

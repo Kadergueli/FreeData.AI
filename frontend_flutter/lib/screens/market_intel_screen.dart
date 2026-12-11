@@ -279,6 +279,7 @@ class _MarketIntelScreenState extends State<MarketIntelScreen>
   Future<void> _reloadBlock(String block) async {
     final token = _loadToken;
     final api = widget.apiService;
+    api.invalidateMarketIntelBlock(block, _product);
     setState(() => _retryingBlocks.add(block));
     Map<String, dynamic>? value;
     switch (block) {
@@ -317,18 +318,38 @@ class _MarketIntelScreenState extends State<MarketIntelScreen>
 
   Future<void> _load() async {
     final token = ++_loadToken;
+    final api = widget.apiService;
+    final cachedBrief = api.cachedMarketIntelProduct(_product);
+    final cachedEntry = _isPro ? api.cachedMarketIntelEntry(_product) : null;
+    final cachedWorld = _isPro ? api.cachedMarketIntelWorld(_product) : null;
+    final cachedBasket =
+        _isPro ? (api.cachedMarketIntelBasket ?? _basket) : null;
+    final cachedAlerts = _isPro ? api.cachedMarketIntelAlerts : null;
+    if (cachedBrief != null) {
+      _brief = cachedBrief;
+    }
     final keepVisibleData = _brief != null;
     setState(() {
       _loading = !keepVisibleData;
-      _loadingProSections = _isPro;
+      _loadingProSections = _isPro &&
+          (cachedEntry == null ||
+              cachedWorld == null ||
+              cachedBasket == null ||
+              cachedAlerts == null);
       _retryingBlocks.clear();
       _error = null;
-      _entry = null;
-      _basket = null;
-      _world = null;
-      _alerts = null;
+      if (_isPro) {
+        _entry = cachedEntry;
+        _world = cachedWorld;
+        _basket = cachedBasket;
+        _alerts = cachedAlerts;
+      } else {
+        _entry = null;
+        _basket = null;
+        _world = null;
+        _alerts = null;
+      }
     });
-    final api = widget.apiService;
     try {
       // La fiche principale est prioritaire : l'utilisateur n'attend plus les blocs PRO.
       final brief = await api.getMarketIntelProduct(_product);
@@ -359,22 +380,26 @@ class _MarketIntelScreenState extends State<MarketIntelScreen>
       }
 
       await Future.wait([
-        publish(
-          _safe(api.getMarketIntelEntryBrief(_product)),
-          (value) => _entry = value,
-        ),
-        publish(
-          _safe(api.getMarketIntelBasket()),
-          (value) => _basket = value,
-        ),
-        publish(
-          _safe(api.getMarketIntelWorld(_product)),
-          (value) => _world = value,
-        ),
-        publish(
-          _safe(api.getMarketIntelAlerts()),
-          (value) => _alerts = value,
-        ),
+        if (_entry == null)
+          publish(
+            _safe(api.getMarketIntelEntryBrief(_product)),
+            (value) => _entry = value,
+          ),
+        if (_basket == null)
+          publish(
+            _safe(api.getMarketIntelBasket()),
+            (value) => _basket = value,
+          ),
+        if (_world == null)
+          publish(
+            _safe(api.getMarketIntelWorld(_product)),
+            (value) => _world = value,
+          ),
+        if (_alerts == null)
+          publish(
+            _safe(api.getMarketIntelAlerts()),
+            (value) => _alerts = value,
+          ),
       ]);
       if (!mounted || token != _loadToken) return;
       setState(() => _loadingProSections = false);
