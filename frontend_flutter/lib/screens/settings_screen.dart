@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/design_system/fd_design_system.dart';
 import '../core/theme/app_theme.dart';
+import '../core/utils/formatters.dart';
 import '../l10n/app_locale.dart';
 import '../widgets/language_selector.dart';
 import '../services/api_service.dart';
@@ -41,7 +42,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   static const List<String> _agroHubOptions = [
     "N'Djamena",
-    'Abéché',
+    'Abeche',
     'Ati',
     'Bol',
     'Bongor',
@@ -71,7 +72,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final stored = prefs.getString('fd_pref_domain') ?? 'auto';
     final validDomain =
         _domainOptions.any((d) => d['id'] == stored) ? stored : 'auto';
-    final storedHub = prefs.getString('fd_pref_agro_hub') ?? "N'Djamena";
+    final storedHub =
+        normalizeAgroHubKey(prefs.getString('fd_pref_agro_hub') ?? "N'Djamena");
     final validHub =
         _agroHubOptions.contains(storedHub) ? storedHub : "N'Djamena";
     setState(() {
@@ -396,7 +398,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           FDSecondaryButton(
                             label: _loggingOut
                                 ? tr('Déconnexion…')
-                                : 'Se déconnecter',
+                                : tr('Se déconnecter'),
                             icon: Icons.logout_rounded,
                             onPressed: _loggingOut ? null : _logout,
                           ),
@@ -417,7 +419,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         runSpacing: 8,
                         children: [
                           FDPrimaryButton(
-                            label: 'Se connecter',
+                            label: tr('Se connecter'),
                             icon: Icons.login_rounded,
                             onPressed: () => _openAuth(register: false),
                           ),
@@ -489,7 +491,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           .map(
                             (h) => DropdownMenuItem<String>(
                               value: h,
-                              child: Text(h),
+                              child: Text(agroHubDisplayLabel(h)),
                             ),
                           )
                           .toList(),
@@ -498,7 +500,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                     const SizedBox(height: 16),
                     FDPrimaryButton(
-                      label: _saving ? 'Enregistrement…' : 'Enregistrer',
+                      label:
+                          _saving ? tr('Enregistrement…') : tr('Enregistrer'),
                       icon: Icons.save_outlined,
                       onPressed: _saving ? null : _save,
                     ),

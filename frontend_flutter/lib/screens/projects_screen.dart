@@ -319,6 +319,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     String? origin;
     String? dest;
     String? nameErr;
+    String? capErr;
     try {
       final ok = await showDialog<bool>(
         context: context,
@@ -399,9 +400,13 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                   TextField(
                     controller: capCtrl,
                     keyboardType: TextInputType.number,
+                    onChanged: (_) {
+                      if (capErr != null) setLocal(() => capErr = null);
+                    },
                     decoration: InputDecoration(
                       labelText: tr('Capital estimé en FCFA (optionnel)'),
                       hintText: tr('Ex. 2 000 000'),
+                      errorText: capErr,
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -424,9 +429,21 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                   child: Text(tr('Annuler'))),
               ElevatedButton(
                   onPressed: () {
-                    if (nameCtrl.text.trim().length < 2) {
-                      setLocal(() => nameErr = tr(
-                          'Le nom du projet doit contenir au moins 2 caractères.'));
+                    final rawName = nameCtrl.text.trim();
+                    final rawCap = capCtrl.text.trim();
+                    final invalidCap =
+                        rawCap.isNotEmpty && _parseCapital(rawCap) == null;
+                    if (rawName.length < 2 || invalidCap) {
+                      setLocal(() {
+                        nameErr = rawName.length < 2
+                            ? tr(
+                                'Le nom du projet doit contenir au moins 2 caractères.')
+                            : null;
+                        capErr = invalidCap
+                            ? tr(
+                                'Capital invalide : saisissez un nombre positif (ex. 2 000 000).')
+                            : null;
+                      });
                       return;
                     }
                     Navigator.pop(ctx, true);
@@ -538,7 +555,8 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
         ),
       );
 
-  void _openToolDialog(String title, Widget child) {
+  void _openToolDialog(
+      String title, Widget Function(BuildContext dialogCtx) buildChild) {
     showDialog<void>(
       context: context,
       builder: (ctx) => Dialog(
@@ -568,7 +586,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                 ),
               ),
               const Divider(height: 1),
-              Expanded(child: child),
+              Expanded(child: buildChild(ctx)),
             ],
           ),
         ),
@@ -780,7 +798,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                 children: [
                   if (existing.isNotEmpty) ...[
                     DropdownButtonFormField<String?>(
-                      initialValue: null,
+                      initialValue: targetStudyId,
                       isExpanded: true,
                       decoration: InputDecoration(labelText: tr('Étude cible')),
                       items: [
@@ -795,7 +813,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                               ),
                             )),
                       ],
-                      onChanged: (v) => targetStudyId = v,
+                      onChanged: (v) => setLocal(() => targetStudyId = v),
                     ),
                     const SizedBox(height: 8),
                   ],
@@ -811,7 +829,9 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                                   overflow: TextOverflow.ellipsis),
                             ))
                         .toList(),
-                    onChanged: (v) => commodity = v ?? commodity,
+                    onChanged: (v) => setLocal(() {
+                      if (v != null) commodity = v;
+                    }),
                   ),
                   const SizedBox(height: 8),
                   DropdownButtonFormField<String>(
@@ -824,7 +844,9 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                             value: p,
                             child: Text(p, overflow: TextOverflow.ellipsis)))
                         .toList(),
-                    onChanged: (v) => origin = v ?? origin,
+                    onChanged: (v) => setLocal(() {
+                      if (v != null) origin = v;
+                    }),
                   ),
                   const SizedBox(height: 8),
                   DropdownButtonFormField<String>(
@@ -837,7 +859,9 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                             value: p,
                             child: Text(p, overflow: TextOverflow.ellipsis)))
                         .toList(),
-                    onChanged: (v) => dest = v ?? dest,
+                    onChanged: (v) => setLocal(() {
+                      if (v != null) dest = v;
+                    }),
                   ),
                   const SizedBox(height: 8),
                   TextField(

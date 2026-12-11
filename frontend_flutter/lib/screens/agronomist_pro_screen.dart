@@ -191,7 +191,8 @@ class _AgronomistProScreenState extends State<AgronomistProScreen>
       final savedAddr = prefs.getString(_brandingKey('address'))?.trim() ?? '';
       final savedContact =
           prefs.getString(_brandingKey('contact'))?.trim() ?? '';
-      final prefHub = prefs.getString('fd_pref_agro_hub')?.trim() ?? '';
+      final prefHub = normalizeAgroHubKey(
+          prefs.getString('fd_pref_agro_hub')?.trim() ?? '');
       if (!mounted) return;
       if (widget.initialHub == null &&
           prefHub.isNotEmpty &&
@@ -1057,8 +1058,8 @@ class _AgronomistProScreenState extends State<AgronomistProScreen>
 
           return AlertDialog(
             title: Text(tr('Comparaison manuelle de 2 à 3 terrains')),
-            content: SizedBox(
-              width: 820,
+            content: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 820),
               child: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -1433,8 +1434,8 @@ class _AgronomistProScreenState extends State<AgronomistProScreen>
                       decoration:
                           InputDecoration(labelText: tr('Pôle régional')),
                       items: widget.availableHubs
-                          .map(
-                              (h) => DropdownMenuItem(value: h, child: Text(h)))
+                          .map((h) => DropdownMenuItem(
+                              value: h, child: Text(agroHubDisplayLabel(h))))
                           .toList(),
                       onChanged: (v) {
                         if (v != null) setState(() => _hub = v);
@@ -1517,7 +1518,7 @@ class _AgronomistProScreenState extends State<AgronomistProScreen>
                     ),
                     const SizedBox(height: 10),
                     Text(
-                      tr('2. Mesures de sol laboratoire (optionnel)'),
+                      tr('3. Mesures de sol laboratoire (optionnel)'),
                       style: TextStyle(
                           fontSize: AppText.bodyLarge,
                           fontWeight: FontWeight.w700,
@@ -1848,6 +1849,7 @@ class _AgronomistProScreenState extends State<AgronomistProScreen>
               ],
               if (_historyLoading ||
                   _historyError != null ||
+                  _history.isNotEmpty ||
                   _history.isEmpty) ...[
                 const SizedBox(height: 14),
                 FDCard(
@@ -1895,79 +1897,70 @@ class _AgronomistProScreenState extends State<AgronomistProScreen>
                             label: Text(tr('Réessayer')),
                           ),
                         ),
-                      ] else
-                        Text(tr('Aucun diagnostic enregistré pour le moment.')),
-                    ],
-                  ),
-                ),
-              ],
-              if (_history.isNotEmpty) ...[
-                const SizedBox(height: 14),
-                FDCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        tr('Mes diagnostics enregistrés'),
-                        style: TextStyle(
-                          fontSize: AppText.heading,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.ink,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      ..._history.take(15).map((item) {
-                        final code =
-                            item['report_verification_code']?.toString() ?? '';
-                        return ListTile(
-                          dense: true,
-                          contentPadding: EdgeInsets.zero,
-                          onTap: () => _openSavedAssessment(item),
-                          title: Text(
-                            tr('{v1} · Code {v2}',
-                                {'v1': item['province_hub'], 'v2': code}),
-                            style: const TextStyle(fontWeight: FontWeight.w600),
-                          ),
-                          subtitle: Text(
-                            tr('{v1} ha · {v2}', {
-                              'v1': item['area_hectares'] ?? '—',
-                              'v2': (item['created_at']?.toString() ?? '')
-                                          .length >=
-                                      10
-                                  ? item['created_at']
-                                      .toString()
-                                      .substring(0, 10)
-                                  : (item['created_at'] ?? '')
-                            }),
-                            style: const TextStyle(
-                                fontSize: AppText.caption,
-                                color: AppColors.muted),
-                          ),
-                          trailing: Wrap(
-                            spacing: 2,
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            children: [
-                              TextButton(
-                                onPressed: () => _openSavedAssessment(item),
-                                child: Text(tr('Ouvrir')),
-                              ),
-                              TextButton(
-                                onPressed: !_isOfficialApproved
-                                    ? null
-                                    : () => _downloadPdf(
-                                        item['id'].toString(), code),
-                                child: const Text('PDF'),
-                              ),
-                              IconButton(
-                                tooltip: tr('Supprimer ce diagnostic'),
-                                icon: const Icon(Icons.delete_outline_rounded,
-                                    size: 19, color: AppColors.danger),
-                                onPressed: () => _confirmDeleteAssessment(item),
-                              ),
-                            ],
-                          ),
-                        );
-                      }),
+                      ] else if (_history.isEmpty)
+                        Text(tr('Aucun diagnostic enregistré pour le moment.'))
+                      else
+                        ..._history.take(15).map((item) {
+                          final code =
+                              item['report_verification_code']?.toString() ??
+                                  '';
+                          return ListTile(
+                            dense: true,
+                            contentPadding: EdgeInsets.zero,
+                            onTap: () => _openSavedAssessment(item),
+                            title: Text(
+                              tr('{v1} · Code {v2}',
+                                  {'v1': item['province_hub'], 'v2': code}),
+                              style:
+                                  const TextStyle(fontWeight: FontWeight.w600),
+                            ),
+                            subtitle: Text(
+                              tr('{v1} ha · {v2}', {
+                                'v1': item['area_hectares'] ?? '—',
+                                'v2': (item['created_at']?.toString() ?? '')
+                                            .length >=
+                                        10
+                                    ? item['created_at']
+                                        .toString()
+                                        .substring(0, 10)
+                                    : (item['created_at'] ?? '')
+                              }),
+                              style: const TextStyle(
+                                  fontSize: AppText.caption,
+                                  color: AppColors.muted),
+                            ),
+                            trailing: Wrap(
+                              spacing: 2,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                TextButton(
+                                  onPressed: () => _openSavedAssessment(item),
+                                  child: Text(tr('Ouvrir')),
+                                ),
+                                Tooltip(
+                                  message: _isOfficialApproved
+                                      ? tr('Télécharger le rapport PDF')
+                                      : tr(
+                                          'Profil officiel requis depuis Mon compte'),
+                                  child: TextButton(
+                                    onPressed: !_isOfficialApproved
+                                        ? null
+                                        : () => _downloadPdf(
+                                            item['id'].toString(), code),
+                                    child: const Text('PDF'),
+                                  ),
+                                ),
+                                IconButton(
+                                  tooltip: tr('Supprimer ce diagnostic'),
+                                  icon: const Icon(Icons.delete_outline_rounded,
+                                      size: 19, color: AppColors.danger),
+                                  onPressed: () =>
+                                      _confirmDeleteAssessment(item),
+                                ),
+                              ],
+                            ),
+                          );
+                        }),
                     ],
                   ),
                 ),

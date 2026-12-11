@@ -268,7 +268,7 @@ class _MarketIntelScreenState extends State<MarketIntelScreen>
       _sectionTitle(title),
       FDSoftNotice(
         message: retrying
-            ? 'Nouvelle tentative…'
+            ? tr('Nouvelle tentative…')
             : tr(
                 'Ce bloc est momentanément indisponible. Le reste de la fiche reste consultable.'),
         onRetry: retrying ? null : () => _reloadBlock(block),
@@ -679,7 +679,7 @@ class _MarketIntelScreenState extends State<MarketIntelScreen>
             ),
             const SizedBox(height: 12),
             FDPrimaryButton(
-              label: 'Réessayer',
+              label: tr('Réessayer'),
               icon: Icons.refresh_rounded,
               onPressed: _load,
             ),
@@ -1043,7 +1043,7 @@ class _MarketIntelScreenState extends State<MarketIntelScreen>
           padding: const EdgeInsets.only(bottom: 8),
           child: FDSoftNotice(
             message: _retryingBlocks.contains('alerts')
-                ? 'Nouvelle tentative…'
+                ? tr('Nouvelle tentative…')
                 : tr(
                     'Vos alertes ne peuvent pas être chargées pour le moment.'),
             onRetry: _retryingBlocks.contains('alerts')
@@ -1103,14 +1103,14 @@ class _MarketIntelScreenState extends State<MarketIntelScreen>
           ),
           if (triggered && rule['kind'] == 'new_data')
             IconButton(
-              tooltip: 'Marquer comme lu',
+              tooltip: tr('Marquer comme lu'),
               icon: const Icon(Icons.done_rounded, size: 18),
               onPressed: () {
                 _alertAction(() => widget.apiService.ackMarketIntelAlert(id));
               },
             ),
           IconButton(
-            tooltip: 'Supprimer',
+            tooltip: tr('Supprimer'),
             icon: const Icon(Icons.delete_outline_rounded, size: 18),
             onPressed: () async {
               if (!await _confirmDeleteAlert()) return;
@@ -1186,7 +1186,7 @@ class _MarketIntelScreenState extends State<MarketIntelScreen>
                 width: 180,
                 child: TextField(
                   controller: _alertMarketCtrl,
-                  decoration: const InputDecoration(labelText: 'Marché'),
+                  decoration: InputDecoration(labelText: tr('Marché')),
                 ),
               ),
           ],
@@ -1212,13 +1212,13 @@ class _MarketIntelScreenState extends State<MarketIntelScreen>
   String _directionLabel(String direction) {
     switch (direction) {
       case 'above':
-        return 'au-dessus';
+        return tr('au-dessus');
       case 'below':
         return tr('en dessous');
       case 'up':
-        return 'hausse';
+        return tr('hausse');
       case 'down':
-        return 'baisse';
+        return tr('baisse');
       default:
         return tr('les deux');
     }

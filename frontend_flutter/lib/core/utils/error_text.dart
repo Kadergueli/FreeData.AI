@@ -15,7 +15,12 @@ bool _looksTechnical(String text) {
   return text.contains('http://') ||
       text.contains('https://') ||
       text.contains('Instance of') ||
-      text.contains('is not a subtype');
+      text.contains('is not a subtype') ||
+      text.contains('RangeError') ||
+      text.contains('StateError') ||
+      text.contains('NoSuchMethodError') ||
+      text.contains('UnsupportedError') ||
+      text.contains('Null check operator');
 }
 
 bool _looksLikeServerDump(String text) {
@@ -56,10 +61,16 @@ String errText(Object error) {
   if (error is FormatException) {
     return tr('Réponse inattendue du serveur. Réessayez.');
   }
-  final text = error.toString().replaceFirst('Exception: ', '').trim();
+  final text = error
+      .toString()
+      .replaceFirst('Exception: ', '')
+      .replaceFirst('Invalid argument(s): ', '')
+      .trim();
   if (_looksLikeNetworkError(text)) {
     return tr('Connexion impossible. Vérifiez votre réseau.');
   }
-  if (text.isEmpty || _looksTechnical(text)) return _genericError;
+  if (text.isEmpty || _looksTechnical(text) || _looksLikeServerDump(text)) {
+    return _genericError;
+  }
   return text;
 }

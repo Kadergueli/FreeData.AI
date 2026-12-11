@@ -529,7 +529,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                                         onPressed: () => _restore(conv.id),
                                         icon: const Icon(Icons.restore_rounded,
                                             size: 18, color: FDTheme.green),
-                                        label: const Text('Restaurer',
+                                        label: Text(tr('Restaurer'),
                                             style: TextStyle(
                                                 color: FDTheme.green,
                                                 fontSize: AppText.body,

@@ -183,7 +183,7 @@ class _SupportScreenState extends State<SupportScreen> {
       case 'high':
         return tr('Haute');
       case 'low':
-        return 'Faible';
+        return tr('Faible');
       default:
         return tr('Normale');
     }
@@ -247,9 +247,9 @@ class _SupportScreenState extends State<SupportScreen> {
     return Scaffold(
       backgroundColor: AppColors.canvas,
       appBar: AppBar(
-        title: const Text(
-          'Assistance & Avis',
-          style: TextStyle(fontWeight: FontWeight.w700),
+        title: Text(
+          tr('Assistance & Avis'),
+          style: const TextStyle(fontWeight: FontWeight.w700),
         ),
       ),
       body: Center(
@@ -492,7 +492,7 @@ class _SupportScreenState extends State<SupportScreen> {
                             ),
                             const SizedBox(height: 8),
                             FDSecondaryButton(
-                              label: 'Réessayer',
+                              label: tr('Réessayer'),
                               icon: Icons.refresh_rounded,
                               onPressed: _loadTickets,
                             ),

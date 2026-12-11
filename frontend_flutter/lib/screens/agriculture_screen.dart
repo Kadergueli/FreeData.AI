@@ -5,6 +5,7 @@ import '../l10n/app_locale.dart';
 
 import '../core/design_system/fd_design_system.dart';
 import '../core/theme/app_theme.dart';
+import '../core/utils/formatters.dart';
 import '../services/api_service.dart';
 import 'agronomist_pro_screen.dart';
 import '../core/utils/error_text.dart';
@@ -47,7 +48,7 @@ class _AgricultureScreenState extends State<AgricultureScreen>
       };
   static Map<String, String> get _spatialFr => {
         'regional_city_hub': tr('Pôle régional (ville)'),
-        'national': 'National',
+        'national': tr('National'),
       };
   static Map<String, String> get _nationalLabelsFr => {
         'cereal_yield': tr('Rendement céréalier'),
@@ -64,7 +65,7 @@ class _AgricultureScreenState extends State<AgricultureScreen>
         'employment_in_agriculture_ilo_modeled': tr('Emploi agricole'),
       };
   static Map<String, String> get _unitsFr => {
-        'metric tons': 'tonnes',
+        'metric tons': tr('tonnes'),
         'sq. km': 'km²',
         '% of land area': tr('% du territoire'),
         '% of GDP': tr('% du PIB'),
@@ -108,7 +109,10 @@ class _AgricultureScreenState extends State<AgricultureScreen>
         String? preferredRegion;
         try {
           final prefs = await SharedPreferences.getInstance();
-          preferredRegion = prefs.getString('fd_pref_agro_hub');
+          final rawPref = prefs.getString('fd_pref_agro_hub');
+          if (rawPref != null && rawPref.trim().isNotEmpty) {
+            preferredRegion = normalizeAgroHubKey(rawPref);
+          }
         } catch (_) {
           // Le choix par défaut reste facultatif si les préférences sont indisponibles.
         }
@@ -175,7 +179,8 @@ class _AgricultureScreenState extends State<AgricultureScreen>
   String _friendlyError(Object e) {
     final text = errText(e);
     if (text.contains('TimeoutException')) {
-      return 'Le service met plus de temps que prévu à répondre. Réessayez dans un instant.';
+      return tr(
+          'Le service met plus de temps que prévu à répondre. Réessayez dans un instant.');
     }
     return text.replaceFirst('Exception: ', '');
   }
@@ -278,8 +283,8 @@ class _AgricultureScreenState extends State<AgricultureScreen>
     return Scaffold(
       backgroundColor: AppColors.canvas,
       appBar: AppBar(
-        title: const Text('Agriculture',
-            style: TextStyle(fontWeight: FontWeight.w700)),
+        title: Text(tr('Agriculture'),
+            style: const TextStyle(fontWeight: FontWeight.w700)),
         actions: [
           IconButton(
             tooltip: tr('Actualiser'),

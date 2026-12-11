@@ -3,6 +3,7 @@ import '../../l10n/app_locale.dart';
 /// Formate un montant numérique XAF avec un séparateur de milliers par espace.
 /// Exemple : `650000` -> `'650 000'`, `232.57` -> `'233'`.
 String formatXaf(num value) {
+  if (!value.isFinite) return '—';
   final rounded = value.round();
   final sign = rounded < 0 ? '-' : '';
   final digits = rounded.abs().toString();
@@ -20,7 +21,12 @@ String formatXaf(num value) {
 num? parseNum(dynamic value) {
   if (value is num) return value;
   if (value is String) {
-    final normalized = value.trim().replaceAll(' ', '').replaceAll(',', '.');
+    final normalized = value
+        .trim()
+        .replaceAll('\u00A0', '')
+        .replaceAll('\u202F', '')
+        .replaceAll(' ', '')
+        .replaceAll(',', '.');
     return num.tryParse(normalized);
   }
   return null;
@@ -129,4 +135,18 @@ const Map<String, String> commodityNamesFr = {
 String commodityLabelFr(String commodityStd) {
   if (AppLocale.isEnglish) return commodityStd;
   return commodityNamesFr[commodityStd] ?? commodityStd;
+}
+
+/// Normalise une préférence de pôle agro vers la clé canonique attendue par l'API.
+String normalizeAgroHubKey(String value) {
+  final trimmed = value.trim();
+  if (trimmed.toLowerCase() == 'abéché') return 'Abeche';
+  return trimmed;
+}
+
+/// Retourne le nom accentué lisible pour un pôle agro.
+String agroHubDisplayLabel(String value) {
+  final trimmed = value.trim();
+  if (trimmed.toLowerCase() == 'abeche') return 'Abéché';
+  return trimmed;
 }

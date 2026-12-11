@@ -1,3 +1,4 @@
+import '../../l10n/app_locale.dart';
 import '../utils/formatters.dart';
 
 typedef ChatConversation = ConversationThread;
@@ -73,7 +74,7 @@ class ConversationThread {
     return ConversationThread(
       id: json['id']?.toString() ??
           DateTime.now().microsecondsSinceEpoch.toString(),
-      title: json['title']?.toString() ?? 'Nouvelle conversation',
+      title: json['title']?.toString() ?? tr('Nouvelle conversation'),
       createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? '') ??
           DateTime.now(),
       updatedAt: DateTime.tryParse(json['updatedAt']?.toString() ?? '') ??

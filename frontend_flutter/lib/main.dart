@@ -88,6 +88,7 @@ class _MainShellState extends State<MainShell> {
   static const String _premiumKeyStorageKey = 'fd_ai_premium_key_v1';
 
   int _selectedIndex = 0;
+  int _agroInitialTab = 0;
   final Set<int> _visitedTabs = {0};
   final GlobalKey _pagesStackKey = GlobalKey();
   late final ApiService _apiService = widget.apiService ?? ApiService();
@@ -924,7 +925,7 @@ class _MainShellState extends State<MainShell> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  '${w['label_fr'] ?? w['commodity_std'] ?? w['crop_id'] ?? 'Produit'} · ${w['province'] ?? 'Toutes provinces'}',
+                                  '${w['label_fr'] ?? w['commodity_std'] ?? w['crop_id'] ?? tr('Produit')} · ${w['province'] ?? tr('Toutes provinces')}',
                                   style: const TextStyle(
                                     fontWeight: FontWeight.w700,
                                     fontSize: 13,
@@ -980,8 +981,9 @@ class _MainShellState extends State<MainShell> {
                                     'v1': w['label_fr'] ??
                                         w['commodity_std'] ??
                                         w['crop_id'] ??
-                                        'Produit',
-                                    'v2': w['province'] ?? 'Toutes provinces',
+                                        tr('Produit'),
+                                    'v2':
+                                        w['province'] ?? tr('Toutes provinces'),
                                     'v3': w['direction'] == 'above' ? '≥' : '≤',
                                     'v4': w['threshold_xaf_kg'] ?? '—',
                                     'v5': w['predicted_xaf_kg'] ??
@@ -1007,18 +1009,19 @@ class _MainShellState extends State<MainShell> {
                 onPressed: () {
                   Navigator.of(ctx).pop();
                   if (_apiService.can('watchlists')) {
-                    _selectTab(4);
+                    setState(() => _agroInitialTab = 2);
+                    _selectTab(5);
                   } else {
                     _openSubscriptionScreen();
                   }
                 },
                 icon: Icon(
                     _apiService.can('watchlists')
-                        ? Icons.show_chart_rounded
+                        ? Icons.notifications_active_outlined
                         : Icons.workspace_premium_outlined,
                     size: 16),
                 label: Text(_apiService.can('watchlists')
-                    ? tr('Ouvrir Marchés')
+                    ? tr('Agriculture · Marchés & crédit')
                     : tr('Passer à PRO')),
               ),
             ],
@@ -1248,6 +1251,7 @@ class _MainShellState extends State<MainShell> {
           loadLibrary: agro_lib.loadLibrary,
           builder: (_) => agro_lib.AgroProScreen(
             apiService: _apiService,
+            initialTab: _agroInitialTab,
             onAskAssistant: _openPromptInChat,
             onAskAssistantWithContext: _openPromptInChatWithContext,
             onRequestPro: _openSubscriptionScreen,

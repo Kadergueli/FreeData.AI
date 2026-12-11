@@ -145,7 +145,7 @@ extension _AgronomistProResultCard on _AgronomistProScreenState {
                           'v3': gps['distance_ndjamena_km'] ?? '—',
                           'v4': gps['farmgate_discount_pct'] ?? 8,
                           'v5': idwHubs.isNotEmpty
-                              ? '\nPôles proches : $idwHubs'
+                              ? tr('\nPôles proches : {v1}', {'v1': idwHubs})
                               : ''
                         }),
                     shaded: true),
@@ -363,7 +363,12 @@ extension _AgronomistProResultCard on _AgronomistProScreenState {
                 tr('Formule vérifiable : {v1}{v2}', {
                   'v1': econ['formula_text'],
                   'v2': econ['ca_stress_xaf'] is num
-                      ? '\nPlancher Stress 2024–2026 : ${formatXaf(econ['ca_stress_xaf'] as num)} FCFA · Incertitude ±${econ['mape_pct'] ?? '—'}%'
+                      ? tr(
+                          '\nPlancher Stress 2024–2026 : {v1} FCFA · Incertitude ±{v2}%',
+                          {
+                              'v1': formatXaf(econ['ca_stress_xaf'] as num),
+                              'v2': econ['mape_pct'] ?? '—',
+                            })
                       : ''
                 }),
                 style: const TextStyle(

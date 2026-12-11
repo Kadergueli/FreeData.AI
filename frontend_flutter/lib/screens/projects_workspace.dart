@@ -136,8 +136,17 @@ extension _ProjectsScreenViews on _ProjectsScreenState {
                                 OutlinedButton.icon(
                                   onPressed: () => _openToolDialog(
                                     tr('Plan de Campagne & Investissement'),
-                                    CampaignPlanScreen(
-                                        apiService: widget.apiService),
+                                    (dialogCtx) => CampaignPlanScreen(
+                                      apiService: widget.apiService,
+                                      onSelectPrompt: (prompt) {
+                                        Navigator.of(dialogCtx).pop();
+                                        _triggerProjectChat(
+                                          proj,
+                                          initialPrompt: prompt,
+                                          forceNewConversation: true,
+                                        );
+                                      },
+                                    ),
                                   ),
                                   icon: const Icon(Icons.calculate_outlined,
                                       size: 16),
@@ -150,9 +159,17 @@ extension _ProjectsScreenViews on _ProjectsScreenState {
                                         : null;
                                     _openToolDialog(
                                       tr('Compte d’Exploitation (OPEX / CAPEX)'),
-                                      FarmOperatingAccountScreen(
+                                      (dialogCtx) => FarmOperatingAccountScreen(
                                         apiService: widget.apiService,
                                         initialProvince: originProv,
+                                        onSelectPrompt: (prompt) {
+                                          Navigator.of(dialogCtx).pop();
+                                          _triggerProjectChat(
+                                            proj,
+                                            initialPrompt: prompt,
+                                            forceNewConversation: true,
+                                          );
+                                        },
                                       ),
                                     );
                                   },
@@ -294,10 +311,11 @@ extension _ProjectsScreenViews on _ProjectsScreenState {
                                   label: Text(tr('Démarrer')),
                                   onPressed: () {
                                     final t = _workspacePromptCtrl.text.trim();
+                                    if (t.isEmpty) return;
                                     _workspacePromptCtrl.clear();
                                     _triggerProjectChat(
                                       proj,
-                                      initialPrompt: t.isEmpty ? null : t,
+                                      initialPrompt: t,
                                       forceNewConversation: true,
                                     );
                                   },

@@ -353,7 +353,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                           SizedBox(
                             width: itemWidth,
                             child: _MetadataSection(
-                              title: 'Produits',
+                              title: tr('Produits'),
                               values: products,
                               color: FDTheme.blue,
                               initialLimit: _defaultVisiblePills,
@@ -391,7 +391,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                           SizedBox(
                             width: itemWidth,
                             child: _InfoPanelCard(
-                              title: 'Provinces',
+                              title: tr('Provinces'),
                               subtitle: provinces.isEmpty
                                   ? tr('Aucune province référencée')
                                   : tr('{v1} provinces couvertes',
@@ -516,7 +516,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Agriculture',
+                                  tr('Agriculture'),
                                   style: TextStyle(
                                       fontSize: AppText.title,
                                       fontWeight: FontWeight.w800,

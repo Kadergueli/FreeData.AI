@@ -64,7 +64,7 @@ class _DocsScreenState extends State<DocsScreen> {
           'category': 'FAQ',
           'title': tr('Périmètre des indicateurs mesurés'),
           'body': tr(
-              'FreeData.AI s’appuie exclusivement sur des relevés de marché et données climatiques vérifiés. Les indicateurs hors périmètre (volumes de demande des ménages, parts de marché des concurrents) sont distingués explicitement afin de garantir la traçabilité de chaque chiffre.'),
+              'FreeData.AI s’appuie exclusivement sur des relevés de marché et données climatiques datées et sourcées. Les indicateurs hors périmètre (volumes de demande des ménages, parts de marché des concurrents) sont distingués explicitement afin de garantir la traçabilité de chaque chiffre.'),
         },
         {
           'categoryId': 'faq',
@@ -72,7 +72,7 @@ class _DocsScreenState extends State<DocsScreen> {
           'title': tr(
               'Comment ajuster un budget ou exclure une section en cours de discussion ?'),
           'body': tr(
-              'Écrivez simplement « Finalement budget 1 200 000 XAF », « BFR constant » ou « Exclure projection financière 6 mois ». Le contexte de votre étude est mis à jour immédiatement sans avoir à tout ressaisir. Cette projection est financière (hypothèses saisies) ; les prévisions de prix portent sur le mois suivant.'),
+              'Écrivez simplement « Finalement budget 1 200 000 XAF », « fonds de roulement constant » ou « Exclure projection financière 6 mois ». Le contexte de votre étude est mis à jour immédiatement sans avoir à tout ressaisir. Cette projection est financière (hypothèses saisies) ; les prévisions de prix portent sur le mois suivant.'),
         },
       ];
 

@@ -18,6 +18,7 @@ class AgroProScreen extends StatefulWidget {
   final void Function(String prompt, Map<String, dynamic> studyContext)?
       onAskAssistantWithContext;
   final VoidCallback? onRequestPro;
+  final int initialTab;
 
   const AgroProScreen({
     super.key,
@@ -25,6 +26,7 @@ class AgroProScreen extends StatefulWidget {
     this.onAskAssistant,
     this.onAskAssistantWithContext,
     this.onRequestPro,
+    this.initialTab = 0,
   });
 
   @override
@@ -39,7 +41,19 @@ class _AgroProScreenState extends State<AgroProScreen>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 3, vsync: this);
+    final idx = widget.initialTab.clamp(0, 2);
+    _tabController = TabController(length: 3, vsync: this, initialIndex: idx);
+  }
+
+  @override
+  void didUpdateWidget(covariant AgroProScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.initialTab != oldWidget.initialTab) {
+      final idx = widget.initialTab.clamp(0, 2);
+      if (_tabController.index != idx) {
+        _tabController.animateTo(idx);
+      }
+    }
   }
 
   @override
@@ -98,8 +112,8 @@ class _AgroProScreenState extends State<AgroProScreen>
                                 children: [
                                   Text(
                                     hasAgroPro
-                                        ? 'Agriculture · Agro PRO'
-                                        : 'Agriculture',
+                                        ? tr('Agriculture · Agro PRO')
+                                        : tr('Agriculture'),
                                     style: const TextStyle(
                                       fontSize: AppText.title,
                                       fontWeight: FontWeight.w800,
@@ -235,7 +249,7 @@ class _AgroProScreenState extends State<AgroProScreen>
                     title: tr(
                         'Arbitrage spatial, suivi des marchés & dossiers financiers'),
                     description: tr(
-                        'Accédez aux prévisions de prix par culture, au comparateur d’arbitrage inter-provinces, aux simulations de compte d’exploitation et à l’export PDF/CSV.'),
+                        'Accédez aux prévisions de prix par culture, au comparateur d’arbitrage inter-provinces, au Passeport Crédit Agro, aux alertes sur prix prévu et à l’export CSV.'),
                     ctaLabel: tr('Passer à PRO'),
                     onUnlock: widget.onRequestPro,
                   ),
@@ -276,7 +290,7 @@ class _AgroProLockCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 FDBadge(
-                  label: badge ?? 'AGRO PRO',
+                  label: badge ?? tr('AGRO PRO'),
                   color: AppColors.greenDark,
                   backgroundColor: AppColors.greenSoft,
                 ),
@@ -303,7 +317,7 @@ class _AgroProLockCard extends StatelessWidget {
                 if (onUnlock != null) ...[
                   const SizedBox(height: 16),
                   FDPrimaryButton(
-                    label: ctaLabel ?? tr('Passer à Agro PRO'),
+                    label: ctaLabel ?? tr('Passer à PRO'),
                     icon: Icons.workspace_premium_outlined,
                     onPressed: onUnlock,
                   ),

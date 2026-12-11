@@ -900,8 +900,8 @@ class _ForecastScreenState extends State<ForecastScreen> {
   List<Widget> _buildAlertsSection() {
     if (_alerts.isEmpty) {
       return [
-        const _StateMessage(
-            text: 'Aucune alerte active (>15 %) pour ces filtres.'),
+        _StateMessage(
+            text: tr('Aucune alerte active (>15 %) pour ces filtres.')),
       ];
     }
     return [
@@ -1121,7 +1121,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
                   children: [
                     if (isReliable != null)
                       FDBadge(
-                        label: isReliable ? 'FIABLE' : 'PRUDENCE',
+                        label: isReliable ? tr('FIABLE') : tr('PRUDENCE'),
                         color: isReliable
                             ? FDTheme.greenDark
                             : FDTheme.warningDark,
@@ -1747,7 +1747,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
                       ),
                       const SizedBox(width: 8),
                       FDBadge(
-                        label: isStrong ? 'FORTE' : tr('MODÉRÉE'),
+                        label: isStrong ? tr('FORTE') : tr('MODÉRÉE'),
                         color: isStrong ? FDTheme.danger : FDTheme.warningDark,
                         backgroundColor: isStrong
                             ? FDTheme.dangerSoft

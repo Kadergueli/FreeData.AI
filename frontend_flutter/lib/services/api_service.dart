@@ -771,11 +771,11 @@ class ApiService {
         areaHectares <= 0 ||
         areaHectares > 500000) {
       throw ArgumentError(
-          tr('areaHectares doit être compris entre 0 et 500 000.'));
+          tr('La superficie doit être comprise entre 0 et 500 000 hectares.'));
     }
     if ((gpsLat == null) != (gpsLon == null)) {
-      throw ArgumentError(
-          tr('gpsLat et gpsLon doivent être fournis ensemble.'));
+      throw ArgumentError(tr(
+          'Les coordonnées GPS (latitude et longitude) doivent être fournies ensemble.'));
     }
     if (gpsLat != null &&
         (!gpsLat.isFinite ||
@@ -1831,7 +1831,9 @@ class ApiService {
       final effPlan = sub is Map ? sub['effective_plan_id']?.toString() : null;
       _subscriptionIsPro = effPlan == 'premium';
       _cachedMyBilling = data;
-      await refreshFeatureEntitlements();
+      try {
+        await refreshFeatureEntitlements();
+      } catch (_) {}
       return data;
     }
     throw ApiHttpException(resp.statusCode,
@@ -2296,8 +2298,14 @@ class ApiService {
     }
   }
 
-  String _extractErrorDetail(http.Response resp, String fallback) {
-    _notifyIfSessionExpired(resp.statusCode);
+  String _extractErrorDetail(
+    http.Response resp,
+    String fallback, {
+    bool notifySessionExpired = true,
+  }) {
+    if (notifySessionExpired) {
+      _notifyIfSessionExpired(resp.statusCode);
+    }
     try {
       final decoded = jsonDecode(utf8.decode(resp.bodyBytes));
       if (decoded is Map &&
@@ -2542,8 +2550,14 @@ class ApiService {
         )
         .timeout(const Duration(seconds: 20));
     if (resp.statusCode != 200) {
-      throw ApiHttpException(resp.statusCode,
-          _extractErrorDetail(resp, tr('Changement de mot de passe refusé')));
+      throw ApiHttpException(
+        resp.statusCode,
+        _extractErrorDetail(
+          resp,
+          tr('Changement de mot de passe refusé'),
+          notifySessionExpired: false,
+        ),
+      );
     }
     // Les anciens jetons sont invalidés côté serveur : adopter la session neuve renvoyée.
     try {
@@ -2572,8 +2586,14 @@ class ApiService {
       clearAuthSession();
       return;
     }
-    throw ApiHttpException(resp.statusCode,
-        _extractErrorDetail(resp, tr('Suppression du compte refusée')));
+    throw ApiHttpException(
+      resp.statusCode,
+      _extractErrorDetail(
+        resp,
+        tr('Suppression du compte refusée'),
+        notifySessionExpired: false,
+      ),
+    );
   }
 
   Future<Map<String, dynamic>> exportMyPrivacyData() async {
@@ -2783,6 +2803,9 @@ class ApiService {
           jsonDecode(utf8.decode(resp.bodyBytes)) as Map);
       _subscriptionIsPro = data['is_pro'] == true;
       invalidateUserBillingCache();
+      try {
+        await refreshFeatureEntitlements();
+      } catch (_) {}
       return data;
     }
     throw ApiHttpException(resp.statusCode,
@@ -2943,6 +2966,7 @@ class _LanguageClient extends http.BaseClient {
         !request.url.path.startsWith('/api/v1/admin') &&
         !request.url.path.endsWith('/auth/login') &&
         !request.url.path.endsWith('/auth/password') &&
+        !request.url.path.endsWith('/auth/change-password') &&
         !request.url.path.endsWith('/auth/delete-account')) {
       cb(response.statusCode);
     }

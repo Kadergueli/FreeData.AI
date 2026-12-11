@@ -5,6 +5,7 @@ import '../l10n/app_locale.dart';
 import '../core/design_system/fd_design_system.dart';
 import '../core/theme/app_theme.dart';
 import '../core/utils/formatters.dart';
+import '../core/utils/open_url.dart';
 import '../services/api_service.dart';
 import '../widgets/auth_dialog.dart';
 import '../core/utils/error_text.dart';
@@ -276,6 +277,14 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
     }
     final amount =
         int.tryParse(_amountCtrl.text.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0;
+    if (amount <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(tr('Saisissez un montant valide supérieur à 0 XAF.')),
+        ),
+      );
+      return;
+    }
     setState(() => _submittingPayment = true);
     try {
       await widget.apiService.createPaymentRequest(
@@ -409,7 +418,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                       fontSize: AppText.body, color: AppColors.ink)),
             ),
             IconButton(
-              tooltip: 'Réessayer',
+              tooltip: tr('Réessayer'),
               visualDensity: VisualDensity.compact,
               icon: const Icon(Icons.refresh_rounded, size: 18),
               onPressed: () => _load(silent: true),
@@ -484,7 +493,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                             ),
                             const SizedBox(height: 14),
                             FDPrimaryButton(
-                              label: 'Réessayer',
+                              label: tr('Réessayer'),
                               icon: Icons.refresh_rounded,
                               onPressed: _load,
                             ),
@@ -537,7 +546,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                                   runSpacing: 8,
                                   children: [
                                     FDPrimaryButton(
-                                      label: 'Se connecter',
+                                      label: tr('Se connecter'),
                                       icon: Icons.login_rounded,
                                       onPressed: () =>
                                           _openAuth(register: false),
@@ -549,7 +558,9 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                                           _openAuth(register: true),
                                     ),
                                     FDSecondaryButton(
-                                      label: tr('J’ai une clé partenaire'),
+                                      label: widget.onConfigureKey != null
+                                          ? tr('J’ai une clé partenaire')
+                                          : tr('Activer une clé PRO'),
                                       icon: Icons.vpn_key_outlined,
                                       onPressed: widget.onConfigureKey != null
                                           ? () async {
@@ -625,7 +636,9 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                                 ),
                                 const SizedBox(width: 12),
                                 FDSecondaryButton(
-                                  label: tr('Clé partenaire'),
+                                  label: widget.onConfigureKey != null
+                                      ? tr('Clé partenaire')
+                                      : tr('Activer une clé PRO'),
                                   icon: Icons.vpn_key_outlined,
                                   onPressed: widget.onConfigureKey != null
                                       ? () async {
@@ -833,30 +846,65 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                                   onPressed: () => _openAuth(register: false),
                                 ),
                               ] else ...[
-                                DropdownButtonFormField<String>(
-                                  key: ValueKey(_selectedProvider),
-                                  initialValue: _selectedProvider,
-                                  isExpanded: true,
-                                  decoration: InputDecoration(
-                                    labelText: tr('Moyen de paiement'),
-                                  ),
-                                  items: [
-                                    DropdownMenuItem(
-                                      value: 'airtel_money',
-                                      child: Text(tr('Airtel Money (Tchad)')),
-                                    ),
-                                    DropdownMenuItem(
-                                      value: 'moov_money',
-                                      child: Text(tr('Moov Money (Tchad)')),
-                                    ),
-                                    DropdownMenuItem(
-                                      value: 'bank_transfer',
-                                      child: Text(tr(
-                                          'Virement bancaire / Facture B2B')),
-                                    ),
-                                  ],
-                                  onChanged: (v) => setState(() =>
-                                      _selectedProvider = v ?? 'airtel_money'),
+                                Builder(
+                                  builder: (_) {
+                                    final selectableMethods = methods
+                                        .where((m) =>
+                                            m['provider'] != null &&
+                                            m['provider'].toString() !=
+                                                'stripe' &&
+                                            m['provider'].toString() !=
+                                                'stripe_card')
+                                        .toList();
+                                    final dropdownItems = selectableMethods
+                                            .isNotEmpty
+                                        ? selectableMethods.map((m) {
+                                            final p = m['provider'].toString();
+                                            final label =
+                                                m['label']?.toString().trim();
+                                            return DropdownMenuItem<String>(
+                                              value: p,
+                                              child: Text((label != null &&
+                                                      label.isNotEmpty)
+                                                  ? label
+                                                  : _providerLabel(p)),
+                                            );
+                                          }).toList()
+                                        : [
+                                            DropdownMenuItem<String>(
+                                              value: 'airtel_money',
+                                              child: Text(
+                                                  tr('Airtel Money (Tchad)')),
+                                            ),
+                                            DropdownMenuItem<String>(
+                                              value: 'moov_money',
+                                              child: Text(
+                                                  tr('Moov Money (Tchad)')),
+                                            ),
+                                            DropdownMenuItem<String>(
+                                              value: 'bank_transfer',
+                                              child: Text(tr(
+                                                  'Virement bancaire / Facture B2B')),
+                                            ),
+                                          ];
+                                    final currentProvider = dropdownItems.any(
+                                            (it) =>
+                                                it.value == _selectedProvider)
+                                        ? _selectedProvider
+                                        : dropdownItems.first.value!;
+                                    return DropdownButtonFormField<String>(
+                                      key: ValueKey(currentProvider),
+                                      initialValue: currentProvider,
+                                      isExpanded: true,
+                                      decoration: InputDecoration(
+                                        labelText: tr('Moyen de paiement'),
+                                      ),
+                                      items: dropdownItems,
+                                      onChanged: (v) => setState(() =>
+                                          _selectedProvider =
+                                              v ?? currentProvider),
+                                    );
+                                  },
                                 ),
                                 if (selectedMeta?['instructions'] != null) ...[
                                   const SizedBox(height: 8),
@@ -917,24 +965,24 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                                     ),
                                     if (stripeMethod?['checkout_url'] != null)
                                       FDSecondaryButton(
-                                        label:
-                                            tr('Copier le lien carte (Stripe)'),
+                                        label: tr('Payer par carte (Stripe)'),
                                         icon: Icons.credit_card_rounded,
                                         onPressed: () {
-                                          Clipboard.setData(
-                                            ClipboardData(
-                                              text:
-                                                  stripeMethod!['checkout_url']
-                                                      .toString(),
-                                            ),
-                                          );
-                                          ScaffoldMessenger.of(context)
-                                              .showSnackBar(
-                                            SnackBar(
-                                              content: Text(tr(
-                                                  'Lien de paiement carte copié.')),
-                                            ),
-                                          );
+                                          final url =
+                                              stripeMethod!['checkout_url']
+                                                  .toString();
+                                          if (!openExternalUrl(url)) {
+                                            Clipboard.setData(
+                                              ClipboardData(text: url),
+                                            );
+                                            ScaffoldMessenger.of(context)
+                                                .showSnackBar(
+                                              SnackBar(
+                                                content: Text(tr(
+                                                    'Lien de paiement carte copié.')),
+                                              ),
+                                            );
+                                          }
                                         },
                                       ),
                                   ],

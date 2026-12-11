@@ -35,12 +35,12 @@ class _MarketProScreenState extends State<MarketProScreen>
   @override
   bool get wantKeepAlive => true;
   static Map<String, String> get _cropLabels => {
-        'millet': 'Mil',
+        'millet': tr('Mil'),
         'sorghum': tr('Sorgho rouge'),
         'maize': tr('Maïs blanc'),
-        'groundnut_raw': 'Arachide',
-        'rice_local': 'Riz local',
-        'sesame': 'Sésame',
+        'groundnut_raw': tr('Arachide'),
+        'rice_local': tr('Riz local'),
+        'sesame': tr('Sésame'),
         'cowpeas': tr('Niébé (Haricot)'),
       };
 
@@ -224,14 +224,15 @@ class _MarketProScreenState extends State<MarketProScreen>
     final transportInput = _arbTransportCtrl.text.trim();
     final tonnageInput = _arbTonnageCtrl.text.trim();
     final commonContext = <String>[
-      'Culture : ${_cropLabels[_arbCrop] ?? _arbCrop}.',
+      tr('Culture : {v1}.', {'v1': _cropLabels[_arbCrop] ?? _arbCrop}),
       tr('Coût de transport déclaré : {v1}.', {
-        'v1':
-            transportInput.isEmpty ? 'non renseigné' : '$transportInput XAF/kg'
+        'v1': transportInput.isEmpty
+            ? tr('non renseigné')
+            : '$transportInput XAF/kg'
       }),
       tr('Tonnage déclaré : {v1}.', {
         'v1': tonnageInput.isEmpty
-            ? 'non renseigné'
+            ? tr('non renseigné')
             : tr('{v1} tonne(s)', {'v1': tonnageInput})
       }),
       tr('Écart moyen constaté sur le passé affiché : ± {v1} % (MAPE).',
@@ -1145,7 +1146,7 @@ class _MarketProScreenState extends State<MarketProScreen>
                                   runSpacing: 8,
                                   children: [
                                     FDSecondaryButton(
-                                      label: 'Expliquer avec l’IA',
+                                      label: tr('Expliquer avec l’IA'),
                                       icon: Icons.auto_awesome_outlined,
                                       onPressed: () =>
                                           _askAssistantAboutArbitrage(
@@ -1153,7 +1154,7 @@ class _MarketProScreenState extends State<MarketProScreen>
                                       ),
                                     ),
                                     FDSecondaryButton(
-                                      label: 'Créer un business plan',
+                                      label: tr('Créer un business plan'),
                                       icon: Icons.description_outlined,
                                       onPressed: () =>
                                           _askAssistantAboutArbitrage(
@@ -1362,7 +1363,7 @@ class _MarketProScreenState extends State<MarketProScreen>
                                       'v1': w['predicted_xaf_kg'] ?? '—',
                                       'v2': trig
                                           ? tr('ALERTE DÉCLENCHÉE')
-                                          : 'Sous surveillance'
+                                          : tr('Sous surveillance')
                                     }),
                                     style: TextStyle(
                                       fontSize: AppText.caption,
@@ -1532,6 +1533,14 @@ class _MarketProScreenState extends State<MarketProScreen>
                       final anom = h['root_anomaly_pct'];
                       final dbl = h['double_vulnerability'] == true;
                       final risk = h['credit_risk_level']?.toString() ?? '—';
+                      final riskLower = risk.toLowerCase();
+                      final isHighRisk = riskLower.contains('élevé') ||
+                          riskLower.contains('eleve') ||
+                          riskLower.contains('high');
+                      final isMedRisk = riskLower.contains('modéré') ||
+                          riskLower.contains('modere') ||
+                          riskLower.contains('moderate') ||
+                          riskLower.contains('medium');
                       return DataRow(cells: [
                         DataCell(Text(
                             '${h['region']} (${h['province'] ?? '—'})',
@@ -1549,9 +1558,9 @@ class _MarketProScreenState extends State<MarketProScreen>
                         DataCell(Text(risk,
                             style: TextStyle(
                               fontWeight: FontWeight.w700,
-                              color: risk == tr('Élevé')
+                              color: isHighRisk
                                   ? AppColors.danger
-                                  : (risk == tr('Modéré')
+                                  : (isMedRisk
                                       ? AppColors.warning
                                       : AppColors.greenDark),
                             ))),
@@ -1561,8 +1570,9 @@ class _MarketProScreenState extends State<MarketProScreen>
                                 color: AppColors.warningDark,
                                 backgroundColor: AppColors.warningSoft,
                               )
-                            : const Text('Normal',
-                                style: TextStyle(color: AppColors.muted))),
+                            : Text(tr('Normal'),
+                                style:
+                                    const TextStyle(color: AppColors.muted))),
                       ]);
                     }).toList(),
                   ),
@@ -1585,9 +1595,17 @@ class _MarketProScreenState extends State<MarketProScreen>
     final revenue = best['ca_per_ha_xaf'];
     final risk = hub['credit_risk_level']?.toString() ?? '—';
     final doubleVulnerability = hub['double_vulnerability'] == true;
-    final riskColor = risk == tr('Élevé')
+    final riskLower = risk.toLowerCase();
+    final isHighRisk = riskLower.contains('élevé') ||
+        riskLower.contains('eleve') ||
+        riskLower.contains('high');
+    final isMedRisk = riskLower.contains('modéré') ||
+        riskLower.contains('modere') ||
+        riskLower.contains('moderate') ||
+        riskLower.contains('medium');
+    final riskColor = isHighRisk
         ? AppColors.danger
-        : (risk == tr('Modéré') ? AppColors.warning : AppColors.greenDark);
+        : (isMedRisk ? AppColors.warning : AppColors.greenDark);
 
     Widget metric(String label, String value) {
       return Padding(

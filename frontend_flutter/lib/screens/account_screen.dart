@@ -193,7 +193,9 @@ class _AccountScreenState extends State<AccountScreen> {
         _myDocs = _myDocs.where((d) => d['doc_id'] != docId).toList();
       });
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Document privé « $filename » supprimé.')),
+        SnackBar(
+            content: Text(
+                tr('Document privé « {v1} » supprimé.', {'v1': filename}))),
       );
     } catch (e) {
       if (!mounted) return;
@@ -480,8 +482,9 @@ class _AccountScreenState extends State<AccountScreen> {
         SnackBar(
           content: Text(
             result.cacheCleared
-                ? 'Déconnexion effectuée.'
-                : 'Déconnexion effectuée. Le cache local n’a pas pu être entièrement effacé.',
+                ? tr('Déconnexion effectuée.')
+                : tr(
+                    'Déconnexion effectuée. Le cache local n’a pas pu être entièrement effacé.'),
           ),
         ),
       );
@@ -855,7 +858,7 @@ class _AccountScreenState extends State<AccountScreen> {
                         runSpacing: 8,
                         children: [
                           FDPrimaryButton(
-                            label: 'Se connecter',
+                            label: tr('Se connecter'),
                             icon: Icons.login_rounded,
                             onPressed: () => _openAuth(register: false),
                           ),
@@ -953,7 +956,7 @@ class _AccountScreenState extends State<AccountScreen> {
                       FDSecondaryButton(
                         label: isPro
                             ? tr('Gérer mon abonnement & quotas')
-                            : 'Passer à PRO',
+                            : tr('Passer à PRO'),
                         icon: Icons.workspace_premium_outlined,
                         onPressed: () => Navigator.of(context).push(
                           MaterialPageRoute(
@@ -1007,7 +1010,7 @@ class _AccountScreenState extends State<AccountScreen> {
                           onPressed:
                               _savingProfile ? null : _openEditNameDialog,
                           child: Text(_savingProfile
-                              ? 'Enregistrement…'
+                              ? tr('Enregistrement…')
                               : tr('Modifier')),
                         ),
                       ),
@@ -1200,7 +1203,7 @@ class _AccountScreenState extends State<AccountScreen> {
                             onPressed: _exportData,
                           ),
                           FDSecondaryButton(
-                            label: 'Se déconnecter',
+                            label: tr('Se déconnecter'),
                             icon: Icons.logout_rounded,
                             onPressed: _logout,
                           ),

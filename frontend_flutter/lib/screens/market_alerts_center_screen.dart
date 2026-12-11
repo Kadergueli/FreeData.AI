@@ -428,7 +428,7 @@ class _MarketAlertsCenterScreenState extends State<MarketAlertsCenterScreen>
                   color: triggered ? AppColors.warning : AppColors.muted,
                 ),
                 title: Text(
-                  '${r['label_fr'] ?? r['commodity_std'] ?? 'Culture'} '
+                  '${r['label_fr'] ?? r['commodity_std'] ?? tr('Culture')} '
                   '${r['direction'] == 'above' ? '≥' : '≤'} '
                   '${r['threshold_xaf_kg'] ?? '—'} XAF/kg',
                 ),
