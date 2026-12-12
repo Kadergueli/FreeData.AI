@@ -460,15 +460,9 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      tr('Construisez une stratégie d’achat, de stockage et de revente sur un cycle commercial à partir de votre capital réel, des prix observés et des hypothèses de coûts.'),
+                      tr('Simulez un cycle d’achat, stockage et revente à partir de votre capital et de vos coûts réels (0 si un poste est nul).'),
                       style: TextStyle(
                           fontSize: AppText.body, color: AppColors.muted),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      tr('Ce plan optimise un cycle d’achat-stockage-revente. Les frais de transport, de stockage et les pertes doivent être renseignés explicitement : saisissez 0 uniquement si le coût ou la perte est réellement nul. Pour une route précise entre deux provinces, utilisez Agriculture → Marché & Crédit Agro → Arbitrage spatial.'),
-                      style: TextStyle(
-                          fontSize: AppText.caption, color: AppColors.muted),
                     ),
                     const SizedBox(height: 12),
                     Text(
@@ -507,18 +501,6 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
                         color: AppColors.ink,
                       ),
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      tr('Choisissez votre marché, votre culture ou le mode Auto, puis renseignez votre capital, votre horizon et le poids réel du coro.'),
-                      style: TextStyle(
-                          fontSize: AppText.caption, color: AppColors.muted),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      tr('La couverture des prix varie selon la province, la culture et le mois. Le résultat signale les replis géographiques lorsqu’il n’existe pas de données locales.'),
-                      style: TextStyle(
-                          fontSize: AppText.caption, color: AppColors.muted),
-                    ),
                     const SizedBox(height: 8),
                     Wrap(
                       spacing: 10,
@@ -529,8 +511,12 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
                           child: TextField(
                             controller: _capitalCtrl,
                             keyboardType: TextInputType.number,
-                            onChanged: (value) => _capitalEdited =
-                                (double.tryParse(value.trim()) ?? 0) > 0,
+                            onChanged: (value) {
+                              final parsed = _parseNumber(_capitalCtrl);
+                              _capitalEdited = parsed != null &&
+                                  parsed.isFinite &&
+                                  parsed > 0;
+                            },
                             decoration: InputDecoration(
                               labelText:
                                   tr('Capital réellement disponible (FCFA)'),
@@ -731,7 +717,7 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
                       const SizedBox(height: 6),
                       if (allOpps.isEmpty)
                         Text(
-                          tr('Aucune culture ne dispose actuellement de données suffisantes pour établir une estimation. Vérifiez la couverture des prix avant de modifier votre capital.'),
+                          tr('Aucune culture ne dispose actuellement de données suffisantes pour établir une estimation dans cette province. Essayez une province voisine ou le mode Auto.'),
                           style: TextStyle(
                             fontSize: AppText.body,
                             color: AppColors.muted,
@@ -880,38 +866,34 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 6,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          Expanded(
-                            child: Text(
-                              tr('Recommandation principale : {v1} ({v2})', {
-                                'v1': rec['label_fr'],
-                                'v2': _result?['origin_province']
-                              }),
-                              style: const TextStyle(
-                                fontSize: AppText.heading,
-                                fontWeight: FontWeight.w800,
-                                color: AppColors.ink,
-                              ),
+                          Text(
+                            tr('Recommandation principale : {v1} ({v2})', {
+                              'v1': rec['label_fr'],
+                              'v2': _result?['origin_province']
+                            }),
+                            style: const TextStyle(
+                              fontSize: AppText.heading,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.ink,
                             ),
                           ),
                           FDBadge(
                             label: rec['timing_signal'] == 'fenetre_achat'
-                                ? tr('FENÊTRE D’ACHAT')
+                                ? tr('Fenêtre d’achat')
                                 : (rec['timing_signal'] == 'pic_eleve'
-                                    ? tr('PRIX ÉLEVÉ')
-                                    : tr('ZONE NEUTRE')),
-                            color: rec['timing_signal'] == 'fenetre_achat'
-                                ? AppColors.greenDark
-                                : (rec['timing_signal'] == 'pic_eleve'
-                                    ? AppColors.danger
-                                    : AppColors.blue),
-                            backgroundColor:
-                                rec['timing_signal'] == 'fenetre_achat'
-                                    ? AppColors.greenSoft
-                                    : (rec['timing_signal'] == 'pic_eleve'
-                                        ? AppColors.dangerSoft
-                                        : AppColors.blueSoft),
+                                    ? tr('Prix élevé')
+                                    : tr('Zone neutre')),
+                            color: rec['timing_signal'] == 'pic_eleve'
+                                ? AppColors.danger
+                                : AppColors.blue,
+                            backgroundColor: rec['timing_signal'] == 'pic_eleve'
+                                ? AppColors.dangerSoft
+                                : AppColors.blueSoft,
                           ),
                         ],
                       ),
@@ -973,66 +955,16 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
                       const SizedBox(height: 6),
                       Text(
                         tr(
-                            'Historique : {v1} · {v2} observations · {v3} années · sources : {v4}.',
+                            'Références : {v1} observations historiques · prévision {v2}.',
                             {
-                              'v1': rec['history_data_scope'] == 'province'
-                                  ? tr('province sélectionnée')
-                                  : tr('repli géographique'),
-                              'v2': rec['history_observations'] ?? 0,
-                              'v3': rec['history_year_count'] ?? 0,
-                              'v4': (rec['history_source_provinces'] as List? ??
-                                          const [])
-                                      .join(', ')
-                                      .isEmpty
-                                  ? tr('non précisées')
-                                  : (rec['history_source_provinces'] as List)
-                                      .join(', ')
+                              'v1': rec['history_observations'] ?? 0,
+                              'v2': rec['forecast_month'] ?? tr('indisponible'),
                             }),
                         style: const TextStyle(
                           fontSize: AppText.caption,
                           color: AppColors.muted,
                         ),
                       ),
-                      Text(
-                        tr(
-                            'Prévision : {v1} · {v2} ligne(s) · période : {v3} · sources : {v4}.',
-                            {
-                              'v1': rec['forecast_data_scope'] == 'province'
-                                  ? tr('province sélectionnée')
-                                  : (rec['forecast_data_scope'] ==
-                                          'commodity_fallback'
-                                      ? tr('repli géographique')
-                                      : tr('indisponible')),
-                              'v2': rec['forecast_observations'] ??
-                                  rec['forecast_rows_used'] ??
-                                  0,
-                              'v3':
-                                  rec['forecast_month'] ?? tr('non disponible'),
-                              'v4': (rec['forecast_source_provinces']
-                                              as List? ??
-                                          const [])
-                                      .join(', ')
-                                      .isEmpty
-                                  ? tr('non précisées')
-                                  : (rec['forecast_source_provinces'] as List)
-                                      .join(', ')
-                            }),
-                        style: const TextStyle(
-                          fontSize: AppText.caption,
-                          color: AppColors.muted,
-                        ),
-                      ),
-                      if (rec['used_national_fallback'] == true)
-                        Padding(
-                          padding: EdgeInsets.only(top: 4),
-                          child: Text(
-                            tr('Attention : les prix ne proviennent pas de la province sélectionnée. Cette estimation ne doit pas être considérée comme un prix local.'),
-                            style: TextStyle(
-                              fontSize: AppText.caption,
-                              color: AppColors.danger,
-                            ),
-                          ),
-                        ),
                       const SizedBox(height: 12),
                       Text(
                         tr('Scénarios de sortie temporelle'),
@@ -1089,7 +1021,8 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
                         spacing: 8,
                         runSpacing: 8,
                         children: [
-                          if (widget.onSelectPrompt != null)
+                          if (widget.onSelectPrompt != null ||
+                              widget.onSelectPromptWithContext != null)
                             FDSecondaryButton(
                               label: tr('Expliquer avec l’IA'),
                               icon: Icons.auto_awesome_outlined,
@@ -1097,7 +1030,8 @@ class _CampaignPlanScreenState extends State<CampaignPlanScreen> {
                                 createBusinessPlan: false,
                               ),
                             ),
-                          if (widget.onSelectPrompt != null)
+                          if (widget.onSelectPrompt != null ||
+                              widget.onSelectPromptWithContext != null)
                             FDSecondaryButton(
                               label: tr('Créer un business plan'),
                               icon: Icons.description_outlined,

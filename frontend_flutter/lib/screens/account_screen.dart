@@ -299,6 +299,9 @@ class _AccountScreenState extends State<AccountScreen> {
     final curCtrl = TextEditingController();
     final nextCtrl = TextEditingController();
     final confirmCtrl = TextEditingController();
+    var obscureCur = true;
+    var obscureNext = true;
+    var obscureConfirm = true;
     String? errorText;
     try {
       final route = DialogRoute<Map<String, String>>(
@@ -313,28 +316,52 @@ class _AccountScreenState extends State<AccountScreen> {
                 children: [
                   TextField(
                     controller: curCtrl,
-                    obscureText: true,
+                    obscureText: obscureCur,
                     autofocus: true,
                     decoration: InputDecoration(
                       labelText: tr('Mot de passe actuel'),
+                      suffixIcon: IconButton(
+                        tooltip: tr('Afficher / masquer'),
+                        icon: Icon(obscureCur
+                            ? Icons.visibility_outlined
+                            : Icons.visibility_off_outlined),
+                        onPressed: () =>
+                            setDialogState(() => obscureCur = !obscureCur),
+                      ),
                     ),
                   ),
                   const SizedBox(height: 10),
                   TextField(
                     controller: nextCtrl,
-                    obscureText: true,
+                    obscureText: obscureNext,
                     decoration: InputDecoration(
                       labelText: tr('Nouveau mot de passe'),
                       helperText: tr('Minimum 8 caractères'),
+                      suffixIcon: IconButton(
+                        tooltip: tr('Afficher / masquer'),
+                        icon: Icon(obscureNext
+                            ? Icons.visibility_outlined
+                            : Icons.visibility_off_outlined),
+                        onPressed: () =>
+                            setDialogState(() => obscureNext = !obscureNext),
+                      ),
                     ),
                   ),
                   const SizedBox(height: 10),
                   TextField(
                     controller: confirmCtrl,
-                    obscureText: true,
+                    obscureText: obscureConfirm,
                     decoration: InputDecoration(
                       labelText: tr('Confirmer le nouveau mot de passe'),
                       errorText: errorText,
+                      suffixIcon: IconButton(
+                        tooltip: tr('Afficher / masquer'),
+                        icon: Icon(obscureConfirm
+                            ? Icons.visibility_outlined
+                            : Icons.visibility_off_outlined),
+                        onPressed: () => setDialogState(
+                            () => obscureConfirm = !obscureConfirm),
+                      ),
                     ),
                   ),
                 ],
@@ -475,41 +502,53 @@ class _AccountScreenState extends State<AccountScreen> {
 
   Future<void> _confirmDeleteAccount() async {
     final passCtrl = TextEditingController();
+    String? deleteErr;
     try {
       final route = DialogRoute<bool>(
         context: context,
-        builder: (ctx) => AlertDialog(
-          title: Text(tr('Supprimer définitivement mon compte ?')),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                tr('Cette action supprime définitivement votre compte, vos projets et vos conversations cloud.'),
-                style:
-                    TextStyle(fontSize: AppText.body, color: AppColors.muted),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: passCtrl,
-                obscureText: true,
-                decoration: InputDecoration(
-                    labelText: tr('Confirmez votre mot de passe')),
+        builder: (ctx) => StatefulBuilder(
+          builder: (ctx, setDlg) => AlertDialog(
+            title: Text(tr('Supprimer définitivement mon compte ?')),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  tr('Cette action supprime définitivement votre compte, vos projets et vos conversations cloud.'),
+                  style:
+                      TextStyle(fontSize: AppText.body, color: AppColors.muted),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: passCtrl,
+                  obscureText: true,
+                  decoration: InputDecoration(
+                    labelText: tr('Confirmez votre mot de passe'),
+                    errorText: deleteErr,
+                  ),
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                  onPressed: () => Navigator.pop(ctx, false),
+                  child: Text(tr('Annuler'))),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.danger,
+                    foregroundColor: Colors.white),
+                onPressed: () {
+                  if (passCtrl.text.isEmpty) {
+                    setDlg(
+                        () => deleteErr = tr('Saisissez votre mot de passe.'));
+                    return;
+                  }
+                  Navigator.pop(ctx, true);
+                },
+                child: Text(tr('Supprimer')),
               ),
             ],
           ),
-          actions: [
-            TextButton(
-                onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('Annuler')),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.danger,
-                  foregroundColor: Colors.white),
-              onPressed: () => Navigator.pop(ctx, true),
-              child: Text(tr('Supprimer')),
-            ),
-          ],
         ),
       );
       final ok = await Navigator.of(context).push<bool>(route);
@@ -553,10 +592,10 @@ class _AccountScreenState extends State<AccountScreen> {
     final isPending = status == 'pending';
     final isRejected = status == 'rejected';
     final badgeLabel = isApproved
-        ? tr('VALIDÉ PAR L’ADMIN')
+        ? tr('PROFIL VÉRIFIÉ')
         : (isPending
             ? tr('EN ATTENTE DE VALIDATION')
-            : (isRejected ? tr('REFUSÉ') : tr('NON SOUMIS')));
+            : (isRejected ? tr('REFUSÉ') : tr('OPTIONNEL')));
     final badgeColor = isApproved
         ? AppColors.greenDark
         : (isRejected ? AppColors.danger : AppColors.blue);
@@ -565,74 +604,86 @@ class _AccountScreenState extends State<AccountScreen> {
         : (isRejected ? AppColors.dangerTint : AppColors.blueSoft);
 
     return FDCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Wrap(
-            spacing: 8,
-            runSpacing: 6,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              Text(
-                tr('Profil officiel Agronome / Cabinet (PDF)'),
-                style: TextStyle(
-                  fontSize: AppText.heading,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.ink,
-                ),
-              ),
-              FDBadge(
-                label: badgeLabel,
-                color: badgeColor,
-                backgroundColor: badgeBg,
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Text(
-            tr('Renseignez vos informations officielles et soumettez-les à l’administrateur. Une fois validées, elles seront automatiquement pré-remplies sur vos rapports PDF Agronome PRO.'),
-            style: TextStyle(fontSize: AppText.body, color: AppColors.muted),
-          ),
-          if (prof != null) ...[
-            const SizedBox(height: 10),
+      padding: EdgeInsets.zero,
+      child: ExpansionTile(
+        initiallyExpanded: prof != null || isRejected,
+        shape: const Border(),
+        collapsedShape: const Border(),
+        tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        title: Wrap(
+          spacing: 8,
+          runSpacing: 6,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
             Text(
-              tr('{v1} · Agrément : {v2}',
-                  {'v1': prof['firm_name'], 'v2': prof['license_number']}),
-              style: const TextStyle(
+              tr('Profil officiel Agronome / Cabinet (PDF)'),
+              style: TextStyle(
+                fontSize: AppText.heading,
                 fontWeight: FontWeight.w700,
                 color: AppColors.ink,
               ),
             ),
-            if ((prof['address']?.toString() ?? '').isNotEmpty ||
-                (prof['contact']?.toString() ?? '').isNotEmpty)
+            FDBadge(
+              label: badgeLabel,
+              color: badgeColor,
+              backgroundColor: badgeBg,
+            ),
+          ],
+        ),
+        children: [
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SizedBox(height: 4),
               Text(
-                '${prof['address'] ?? ''}${(prof['address']?.toString().isNotEmpty ?? false) && (prof['contact']?.toString().isNotEmpty ?? false) ? ' · ' : ''}${prof['contact'] ?? ''}',
-                style: const TextStyle(
-                    fontSize: AppText.body, color: AppColors.muted),
+                tr('Réservé aux agronomes et cabinets : une fois vérifiées, vos informations officielles apparaissent sur vos rapports PDF.'),
+                style:
+                    TextStyle(fontSize: AppText.body, color: AppColors.muted),
               ),
-            if (isRejected &&
-                (prof['admin_note']?.toString().isNotEmpty ?? false))
-              Padding(
-                padding: const EdgeInsets.only(top: 6),
-                child: Text(
-                  tr('Motif : {v1}', {'v1': prof['admin_note']}),
+              if (prof != null) ...[
+                const SizedBox(height: 10),
+                Text(
+                  tr('{v1} · Agrément : {v2}',
+                      {'v1': prof['firm_name'], 'v2': prof['license_number']}),
                   style: const TextStyle(
-                    fontSize: AppText.body,
-                    color: AppColors.danger,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.ink,
                   ),
                 ),
+                if ((prof['address']?.toString() ?? '').isNotEmpty ||
+                    (prof['contact']?.toString() ?? '').isNotEmpty)
+                  Text(
+                    '${prof['address'] ?? ''}${(prof['address']?.toString().isNotEmpty ?? false) && (prof['contact']?.toString().isNotEmpty ?? false) ? ' · ' : ''}${prof['contact'] ?? ''}',
+                    style: const TextStyle(
+                        fontSize: AppText.body, color: AppColors.muted),
+                  ),
+                if (isRejected &&
+                    (prof['admin_note']?.toString().isNotEmpty ?? false))
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text(
+                      tr('Motif : {v1}', {'v1': prof['admin_note']}),
+                      style: const TextStyle(
+                        fontSize: AppText.body,
+                        color: AppColors.danger,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+              ],
+              const SizedBox(height: 12),
+              FDSecondaryButton(
+                label: _savingAgroProfile
+                    ? tr('Envoi…')
+                    : (prof == null
+                        ? tr('Renseigner mon profil officiel')
+                        : tr('Mettre à jour mes informations officielles')),
+                icon: Icons.verified_user_outlined,
+                onPressed:
+                    _savingAgroProfile ? null : _openSubmitAgroProfileDialog,
               ),
-          ],
-          const SizedBox(height: 12),
-          FDSecondaryButton(
-            label: _savingAgroProfile
-                ? 'Envoi…'
-                : (prof == null
-                    ? tr('Renseigner & soumettre mon profil officiel')
-                    : tr('Mettre à jour mes informations officielles')),
-            icon: Icons.verified_user_outlined,
-            onPressed: _savingAgroProfile ? null : _openSubmitAgroProfileDialog,
+            ],
           ),
         ],
       ),
@@ -713,7 +764,7 @@ class _AccountScreenState extends State<AccountScreen> {
                   }
                   Navigator.pop(ctx, true);
                 },
-                child: Text(tr('Soumettre à l’admin')),
+                child: Text(tr('Soumettre pour validation')),
               ),
             ],
           ),
@@ -734,8 +785,7 @@ class _AccountScreenState extends State<AccountScreen> {
         setState(() => _agroProfile = updated);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(tr(
-                'Profil officiel envoyé à l’administrateur pour validation.')),
+            content: Text(tr('Profil officiel envoyé pour validation.')),
           ),
         );
       } catch (e) {
@@ -858,8 +908,8 @@ class _AccountScreenState extends State<AccountScreen> {
                                 const SizedBox(height: 6),
                                 FDBadge(
                                   label: isPro
-                                      ? tr('PARTENAIRE PRO')
-                                      : tr('PLAN GRATUIT'),
+                                      ? tr('OFFRE PRO')
+                                      : tr('PLAN STANDARD'),
                                   color: isPro
                                       ? AppColors.greenDark
                                       : AppColors.blue,
@@ -909,7 +959,7 @@ class _AccountScreenState extends State<AccountScreen> {
                           MaterialPageRoute(
                             builder: (_) => SubscriptionScreen(
                               apiService: widget.apiService,
-                              onConfigureKey: widget.onConfigureKey,
+                              onSessionChanged: widget.onSessionChanged,
                             ),
                           ),
                         ),
@@ -1041,7 +1091,7 @@ class _AccountScreenState extends State<AccountScreen> {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        tr('Vos documents (PDF, CSV, TXT, MD, JSON) joints depuis le chat sont indexés pour la recherche sémantique IA et restent strictement isolés sur votre compte.'),
+                        tr('Vos fichiers (PDF, CSV, TXT, MD, JSON) joints depuis le chat restent strictement privés et accessibles uniquement depuis votre compte.'),
                         style: TextStyle(
                             fontSize: AppText.body, color: AppColors.muted),
                       ),
@@ -1082,11 +1132,11 @@ class _AccountScreenState extends State<AccountScreen> {
                                     fontWeight: FontWeight.w600,
                                     color: AppColors.ink)),
                             subtitle: Text(
-                                tr('{v1} segment(s) · Indexation : {v2}', {
+                                tr('{v1} extrait(s) · Statut : {v2}', {
                                   'v1': chunks,
                                   'v2': idxStatus == 'complete'
-                                      ? tr('Complète')
-                                      : tr('Partielle')
+                                      ? tr('Prêt')
+                                      : tr('Partiel')
                                 }),
                                 style: const TextStyle(
                                     fontSize: AppText.caption,

@@ -372,7 +372,11 @@ class _FarmOperatingAccountScreenState
         : <String>[
             tr('Explique le compte d’exploitation agricole et la rentabilité de cette parcelle.'),
             commonContext,
-            tr('Explique la différence entre chiffre d’affaires, OPEX, marge EBITDA, résultat net après CAPEX, ROI et seuil de rentabilité. Précise que le DSCR n’est pas calculé faute d’échéancier de remboursement.'),
+            tr('Explique la différence entre chiffre d’affaires, OPEX, marge brute d’exploitation (EBITDA), résultat net après CAPEX, ROI et seuil de rentabilité.'),
+            if (!(result['scenarios'] as List? ?? const [])
+                .whereType<Map>()
+                .any((s) => s['dscr'] != null))
+              tr('Précise que le DSCR n’est pas calculé faute d’échéancier de remboursement.'),
             tr('Analyse les écarts entre scénarios, les postes de coûts qui pèsent le plus et la sensibilité au prix bord-champ et au rendement.'),
             tr('Ne modifie pas les chiffres du simulateur. Sépare clairement les valeurs saisies, les références de marché, les prévisions et les limites de calcul.'),
           ].join('\n');
@@ -538,7 +542,7 @@ class _FarmOperatingAccountScreenState
               FDSoftNotice(
                 key: ValueKey('indicative-banner'),
                 message: tr(
-                    'Estimation indicative, pas une promesse de résultat ni un conseil financier. Le rendement réel dépend de votre parcelle et de la saison.'),
+                    'Simulation indicative basée sur vos coûts réels et les prix de marché.'),
               ),
               const SizedBox(height: 12),
               FDCard(
@@ -555,22 +559,9 @@ class _FarmOperatingAccountScreenState
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      tr('Estimez la rentabilité de votre parcelle avant d’engager vos dépenses. Renseignez vos coûts réels ; les références de marché et les rendements indicatifs sont signalés séparément.'),
+                      tr('Estimez la rentabilité de votre parcelle à partir de vos montants réels par hectare (0 si un poste est nul).'),
                       style: TextStyle(
                           fontSize: AppText.body, color: AppColors.muted),
-                    ),
-                    const SizedBox(height: 10),
-                    Container(
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: AppColors.blueSoft,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Text(
-                        tr('Aucun coût n’est prérempli. Renseignez chaque poste avec vos dépenses réelles par hectare ; saisissez 0 uniquement si la dépense est réellement nulle. Le calcul est bloqué tant que les postes obligatoires sont vides.'),
-                        style: TextStyle(
-                            fontSize: AppText.body, color: AppColors.body),
-                      ),
                     ),
                     const SizedBox(height: 14),
                     Text(
@@ -651,12 +642,6 @@ class _FarmOperatingAccountScreenState
                         color: AppColors.blue,
                       ),
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      tr('Renseignez vos montants réels par hectare. Un champ vide bloque le calcul ; saisissez 0 uniquement si ce poste ne vous coûte réellement rien.'),
-                      style: TextStyle(
-                          fontSize: AppText.caption, color: AppColors.muted),
-                    ),
                     const SizedBox(height: 8),
                     Wrap(
                       spacing: 10,
@@ -674,18 +659,12 @@ class _FarmOperatingAccountScreenState
                     ),
                     const SizedBox(height: 14),
                     Text(
-                      tr('3. Investissement et financement (si applicable)'),
+                      tr('3. Investissement et financement (0 si aucun)'),
                       style: TextStyle(
                         fontSize: AppText.body,
                         fontWeight: FontWeight.w700,
                         color: AppColors.blue,
                       ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      tr('Indiquez 0 si vous ne prévoyez ni investissement initial ni emprunt. Le taux devient obligatoire uniquement si un prêt est demandé.'),
-                      style: TextStyle(
-                          fontSize: AppText.caption, color: AppColors.muted),
                     ),
                     const SizedBox(height: 8),
                     Wrap(
@@ -723,22 +702,6 @@ class _FarmOperatingAccountScreenState
                 ),
               ),
               if (res != null) ...[
-                const SizedBox(height: 14),
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: AppColors.blueSoft,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Text(
-                    tr('Estimation indicative : ni offre, ni décision de crédit, ni promesse de financement.'),
-                    style: const TextStyle(
-                      fontSize: AppText.body,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.body,
-                    ),
-                  ),
-                ),
                 if (hasUnverifiedPriceScope) ...[
                   const SizedBox(height: 10),
                   Container(
@@ -774,7 +737,7 @@ class _FarmOperatingAccountScreenState
                           ),
                         ),
                         Text(
-                          tr('Prévision ML : {v1}.', {
+                          tr('Prévision : {v1}.', {
                             'v1': scopeLabel(forecastScope, forecastSources,
                                 forecastObservations)
                           }),
@@ -882,11 +845,14 @@ class _FarmOperatingAccountScreenState
                                     mainAxisAlignment:
                                         MainAxisAlignment.spaceBetween,
                                     children: [
-                                      Text(
-                                        b['category']?.toString() ?? '',
-                                        style: const TextStyle(
-                                            fontSize: AppText.caption),
+                                      Expanded(
+                                        child: Text(
+                                          b['category']?.toString() ?? '',
+                                          style: const TextStyle(
+                                              fontSize: AppText.caption),
+                                        ),
                                       ),
+                                      const SizedBox(width: 8),
                                       Text(
                                         '${_fmtXaf(tot)} (${(pct * 100).toStringAsFixed(0)}%)',
                                         style: const TextStyle(
@@ -934,22 +900,24 @@ class _FarmOperatingAccountScreenState
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Row(
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 4,
+                                alignment: WrapAlignment.spaceBetween,
+                                crossAxisAlignment: WrapCrossAlignment.center,
                                 children: [
-                                  Expanded(
-                                    child: Text(
-                                      tr('{v1} · Bord-champ : {v2} F/kg', {
-                                        'v1': sc['label'],
-                                        'v2': sc['farmgate_price_xaf_kg'] ?? '—'
-                                      }),
-                                      style: const TextStyle(
-                                        fontSize: AppText.body,
-                                        fontWeight: FontWeight.w700,
-                                      ),
+                                  Text(
+                                    tr('{v1} · Bord-champ : {v2} F/kg', {
+                                      'v1': sc['label'],
+                                      'v2': sc['farmgate_price_xaf_kg'] ?? '—'
+                                    }),
+                                    style: const TextStyle(
+                                      fontSize: AppText.body,
+                                      fontWeight: FontWeight.w700,
                                     ),
                                   ),
                                   Text(
-                                    '${opexTotal > 0 ? tr('Net') : tr('Net indicatif (charges incomplètes)')} : ${_fmtXaf(sc['net_profit_after_capex_xaf'])}',
+                                    '${opexTotal > 0 ? tr('Net') : tr('Résultat net (hors charges)')} : ${_fmtXaf(sc['net_profit_after_capex_xaf'])}',
                                     style: TextStyle(
                                       fontSize: AppText.body,
                                       fontWeight: FontWeight.w800,
@@ -1030,7 +998,8 @@ class _FarmOperatingAccountScreenState
                         spacing: 8,
                         runSpacing: 8,
                         children: [
-                          if (widget.onSelectPrompt != null)
+                          if (widget.onSelectPrompt != null ||
+                              widget.onSelectPromptWithContext != null)
                             FDSecondaryButton(
                               label: tr('Expliquer avec l’IA'),
                               icon: Icons.auto_awesome_outlined,
@@ -1038,7 +1007,8 @@ class _FarmOperatingAccountScreenState
                                 createBusinessPlan: false,
                               ),
                             ),
-                          if (widget.onSelectPrompt != null)
+                          if (widget.onSelectPrompt != null ||
+                              widget.onSelectPromptWithContext != null)
                             FDSecondaryButton(
                               label: tr('Créer un business plan'),
                               icon: Icons.description_outlined,
@@ -1055,7 +1025,7 @@ class _FarmOperatingAccountScreenState
                                       ? scenarios[1] as Map
                                       : const {};
                               final summary = tr(
-                                  'ESTIMATION INDICATIVE — pas une promesse de financement. Les coûts OPEX proviennent des montants saisis par l’utilisateur.\nCompte d’Exploitation FreeData.td — {v1} ({v2}, {v3} ha)\n• Production : {v4} kg ({v5} kg/ha)\n• OPEX Total : {v6} | CAPEX : {v7}\n• Point Mort OPEX : {v8} F/kg\n• Scénario Central ML : CA {v9} | {v10} {v11} (ROI {v12}%)',
+                                  'Compte d’Exploitation FreeData.AI — {v1} ({v2}, {v3} ha)\n• Production : {v4} kg ({v5} kg/ha)\n• OPEX Total : {v6} | CAPEX : {v7}\n• Point Mort OPEX : {v8} F/kg\n• Scénario Central : CA {v9} | {v10} {v11} (ROI {v12}%)\nNote : simulation basée sur les charges déclarées et références de marché.',
                                   {
                                     'v1': res['label_fr'],
                                     'v2': res['province'],
@@ -1069,8 +1039,7 @@ class _FarmOperatingAccountScreenState
                                     'v9': _fmtXaf(cScen['gross_revenue_xaf']),
                                     'v10': opexTotal > 0
                                         ? tr('Net')
-                                        : tr(
-                                            'Net indicatif (charges incomplètes)'),
+                                        : tr('Résultat hors charges'),
                                     'v11': _fmtXaf(
                                         cScen['net_profit_after_capex_xaf']),
                                     'v12': cScen['roi_on_opex_pct'] ?? '—'

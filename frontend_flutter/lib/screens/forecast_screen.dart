@@ -21,7 +21,7 @@ String forecastIntervalLabelForStatus(String status) {
     case 'insufficient_history':
       return tr('Fourchette indicative (historique insuffisant)');
     default:
-      return tr('Intervalle indicatif (calibration non confirmée)');
+      return tr('Fourchette indicative (calibration non confirmée)');
   }
 }
 
@@ -270,7 +270,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
         if (e.statusCode == 403 || e.statusCode == 503) {
           setState(
             () => _error = tr(
-                '{v1}\nPassez à l’abonnement PRO depuis « Abonnement » pour débloquer cette étude, ou utilisez l’Assistant IA.',
+                '{v1}\nPassez à l’abonnement PRO depuis Mon compte → Abonnement & Quotas pour débloquer cette étude, ou utilisez l’Assistant IA.',
                 {'v1': e.message}),
           );
         } else {
@@ -325,171 +325,133 @@ class _ForecastScreenState extends State<ForecastScreen> {
             children: [
               FDCard(
                 padding: const EdgeInsets.all(12),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: DropdownButtonFormField<String>(
-                        key: ValueKey(_selectedProvince),
-                        initialValue: _selectedProvince,
-                        isExpanded: true,
-                        decoration: const InputDecoration(
-                          labelText: 'Province',
-                          isDense: true,
-                          contentPadding: EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 12),
-                        ),
-                        items: _provinces
-                            .map((p) => DropdownMenuItem(
-                                  value: p,
-                                  child: Text(p,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis),
-                                ))
-                            .toList(),
-                        onChanged: (v) {
-                          setState(() {
-                            _selectedProvince = v;
-                            _anomaliesAllProvinces = false;
-                          });
-                          _loadCurrentMode();
-                        },
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final provinceField = DropdownButtonFormField<String>(
+                      key: ValueKey(_selectedProvince),
+                      initialValue: _selectedProvince,
+                      isExpanded: true,
+                      decoration: const InputDecoration(
+                        labelText: 'Province',
+                        isDense: true,
+                        contentPadding:
+                            EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                       ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: DropdownButtonFormField<String>(
-                        key: ValueKey(_selectedCommodity),
-                        initialValue: _selectedCommodity,
-                        isExpanded: true,
-                        decoration: InputDecoration(
-                          labelText: tr('Produit'),
-                          isDense: true,
-                          contentPadding: EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 12),
-                        ),
-                        items: _commodities
-                            .map((c) => DropdownMenuItem(
-                                  value: c,
-                                  child: Text(
-                                    commodityLabelFr(c),
+                      items: _provinces
+                          .map((p) => DropdownMenuItem(
+                                value: p,
+                                child: Text(p,
                                     maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ))
-                            .toList(),
-                        onChanged: (v) {
-                          setState(() => _selectedCommodity = v);
-                          _loadCurrentMode();
-                        },
+                                    overflow: TextOverflow.ellipsis),
+                              ))
+                          .toList(),
+                      onChanged: (v) {
+                        setState(() {
+                          _selectedProvince = v;
+                          _anomaliesAllProvinces = false;
+                        });
+                        _loadCurrentMode();
+                      },
+                    );
+                    final commodityField = DropdownButtonFormField<String>(
+                      key: ValueKey(_selectedCommodity),
+                      initialValue: _selectedCommodity,
+                      isExpanded: true,
+                      decoration: InputDecoration(
+                        labelText: tr('Produit'),
+                        isDense: true,
+                        contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 12),
                       ),
-                    ),
-                  ],
+                      items: _commodities
+                          .map((c) => DropdownMenuItem(
+                                value: c,
+                                child: Text(
+                                  commodityLabelFr(c),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ))
+                          .toList(),
+                      onChanged: (v) {
+                        setState(() => _selectedCommodity = v);
+                        _loadCurrentMode();
+                      },
+                    );
+                    if (constraints.maxWidth < 520) {
+                      return Column(
+                        children: [
+                          provinceField,
+                          const SizedBox(height: 10),
+                          commodityField,
+                        ],
+                      );
+                    }
+                    return Row(
+                      children: [
+                        Expanded(child: provinceField),
+                        const SizedBox(width: 10),
+                        Expanded(child: commodityField),
+                      ],
+                    );
+                  },
                 ),
               ),
               const SizedBox(height: 12),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    ChoiceChip(
-                      avatar: Icon(
-                        Icons.show_chart_rounded,
-                        size: 16,
-                        color: effectiveMode == 'forecasts'
-                            ? FDTheme.blue
-                            : FDTheme.subtle,
-                      ),
-                      label: Text(tr('Séries prévues')),
-                      selected: effectiveMode == 'forecasts',
-                      selectedColor: FDTheme.blueSoft,
-                      labelStyle: TextStyle(
-                        color: effectiveMode == 'forecasts'
-                            ? FDTheme.blue
-                            : FDTheme.body,
-                        fontWeight: FontWeight.w600,
-                      ),
-                      onSelected: (_) {
-                        if (_activeMode == 'forecasts') return;
-                        setState(() => _activeMode = 'forecasts');
-                        _loadCurrentMode();
-                      },
-                    ),
-                    const SizedBox(width: 8),
-                    ChoiceChip(
-                      avatar: Icon(
-                        Icons.warning_amber_rounded,
-                        size: 16,
-                        color: effectiveMode == 'alerts'
-                            ? FDTheme.danger
-                            : FDTheme.subtle,
-                      ),
-                      label: Text(tr('Alertes (>15%)')),
-                      selected: effectiveMode == 'alerts',
-                      selectedColor: FDTheme.dangerSoft,
-                      labelStyle: TextStyle(
-                        color: effectiveMode == 'alerts'
-                            ? FDTheme.danger
-                            : FDTheme.body,
-                        fontWeight: FontWeight.w600,
-                      ),
-                      onSelected: (_) {
-                        if (_activeMode == 'alerts') return;
-                        setState(() => _activeMode = 'alerts');
-                        _loadCurrentMode();
-                      },
-                    ),
-                    if (hasAdvancedAnalytics) ...[
-                      const SizedBox(width: 8),
-                      ChoiceChip(
-                        avatar: Icon(
-                          Icons.calendar_month_outlined,
-                          size: 16,
-                          color: effectiveMode == 'seasonality'
-                              ? FDTheme.green
-                              : FDTheme.subtle,
-                        ),
-                        label: Text(tr('Saisonnalité & Stockage')),
-                        selected: effectiveMode == 'seasonality',
-                        selectedColor: FDTheme.greenSoft,
-                        labelStyle: TextStyle(
-                          color: effectiveMode == 'seasonality'
-                              ? FDTheme.greenDark
-                              : FDTheme.body,
-                          fontWeight: FontWeight.w600,
-                        ),
-                        onSelected: (_) {
-                          if (_activeMode == 'seasonality') return;
-                          setState(() => _activeMode = 'seasonality');
-                          _loadCurrentMode();
-                        },
-                      ),
-                      const SizedBox(width: 8),
-                      ChoiceChip(
-                        avatar: Icon(
-                          Icons.radar_rounded,
-                          size: 16,
-                          color: effectiveMode == 'anomalies'
-                              ? FDTheme.warningDark
-                              : FDTheme.subtle,
-                        ),
-                        label: Text(tr('Anomalies & Qualité')),
-                        selected: effectiveMode == 'anomalies',
-                        selectedColor: FDTheme.warning.withValues(alpha: 0.14),
-                        labelStyle: TextStyle(
-                          color: effectiveMode == 'anomalies'
-                              ? FDTheme.warningDark
-                              : FDTheme.body,
-                          fontWeight: FontWeight.w600,
-                        ),
-                        onSelected: (_) {
-                          if (_activeMode == 'anomalies') return;
-                          setState(() => _activeMode = 'anomalies');
-                          _loadCurrentMode();
-                        },
-                      ),
-                    ],
-                  ],
+              DropdownButtonFormField<String>(
+                key: ValueKey('forecast-mode-$effectiveMode'),
+                initialValue: effectiveMode,
+                isExpanded: true,
+                decoration: InputDecoration(
+                  labelText: tr('Mode d’analyse'),
+                  prefixIcon: const Icon(Icons.tune_rounded),
+                  isDense: true,
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 12,
+                  ),
                 ),
+                items: [
+                  DropdownMenuItem(
+                    value: 'forecasts',
+                    child: Text(
+                      tr('Séries prévues'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  DropdownMenuItem(
+                    value: 'alerts',
+                    child: Text(
+                      tr('Alertes (>15 %)'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  if (hasAdvancedAnalytics)
+                    DropdownMenuItem(
+                      value: 'seasonality',
+                      child: Text(
+                        tr('Saisonnalité & Stockage'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  if (hasAdvancedAnalytics)
+                    DropdownMenuItem(
+                      value: 'anomalies',
+                      child: Text(
+                        tr('Anomalies & Qualité'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                ],
+                onChanged: (value) {
+                  if (value == null || value == _activeMode) return;
+                  setState(() => _activeMode = value);
+                  _loadCurrentMode();
+                },
               ),
               if (trackRecord != null &&
                   (effectiveMode == 'forecasts' ||
@@ -708,55 +670,105 @@ class _ForecastScreenState extends State<ForecastScreen> {
                                 value: '${formatXaf(last)} XAF/kg',
                               ),
                               _PriceValue(
-                                label: tr('Prévision {v1}',
-                                    {'v1': r['forecast_month'] ?? ''}),
+                                label: tr(
+                                  'Prévision {v1}',
+                                  {'v1': r['forecast_month'] ?? ''},
+                                ),
                                 value: '${formatXaf(forecast)} XAF/kg',
-                              ),
-                              _PriceValue(
-                                label: tr('Sac 100 kg (prévu)'),
-                                value: '${formatXaf(forecast * 100)} XAF',
                               ),
                             ],
                           ),
-                          const SizedBox(height: 10),
+                          const SizedBox(height: 6),
                           Text(
-                            tr(
-                                'Source : {v1}  •  Dernière observation : {v2}  •  Mois prévu : {v3}',
-                                {
-                                  'v1': r['source'] ?? tr('Non précisée'),
-                                  'v2': r['last_observed_month'] ??
-                                      tr('indisponible'),
-                                  'v3':
-                                      r['forecast_month'] ?? tr('indisponible')
-                                }),
-                            style: const TextStyle(
-                                color: FDTheme.muted,
-                                fontSize: AppText.caption),
-                          ),
-                          const SizedBox(height: 3),
-                          Text(
-                            ciLow != null && ciHigh != null
-                                ? tr('{v1} : {v2} – {v3} XAF/kg', {
-                                    'v1': intervalLabel,
-                                    'v2': formatXaf(ciLow),
-                                    'v3': formatXaf(ciHigh)
-                                  })
-                                : tr('Intervalle de prévision : indisponible'),
+                            intervalLabel,
                             key: const ValueKey('forecast-interval'),
                             style: const TextStyle(
-                                color: FDTheme.muted,
-                                fontSize: AppText.caption),
+                              color: FDTheme.muted,
+                              fontSize: AppText.caption,
+                            ),
                           ),
                           const SizedBox(height: 3),
                           Text(
-                            tr('Estimation indicative, pas une promesse de prix.'),
+                            tr(
+                              'Estimation indicative, pas une promesse de prix.',
+                            ),
                             key: ValueKey('forecast-indicative'),
-                            style: TextStyle(
-                                color: FDTheme.muted,
-                                fontSize: AppText.caption,
-                                fontStyle: FontStyle.italic),
+                            style: const TextStyle(
+                              color: FDTheme.muted,
+                              fontSize: AppText.caption,
+                              fontStyle: FontStyle.italic,
+                            ),
                           ),
                           if (_showTechnicalDetails) ...[
+                            const SizedBox(height: 8),
+                            Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                color: AppColors.surface,
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(color: AppColors.line),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    tr('Données de référence'),
+                                    style: const TextStyle(
+                                      fontSize: AppText.caption,
+                                      fontWeight: FontWeight.w700,
+                                      color: FDTheme.ink,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    tr(
+                                      'Source : {v1} · Dernière observation : {v2} · Mois prévu : {v3}',
+                                      {
+                                        'v1': r['source'] ?? tr('Non précisée'),
+                                        'v2': r['last_observed_month'] ??
+                                            tr('indisponible'),
+                                        'v3': r['forecast_month'] ??
+                                            tr('indisponible'),
+                                      },
+                                    ),
+                                    style: const TextStyle(
+                                      color: FDTheme.muted,
+                                      fontSize: AppText.caption,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    ciLow != null && ciHigh != null
+                                        ? tr('{v1} : {v2} – {v3} XAF/kg', {
+                                            'v1': intervalLabel,
+                                            'v2': formatXaf(ciLow),
+                                            'v3': formatXaf(ciHigh),
+                                          })
+                                        : tr(
+                                            'Fourchette indicative : indisponible',
+                                          ),
+                                    key: const ValueKey(
+                                      'forecast-interval-range',
+                                    ),
+                                    style: const TextStyle(
+                                      color: FDTheme.muted,
+                                      fontSize: AppText.caption,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    tr('Sac 100 kg (prévu) : {v1} XAF', {
+                                      'v1': formatXaf(forecast * 100),
+                                    }),
+                                    style: const TextStyle(
+                                      color: FDTheme.muted,
+                                      fontSize: AppText.caption,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
                             const SizedBox(height: 6),
                             StatefulBuilder(
                               builder: (ctx, setLocal) {
@@ -806,16 +818,13 @@ class _ForecastScreenState extends State<ForecastScreen> {
                                         padding: const EdgeInsets.only(top: 4),
                                         child: Text(
                                           tr(
-                                              'Série normalisée en XAF/kg (source : {v1}, dernier relevé : {v2}). Statut de l’intervalle : {v3}. {v4}',
+                                              'Série en XAF/kg (source : {v1}, dernier relevé : {v2}). {v3}',
                                               {
                                                 'v1': r['source'] ?? '—',
                                                 'v2':
                                                     r['last_observed_month'] ??
                                                         '—',
-                                                'v3': intervalStatus.isEmpty
-                                                    ? 'absent'
-                                                    : intervalStatus,
-                                                'v4':
+                                                'v3':
                                                     forecastIntervalEvidenceForStatus(
                                                         intervalStatus)
                                               }),
@@ -866,22 +875,21 @@ class _ForecastScreenState extends State<ForecastScreen> {
                   );
                 }),
               ],
-              const SizedBox(height: 12),
-              Text(
-                effectiveMode == 'alerts'
-                    ? tr(
-                        'Détection automatique des écarts entre le dernier prix observé et le prix attendu. Ce signal (>15 %) n’est pas une règle personnalisée ni une alerte sur une prévision future.')
-                    : (effectiveMode == 'seasonality'
-                        ? tr(
-                            'Étude fondée sur les écarts saisonniers historiques (hors frais de transport et pertes).')
-                        : (effectiveMode == 'anomalies'
-                            ? tr(
-                                'Signaux statistiques à vérifier sur le terrain avant engagement commercial ou décision de financement.')
-                            : tr(
-                                'Une prévision est une estimation issue du modèle, et non un prix observé ou garanti.'))),
-                style: const TextStyle(
-                    color: FDTheme.muted, fontSize: AppText.caption),
-              ),
+              if (effectiveMode != 'forecasts') ...[
+                const SizedBox(height: 12),
+                Text(
+                  effectiveMode == 'alerts'
+                      ? tr(
+                          'Détection automatique des écarts entre le dernier prix observé et le prix attendu (>15 %).')
+                      : (effectiveMode == 'seasonality'
+                          ? tr(
+                              'Étude fondée sur les écarts saisonniers historiques (hors frais de transport et pertes).')
+                          : tr(
+                              'Signaux statistiques à vérifier sur le terrain avant engagement commercial ou décision de financement.')),
+                  style: const TextStyle(
+                      color: FDTheme.muted, fontSize: AppText.caption),
+                ),
+              ],
             ],
           ),
         ),
@@ -908,9 +916,9 @@ class _ForecastScreenState extends State<ForecastScreen> {
       const SizedBox(height: 10),
       ..._alerts.map((raw) {
         final r = Map<String, dynamic>.from(raw as Map);
-        final observed = parseNum(r['value'] ?? r['last_observed_price']) ?? 0;
-        final expected = parseNum(r['predicted_price']) ?? 0;
-        final dev = parseNum(r['deviation_pct']) ?? 0;
+        final observed = parseNum(r['value'] ?? r['last_observed_price']);
+        final expected = parseNum(r['predicted_price']);
+        final dev = parseNum(r['deviation_pct']);
         final commRaw = r['commodity_std']?.toString() ?? '';
 
         return Padding(
@@ -940,7 +948,9 @@ class _ForecastScreenState extends State<ForecastScreen> {
                         borderRadius: BorderRadius.circular(30),
                       ),
                       child: Text(
-                        '${dev >= 0 ? '+' : ''}${dev.toStringAsFixed(1)}%',
+                        dev == null
+                            ? tr('indisponible')
+                            : '${dev >= 0 ? '+' : ''}${dev.toStringAsFixed(1)}%',
                         style: const TextStyle(
                           color: FDTheme.danger,
                           fontWeight: FontWeight.w800,
@@ -966,11 +976,15 @@ class _ForecastScreenState extends State<ForecastScreen> {
                   children: [
                     _PriceValue(
                       label: tr('Prix observé'),
-                      value: '${formatXaf(observed)} XAF/kg',
+                      value: observed == null
+                          ? tr('indisponible')
+                          : '${formatXaf(observed)} XAF/kg',
                     ),
                     _PriceValue(
                       label: tr('Prix attendu'),
-                      value: '${formatXaf(expected)} XAF/kg',
+                      value: expected == null
+                          ? tr('indisponible')
+                          : '${formatXaf(expected)} XAF/kg',
                     ),
                   ],
                 ),
@@ -1078,27 +1092,30 @@ class _ForecastScreenState extends State<ForecastScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Padding(
-                  padding: EdgeInsets.only(top: 2),
-                  child: Icon(Icons.calendar_month_rounded,
-                      color: FDTheme.blue, size: 20),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    '$commName · $scope',
-                    style: const TextStyle(
-                      fontSize: AppText.title,
-                      fontWeight: FontWeight.w800,
-                      color: FDTheme.ink,
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final headerRow = Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Padding(
+                      padding: EdgeInsets.only(top: 2),
+                      child: Icon(Icons.calendar_month_rounded,
+                          color: FDTheme.blue, size: 20),
                     ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Wrap(
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        '$commName · $scope',
+                        style: const TextStyle(
+                          fontSize: AppText.title,
+                          fontWeight: FontWeight.w800,
+                          color: FDTheme.ink,
+                        ),
+                      ),
+                    ),
+                  ],
+                );
+                final badges = Wrap(
                   spacing: 6,
                   runSpacing: 6,
                   children: [
@@ -1120,8 +1137,26 @@ class _ForecastScreenState extends State<ForecastScreen> {
                         backgroundColor: FDTheme.blueSoft,
                       ),
                   ],
-                ),
-              ],
+                );
+                if (constraints.maxWidth < 540) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      headerRow,
+                      const SizedBox(height: 8),
+                      badges,
+                    ],
+                  );
+                }
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(child: headerRow),
+                    const SizedBox(width: 8),
+                    badges,
+                  ],
+                );
+              },
             ),
             if (requestedProvince != null &&
                 requestedProvince.isNotEmpty &&
@@ -1305,7 +1340,47 @@ class _ForecastScreenState extends State<ForecastScreen> {
                 style:
                     TextStyle(fontSize: AppText.caption, color: FDTheme.muted),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  SizedBox(
+                    width: 78,
+                    child: Text(
+                      tr('Mois'),
+                      style: const TextStyle(
+                          fontSize: AppText.caption,
+                          fontWeight: FontWeight.w600,
+                          color: FDTheme.subtle),
+                    ),
+                  ),
+                  const Expanded(child: SizedBox()),
+                  const SizedBox(width: 10),
+                  SizedBox(
+                    width: 58,
+                    child: Text(
+                      tr('Écart'),
+                      textAlign: TextAlign.right,
+                      style: const TextStyle(
+                          fontSize: AppText.caption,
+                          fontWeight: FontWeight.w600,
+                          color: FDTheme.subtle),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  SizedBox(
+                    width: 48,
+                    child: Text(
+                      tr('Régul.'),
+                      textAlign: TextAlign.right,
+                      style: const TextStyle(
+                          fontSize: AppText.caption,
+                          fontWeight: FontWeight.w600,
+                          color: FDTheme.subtle),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
               ...profile.map((row) {
                 final label = row['label']?.toString() ??
                     tr('Mois {v1}', {'v1': row['month'] ?? ''});

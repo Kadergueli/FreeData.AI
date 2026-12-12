@@ -11,16 +11,17 @@ import 'services/session_logout.dart';
 import 'screens/chat_screen.dart';
 import 'screens/explore_screen.dart';
 import 'screens/library_screen.dart';
-import 'screens/account_screen.dart';
-import 'screens/admin_screen.dart';
-import 'screens/agro_pro_screen.dart';
-import 'screens/docs_screen.dart';
-import 'screens/markets_hub_screen.dart';
-import 'screens/projects_screen.dart';
-import 'screens/settings_screen.dart';
-import 'screens/subscription_screen.dart';
-import 'screens/support_screen.dart';
+import 'screens/account_screen.dart' deferred as account_lib;
+import 'screens/admin_screen.dart' deferred as admin_lib;
+import 'screens/agro_pro_screen.dart' deferred as agro_lib;
+import 'screens/docs_screen.dart' deferred as docs_lib;
+import 'screens/markets_hub_screen.dart' deferred as markets_lib;
+import 'screens/projects_screen.dart' deferred as projects_lib;
+import 'screens/settings_screen.dart' deferred as settings_lib;
+import 'screens/subscription_screen.dart' deferred as sub_lib;
+import 'screens/support_screen.dart' deferred as support_lib;
 import 'widgets/auth_dialog.dart';
+import 'widgets/deferred_screen.dart';
 import 'widgets/password_reset_dialogs.dart';
 
 Future<void> main() async {
@@ -56,7 +57,7 @@ class FreeDataAIApp extends StatelessWidget {
         if (settings.name == '/admin') {
           return MaterialPageRoute(
             settings: settings,
-            builder: (_) => AdminScreen(apiService: ApiService()),
+            builder: (_) => const _OwnedAdminRoute(),
           );
         }
         return MaterialPageRoute(
@@ -88,6 +89,7 @@ class _MainShellState extends State<MainShell> {
 
   int _selectedIndex = 0;
   final Set<int> _visitedTabs = {0};
+  final GlobalKey _pagesStackKey = GlobalKey();
   late final ApiService _apiService = widget.apiService ?? ApiService();
   String? _activeConversationId;
   String? _pendingPrompt;
@@ -128,6 +130,17 @@ class _MainShellState extends State<MainShell> {
     _loadPremiumKey();
     _reloadConversations();
     _openResetPasswordFromLink();
+  }
+
+  @override
+  void dispose() {
+    _apiService.onPremiumKeyRejected = null;
+    _apiService.onAuthSessionExpired = null;
+    LocalConversationStorage.instance.attachCloudApi(null);
+    if (widget.apiService == null) {
+      _apiService.dispose();
+    }
+    super.dispose();
   }
 
   /// Lien reçu par e-mail : `?reset_token=…` ouvre directement le choix d'un nouveau mot de passe.
@@ -196,7 +209,6 @@ class _MainShellState extends State<MainShell> {
     await _reloadConversations();
     // Pré-chauffage parallèle des caches (métadonnées & catalogue plans) sans bloquer l'affichage.
     _apiService.prefetchBillingCatalog();
-    _apiService.getMetadata().catchError((_) => <String, dynamic>{});
     String? savedAuthToken;
     try {
       savedAuthToken = await AuthTokenStorage.read();
@@ -583,20 +595,23 @@ class _MainShellState extends State<MainShell> {
     Navigator.of(context)
         .push(
       MaterialPageRoute(
-        builder: (_) => AccountScreen(
-          apiService: _apiService,
-          onConfigureKey: _openSubscriptionScreen,
-          onSessionChanged: () {
-            if (mounted) {
-              setState(() {
-                if (!_apiService.isAuthenticated) {
-                  _activeConversationId = null;
-                  _selectedIndex = 0;
-                }
-              });
-              _reloadConversations();
-            }
-          },
+        builder: (_) => DeferredScreen(
+          libraryKey: 'account',
+          loadLibrary: account_lib.loadLibrary,
+          builder: (_) => account_lib.AccountScreen(
+            apiService: _apiService,
+            onSessionChanged: () {
+              if (mounted) {
+                setState(() {
+                  if (!_apiService.isAuthenticated) {
+                    _activeConversationId = null;
+                    _selectedIndex = 0;
+                  }
+                });
+                _reloadConversations();
+              }
+            },
+          ),
         ),
       ),
     )
@@ -616,14 +631,18 @@ class _MainShellState extends State<MainShell> {
   Future<void> _openSubscriptionScreen() async {
     await Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => SubscriptionScreen(
-          apiService: _apiService,
-          onSessionChanged: () {
-            if (mounted) {
-              setState(() {});
-              _refreshWatchlistNotifications();
-            }
-          },
+        builder: (_) => DeferredScreen(
+          libraryKey: 'subscription',
+          loadLibrary: sub_lib.loadLibrary,
+          builder: (_) => sub_lib.SubscriptionScreen(
+            apiService: _apiService,
+            onSessionChanged: () {
+              if (mounted) {
+                setState(() {});
+                _refreshWatchlistNotifications();
+              }
+            },
+          ),
         ),
       ),
     );
@@ -635,35 +654,51 @@ class _MainShellState extends State<MainShell> {
 
   void _openSupportScreen() {
     Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => SupportScreen(apiService: _apiService)),
+      MaterialPageRoute(
+        builder: (_) => DeferredScreen(
+          libraryKey: 'support',
+          loadLibrary: support_lib.loadLibrary,
+          builder: (_) => support_lib.SupportScreen(apiService: _apiService),
+        ),
+      ),
     );
   }
 
   void _openDocsScreen() {
     Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const DocsScreen()),
+      MaterialPageRoute(
+        builder: (_) => DeferredScreen(
+          libraryKey: 'docs',
+          loadLibrary: docs_lib.loadLibrary,
+          builder: (_) => docs_lib.DocsScreen(),
+        ),
+      ),
     );
   }
 
   void _openSettingsScreen() {
     Navigator.of(context)
         .push(MaterialPageRoute(
-            builder: (_) => SettingsScreen(
-                  apiService: _apiService,
-                  onConfigureKey: _openSubscriptionScreen,
-                  onSessionChanged: () {
-                    if (!mounted) return;
-                    setState(() {
-                      if (!_apiService.isAuthenticated) {
-                        _activeConversationId = null;
-                        _selectedIndex = 0;
-                      }
-                    });
-                    _reloadConversations();
-                  },
-                  onPreferencesSaved: () {
-                    if (mounted) setState(() {});
-                  },
+            builder: (_) => DeferredScreen(
+                  libraryKey: 'settings',
+                  loadLibrary: settings_lib.loadLibrary,
+                  builder: (_) => settings_lib.SettingsScreen(
+                    apiService: _apiService,
+                    onConfigureKey: _openSubscriptionScreen,
+                    onSessionChanged: () {
+                      if (!mounted) return;
+                      setState(() {
+                        if (!_apiService.isAuthenticated) {
+                          _activeConversationId = null;
+                          _selectedIndex = 0;
+                        }
+                      });
+                      _reloadConversations();
+                    },
+                    onPreferencesSaved: () {
+                      if (mounted) setState(() {});
+                    },
+                  ),
                 )))
         .then((_) {
       if (mounted) {
@@ -824,7 +859,7 @@ class _MainShellState extends State<MainShell> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    tr('Alertes Watchlist ({v1} déclenchée{v2})', {
+                    tr('Alertes prix ({v1} déclenchée{v2})', {
                       'v1': triggeredItems.length,
                       'v2': triggeredItems.length > 1 ? 's' : ''
                     }),
@@ -848,20 +883,20 @@ class _MainShellState extends State<MainShell> {
                   children: [
                     if (!_apiService.can('watchlists'))
                       Text(
-                        tr('Activez un accès PRO pour créer des watchlists et recevoir les alertes de seuils de prix en temps réel.'),
+                        tr('Activez PRO pour configurer vos alertes prix et recevoir les notifications quand un seuil est franchi (données mensuelles).'),
                         style: TextStyle(fontSize: 13, color: FDTheme.muted),
                       )
                     else if (_watchlistAlerts.isEmpty && refreshing)
                       Padding(
                         padding: EdgeInsets.symmetric(vertical: 12),
                         child: Text(
-                          tr('Chargement de vos alertes Watchlist…'),
+                          tr('Chargement de vos alertes prix…'),
                           style: TextStyle(fontSize: 13, color: FDTheme.muted),
                         ),
                       )
                     else if (_watchlistAlerts.isEmpty)
                       Text(
-                        tr('Aucune watchlist configurée pour le moment. Ajoutez des seuils dans l\'onglet Marchés pour recevoir des alertes.'),
+                        tr('Aucune alerte configurée pour le moment. Ajoutez des seuils dans Agriculture → Marchés & crédit pour suivre vos produits.'),
                         style: TextStyle(fontSize: 13, color: FDTheme.muted),
                       )
                     else ...[
@@ -971,10 +1006,20 @@ class _MainShellState extends State<MainShell> {
               FilledButton.icon(
                 onPressed: () {
                   Navigator.of(ctx).pop();
-                  _selectTab(4);
+                  if (_apiService.can('watchlists')) {
+                    _selectTab(4);
+                  } else {
+                    _openSubscriptionScreen();
+                  }
                 },
-                icon: const Icon(Icons.show_chart_rounded, size: 16),
-                label: Text(tr('Ouvrir Marchés')),
+                icon: Icon(
+                    _apiService.can('watchlists')
+                        ? Icons.show_chart_rounded
+                        : Icons.workspace_premium_outlined,
+                    size: 16),
+                label: Text(_apiService.can('watchlists')
+                    ? tr('Ouvrir Marchés')
+                    : tr('Passer à PRO')),
               ),
             ],
           );
@@ -987,8 +1032,8 @@ class _MainShellState extends State<MainShell> {
     final count = _triggeredWatchlistCount;
     return IconButton(
       tooltip: count > 0
-          ? tr('{v1} alerte(s) Watchlist déclenchée(s)', {'v1': count})
-          : tr('Notifications Watchlist'),
+          ? tr('{v1} alerte(s) prix déclenchée(s)', {'v1': count})
+          : tr('Notifications d’alertes prix'),
       onPressed: _openWatchlistNotificationsDialog,
       icon: Stack(
         clipBehavior: Clip.none,
@@ -1141,6 +1186,12 @@ class _MainShellState extends State<MainShell> {
         ExploreScreen(
           apiService: _apiService,
           onSelectPrompt: _openPromptInChat,
+          onOpenAgriculture: () {
+            setState(() {
+              _selectedIndex = 5;
+              _visitedTabs.add(5);
+            });
+          },
         )
       else
         const SizedBox.shrink(),
@@ -1154,6 +1205,7 @@ class _MainShellState extends State<MainShell> {
             setState(() {
               _selectedIndex = 0;
               _visitedTabs.add(0);
+              _activeProject = null;
               _activeConversationId = id;
             });
           },
@@ -1161,33 +1213,45 @@ class _MainShellState extends State<MainShell> {
       else
         const SizedBox.shrink(),
       if (_apiService.can('projects') && _visitedTabs.contains(3))
-        ProjectsScreen(
+        DeferredScreen(
           key: ValueKey('projects-$_accountScope'),
-          apiService: _apiService,
-          refreshToken: _projectsRefreshToken,
-          conversations: _conversations,
-          onOpenProjectChat: _openProjectInChat,
-          onResumeProject: (proj) => _openProjectInChat(proj),
+          libraryKey: 'projects',
+          loadLibrary: projects_lib.loadLibrary,
+          builder: (_) => projects_lib.ProjectsScreen(
+            apiService: _apiService,
+            refreshToken: _projectsRefreshToken,
+            conversations: _conversations,
+            onOpenProjectChat: _openProjectInChat,
+            onResumeProject: (proj) => _openProjectInChat(proj),
+          ),
         )
       else
         const SizedBox.shrink(),
       if (_visitedTabs.contains(4))
-        MarketsHubScreen(
+        DeferredScreen(
           key: ValueKey('markets-$_accountScope'),
-          apiService: _apiService,
-          onSelectPrompt: _openPromptInChat,
-          onSelectPromptWithContext: _openPromptInChatWithContext,
-          onRequestPro: _openSubscriptionScreen,
+          libraryKey: 'markets',
+          loadLibrary: markets_lib.loadLibrary,
+          builder: (_) => markets_lib.MarketsHubScreen(
+            apiService: _apiService,
+            onSelectPrompt: _openPromptInChat,
+            onSelectPromptWithContext: _openPromptInChatWithContext,
+            onRequestPro: _openSubscriptionScreen,
+          ),
         )
       else
         const SizedBox.shrink(),
       if (_visitedTabs.contains(5))
-        AgroProScreen(
+        DeferredScreen(
           key: ValueKey('agro-$_accountScope'),
-          apiService: _apiService,
-          onAskAssistant: _openPromptInChat,
-          onAskAssistantWithContext: _openPromptInChatWithContext,
-          onRequestPro: _openSubscriptionScreen,
+          libraryKey: 'agro',
+          loadLibrary: agro_lib.loadLibrary,
+          builder: (_) => agro_lib.AgroProScreen(
+            apiService: _apiService,
+            onAskAssistant: _openPromptInChat,
+            onAskAssistantWithContext: _openPromptInChatWithContext,
+            onRequestPro: _openSubscriptionScreen,
+          ),
         )
       else
         const SizedBox.shrink(),
@@ -1226,6 +1290,7 @@ class _MainShellState extends State<MainShell> {
                   setState(() {
                     _selectedIndex = 0;
                     _visitedTabs.add(0);
+                    _activeProject = null;
                     _activeConversationId = id;
                   });
                 },
@@ -1415,6 +1480,7 @@ class _MainShellState extends State<MainShell> {
                   ),
                   Expanded(
                     child: IndexedStack(
+                      key: _pagesStackKey,
                       index: effectiveIndex,
                       children: pages,
                     ),
@@ -1582,6 +1648,7 @@ class _MainShellState extends State<MainShell> {
               setState(() {
                 _selectedIndex = 0;
                 _visitedTabs.add(0);
+                _activeProject = null;
                 _activeConversationId = id;
               });
               Navigator.of(context).pop();
@@ -1598,6 +1665,7 @@ class _MainShellState extends State<MainShell> {
         ),
       ),
       body: IndexedStack(
+        key: _pagesStackKey,
         index: effectiveIndex,
         children: pages,
       ),
@@ -2014,10 +2082,10 @@ class _SidebarContentState extends State<_SidebarContent> {
     final displayTitle =
         name.isNotEmpty ? name : (email.isNotEmpty ? email : tr('Mon compte'));
     final displaySubtitle = widget.hasPremiumKey
-        ? tr('FreeData PRO · Cloud sync')
+        ? tr('FreeData PRO · Synchronisé')
         : (name.isNotEmpty && email.isNotEmpty
             ? email
-            : tr('Plan Gratuit · Cloud sync'));
+            : tr('Plan Gratuit · Synchronisé'));
 
     return Padding(
       padding: const EdgeInsets.all(10),
@@ -2387,6 +2455,32 @@ class _RenameConversationDialogState extends State<_RenameConversationDialog> {
           child: Text(tr('Enregistrer')),
         ),
       ],
+    );
+  }
+}
+
+class _OwnedAdminRoute extends StatefulWidget {
+  const _OwnedAdminRoute();
+
+  @override
+  State<_OwnedAdminRoute> createState() => _OwnedAdminRouteState();
+}
+
+class _OwnedAdminRouteState extends State<_OwnedAdminRoute> {
+  final ApiService _api = ApiService();
+
+  @override
+  void dispose() {
+    _api.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return DeferredScreen(
+      libraryKey: 'admin',
+      loadLibrary: admin_lib.loadLibrary,
+      builder: (_) => admin_lib.AdminScreen(apiService: _api),
     );
   }
 }

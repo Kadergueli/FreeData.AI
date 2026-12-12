@@ -15,6 +15,8 @@ import math
 import os
 import re
 import sqlite3
+import threading
+import time
 import unicodedata
 from pathlib import Path
 from typing import Any, Optional
@@ -341,15 +343,15 @@ class AgroIndicatorStore:
         self.db_path = Path(db_path or os.getenv("FREEDATA_AGRO_DB_PATH", "data/freedata_agro.db"))
         if not self._pg_url:
             self.db_path.parent.mkdir(parents=True, exist_ok=True)
+        self._cache_lock = threading.Lock()
+        self._rows_cache: dict[tuple[Optional[str], Optional[str]], tuple[float, list[dict[str, Any]]]] = {}
+        self._cache_ttl_seconds = 60.0
         self._init_schema()
 
     def _connect(self):
         if self._pg_url:
             return _db.pg_connect(self._pg_url, self._pg_schema)
-        conn = sqlite3.connect(str(self.db_path), timeout=15.0)
-        conn.row_factory = sqlite3.Row
-        conn.execute("PRAGMA journal_mode = WAL;")
-        return conn
+        return _db.sqlite_connect(self.db_path)
 
     def _init_schema(self) -> None:
         with self._connect() as conn:
@@ -409,6 +411,8 @@ class AgroIndicatorStore:
                     f"ON CONFLICT (indicator, region, reference_date, source) DO UPDATE SET {update}",
                     params,
                 )
+        with self._cache_lock:
+            self._rows_cache.clear()
         report["written"] = len(rows)
         return report
 
@@ -423,6 +427,13 @@ class AgroIndicatorStore:
         return int(row["n"]) if row else 0
 
     def rows(self, *, region: Optional[str] = None, spatial_resolution: Optional[str] = None) -> list[dict[str, Any]]:
+        cache_key = (region, spatial_resolution)
+        now = time.monotonic()
+        with self._cache_lock:
+            entry = self._rows_cache.get(cache_key)
+            if entry is not None and (now - entry[0]) < self._cache_ttl_seconds:
+                return [dict(r) for r in entry[1]]
+
         sql = f"SELECT {', '.join(self._COLUMNS)} FROM table_agro_indicators"
         clauses: list[str] = []
         params: list[Any] = []
@@ -437,7 +448,10 @@ class AgroIndicatorStore:
         sql += " ORDER BY indicator, region, reference_date"
         with self._connect() as conn:
             fetched = conn.execute(sql, tuple(params)).fetchall()
-        return [dict(r) for r in fetched]
+        out = [dict(r) for r in fetched]
+        with self._cache_lock:
+            self._rows_cache[cache_key] = (time.monotonic(), out)
+        return [dict(r) for r in out]
 
     def regional_rows(self, region: str) -> list[dict[str, Any]]:
         return self.rows(region=region, spatial_resolution="regional_city_hub")

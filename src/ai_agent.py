@@ -3,6 +3,7 @@ import json
 import logging
 import math
 import re
+import threading
 import time
 import unicodedata
 from functools import lru_cache
@@ -2001,6 +2002,7 @@ class MarketDataProvider:
         return guide
 
     _RAG_CHECK_TTL_SECONDS = 600.0
+    _rag_check_lock = threading.Lock()
     _rag_check: dict = {"ts": 0.0, "value": True}
 
     def _rag_has_documents(self) -> bool:
@@ -2011,10 +2013,11 @@ class MarketDataProvider:
         retombe sur l'ancien comportement (True).
         """
         url = settings.supabase_url.rstrip("/")
-        cache = MarketDataProvider._rag_check
         now = time.monotonic()
-        if cache.get("url", url) == url and now - cache["ts"] < self._RAG_CHECK_TTL_SECONDS:
-            return cache["value"]
+        with MarketDataProvider._rag_check_lock:
+            cache = MarketDataProvider._rag_check
+            if cache.get("url", url) == url and now - cache["ts"] < self._RAG_CHECK_TTL_SECONDS:
+                return cache["value"]
         value = True
         try:
             resp = requests.get(
@@ -2028,13 +2031,17 @@ class MarketDataProvider:
             value = bool(rows) if isinstance(rows, list) else True
         except Exception:
             logger.warning("RAG : vérification de la base documentaire impossible, recherche tentée quand même.")
-            cache["url"] = url
-            cache["ts"] = now - self._RAG_CHECK_TTL_SECONDS + 30.0  # nouvel essai dans 30 s
-            cache["value"] = True
+            with MarketDataProvider._rag_check_lock:
+                cache = MarketDataProvider._rag_check
+                cache["url"] = url
+                cache["ts"] = now - self._RAG_CHECK_TTL_SECONDS + 30.0  # nouvel essai dans 30 s
+                cache["value"] = True
             return True
-        cache["url"] = url
-        cache["ts"] = now
-        cache["value"] = value
+        with MarketDataProvider._rag_check_lock:
+            cache = MarketDataProvider._rag_check
+            cache["url"] = url
+            cache["ts"] = now
+            cache["value"] = value
         return value
 
     def _retrieve_local_public_rag_chunks(
@@ -3318,17 +3325,28 @@ class FreeDataAIAgent(FormattersMixin):
 
             resp = None
             for attempt_idx, model_name in enumerate(model_attempts):
-                resp = requests.post(
-                    chat_url,
-                    headers=headers,
-                    json={
-                        "model": model_name,
-                        "messages": messages,
-                        "temperature": 0.3,
-                        "max_tokens": max_toks,
-                    },
-                    timeout=req_timeout,
-                )
+                try:
+                    resp = requests.post(
+                        chat_url,
+                        headers=headers,
+                        json={
+                            "model": model_name,
+                            "messages": messages,
+                            "temperature": 0.3,
+                            "max_tokens": max_toks,
+                        },
+                        timeout=req_timeout,
+                    )
+                except (requests.Timeout, requests.ConnectionError) as req_exc:
+                    if attempt_idx + 1 < len(model_attempts):
+                        logger.warning(
+                            "LLM %s network error (%s), retrying with fallback model %s.",
+                            model_name,
+                            type(req_exc).__name__,
+                            model_attempts[attempt_idx + 1],
+                        )
+                        continue
+                    raise
                 status = getattr(resp, "status_code", 200)
                 if status in (429, 502, 503, 504) and attempt_idx + 1 < len(model_attempts):
                     logger.warning(

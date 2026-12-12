@@ -169,16 +169,27 @@ class LocalConversationStorage implements ConversationRepository {
     if (raw == null || raw.isEmpty) return [];
 
     try {
-      final decoded = jsonDecode(raw) as List;
-      final all = decoded
-          .map((item) => ConversationThread.fromJson(
-              Map<String, dynamic>.from(item as Map)))
-          .where((c) => c.messages.isNotEmpty)
-          .toList();
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) return [];
+      final all = <ConversationThread>[];
+      for (final item in decoded) {
+        if (item is! Map) continue;
+        try {
+          final thread =
+              ConversationThread.fromJson(Map<String, dynamic>.from(item));
+          if (thread.messages.isNotEmpty) {
+            all.add(thread);
+          }
+        } catch (_) {
+          // Ignore uniquement l'entrée corrompue sans perdre les autres conversations.
+        }
+      }
       if (includeDeleted) return all;
       return all.where((c) => !c.isDeleted).toList();
     } catch (_) {
-      await prefs.setString('${key}_corrupted_backup', raw);
+      try {
+        await prefs.setString('${key}_corrupted_backup', raw);
+      } catch (_) {}
       return [];
     }
   }

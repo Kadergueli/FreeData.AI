@@ -133,6 +133,9 @@ class _MarketsHubScreenState extends State<MarketsHubScreen>
                     const SizedBox(height: 8),
                     TabBar(
                       controller: _tabController,
+                      isScrollable: true,
+                      tabAlignment: TabAlignment.start,
+                      labelPadding: const EdgeInsets.symmetric(horizontal: 12),
                       labelColor: AppColors.blue,
                       unselectedLabelColor: AppColors.muted,
                       indicatorColor: AppColors.blue,
@@ -206,7 +209,10 @@ class _MarketsHubScreenState extends State<MarketsHubScreen>
                   onRequestPro: widget.onRequestPro,
                   onOpenSurveillance: () => _open(2),
                 ),
-                MarketAlertsCenterScreen(apiService: widget.apiService),
+                MarketAlertsCenterScreen(
+                  apiService: widget.apiService,
+                  onRequestPro: widget.onRequestPro,
+                ),
                 _SegmentedPane(
                   selected: _planSegment,
                   segments: [
@@ -368,9 +374,10 @@ class _ProLockView extends StatelessWidget {
               title: title,
               description: description,
               preview: [
-                FDPreviewRow(tr('Volatilité du marché (12 mois)'), '± 9 %'),
-                FDPreviewRow(tr('Écart entre deux provinces'), '+ 38 FCFA/kg'),
-                FDPreviewRow(tr('Prévision testée sur le passé'), '70 / 30'),
+                FDPreviewRow(tr('Volatilité (exemple 12 mois)'), '± 9 %'),
+                FDPreviewRow(
+                    tr('Écart inter-provinces (exemple)'), '+ 38 FCFA/kg'),
+                FDPreviewRow(tr('Validation historique'), '70 / 30'),
               ],
               onUnlock: onUnlock,
             ),
@@ -484,24 +491,17 @@ class _MarketWorkflowOverview extends StatelessWidget {
                       onPressed: () => onOpen(3, 3),
                     ),
                   ];
-                  if (compact) {
-                    return Column(
-                      children: [
-                        for (final card in cards) ...[
-                          SizedBox(height: 154, child: card),
-                          const SizedBox(height: 10),
-                        ],
-                      ],
-                    );
-                  }
-                  return GridView.count(
-                    crossAxisCount: 2,
-                    crossAxisSpacing: 10,
-                    mainAxisSpacing: 10,
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    childAspectRatio: 2.25,
-                    children: cards,
+                  final cols = compact ? 1 : 2;
+                  final cardWidth = cols == 1
+                      ? constraints.maxWidth
+                      : (constraints.maxWidth - 10) / 2;
+                  return Wrap(
+                    spacing: 10,
+                    runSpacing: 10,
+                    children: [
+                      for (final card in cards)
+                        SizedBox(width: cardWidth, child: card),
+                    ],
                   );
                 },
               ),
@@ -620,14 +620,12 @@ class _WorkflowActionCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 4),
-          Expanded(
-            child: Text(
-              description,
-              style: const TextStyle(
-                fontSize: AppText.caption,
-                height: 1.35,
-                color: AppColors.muted,
-              ),
+          Text(
+            description,
+            style: const TextStyle(
+              fontSize: AppText.caption,
+              height: 1.35,
+              color: AppColors.muted,
             ),
           ),
           Align(

@@ -1,0 +1,69 @@
+name: Read-only Forecast Horizon Benchmark
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - research/forecast-horizon-partitioned-validation-2026-12-06
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Benchmark unit tests (no secrets)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - name: Install test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Test source transforms, taxonomy, variants, calendar, intervals and publication gate
+        run: python -m unittest discover -s tests -p 'test_forecast_horizon_benchmark.py' -v
+
+  data-benchmark:
+    name: Read-only Supabase rolling-origin benchmark
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/research/forecast-horizon-partitioned-validation-2026-12-06'
+    needs: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - name: Install benchmark dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install "scikit-learn>=1.5,<2"
+      - name: Verify read-only data credentials
+        shell: bash
+        run: |
+          test -n "$SUPABASE_URL" || { echo "SUPABASE_URL secret is missing"; exit 1; }
+          test -n "$SUPABASE_SERVICE_ROLE_KEY" || { echo "SUPABASE_SERVICE_ROLE_KEY secret is missing"; exit 1; }
+      - name: Run offline benchmark
+        run: python -m scripts.benchmark_forecast_horizons --max-horizon 8 --origins 8 --min-history 18
+      - name: Upload benchmark outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: forecast-horizon-benchmark
+          path: reports/forecast_horizon_benchmark/
+          if-no-files-found: warn
+          retention-days: 30

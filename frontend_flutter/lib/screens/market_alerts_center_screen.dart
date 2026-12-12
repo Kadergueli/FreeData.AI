@@ -4,6 +4,7 @@ import '../l10n/app_locale.dart';
 import '../core/design_system/fd_design_system.dart';
 import '../core/theme/app_theme.dart';
 import '../core/utils/error_text.dart';
+import '../core/utils/formatters.dart';
 import '../services/api_service.dart';
 
 /// Vue transversale des trois mécanismes de surveillance existants.
@@ -11,15 +12,23 @@ import '../services/api_service.dart';
 /// les présenter ensemble et déléguer les actions aux API déjà en place.
 class MarketAlertsCenterScreen extends StatefulWidget {
   final ApiService apiService;
+  final VoidCallback? onRequestPro;
 
-  const MarketAlertsCenterScreen({super.key, required this.apiService});
+  const MarketAlertsCenterScreen({
+    super.key,
+    required this.apiService,
+    this.onRequestPro,
+  });
 
   @override
   State<MarketAlertsCenterScreen> createState() =>
       _MarketAlertsCenterScreenState();
 }
 
-class _MarketAlertsCenterScreenState extends State<MarketAlertsCenterScreen> {
+class _MarketAlertsCenterScreenState extends State<MarketAlertsCenterScreen>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
   bool _loading = true;
   bool _refreshing = false;
   List<dynamic> _observedAlerts = const [];
@@ -150,6 +159,7 @@ class _MarketAlertsCenterScreenState extends State<MarketAlertsCenterScreen> {
   Widget _section({
     required String title,
     required String description,
+    required String summary,
     required List<Widget> children,
     String? error,
     bool locked = false,
@@ -181,8 +191,19 @@ class _MarketAlertsCenterScreenState extends State<MarketAlertsCenterScreen> {
               FDSoftNotice(
                 icon: Icons.lock_outline_rounded,
                 message: tr(
-                    'Cette section fait partie de l’offre PRO. Activez PRO depuis Compte pour surveiller vos prix.'),
+                    'Cette section fait partie de l’offre PRO. Activez PRO depuis Mon compte → Abonnement & Quotas pour surveiller vos prix.'),
               ),
+              if (widget.onRequestPro != null) ...[
+                const SizedBox(height: 8),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: FDSecondaryButton(
+                    label: tr('Passer à PRO'),
+                    icon: Icons.workspace_premium_outlined,
+                    onPressed: widget.onRequestPro,
+                  ),
+                ),
+              ],
             ] else if (error != null && children.isEmpty) ...[
               const SizedBox(height: 10),
               FDSoftNotice(
@@ -200,8 +221,24 @@ class _MarketAlertsCenterScreenState extends State<MarketAlertsCenterScreen> {
                 ),
               ),
             ] else ...[
-              const Divider(height: 22),
-              ...children,
+              const SizedBox(height: 6),
+              ExpansionTile(
+                key: PageStorageKey<String>('market-alerts-$title'),
+                initiallyExpanded: false,
+                shape: const Border(),
+                collapsedShape: const Border(),
+                tilePadding: EdgeInsets.zero,
+                childrenPadding: EdgeInsets.zero,
+                title: Text(
+                  summary,
+                  style: const TextStyle(
+                    fontSize: AppText.body,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.ink,
+                  ),
+                ),
+                children: children,
+              ),
               if (error != null) ...[
                 const SizedBox(height: 8),
                 FDSoftNotice(
@@ -219,6 +256,7 @@ class _MarketAlertsCenterScreenState extends State<MarketAlertsCenterScreen> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     if (_loading) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -258,7 +296,7 @@ class _MarketAlertsCenterScreenState extends State<MarketAlertsCenterScreen> {
             ],
           ),
           Text(
-            tr('Un point d’accès commun, sans mélanger les règles ni les sources de calcul.'),
+            tr('Centralisez la surveillance des prix et vos alertes personnalisées.'),
             style: TextStyle(fontSize: AppText.body, color: AppColors.muted),
           ),
           const SizedBox(height: 14),
@@ -267,6 +305,7 @@ class _MarketAlertsCenterScreenState extends State<MarketAlertsCenterScreen> {
             description: tr(
                 'Détection automatique des écarts supérieurs au seuil choisi par défaut (15 %) entre le prix observé et le prix attendu.'),
             error: _observedError,
+            summary: tr('Alertes de prix : {v1}', {'v1': observedRows.length}),
             children: observedRows
                 .map((r) => ListTile(
                       dense: true,
@@ -278,9 +317,16 @@ class _MarketAlertsCenterScreenState extends State<MarketAlertsCenterScreen> {
                       ),
                       subtitle: Text(
                         tr('{v1} · observé {v2} XAF/kg · attendu {v3} XAF/kg', {
-                          'v1': r['commodity_std'] ?? tr('Produit'),
-                          'v2': r['value'] ?? r['last_observed_price'] ?? '—',
-                          'v3': r['predicted_price'] ?? '—'
+                          'v1': r['commodity_std'] != null
+                              ? commodityLabelFr(r['commodity_std'].toString())
+                              : tr('Produit'),
+                          'v2': (r['value'] ?? r['last_observed_price']) is num
+                              ? formatXaf((r['value'] ??
+                                  r['last_observed_price']) as num)
+                              : (r['value'] ?? r['last_observed_price'] ?? '—'),
+                          'v3': r['predicted_price'] is num
+                              ? formatXaf(r['predicted_price'] as num)
+                              : (r['predicted_price'] ?? '—')
                         }),
                       ),
                       trailing: Text(
@@ -297,6 +343,10 @@ class _MarketAlertsCenterScreenState extends State<MarketAlertsCenterScreen> {
                 'Règles créées dans Intelligence : seuil, variation, écart médian ou nouvelle donnée. Elles sont évaluées sur l’historique observé.'),
             locked: !_hasMarketIntel,
             error: _hasMarketIntel ? _customError : null,
+            summary: tr('Règles : {v1} · alertes déclenchées : {v2}', {
+              'v1': customRows.length,
+              'v2': customRows.where((r) => r['triggered'] == true).length,
+            }),
             children: customRows.map((r) {
               final id = r['rule_id']?.toString() ?? '';
               final isNewData = r['kind'] == 'new_data';
@@ -356,11 +406,15 @@ class _MarketAlertsCenterScreenState extends State<MarketAlertsCenterScreen> {
             }).toList(),
           ),
           _section(
-            title: tr('Watchlists · prix prévisionnels'),
+            title: tr('Alertes sur prix prévu'),
             description: tr(
-                'Seuils comparés au prix prévu ; si aucune prévision n’est disponible, le moteur utilise le dernier prix observé.'),
+                'Seuils comparés au prix prévu (ou au dernier prix observé à défaut).'),
             locked: !_hasWatchlists,
             error: _hasWatchlists ? _watchlistError : null,
+            summary: tr('Seuils : {v1} · alertes déclenchées : {v2}', {
+              'v1': watchRows.length,
+              'v2': watchRows.where((r) => r['triggered'] == true).length,
+            }),
             children: watchRows.map((r) {
               final id = r['watch_id']?.toString() ?? '';
               final triggered = r['triggered'] == true;
@@ -390,13 +444,13 @@ class _MarketAlertsCenterScreenState extends State<MarketAlertsCenterScreen> {
                   }),
                 ),
                 trailing: IconButton(
-                  tooltip: tr('Supprimer la watchlist'),
+                  tooltip: tr('Supprimer l’alerte'),
                   onPressed: id.isEmpty || _pendingActions.contains(id)
                       ? null
                       : () => _runAction(
                             id,
                             () => widget.apiService.deleteMarketWatchlist(id),
-                            confirmTitle: tr('Supprimer cette watchlist ?'),
+                            confirmTitle: tr('Supprimer cette alerte ?'),
                             confirmMessage: tr(
                                 'Le seuil ne sera plus surveillé. Cette action est définitive.'),
                           ),

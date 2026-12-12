@@ -331,3 +331,29 @@ def test_track_record_publishes_real_mape():
             rows.append({**base, "method": "naive", "forecast": 120.0, "abs_err": 20.0, "pct_err": 20.0})
     tr = track_record_by_commodity(pd.DataFrame(rows), 8)
     assert tr[0]["mape_pct"] == 5.0
+
+
+def test_track_record_reports_actual_paired_origin_count():
+    from src.backtest import track_record_by_commodity
+
+    rows = []
+    for province in [f"P{i}" for i in range(20)]:
+        for origin in ("2026-01", "2026-02", "2026-03"):
+            base = {
+                "source": "WFP", "province": province, "market_name": "Market",
+                "commodity_std": "Millet", "origin": origin,
+                "target": origin, "last": 100.0, "actual": 100.0,
+            }
+            rows.append({
+                **base, "method": "model", "forecast": 105.0,
+                "abs_err": 5.0, "pct_err": 5.0,
+            })
+            rows.append({
+                **base, "method": "naive", "forecast": 110.0,
+                "abs_err": 10.0, "pct_err": 10.0,
+            })
+
+    record = track_record_by_commodity(pd.DataFrame(rows), n_origins=12)
+    assert len(record) == 1
+    assert record[0]["n"] == 60
+    assert record[0]["months"] == 3

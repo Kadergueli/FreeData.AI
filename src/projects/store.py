@@ -45,11 +45,7 @@ class ProjectStore:
     def _connect(self):
         if self._pg_url:
             return _db.pg_connect(self._pg_url, self._pg_schema)
-        conn = sqlite3.connect(str(self.db_path), timeout=15.0)
-        conn.row_factory = sqlite3.Row
-        conn.execute("PRAGMA foreign_keys = ON;")
-        conn.execute("PRAGMA journal_mode = WAL;")
-        return conn
+        return _db.sqlite_connect(self.db_path, foreign_keys=True)
 
     def _init_schema(self) -> None:
         with self._connect() as conn:
@@ -585,6 +581,8 @@ class ProjectStore:
             return out
 
     def get_study_version_pdf(self, owner_id: str, project_id: str, study_id: str, version_number: int) -> bytes:
+        dossier_raw: Optional[str] = None
+        blob_bytes: Optional[bytes] = None
         with self._connect() as conn:
             row = conn.execute(
                 "SELECT artifact_path, dossier_json FROM study_versions WHERE owner_id = ? AND project_id = ? AND study_id = ? AND version_number = ?",
@@ -594,25 +592,28 @@ class ProjectStore:
                 raise KeyError(f"Version introuvable : {study_id} v{version_number}")
             art = row["artifact_path"]
             if art == "on_demand:":
-                from src.reports.pdf_generator import render_market_study_pdf
-
-                dossier = json.loads(row["dossier_json"])
-                return render_market_study_pdf(dossier)
-            if art == "db:":
+                dossier_raw = row["dossier_json"]
+            elif art == "db:":
                 blob = conn.execute(
                     "SELECT a.pdf FROM study_artifacts a JOIN study_versions v ON v.version_id = a.version_id "
                     "WHERE v.owner_id = ? AND v.project_id = ? AND v.study_id = ? AND v.version_number = ?",
                     (owner_id, project_id, study_id, version_number),
                 ).fetchone()
-                if not blob:
-                    from src.reports.pdf_generator import render_market_study_pdf
+                if blob:
+                    blob_bytes = bytes(blob["pdf"])
+                else:
+                    dossier_raw = row["dossier_json"]
 
-                    dossier = json.loads(row["dossier_json"])
-                    return render_market_study_pdf(dossier)
-                return bytes(blob["pdf"])
-            if not art or not Path(art).is_file():
-                raise FileNotFoundError(f"Artefact PDF manquant ou supprime pour {study_id} v{version_number}.")
-            return Path(art).read_bytes()
+        if blob_bytes is not None:
+            return blob_bytes
+        if dossier_raw is not None:
+            from src.reports.pdf_generator import render_market_study_pdf
+
+            dossier = json.loads(dossier_raw)
+            return render_market_study_pdf(dossier)
+        if not art or not Path(art).is_file():
+            raise FileNotFoundError(f"Artefact PDF manquant ou supprime pour {study_id} v{version_number}.")
+        return Path(art).read_bytes()
 
     def compare_study_versions(self, owner_id: str, project_id: str, study_id: str, v1: int, v2: int) -> dict[str, Any]:
         with self._connect() as conn:

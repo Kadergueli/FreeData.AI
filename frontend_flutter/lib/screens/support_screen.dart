@@ -110,6 +110,7 @@ class _SupportScreenState extends State<SupportScreen> {
         subject: subj,
         description: desc,
       );
+      if (!mounted) return;
       _subjCtrl.clear();
       _descCtrl.clear();
       await _loadTickets();
@@ -141,8 +142,8 @@ class _SupportScreenState extends State<SupportScreen> {
         rating: _fbRating,
         comment: _fbCommentCtrl.text.trim(),
       );
-      _fbCommentCtrl.clear();
       if (!mounted) return;
+      _fbCommentCtrl.clear();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(tr('Merci pour votre avis !'))),
       );
@@ -279,13 +280,22 @@ class _SupportScreenState extends State<SupportScreen> {
                           height: 1.45,
                         ),
                       ),
+                      const SizedBox(height: 8),
+                      Text(
+                        tr('Problème d’accès ou mot de passe oublié ? Cliquez sur « Se connecter » puis sur « Mot de passe oublié ? ».'),
+                        style: const TextStyle(
+                          fontSize: AppText.caption,
+                          color: AppColors.subtle,
+                          height: 1.4,
+                        ),
+                      ),
                       const SizedBox(height: 16),
                       Wrap(
                         spacing: 10,
                         runSpacing: 8,
                         children: [
                           FDPrimaryButton(
-                            label: 'Se connecter',
+                            label: tr('Se connecter'),
                             icon: Icons.login_rounded,
                             onPressed: () => _openAuth(register: false),
                           ),
@@ -411,7 +421,8 @@ class _SupportScreenState extends State<SupportScreen> {
                             setState(() => _fbFeature = v ?? 'ai_response'),
                       ),
                       const SizedBox(height: 8),
-                      Row(
+                      Wrap(
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           Text(
                             tr('Note : '),

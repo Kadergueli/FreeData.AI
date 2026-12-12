@@ -34,23 +34,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
         {'id': 'auto', 'label': tr('Détection automatique (Tchad)')},
         {
           'id': 'markets_and_prices',
-          'label': tr('Marchés et prix des produits (données actives)')
+          'label': tr('Marchés et prix des produits')
         },
-        {'id': 'agriculture', 'label': tr('Agriculture (données actives)')},
-        {'id': 'economy', 'label': tr('Économie (en préparation)')},
-        {'id': 'health', 'label': tr('Santé (en préparation)')},
-        {'id': 'population', 'label': tr('Population (en préparation)')},
-        {'id': 'environment', 'label': tr('Environnement (en préparation)')},
-        {
-          'id': 'infrastructure',
-          'label': tr('Infrastructures (en préparation)')
-        },
-        {'id': 'transport', 'label': tr('Transport (en préparation)')},
+        {'id': 'agriculture', 'label': tr('Agriculture')},
       ];
 
   static const List<String> _agroHubOptions = [
     "N'Djamena",
-    'Abeche',
+    'Abéché',
     'Ati',
     'Bol',
     'Bongor',
@@ -343,7 +334,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           FDBadge(
                             label: isPro
                                 ? tr('ABONNEMENT PRO')
-                                : tr('PLAN GRATUIT'),
+                                : tr('PLAN STANDARD'),
                             color: isPro ? AppColors.greenDark : AppColors.blue,
                             backgroundColor: isPro
                                 ? AppColors.greenSoft

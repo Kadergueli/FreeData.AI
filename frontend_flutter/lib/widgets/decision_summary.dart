@@ -120,7 +120,7 @@ DecisionSummary? campaignDecision(Map<String, dynamic>? rec) {
     level: DecisionLevel.fragile,
     title: tr('Rentable seulement si le prix se maintient'),
     headline: tr(
-        'Gain central {v1}, mais perte de {v2} si le prix retombe à {v3} F/kg. N’engagez que ce que vous pouvez perdre.',
+        'Gain central {v1}, avec un risque de perte de {v2} si le prix redescend à {v3} FCFA/kg. Sécurisez vos débouchés avant engagement.',
         {
           'v1': fmtDecisionXaf(centralNet),
           'v2': fmtDecisionXaf(prudentNet.abs()),
@@ -141,7 +141,7 @@ DecisionSummary? farmDecision(Map<String, dynamic>? res) {
       level: DecisionLevel.incomplete,
       title: tr('Coûts à compléter'),
       headline: tr(
-          'Aucune charge n’est saisie : le résultat affiché est trop optimiste pour décider. Renseignez semences, engrais, main-d’œuvre et transport.'),
+          'Ajoutez vos coûts de campagne (semences, engrais, main-d’œuvre et transport) pour calculer le résultat net réel.'),
     );
   }
   final scs = (res['scenarios'] as List? ?? const []).whereType<Map>().toList();
@@ -350,7 +350,7 @@ class DecisionSummaryCard extends StatelessWidget {
         section(tr('À vérifier avant de vous engager'), summary.checks,
             bullet: '☐'),
         const SizedBox(height: 8),
-        Text(tr('Aide à la réflexion basée sur vos hypothèses et les prix observés — pas une garantie de gain.'),
+        Text(tr('Estimation calculée à partir de vos hypothèses et des prix observés.'),
             style:
                 TextStyle(fontSize: AppText.caption, color: AppColors.subtle)),
       ]),

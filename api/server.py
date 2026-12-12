@@ -1,3 +1,4 @@
+import asyncio
 import hmac
 import ipaddress
 import json
@@ -8,6 +9,7 @@ import re
 import threading
 import time
 import uuid
+import weakref
 from collections import defaultdict
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
@@ -15,14 +17,17 @@ from typing import Any, Literal, Optional
 import requests
 import pandas as pd
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse, Response, StreamingResponse
 from pydantic import BaseModel, Field, field_validator
+from starlette.background import BackgroundTask
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
-from src.config import settings
+from src.config import ON_RENDER, settings
+from src.db import close_all_pools
 from src.data_loader import load_clean_markets
 from src.forecasting import run_forecasting_pipeline
 from src.credit_passport import INDEX_NAME, PASSPORT_METHODOLOGY, compute_credit_passport, compute_recommended_max_loan
@@ -482,12 +487,21 @@ async def lifespan(app: FastAPI):
                 len(settings.premium_keys), "" if settings.premium_keys else " (offre premium DÉSACTIVÉE)",
                 settings.trusted_proxy_hops if settings.trusted_proxy_hops is not None else "non défini (IP falsifiable)",
                 settings.chat_max_concurrency)
-    try:
-        refresh_engines()
-    except Exception:
-        logger.exception("Chargement initial impossible : l'API démarre en mode dégradé (503).")
+    for attempt in range(1, 4):
+        try:
+            await run_in_threadpool(refresh_engines)
+            break
+        except Exception:
+            if attempt < 3:
+                logger.warning("Échec chargement initial (tentative %d/3) : nouvelle tentative…", attempt)
+                await asyncio.sleep(1.5 * attempt)
+            else:
+                logger.exception("Chargement initial impossible après 3 tentatives : l'API démarre en mode dégradé (503).")
     yield
     STATE.clear()
+    _REPORT_JOB_MANAGER.shutdown(wait=False)
+    _BENCHMARK_JOB_MANAGER.shutdown(wait=False)
+    close_all_pools()
 
 
 app = FastAPI(
@@ -555,8 +569,11 @@ async def observability_middleware(request: Request, call_next):
         if response.status_code == 429:
             _METRICS["rate_limit_violations"] += 1
         path = request.url.path
+        route = request.scope.get("route")
+        ep_key = getattr(route, "path", None) or "__unmatched__"
         ep_map = _METRICS["endpoints"]
-        ep_map[path] = ep_map.get(path, 0) + 1
+        if ep_key in ep_map or len(ep_map) < 200:
+            ep_map[ep_key] = ep_map.get(ep_key, 0) + 1
         if path.endswith("/chat"):
             _METRICS["chat_requests"] += 1
         elif "/reports/" in path and path.endswith("/pdf"):
@@ -591,7 +608,7 @@ async def observability_middleware(request: Request, call_next):
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
     if not request.url.path.startswith(("/docs", "/redoc")):
         response.headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'"
-    if getattr(settings, "on_render", False) or request.url.scheme == "https":
+    if ON_RENDER or request.url.scheme == "https":
         response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
     if request.url.path.startswith(("/api/v1/auth", "/api/v1/admin", "/api/v1/privacy")):
         response.headers["Cache-Control"] = "no-store"
@@ -739,7 +756,7 @@ class ChatResponse(BaseModel):
 
 
 @app.get("/api/v1/health")
-def health_check(response: Response):
+async def health_check(response: Response):
     snapshot = dict(STATE)
     ready = "agent" in snapshot
     # Render utilise cet endpoint comme health check : un état dégradé doit être
@@ -924,6 +941,7 @@ def agro_zone_profile_endpoint(
     return profile
 
 
+_STORES_LOCK = threading.Lock()
 _AGRO_ASSESSMENT_STORE: Optional[AgroFieldAssessmentStore] = None
 _AGRO_PROFILE_STORE: Optional[AgronomistProfileStore] = None
 
@@ -931,14 +949,16 @@ _AGRO_PROFILE_STORE: Optional[AgronomistProfileStore] = None
 def get_agro_assessment_store() -> AgroFieldAssessmentStore:
     global _AGRO_ASSESSMENT_STORE
     if _AGRO_ASSESSMENT_STORE is None:
-        try:
-            _AGRO_ASSESSMENT_STORE = AgroFieldAssessmentStore()
-        except Exception as exc:
-            logger.exception("Échec connexion AgroFieldAssessmentStore : %s", exc)
-            raise HTTPException(
-                status_code=503,
-                detail=f"Base des diagnostics agronomiques indisponible : {type(exc).__name__}",
-            ) from exc
+        with _STORES_LOCK:
+            if _AGRO_ASSESSMENT_STORE is None:
+                try:
+                    _AGRO_ASSESSMENT_STORE = AgroFieldAssessmentStore()
+                except Exception as exc:
+                    logger.exception("Échec connexion AgroFieldAssessmentStore : %s", exc)
+                    raise HTTPException(
+                        status_code=503,
+                        detail=f"Base des diagnostics agronomiques indisponible : {type(exc).__name__}",
+                    ) from exc
     return _AGRO_ASSESSMENT_STORE
 
 
@@ -946,56 +966,64 @@ def get_agro_assessment_store() -> AgroFieldAssessmentStore:
 def get_user_document_store() -> UserDocumentStore:
     global _USER_DOCUMENT_STORE
     if _USER_DOCUMENT_STORE is None:
-        try:
-            _USER_DOCUMENT_STORE = UserDocumentStore()
-        except Exception as exc:
-            logger.exception("Échec connexion UserDocumentStore (vérifier SUPABASE_DB_URL) : %s", exc)
-            raise HTTPException(
-                status_code=503,
-                detail=f"Base de données des documents indisponible (vérifiez SUPABASE_DB_URL sur Render) : {type(exc).__name__}",
-            ) from exc
+        with _STORES_LOCK:
+            if _USER_DOCUMENT_STORE is None:
+                try:
+                    _USER_DOCUMENT_STORE = UserDocumentStore()
+                except Exception as exc:
+                    logger.exception("Échec connexion UserDocumentStore (vérifier SUPABASE_DB_URL) : %s", exc)
+                    raise HTTPException(
+                        status_code=503,
+                        detail=f"Base de données des documents indisponible (vérifiez SUPABASE_DB_URL sur Render) : {type(exc).__name__}",
+                    ) from exc
     return _USER_DOCUMENT_STORE
 
 
 def get_subscription_store() -> SubscriptionStore:
     global _SUBSCRIPTION_STORE
     if _SUBSCRIPTION_STORE is None:
-        try:
-            _SUBSCRIPTION_STORE = SubscriptionStore()
-        except Exception as exc:
-            logger.exception("Échec connexion SubscriptionStore (vérifier SUPABASE_DB_URL) : %s", exc)
-            raise HTTPException(
-                status_code=503,
-                detail=f"Base de données applicative indisponible (vérifiez SUPABASE_DB_URL sur Render) : {type(exc).__name__}",
-            ) from exc
+        with _STORES_LOCK:
+            if _SUBSCRIPTION_STORE is None:
+                try:
+                    _SUBSCRIPTION_STORE = SubscriptionStore()
+                except Exception as exc:
+                    logger.exception("Échec connexion SubscriptionStore (vérifier SUPABASE_DB_URL) : %s", exc)
+                    raise HTTPException(
+                        status_code=503,
+                        detail=f"Base de données applicative indisponible (vérifiez SUPABASE_DB_URL sur Render) : {type(exc).__name__}",
+                    ) from exc
     return _SUBSCRIPTION_STORE
 
 
 def get_auth_store() -> AuthStore:
     global _AUTH_STORE
     if _AUTH_STORE is None:
-        try:
-            _AUTH_STORE = AuthStore()
-        except Exception as exc:
-            logger.exception("Échec connexion AuthStore (vérifier SUPABASE_DB_URL) : %s", exc)
-            raise HTTPException(
-                status_code=503,
-                detail=f"Base de données des comptes indisponible (vérifiez SUPABASE_DB_URL sur Render) : {type(exc).__name__}",
-            ) from exc
+        with _STORES_LOCK:
+            if _AUTH_STORE is None:
+                try:
+                    _AUTH_STORE = AuthStore()
+                except Exception as exc:
+                    logger.exception("Échec connexion AuthStore (vérifier SUPABASE_DB_URL) : %s", exc)
+                    raise HTTPException(
+                        status_code=503,
+                        detail=f"Base de données des comptes indisponible (vérifiez SUPABASE_DB_URL sur Render) : {type(exc).__name__}",
+                    ) from exc
     return _AUTH_STORE
 
 
 def get_conversation_store() -> ConversationStore:
     global _CONVERSATION_STORE
     if _CONVERSATION_STORE is None:
-        try:
-            _CONVERSATION_STORE = ConversationStore()
-        except Exception as exc:
-            logger.exception("Échec connexion ConversationStore (vérifier SUPABASE_DB_URL) : %s", exc)
-            raise HTTPException(
-                status_code=503,
-                detail=f"Base de données des conversations indisponible (vérifiez SUPABASE_DB_URL sur Render) : {type(exc).__name__}",
-            ) from exc
+        with _STORES_LOCK:
+            if _CONVERSATION_STORE is None:
+                try:
+                    _CONVERSATION_STORE = ConversationStore()
+                except Exception as exc:
+                    logger.exception("Échec connexion ConversationStore (vérifier SUPABASE_DB_URL) : %s", exc)
+                    raise HTTPException(
+                        status_code=503,
+                        detail=f"Base de données des conversations indisponible (vérifiez SUPABASE_DB_URL sur Render) : {type(exc).__name__}",
+                    ) from exc
     return _CONVERSATION_STORE
 
 
@@ -1005,7 +1033,9 @@ _PROJECT_STORE: Optional[ProjectStore] = None
 def get_project_store() -> ProjectStore:
     global _PROJECT_STORE
     if _PROJECT_STORE is None:
-        _PROJECT_STORE = ProjectStore()
+        with _STORES_LOCK:
+            if _PROJECT_STORE is None:
+                _PROJECT_STORE = ProjectStore()
     return _PROJECT_STORE
 
 
@@ -1369,6 +1399,17 @@ def chat_stream_endpoint(
             headers={"Retry-After": "5"},
         )
 
+    slot_lock = threading.Lock()
+    slot_released = False
+
+    def _release_slot() -> None:
+        nonlocal slot_released
+        with slot_lock:
+            if slot_released:
+                return
+            slot_released = True
+        _CHAT_SLOTS.release()
+
     def _event_stream():
         try:
             yield f"event: status\ndata: {json.dumps({'phase': 'analyzing'}, ensure_ascii=False)}\n\n"
@@ -1396,16 +1437,23 @@ def chat_stream_endpoint(
                 idx = end
             yield f"event: done\ndata: {json.dumps(validated, ensure_ascii=False)}\n\n"
         finally:
-            _CHAT_SLOTS.release()
+            _release_slot()
 
-    return StreamingResponse(
-        _event_stream(),
-        media_type="text/event-stream",
-        headers={
-            "Cache-Control": "no-cache",
-            "X-Accel-Buffering": "no",
-        },
-    )
+    try:
+        gen = _event_stream()
+        weakref.finalize(gen, _release_slot)
+        return StreamingResponse(
+            gen,
+            media_type="text/event-stream",
+            headers={
+                "Cache-Control": "no-cache",
+                "X-Accel-Buffering": "no",
+            },
+            background=BackgroundTask(_release_slot),
+        )
+    except BaseException:
+        _release_slot()
+        raise
 
 
 @app.get("/api/v1/forecasts", dependencies=[Depends(_data_rate_limit_dependency)])
@@ -1754,7 +1802,9 @@ def _require_project_owner(
 def get_agro_profile_store() -> AgronomistProfileStore:
     global _AGRO_PROFILE_STORE
     if _AGRO_PROFILE_STORE is None:
-        _AGRO_PROFILE_STORE = AgronomistProfileStore()
+        with _STORES_LOCK:
+            if _AGRO_PROFILE_STORE is None:
+                _AGRO_PROFILE_STORE = AgronomistProfileStore()
     return _AGRO_PROFILE_STORE
 
 
@@ -2189,7 +2239,9 @@ _MARKET_WATCH_STORE: Optional[MarketWatchlistStore] = None
 def get_market_watch_store() -> MarketWatchlistStore:
     global _MARKET_WATCH_STORE
     if _MARKET_WATCH_STORE is None:
-        _MARKET_WATCH_STORE = MarketWatchlistStore()
+        with _STORES_LOCK:
+            if _MARKET_WATCH_STORE is None:
+                _MARKET_WATCH_STORE = MarketWatchlistStore()
     return _MARKET_WATCH_STORE
 
 
@@ -2291,7 +2343,9 @@ _MARKET_ALERT_STORE: Optional[MarketAlertStore] = None
 def get_market_alert_store() -> MarketAlertStore:
     global _MARKET_ALERT_STORE
     if _MARKET_ALERT_STORE is None:
-        _MARKET_ALERT_STORE = MarketAlertStore()
+        with _STORES_LOCK:
+            if _MARKET_ALERT_STORE is None:
+                _MARKET_ALERT_STORE = MarketAlertStore()
     return _MARKET_ALERT_STORE
 
 
@@ -3056,6 +3110,9 @@ def get_metrics(x_admin_token: Optional[str] = Header(default=None)):
     _require_admin_token(x_admin_token, "read_overview")
     with _METRICS_LOCK:
         snap = dict(_METRICS)
+        snap["error_categories"] = dict(_METRICS.get("error_categories", {}))
+        snap["recent_errors"] = [dict(e) for e in _METRICS.get("recent_errors", [])]
+        snap["endpoints"] = dict(_METRICS.get("endpoints", {}))
     total = max(1, snap["total_requests"])
     snap["avg_latency_ms"] = round(snap.pop("total_latency_ms") / total, 2)
     return snap
@@ -3084,7 +3141,11 @@ def create_report_job_endpoint(
 
     def _task(progress_cb):
         progress_cb(30)
-        dossier = _build_study_dossier_or_404(payload, state)
+        try:
+            current_state = get_state()  # état le plus récent si disponible
+        except HTTPException:
+            current_state = state  # sinon l'instantané pris à la création du travail
+        dossier = _build_study_dossier_or_404(payload, current_state)
         validation = dossier.get("validation") or {}
         if not validation.get("can_deliver_pdf", True):
             raise ValueError("Validation QA échouée : " + "; ".join(validation.get("required_corrections") or []))
@@ -3545,19 +3606,21 @@ _HYBRID_RAG: Optional[HybridRAGEngine] = None
 def get_hybrid_rag() -> HybridRAGEngine:
     global _HYBRID_RAG
     if _HYBRID_RAG is None:
-        rag = HybridRAGEngine()
-        from pathlib import Path
-        root = Path(__file__).resolve().parents[1]
-        for doc_name in ("METHODOLOGY.md", "DATA_CATALOG.md", "DATA_GOVERNANCE_POLICY.md", "DATA_LICENSING_POLICY.md", "RESPONSIBLE_AI_POLICY.md"):
-            p = root / doc_name
-            if p.is_file():
-                rag.ingest_file(p, source=doc_name)
-        ingest_public_manifest(
-            rag,
-            docs_dir=root / "docs",
-            manifest_path=root / "docs" / "manifest.json",
-        )
-        _HYBRID_RAG = rag
+        with _STORES_LOCK:
+            if _HYBRID_RAG is None:
+                rag = HybridRAGEngine()
+                from pathlib import Path
+                root = Path(__file__).resolve().parents[1]
+                for doc_name in ("METHODOLOGY.md", "DATA_CATALOG.md", "DATA_GOVERNANCE_POLICY.md", "DATA_LICENSING_POLICY.md", "RESPONSIBLE_AI_POLICY.md"):
+                    p = root / doc_name
+                    if p.is_file():
+                        rag.ingest_file(p, source=doc_name)
+                ingest_public_manifest(
+                    rag,
+                    docs_dir=root / "docs",
+                    manifest_path=root / "docs" / "manifest.json",
+                )
+                _HYBRID_RAG = rag
     return _HYBRID_RAG
 
 
@@ -3920,111 +3983,119 @@ def platform_chat_endpoint(
         )
     DomainRegistry.record_usage(domain_mod.domain_id)
     agent: FreeDataAIAgent = state["agent"]
-
-    # Structured simulator context is authoritative for these workflows, even when
-    # the user has a non-Auto domain selected in the chat preferences.
-    if _is_structured_business_study_context(payload.study_context):
-        res = agent.answer(
-            payload.message,
-            history=payload.history,
-            tier=eff_tier,
-            study_context=payload.study_context,
-            private_chunks=private_chunks,
+    if not _CHAT_SLOTS.acquire(timeout=_CHAT_WAIT_S):
+        raise HTTPException(
+            status_code=503,
+            detail="Assistant très sollicité. Réessayez dans un instant.",
+            headers={"Retry-After": "5"},
         )
-        return {**res, "domain": domain_mod.domain_id, "domain_label": domain_mod.label_fr, "quota": quota_info}
-
-    if domain_mod.execution_pipeline == "chad_agent":
-        if domain_mod.domain_id == "agriculture":
-            return _handle_agriculture_chat(
-                payload=payload,
-                agent=agent,
-                eff_tier=eff_tier,
+    try:
+        # Structured simulator context is authoritative for these workflows, even when
+        # the user has a non-Auto domain selected in the chat preferences.
+        if _is_structured_business_study_context(payload.study_context):
+            res = agent.answer(
+                payload.message,
+                history=payload.history,
+                tier=eff_tier,
+                study_context=payload.study_context,
                 private_chunks=private_chunks,
-                quota_info=quota_info,
-                domain_mod=domain_mod,
-                rag=rag,
-                owner_id=owner_id,
             )
-        if domain_mod.domain_id == "environment":
-            return _handle_environment_chat(
-                payload=payload,
-                agent=agent,
-                eff_tier=eff_tier,
-                private_chunks=private_chunks,
-                quota_info=quota_info,
-                domain_mod=domain_mod,
-                rag=rag,
-            )
-        res = agent.answer(
-            payload.message,
-            history=payload.history,
-            tier=eff_tier,
-            study_context=payload.study_context,
-            private_chunks=private_chunks,
-        )
-        return {**res, "domain": domain_mod.domain_id, "domain_label": domain_mod.label_fr, "quota": quota_info}
+            return {**res, "domain": domain_mod.domain_id, "domain_label": domain_mod.label_fr, "quota": quota_info}
 
-    if domain_mod.execution_pipeline == "ml_orchestrator":
-        orch = IntelligenceOrchestrator(analytics=svc, rag=rag)
-        anom_df = state.get("anomalies")
-        if anom_df is None or (isinstance(anom_df, pd.DataFrame) and anom_df.empty):
-            anom_df = state.get("anomalies_df", pd.DataFrame())
-        out = orch.handle(
-            payload.message,
-            forecast_df=state["forecast_df"],
-            hist_df=state.get("hist_df", pd.DataFrame()),
-            passport_df=state.get("passport_df", pd.DataFrame()),
-            anomalies_df=anom_df,
-        )
+        if domain_mod.execution_pipeline == "chad_agent":
+            if domain_mod.domain_id == "agriculture":
+                return _handle_agriculture_chat(
+                    payload=payload,
+                    agent=agent,
+                    eff_tier=eff_tier,
+                    private_chunks=private_chunks,
+                    quota_info=quota_info,
+                    domain_mod=domain_mod,
+                    rag=rag,
+                    owner_id=owner_id,
+                )
+            if domain_mod.domain_id == "environment":
+                return _handle_environment_chat(
+                    payload=payload,
+                    agent=agent,
+                    eff_tier=eff_tier,
+                    private_chunks=private_chunks,
+                    quota_info=quota_info,
+                    domain_mod=domain_mod,
+                    rag=rag,
+                )
+            res = agent.answer(
+                payload.message,
+                history=payload.history,
+                tier=eff_tier,
+                study_context=payload.study_context,
+                private_chunks=private_chunks,
+            )
+            return {**res, "domain": domain_mod.domain_id, "domain_label": domain_mod.label_fr, "quota": quota_info}
+
+        if domain_mod.execution_pipeline == "ml_orchestrator":
+            orch = IntelligenceOrchestrator(analytics=svc, rag=rag)
+            anom_df = state.get("anomalies")
+            if anom_df is None or (isinstance(anom_df, pd.DataFrame) and anom_df.empty):
+                anom_df = state.get("anomalies_df", pd.DataFrame())
+            out = orch.handle(
+                payload.message,
+                forecast_df=state["forecast_df"],
+                hist_df=state.get("hist_df", pd.DataFrame()),
+                passport_df=state.get("passport_df", pd.DataFrame()),
+                anomalies_df=anom_df,
+            )
+            return {
+                "reply": f"**[{domain_mod.label_fr}]** Outil exécuté : `{out['tool_used']}` (portée : {out['geographic_scope']}, méthodologie : {out['methodology']}).",
+                "intent": out["tool_used"],
+                "entities": {},
+                "sources": [{"title": str(s)} for s in out.get("sources", [])] + [
+                    {"title": c["title"], "source": c["source"], "score": c["similarity"]} for c in private_chunks
+                ],
+                "summary": out["result"],
+                "domain": domain_mod.domain_id,
+                "domain_label": domain_mod.label_fr,
+                "quota": quota_info,
+            }
+
+        # General AI, Education, Academic Research, Tech & Programming, Productivity
+        rag_hits = list(private_chunks) + rag.search(payload.message, top_k=3)
+        sources = [
+            {"title": h["title"], "source": h["source"], "score": h.get("score") or h.get("similarity")}
+            for h in rag_hits
+        ]
+        if private_chunks and settings.llm_api_key:
+            doc_facts = "**Contexte documentaire privé (indexation Jina) :**\n" + "\n".join(
+                f"- **{c.get('titre')}** (segment {c.get('page', 1)}) : {c.get('content', '')}"
+                for c in private_chunks
+            )
+            reply = agent._synthesize_with_llm(
+                payload.message,
+                doc_facts,
+                private_chunks,
+                history=payload.history,
+            )
+        elif eff_tier == "premium" and settings.llm_api_key:
+            llm_reply = agent._converse_with_llm(
+                payload.message,
+                payload.history,
+                f"domaine {domain_mod.label_fr} — {domain_mod.instructions}",
+            )
+            reply = llm_reply or _fallback_domain_reply(domain_mod, payload.message, rag_hits)
+        else:
+            reply = _fallback_domain_reply(domain_mod, payload.message, rag_hits)
+
         return {
-            "reply": f"**[{domain_mod.label_fr}]** Outil exécuté : `{out['tool_used']}` (portée : {out['geographic_scope']}, méthodologie : {out['methodology']}).",
-            "intent": out["tool_used"],
+            "reply": reply,
+            "intent": f"domain_{domain_mod.domain_id}",
             "entities": {},
-            "sources": [{"title": str(s)} for s in out.get("sources", [])] + [
-                {"title": c["title"], "source": c["source"], "score": c["similarity"]} for c in private_chunks
-            ],
-            "summary": out["result"],
+            "sources": sources,
             "domain": domain_mod.domain_id,
             "domain_label": domain_mod.label_fr,
             "quota": quota_info,
         }
-
-    # General AI, Education, Academic Research, Tech & Programming, Productivity
-    rag_hits = list(private_chunks) + rag.search(payload.message, top_k=3)
-    sources = [
-        {"title": h["title"], "source": h["source"], "score": h.get("score") or h.get("similarity")}
-        for h in rag_hits
-    ]
-    if private_chunks and settings.llm_api_key:
-        doc_facts = "**Contexte documentaire privé (indexation Jina) :**\n" + "\n".join(
-            f"- **{c.get('titre')}** (segment {c.get('page', 1)}) : {c.get('content', '')}"
-            for c in private_chunks
-        )
-        reply = agent._synthesize_with_llm(
-            payload.message,
-            doc_facts,
-            private_chunks,
-            history=payload.history,
-        )
-    elif eff_tier == "premium" and settings.llm_api_key:
-        llm_reply = agent._converse_with_llm(
-            payload.message,
-            payload.history,
-            f"domaine {domain_mod.label_fr} — {domain_mod.instructions}",
-        )
-        reply = llm_reply or _fallback_domain_reply(domain_mod, payload.message, rag_hits)
-    else:
-        reply = _fallback_domain_reply(domain_mod, payload.message, rag_hits)
-
-    return {
-        "reply": reply,
-        "intent": f"domain_{domain_mod.domain_id}",
-        "entities": {},
-        "sources": sources,
-        "domain": domain_mod.domain_id,
-        "domain_label": domain_mod.label_fr,
-        "quota": quota_info,
-    }
+    finally:
+        _CHAT_SLOTS.release()
 
 
 def _match_agro_hub_in_query(query: str) -> Optional[str]:
@@ -5129,7 +5200,7 @@ async def payment_webhook_endpoint(
         )
     raw_body = await request.body()
     try:
-        return sub_store.process_webhook_idempotent(adapter, raw_body, sig, secret)
+        return await run_in_threadpool(sub_store.process_webhook_idempotent, adapter, raw_body, sig, secret)
     except PermissionError as exc:
         raise HTTPException(status_code=403, detail=str(exc)) from exc
     except ValueError as exc:
@@ -5281,7 +5352,7 @@ def upload_user_document_endpoint(
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
-    if payload.chunk_offset == 0 and not result.get("deduplicated"):
+    if payload.chunk_offset == 0 and not result.get("duplicate") and not result.get("deduplicated"):
         _consume_user_quota(
             owner_id,
             x_premium_key,
@@ -5325,7 +5396,9 @@ _ADMIN_SERVICE: Optional[AdminService] = None
 def get_admin_service() -> AdminService:
     global _ADMIN_SERVICE
     if _ADMIN_SERVICE is None:
-        _ADMIN_SERVICE = AdminService()
+        with _STORES_LOCK:
+            if _ADMIN_SERVICE is None:
+                _ADMIN_SERVICE = AdminService()
     return _ADMIN_SERVICE
 
 
@@ -5513,6 +5586,85 @@ def _probe_providers_health(state: dict, *, live_probe: bool = False) -> dict:
     }
 
 
+
+def _probe_market_source_read_access() -> dict:
+    """Vérifie la lecture des colonnes de provenance sans retourner de données ni de secrets."""
+    service_key = (settings.supabase_service_key or "").strip()
+    base_url = (settings.supabase_url or "").strip().rstrip("/")
+    if not service_key or not base_url:
+        return {
+            "service_role_configured": bool(service_key),
+            "source_access_status": "UNAVAILABLE",
+            "provenance_columns_verified": False,
+        }
+
+    try:
+        response = requests.get(
+            f"{base_url}/rest/v1/v_clean_markets",
+            headers={
+                "apikey": service_key,
+                "Authorization": f"Bearer {service_key}",
+                "Accept": "application/json",
+            },
+            params={
+                "select": "source,market_name,commodity_std,month_date,price_value,unit_clean",
+                "limit": 1,
+            },
+            timeout=8,
+        )
+        if response.status_code == 200:
+            return {
+                "service_role_configured": True,
+                "source_access_status": "CONNECTED",
+                "provenance_columns_verified": True,
+            }
+        if response.status_code in (401, 403):
+            status = "DENIED"
+        else:
+            status = "UNAVAILABLE"
+        logger.warning(
+            "Admin market-source access probe returned HTTP %s.",
+            response.status_code,
+        )
+        return {
+            "service_role_configured": True,
+            "source_access_status": status,
+            "provenance_columns_verified": False,
+        }
+    except Exception as exc:
+        logger.warning(
+            "Admin market-source access probe failed (%s).",
+            type(exc).__name__,
+        )
+        return {
+            "service_role_configured": True,
+            "source_access_status": "UNAVAILABLE",
+            "provenance_columns_verified": False,
+        }
+
+
+@app.get(
+    "/api/v1/admin/market-source-access",
+    dependencies=[Depends(_admin_rate_limit_dependency)],
+)
+def admin_market_source_access_endpoint(
+    actor_info: tuple[str, str] = Depends(_require_admin_actor),
+    admin: AdminService = Depends(get_admin_service),
+):
+    """Diagnostic administrateur : statut d'accès uniquement, aucune donnée source."""
+    _, role = actor_info
+    try:
+        admin.check_permission(role, "read_overview")
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
+
+    result = _probe_market_source_read_access()
+    return {
+        **result,
+        "checked_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+    }
+
+
 def _build_operational_warnings(
     providers_health: dict,
     api_metrics: dict,
@@ -5608,7 +5760,8 @@ def admin_overview_endpoint(
     with _METRICS_LOCK:
         api_metrics = dict(_METRICS)
         api_metrics["error_categories"] = dict(_METRICS.get("error_categories", {}))
-        api_metrics["recent_errors"] = list(_METRICS.get("recent_errors", []))
+        api_metrics["recent_errors"] = [dict(e) for e in _METRICS.get("recent_errors", [])]
+        api_metrics["endpoints"] = dict(_METRICS.get("endpoints", {}))
     api_metrics["avg_latency_ms"] = round(api_metrics.pop("total_latency_ms", 0.0) / max(1, api_metrics.get("total_requests", 1)), 2)
 
     users = admin.list_users(sub_store, auth_store=auth_store, limit=500, offset=0)
@@ -6232,7 +6385,9 @@ _SUPPORT_STORE: Optional[SupportFeedbackStore] = None
 def get_support_store() -> SupportFeedbackStore:
     global _SUPPORT_STORE
     if _SUPPORT_STORE is None:
-        _SUPPORT_STORE = SupportFeedbackStore()
+        with _STORES_LOCK:
+            if _SUPPORT_STORE is None:
+                _SUPPORT_STORE = SupportFeedbackStore()
     return _SUPPORT_STORE
 
 

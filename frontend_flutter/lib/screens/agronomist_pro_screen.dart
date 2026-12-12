@@ -49,7 +49,10 @@ class AgronomistProScreen extends StatefulWidget {
   State<AgronomistProScreen> createState() => _AgronomistProScreenState();
 }
 
-class _AgronomistProScreenState extends State<AgronomistProScreen> {
+class _AgronomistProScreenState extends State<AgronomistProScreen>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
   static Map<String, String> get _cropLabels => {
         'millet': tr('Mil'),
         'sorghum': tr('Sorgho rouge'),
@@ -119,6 +122,17 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
     if (_hasAccess) {
       _loadOfficialProfile();
       _loadHistory();
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant AgronomistProScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final incoming = widget.initialHub;
+    if (incoming != null &&
+        incoming != oldWidget.initialHub &&
+        widget.availableHubs.contains(incoming)) {
+      _hub = incoming;
     }
   }
 
@@ -350,15 +364,17 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                             borderRadius: BorderRadius.circular(10),
                             border: Border.all(color: AppColors.infoBorder),
                           ),
-                          child: CustomPaint(
-                            painter: _ChadHubMapPainter(
-                              hubs: _chadHubCoords,
-                              selectedLat: selLat,
-                              selectedLon: selLon,
-                              minLat: minLat,
-                              maxLat: maxLat,
-                              minLon: minLon,
-                              maxLon: maxLon,
+                          child: RepaintBoundary(
+                            child: CustomPaint(
+                              painter: _ChadHubMapPainter(
+                                hubs: _chadHubCoords,
+                                selectedLat: selLat,
+                                selectedLon: selLon,
+                                minLat: minLat,
+                                maxLat: maxLat,
+                                minLon: minLon,
+                                maxLon: maxLon,
+                              ),
                             ),
                           ),
                         ),
@@ -509,7 +525,7 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setLocal) => AlertDialog(
-          title: Text(tr('Générer un Credit Passport Agro')),
+          title: Text(tr('Générer un Passeport Crédit Agro')),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -570,7 +586,7 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
       await showDialog<void>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: Text(tr('Credit Passport · {v1} ({v2})',
+          title: Text(tr('Passeport Crédit · {v1} ({v2})',
               {'v1': cp['label_fr'] ?? '', 'v2': cp['province'] ?? ''})),
           content: SizedBox(
             width: 460,
@@ -595,11 +611,15 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                     Padding(
                       padding: const EdgeInsets.only(bottom: 4),
                       child: Text(
-                        tr('• {v1} : CA {v2} FCFA | DSCR {v3}', {
-                          'v1': s['description'],
-                          'v2': s['estimated_revenue_xaf'] ?? '—',
-                          'v3': s['dscr'] ?? '—'
-                        }),
+                        tr(
+                            '• {v1} : CA {v2} FCFA | Couverture prêt (DSCR) {v3}',
+                            {
+                              'v1': s['description'],
+                              'v2': s['estimated_revenue_xaf'] is num
+                                  ? formatXaf(s['estimated_revenue_xaf'] as num)
+                                  : (s['estimated_revenue_xaf'] ?? '—'),
+                              'v3': s['dscr'] ?? '—'
+                            }),
                         style: const TextStyle(fontSize: AppText.body),
                       ),
                     ),
@@ -614,7 +634,9 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                         child: Text(
                           tr('• {v1} : {v2} FCFA ({v3}%)', {
                             'v1': step['period'],
-                            'v2': step['installment_xaf'],
+                            'v2': step['installment_xaf'] is num
+                                ? formatXaf(step['installment_xaf'] as num)
+                                : (step['installment_xaf'] ?? '—'),
                             'v3': step['share_pct']
                           }),
                           style: const TextStyle(fontSize: AppText.body),
@@ -985,7 +1007,36 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
       );
     }
 
-    await showDialog<void>(
+    final allCtrls = [
+      aLabel,
+      aLat,
+      aLon,
+      aArea,
+      aPh,
+      aOm,
+      aN,
+      aP,
+      aK,
+      bLabel,
+      bLat,
+      bLon,
+      bArea,
+      bPh,
+      bOm,
+      bN,
+      bP,
+      bK,
+      cLabel,
+      cLat,
+      cLon,
+      cArea,
+      cPh,
+      cOm,
+      cN,
+      cP,
+      cK,
+    ];
+    final route = DialogRoute<void>(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDlg) {
@@ -1091,7 +1142,7 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                             DataColumn(label: Text(tr('Score /100'))),
                             DataColumn(label: Text(tr('Dist. marché'))),
                             DataColumn(label: Text(tr('Hum. rac.'))),
-                            DataColumn(label: Text(tr('Prix ML'))),
+                            DataColumn(label: Text(tr('Prix prévu'))),
                             DataColumn(label: Text(tr('CA Central'))),
                           ],
                           rows: tableRows.map((r) {
@@ -1204,11 +1255,13 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                             agronomistName: _firmCtrl.text,
                             agronomistLicense: _licenseCtrl.text,
                           );
+                          if (!ctx.mounted) return;
                           setDlg(() {
                             cmpData = res;
                             comparing = false;
                           });
                         } catch (e) {
+                          if (!ctx.mounted) return;
                           setDlg(() {
                             cmpErr = errText(e);
                             comparing = false;
@@ -1225,7 +1278,7 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                       ? tr('PDF…')
                       : (_isOfficialApproved
                           ? tr('PDF Comparatif')
-                          : tr('PDF (validation admin requise)'))),
+                          : tr('PDF (profil à valider)'))),
                   onPressed: (downloading || !_isOfficialApproved)
                       ? null
                       : () async {
@@ -1243,9 +1296,12 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                             triggerPdfDownload(
                                 bytes, 'freedata_comparatif_agro.pdf');
                           } catch (e) {
+                            if (!ctx.mounted) return;
                             setDlg(() => cmpErr = errText(e));
                           } finally {
-                            setDlg(() => downloading = false);
+                            if (ctx.mounted) {
+                              setDlg(() => downloading = false);
+                            }
                           }
                         },
                 ),
@@ -1254,10 +1310,19 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
         },
       ),
     );
+    try {
+      await Navigator.of(context).push<void>(route);
+      await route.completed;
+    } finally {
+      for (final c in allCtrls) {
+        c.dispose();
+      }
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final assessment = _result?['assessment'] is Map
         ? Map<String, dynamic>.from(_result!['assessment'] as Map)
         : null;
@@ -1333,7 +1398,7 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                       )
                     else
                       Text(
-                        tr('Activez l’offre PRO depuis l’onglet Abonnement & Quotas pour débloquer cet outil.'),
+                        tr('Activez l’offre PRO depuis Mon compte → Abonnement & Quotas pour débloquer cet outil.'),
                         style: TextStyle(
                           fontWeight: FontWeight.w600,
                           color: AppColors.blue,
@@ -1348,7 +1413,7 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      tr('1. Localisation & Mesures laboratoire de la parcelle'),
+                      tr('1. Pôle régional & parcelle'),
                       style: TextStyle(
                         fontSize: AppText.heading,
                         fontWeight: FontWeight.w700,
@@ -1357,7 +1422,7 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      tr('Renseignez uniquement les mesures réellement disponibles. Les valeurs déclarées sans justificatif de laboratoire sont signalées comme non vérifiées ; sans mesure, le résultat reste un pré-diagnostic régional.'),
+                      tr('Sélectionnez le pôle et renseignez les mesures de sol disponibles pour obtenir le diagnostic et les prescriptions adaptées.'),
                       style: TextStyle(
                           fontSize: AppText.body, color: AppColors.muted),
                     ),
@@ -1452,7 +1517,7 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                     ),
                     const SizedBox(height: 10),
                     Text(
-                      tr('3. Mesures de sol laboratoire (priment sur la moyenne zonale)'),
+                      tr('2. Mesures de sol laboratoire (optionnel)'),
                       style: TextStyle(
                           fontSize: AppText.bodyLarge,
                           fontWeight: FontWeight.w700,
@@ -1542,7 +1607,7 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                                     const TextInputType.numberWithOptions(
                                         decimal: true),
                                 decoration: InputDecoration(
-                                    labelText: tr('Azote N (unité labo)')),
+                                    labelText: tr('Azote N (mg/kg / ppm)')),
                               ),
                             ),
                             SizedBox(
@@ -1553,7 +1618,7 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                                     const TextInputType.numberWithOptions(
                                         decimal: true),
                                 decoration: InputDecoration(
-                                    labelText: tr('Phosphore P (unité labo)')),
+                                    labelText: tr('Phosphore P (mg/kg / ppm)')),
                               ),
                             ),
                             SizedBox(
@@ -1564,7 +1629,7 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                                     const TextInputType.numberWithOptions(
                                         decimal: true),
                                 decoration: InputDecoration(
-                                    labelText: tr('Potassium K (unité labo)')),
+                                    labelText: tr('Potassium K (mg/kg / ppm)')),
                               ),
                             ),
                           ],
@@ -1573,7 +1638,7 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      tr('Cultures cibles (4 cultures avec modèles prix validés)'),
+                      tr('Cultures cibles (Mil, Sorgho rouge, Maïs blanc et Arachide incluent les prévisions de prix)'),
                       style: TextStyle(
                           fontSize: AppText.body,
                           fontWeight: FontWeight.w600,
@@ -1666,72 +1731,74 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                       child: Text(
                         _isOfficialApproved
                             ? tr(
-                                'Cabinet vérifié par l’administrateur : vos informations officielles sont pré-remplies automatiquement sur tous vos PDF.')
+                                'Cabinet vérifié : vos informations officielles sont pré-remplies automatiquement sur vos rapports PDF.')
                             : (_officialProfile?['status'] == 'pending'
                                 ? tr(
-                                    'Profil officiel en attente de validation par l’administrateur. La génération de PDF sera débloquée dès confirmation.')
+                                    'Profil officiel en cours de vérification. La génération de PDF sera disponible dès validation.')
                                 : tr(
-                                    'Pour générer des rapports PDF certifiés, soumettez vos informations officielles depuis « Mon compte » pour validation administrateur.')),
+                                    'Pour générer des rapports PDF à l’en-tête de votre cabinet, renseignez et soumettez votre profil officiel depuis « Mon compte ».')),
                         style: const TextStyle(
                             fontSize: AppText.body,
                             color: AppColors.ink,
                             fontWeight: FontWeight.w600),
                       ),
                     ),
-                    const SizedBox(height: 10),
-                    TextField(
-                      controller: _firmCtrl,
-                      readOnly: _isOfficialApproved,
-                      decoration: InputDecoration(
-                        labelText: tr(
-                            'Raison sociale / Nom officiel de l’agronome (en-tête PDF)'),
+                    if (_isOfficialApproved) ...[
+                      const SizedBox(height: 10),
+                      TextField(
+                        controller: _firmCtrl,
+                        readOnly: true,
+                        decoration: InputDecoration(
+                          labelText: tr(
+                              'Raison sociale / Nom officiel de l’agronome (en-tête PDF)'),
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 10),
-                    LayoutBuilder(
-                      builder: (context, constraints) {
-                        final half = constraints.maxWidth >= 560
-                            ? (constraints.maxWidth - 10) / 2
-                            : constraints.maxWidth;
-                        return Wrap(
-                          spacing: 10,
-                          runSpacing: 10,
-                          children: [
-                            SizedBox(
-                              width: half,
-                              child: TextField(
-                                controller: _licenseCtrl,
-                                readOnly: _isOfficialApproved,
-                                decoration: InputDecoration(
-                                  labelText:
-                                      tr('N° d’agrément / Ordre / RCCM (opt.)'),
+                      const SizedBox(height: 10),
+                      LayoutBuilder(
+                        builder: (context, constraints) {
+                          final half = constraints.maxWidth >= 560
+                              ? (constraints.maxWidth - 10) / 2
+                              : constraints.maxWidth;
+                          return Wrap(
+                            spacing: 10,
+                            runSpacing: 10,
+                            children: [
+                              SizedBox(
+                                width: half,
+                                child: TextField(
+                                  controller: _licenseCtrl,
+                                  readOnly: true,
+                                  decoration: InputDecoration(
+                                    labelText: tr(
+                                        'N° d’agrément / Ordre / RCCM (opt.)'),
+                                  ),
                                 ),
                               ),
-                            ),
-                            SizedBox(
-                              width: half,
-                              child: TextField(
-                                controller: _contactCtrl,
-                                readOnly: _isOfficialApproved,
-                                decoration: InputDecoration(
-                                  labelText: tr(
-                                      'Téléphone & Email professionnel (opt.)'),
+                              SizedBox(
+                                width: half,
+                                child: TextField(
+                                  controller: _contactCtrl,
+                                  readOnly: true,
+                                  decoration: InputDecoration(
+                                    labelText: tr(
+                                        'Téléphone & Email professionnel (opt.)'),
+                                  ),
                                 ),
                               ),
-                            ),
-                          ],
-                        );
-                      },
-                    ),
-                    const SizedBox(height: 10),
-                    TextField(
-                      controller: _addressCtrl,
-                      readOnly: _isOfficialApproved,
-                      decoration: InputDecoration(
-                        labelText:
-                            tr('Adresse officielle du cabinet / ville (opt.)'),
+                            ],
+                          );
+                        },
                       ),
-                    ),
+                      const SizedBox(height: 10),
+                      TextField(
+                        controller: _addressCtrl,
+                        readOnly: true,
+                        decoration: InputDecoration(
+                          labelText: tr(
+                              'Adresse officielle du cabinet / ville (opt.)'),
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: 10),
                     TextField(
                       controller: _notesCtrl,
@@ -1863,23 +1930,32 @@ class _AgronomistProScreenState extends State<AgronomistProScreen> {
                           ),
                           subtitle: Text(
                             tr('{v1} ha · {v2}', {
-                              'v1': item['area_hectares'] ?? 'N/A',
-                              'v2': item['created_at'] ?? ''
+                              'v1': item['area_hectares'] ?? '—',
+                              'v2': (item['created_at']?.toString() ?? '')
+                                          .length >=
+                                      10
+                                  ? item['created_at']
+                                      .toString()
+                                      .substring(0, 10)
+                                  : (item['created_at'] ?? '')
                             }),
                             style: const TextStyle(
                                 fontSize: AppText.caption,
                                 color: AppColors.muted),
                           ),
-                          trailing: Row(
-                            mainAxisSize: MainAxisSize.min,
+                          trailing: Wrap(
+                            spacing: 2,
+                            crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
                               TextButton(
                                 onPressed: () => _openSavedAssessment(item),
                                 child: Text(tr('Ouvrir')),
                               ),
                               TextButton(
-                                onPressed: () =>
-                                    _downloadPdf(item['id'].toString(), code),
+                                onPressed: !_isOfficialApproved
+                                    ? null
+                                    : () => _downloadPdf(
+                                        item['id'].toString(), code),
                                 child: const Text('PDF'),
                               ),
                               IconButton(

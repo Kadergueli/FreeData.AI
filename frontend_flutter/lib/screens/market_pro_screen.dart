@@ -7,6 +7,7 @@ import '../core/theme/app_theme.dart';
 import '../core/utils/pdf_download.dart';
 import '../services/api_service.dart';
 import '../core/utils/error_text.dart';
+import '../core/utils/formatters.dart';
 
 /// Espace Marché PRO (P3) : Prévisions 4 cultures avec MAPE, Arbitrage inter-provinces,
 /// Watchlists & Alertes de prix, et Export CSV institutionnel.
@@ -29,7 +30,10 @@ class MarketProScreen extends StatefulWidget {
   State<MarketProScreen> createState() => _MarketProScreenState();
 }
 
-class _MarketProScreenState extends State<MarketProScreen> {
+class _MarketProScreenState extends State<MarketProScreen>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
   static Map<String, String> get _cropLabels => {
         'millet': 'Mil',
         'sorghum': tr('Sorgho rouge'),
@@ -393,7 +397,7 @@ class _MarketProScreenState extends State<MarketProScreen> {
       }
     }
 
-    await showDialog<void>(
+    final route = DialogRoute<void>(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) {
@@ -690,7 +694,7 @@ class _MarketProScreenState extends State<MarketProScreen> {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                           content:
-                              Text(tr('Résumé Credit Passport Agro copié.'))),
+                              Text(tr('Résumé Passeport Crédit Agro copié.'))),
                     );
                   },
                 ),
@@ -726,11 +730,13 @@ class _MarketProScreenState extends State<MarketProScreen> {
                             areaHectares: area,
                             loanAmountXaf: loan,
                           );
+                          if (!ctx.mounted) return;
                           setDialogState(() {
                             result = res;
                             loading = false;
                           });
                         } catch (e) {
+                          if (!ctx.mounted) return;
                           setDialogState(() {
                             err = errText(e);
                             loading = false;
@@ -745,6 +751,14 @@ class _MarketProScreenState extends State<MarketProScreen> {
         },
       ),
     );
+    try {
+      await Navigator.of(context).push<void>(route);
+      await route.completed;
+    } finally {
+      provCtrl.dispose();
+      areaCtrl.dispose();
+      loanCtrl.dispose();
+    }
   }
 
   Widget _buildKpiPill(String label, String value) {
@@ -773,6 +787,7 @@ class _MarketProScreenState extends State<MarketProScreen> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final forecasts = ((_overview?['validated_forecasts'] as List?) ?? const [])
         .whereType<Map>()
         .map((e) => Map<String, dynamic>.from(e))
@@ -838,7 +853,7 @@ class _MarketProScreenState extends State<MarketProScreen> {
                                 ),
                               if (widget.apiService.can('credit_passport'))
                                 FDPrimaryButton(
-                                  label: tr('Générer Credit Passport Agro'),
+                                  label: tr('Générer Passeport Crédit Agro'),
                                   icon: Icons.shield_outlined,
                                   onPressed: _openCreditPassportAgroDialog,
                                 ),
@@ -920,7 +935,7 @@ class _MarketProScreenState extends State<MarketProScreen> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        tr('Ce calcul évalue une route précise avec le coût réel du transport et le tonnage saisis. L’écart brut affiché plus haut n’est pas un bénéfice net.'),
+                        tr('Ce calcul évalue une route précise avec le coût réel du transport et le tonnage saisis. L’écart brut entre provinces n’intègre ni le transport ni les pertes.'),
                         style: TextStyle(
                             fontSize: AppText.caption, color: AppColors.muted),
                       ),
@@ -1076,9 +1091,13 @@ class _MarketProScreenState extends State<MarketProScreen> {
                                                         'marge après transport saisi'),
                                                 'v4': r['net_margin_xaf_kg'] ??
                                                     r['spread_xaf_kg'],
-                                                'v5':
-                                                    r['estimated_net_margin_xaf'] ??
-                                                        tr('non calculé'),
+                                                'v5': r['estimated_net_margin_xaf']
+                                                        is num
+                                                    ? formatXaf(
+                                                        r['estimated_net_margin_xaf']
+                                                            as num)
+                                                    : (r['estimated_net_margin_xaf'] ??
+                                                        tr('non calculé')),
                                                 'v6': r['roi_pct'] == null
                                                     ? tr('non calculé')
                                                     : '${r['roi_pct']} %',
@@ -1229,7 +1248,7 @@ class _MarketProScreenState extends State<MarketProScreen> {
                             )),
                       const SizedBox(height: 16),
                       Text(
-                        tr('Surveillance des prix prévisionnels · Watchlists'),
+                        tr('Alertes sur prix prévu'),
                         style: TextStyle(
                           fontSize: AppText.heading,
                           fontWeight: FontWeight.w700,
@@ -1238,7 +1257,7 @@ class _MarketProScreenState extends State<MarketProScreen> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        tr('Le seuil est comparé au prix prévu (ou au dernier prix observé si la prévision manque). Pour surveiller des seuils sur les prix historiques, utilisez Intelligence → Alertes personnalisées.'),
+                        tr('Le seuil est comparé au prix prévu (ou au dernier prix observé si la prévision manque). Pour surveiller des seuils sur les prix historiques, utilisez Intelligence → Alertes sur prix observés.'),
                         style: TextStyle(
                             fontSize: AppText.caption, color: AppColors.muted),
                       ),
@@ -1397,7 +1416,7 @@ class _MarketProScreenState extends State<MarketProScreen> {
       backgroundColor: AppColors.canvas,
       appBar: AppBar(
         title: Text(
-          tr('Marché PRO — Watchlists & Arbitrage'),
+          tr('Marché PRO — Alertes & Arbitrage'),
           style: TextStyle(fontWeight: FontWeight.w700),
         ),
       ),
@@ -1431,7 +1450,7 @@ class _MarketProScreenState extends State<MarketProScreen> {
                 ),
               ),
               FDBadge(
-                label: 'NASA POWER + DELTA-RIDGE ML',
+                label: tr('SATELLITE & PRÉVISIONS'),
                 color: AppColors.greenDark,
                 backgroundColor: AppColors.greenSoft,
               ),
@@ -1522,9 +1541,11 @@ class _MarketProScreenState extends State<MarketProScreen> {
                         DataCell(Text(
                             '${h['critical_july_aug_years'] ?? 0} (${h['dry_year_freq_pct'] ?? 0}%)')),
                         DataCell(Text('${best['label_fr'] ?? '—'}')),
-                        DataCell(Text(best['ca_per_ha_xaf'] != null
-                            ? '${best['ca_per_ha_xaf']} F'
-                            : '—')),
+                        DataCell(Text(best['ca_per_ha_xaf'] is num
+                            ? '${formatXaf(best['ca_per_ha_xaf'] as num)} FCFA'
+                            : (best['ca_per_ha_xaf'] != null
+                                ? '${best['ca_per_ha_xaf']} F'
+                                : '—'))),
                         DataCell(Text(risk,
                             style: TextStyle(
                               fontWeight: FontWeight.w700,
@@ -1537,8 +1558,8 @@ class _MarketProScreenState extends State<MarketProScreen> {
                         DataCell(dbl
                             ? FDBadge(
                                 label: tr('DOUBLE VULNÉRABILITÉ'),
-                                color: AppColors.danger,
-                                backgroundColor: AppColors.dangerTint,
+                                color: AppColors.warningDark,
+                                backgroundColor: AppColors.warningSoft,
                               )
                             : const Text('Normal',
                                 style: TextStyle(color: AppColors.muted))),
@@ -1647,8 +1668,8 @@ class _MarketProScreenState extends State<MarketProScreen> {
               if (doubleVulnerability)
                 FDBadge(
                   label: tr('DOUBLE VULNÉRABILITÉ'),
-                  color: AppColors.danger,
-                  backgroundColor: AppColors.dangerTint,
+                  color: AppColors.warningDark,
+                  backgroundColor: AppColors.warningSoft,
                 )
               else
                 Text(tr('Alerte : Normal'),

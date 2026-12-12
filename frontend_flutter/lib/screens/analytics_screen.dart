@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import '../l10n/app_locale.dart';
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 
 import '../core/design_system/fd_design_system.dart';
@@ -40,12 +41,13 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     'Lac',
     'Salamat',
     'Logone Occidental',
-    'Ouaddai'
+    'Ouaddaï'
   ];
   String? _selectedCommodity;
   String? _selectedProvince;
   bool _loading = true;
   bool _refreshing = false;
+  bool _showDetails = false;
   String? _error;
 
   @override
@@ -240,7 +242,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     final volatilityChart = <String, dynamic>{
       for (final v in volatileList.take(6))
         if (v['avg_cv_pct'] != null)
-          v['commodity'].toString():
+          commodityLabelFr(v['commodity'].toString()):
               num.tryParse(v['avg_cv_pct'].toString()) ?? 0,
     };
 
@@ -328,7 +330,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                       FDErrorState(
                         message: _error!.contains('TimeoutException')
                             ? tr(
-                                'Le serveur met plus de temps que prévu à répondre (démarrage en cours).')
+                                'Le service met plus de temps que prévu à répondre. Réessayez dans un instant.')
                             : _error!,
                         onRetry: _load,
                       ),
@@ -415,47 +417,77 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                       ),
                     const SizedBox(height: 12),
                     if (_profile != null) ...[
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              tr('Couverture des données'),
-                              style: const TextStyle(
-                                fontSize: AppText.body,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.ink,
-                              ),
+                      FDCard(
+                        padding: EdgeInsets.zero,
+                        child: ExpansionTile(
+                          key: const ValueKey('analytics-data-coverage'),
+                          initiallyExpanded: false,
+                          shape: const Border(),
+                          collapsedShape: const Border(),
+                          tilePadding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 6,
+                          ),
+                          childrenPadding: const EdgeInsets.fromLTRB(
+                            14,
+                            0,
+                            14,
+                            14,
+                          ),
+                          leading: const Icon(
+                            Icons.dataset_outlined,
+                            color: AppColors.blue,
+                          ),
+                          title: Text(
+                            tr('Couverture des données'),
+                            style: const TextStyle(
+                              fontSize: AppText.body,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.ink,
                             ),
                           ),
-                          FDBadge(
-                            label: tr('Profil disponible'),
-                            color: AppColors.green,
-                            backgroundColor: AppColors.greenSoft,
+                          subtitle: Text(
+                            tr('{v1} séries · {v2} provinces · {v3} produits', {
+                              'v1': _profile!['forecast_rows'] ?? '—',
+                              'v2': _profile!['provinces_count'] ?? '—',
+                              'v3': _profile!['commodities_count'] ?? '—',
+                            }),
+                            style: const TextStyle(
+                              fontSize: AppText.caption,
+                              color: AppColors.muted,
+                            ),
                           ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      FDCard(
-                        child: Wrap(
-                          spacing: 10,
-                          runSpacing: 10,
                           children: [
-                            _statPill(tr('Séries suivies'),
-                                '${_profile!['forecast_rows'] ?? '—'}',
-                                color: AppColors.blue),
-                            _statPill(tr('Provinces'),
-                                '${_profile!['provinces_count'] ?? '—'}'),
-                            _statPill(tr('Produits'),
-                                '${_profile!['commodities_count'] ?? '—'}'),
-                            _statPill(tr('Dernier mois'),
-                                '${_profile!['latest_observed_month'] ?? '—'}',
-                                color: AppColors.green),
+                            Wrap(
+                              spacing: 10,
+                              runSpacing: 10,
+                              children: [
+                                _statPill(
+                                  tr('Séries suivies'),
+                                  '${_profile!['forecast_rows'] ?? '—'}',
+                                  color: AppColors.blue,
+                                ),
+                                _statPill(
+                                  tr('Provinces'),
+                                  '${_profile!['provinces_count'] ?? '—'}',
+                                ),
+                                _statPill(
+                                  tr('Produits'),
+                                  '${_profile!['commodities_count'] ?? '—'}',
+                                ),
+                                _statPill(
+                                  tr('Dernier mois'),
+                                  '${_profile!['latest_observed_month'] ?? '—'}',
+                                  color: AppColors.green,
+                                ),
+                              ],
+                            ),
                           ],
                         ),
                       ),
                     ],
                     if (trendRecords.length >= 2) ...[
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 16),
                       FDCard(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -481,7 +513,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                           (num.tryParse(change12m.toString()) ??
                                                       0) >
                                                   0
-                                              ? AppColors.dangerSoft
+                                              ? AppColors.blueSoft
                                               : AppColors.greenSoft,
                                       borderRadius: BorderRadius.circular(99),
                                     ),
@@ -494,7 +526,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                                         change12m.toString()) ??
                                                     0) >
                                                 0
-                                            ? AppColors.dangerDark
+                                            ? AppColors.blue
                                             : AppColors.greenDark,
                                       ),
                                     ),
@@ -544,7 +576,29 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                         ),
                       ),
                     ],
-                    if (benchModels.isNotEmpty) ...[
+                    const SizedBox(height: 20),
+                    Align(
+                      alignment: Alignment.center,
+                      child: TextButton.icon(
+                        key: const ValueKey('analytics-details-toggle'),
+                        onPressed: () {
+                          setState(() {
+                            _showDetails = !_showDetails;
+                          });
+                        },
+                        icon: Icon(
+                          _showDetails
+                              ? Icons.expand_less_rounded
+                              : Icons.tune_rounded,
+                        ),
+                        label: Text(
+                          _showDetails
+                              ? tr('Masquer les analyses détaillées')
+                              : tr('Afficher les analyses détaillées'),
+                        ),
+                      ),
+                    ),
+                    if (_showDetails && benchModels.isNotEmpty) ...[
                       const SizedBox(height: 12),
                       FDCard(
                         child: Column(
@@ -554,7 +608,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                               tr(
                                   'Preuve Statistique — Backtest 70/30 ({v1} · {v2})',
                                   {
-                                    'v1': _selectedCommodity ?? 'Millet',
+                                    'v1': commodityLabelFr(
+                                        _selectedCommodity ?? 'Millet'),
                                     'v2': _selectedProvince ?? "N'Djamena"
                                   }),
                               style: const TextStyle(
@@ -564,7 +619,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              tr('Évaluation chronologique hors-échantillon sur {v1} mois observés (zéro fuite future).',
+                              tr('Évaluation historique sur {v1} mois observés.',
                                   {'v1': _benchmark?['observations'] ?? '—'}),
                               style: const TextStyle(
                                   fontSize: AppText.body,
@@ -574,18 +629,18 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                             ...benchModels.map((m) => Padding(
                                   padding:
                                       const EdgeInsets.symmetric(vertical: 4),
-                                  child: Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
+                                  child: Wrap(
+                                    spacing: 12,
+                                    runSpacing: 4,
+                                    crossAxisAlignment:
+                                        WrapCrossAlignment.center,
+                                    alignment: WrapAlignment.spaceBetween,
                                     children: [
-                                      Expanded(
-                                        child: Text(
-                                          m['model']?.toString() ??
-                                              tr('Modèle'),
-                                          style: const TextStyle(
-                                              fontWeight: FontWeight.w600,
-                                              color: AppColors.ink),
-                                        ),
+                                      Text(
+                                        m['model']?.toString() ?? tr('Modèle'),
+                                        style: const TextStyle(
+                                            fontWeight: FontWeight.w600,
+                                            color: AppColors.ink),
                                       ),
                                       Text(
                                         'MAE : ${m['mae'] ?? '—'} · RMSE : ${m['rmse'] ?? '—'} · MAPE : ${m['mape_pct'] ?? '—'} %',
@@ -601,7 +656,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                         ),
                       ),
                     ],
-                    if (benchModels.isEmpty) ...[
+                    if (_showDetails && benchModels.isEmpty) ...[
                       const SizedBox(height: 12),
                       FDCard(
                         child: Text(
@@ -615,7 +670,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                         ),
                       ),
                     ],
-                    if (stats != null) ...[
+                    if (_showDetails && stats != null) ...[
                       const SizedBox(height: 12),
                       FDCard(
                         child: Column(
@@ -649,7 +704,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                         ),
                       ),
                     ],
-                    if (provinceChart.isNotEmpty) ...[
+                    if (_showDetails && provinceChart.isNotEmpty) ...[
                       const SizedBox(height: 12),
                       FDCard(
                         child: Column(
@@ -675,7 +730,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                         Expanded(
                                           child: Text(
                                             tr(
-                                                '{v1} ({v2} marchés · prévu t+1 : {v3})',
+                                                '{v1} ({v2} marchés · mois suivant : {v3})',
                                                 {
                                                   'v1': p['province'],
                                                   'v2': p['markets_count'],
@@ -702,7 +757,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                         ),
                       ),
                     ],
-                    if (volatilityChart.isNotEmpty) ...[
+                    if (_showDetails && volatilityChart.isNotEmpty) ...[
                       const SizedBox(height: 12),
                       FDCard(
                         child: Column(
@@ -725,6 +780,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 14, vertical: 6),
                       child: ExpansionTile(
+                        shape: const Border(),
+                        collapsedShape: const Border(),
                         tilePadding: EdgeInsets.zero,
                         title: Text(
                           tr('Méthode & Formules Mathématiques'),
@@ -737,7 +794,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                           Padding(
                             padding: EdgeInsets.only(bottom: 10),
                             child: Text(
-                              tr('1. Normalisation : tous les relevés WFP / FEWS NET sont convertis en XAF/kg.\n2. Backtest chronologique 70/30 : MAE = moyenne(|y - ŷ|), RMSE = √(moyenne((y - ŷ)²)), MAPE = moyenne(|y - ŷ| / y) × 100.\n3. Intervalles 80 % : calibration conforme hors-échantillon (ci_low_80, ci_high_80) avec mention explicite si l’historique est lacunaire.\n4. Moteur financier 80/8/12 : sépare données observées, simulées et hypothèses promoteur sans jamais forcer la rentabilité.'),
+                              tr('1. Normalisation : tous les relevés sont convertis en XAF/kg.\n2. Validation historique (70/30) : mesure de l’écart moyen (MAE, RMSE, MAPE) sur des périodes passées.\n3. Fourchette indicative (80 %) : bornes haute et basse estimées selon la variabilité historique.\n4. Simulation financière : sépare strictement les données observées de vos hypothèses de campagne.'),
                               style: TextStyle(
                                   fontSize: AppText.body,
                                   height: 1.5,
@@ -814,12 +871,14 @@ class _PriceTrendLineChart extends StatelessWidget {
                   'v5': values.last.toStringAsFixed(0)
                 }),
             image: true,
-            child: CustomPaint(
-              painter: _TrendPainter(
-                values: values,
-                forecastT1: forecastT1,
-                ciLow80: ciLow80,
-                ciHigh80: ciHigh80,
+            child: RepaintBoundary(
+              child: CustomPaint(
+                painter: _TrendPainter(
+                  values: values,
+                  forecastT1: forecastT1,
+                  ciLow80: ciLow80,
+                  ciHigh80: ciHigh80,
+                ),
               ),
             ),
           ),
@@ -979,7 +1038,7 @@ class _TrendPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _TrendPainter oldDelegate) =>
-      oldDelegate.values != values ||
+      !listEquals(oldDelegate.values, values) ||
       oldDelegate.forecastT1 != forecastT1 ||
       oldDelegate.ciLow80 != ciLow80 ||
       oldDelegate.ciHigh80 != ciHigh80;

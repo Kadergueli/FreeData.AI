@@ -117,6 +117,29 @@ class _AdminScreenState extends State<AdminScreen> {
     }
   }
 
+  Future<void> _loadUsersOnly() async {
+    if (_token.isEmpty) return;
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final users = await widget.apiService
+          .getAdminUsers(_token, search: _searchCtrl.text);
+      if (!mounted) return;
+      setState(() {
+        _users = users;
+        _loading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = errText(e);
+        _loading = false;
+      });
+    }
+  }
+
   Widget _sectionLoadWarning(String message) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
@@ -861,7 +884,7 @@ class _AdminScreenState extends State<AdminScreen> {
                         Expanded(
                           child: TextField(
                             controller: _searchCtrl,
-                            onSubmitted: (_) => _loadAll(),
+                            onSubmitted: (_) => _loadUsersOnly(),
                             decoration: InputDecoration(
                                 labelText: tr('Rechercher un utilisateur')),
                           ),
@@ -870,7 +893,7 @@ class _AdminScreenState extends State<AdminScreen> {
                         FDSecondaryButton(
                             label: tr('Filtrer'),
                             icon: Icons.search_rounded,
-                            onPressed: _loadAll),
+                            onPressed: _loadUsersOnly),
                         if (_hasPerm('manage_subscriptions')) ...[
                           const SizedBox(width: 8),
                           FDPrimaryButton(

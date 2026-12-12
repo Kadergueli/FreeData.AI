@@ -32,62 +32,65 @@ extension _AdminScreenActions on _AdminScreenState {
   Future<void> _generateProKeyDialog() async {
     int selectedDays = 30;
     final noteCtrl = TextEditingController();
-    try {
-      final confirmed = await showDialog<bool>(
-        context: context,
-        builder: (ctx) => StatefulBuilder(
-          builder: (ctx, setDialogState) => AlertDialog(
-            title: Text(tr('Générer une clé PRO unique')),
-            content: SizedBox(
-              width: 380,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  DropdownButtonFormField<int>(
-                    initialValue: selectedDays,
-                    decoration: InputDecoration(labelText: tr('Durée PRO')),
-                    items: [
-                      DropdownMenuItem(
-                          value: 30, child: Text(tr('30 jours (1 mois)'))),
-                      DropdownMenuItem(
-                          value: 90, child: Text(tr('90 jours (3 mois)'))),
-                      DropdownMenuItem(
-                          value: 180, child: Text(tr('180 jours (6 mois)'))),
-                      DropdownMenuItem(
-                          value: 365, child: Text(tr('365 jours (1 an)'))),
-                    ],
-                    onChanged: (v) =>
-                        setDialogState(() => selectedDays = v ?? 30),
+    final route = DialogRoute<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
+          title: Text(tr('Générer une clé PRO unique')),
+          content: SizedBox(
+            width: 380,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                DropdownButtonFormField<int>(
+                  initialValue: selectedDays,
+                  decoration: InputDecoration(labelText: tr('Durée PRO')),
+                  items: [
+                    DropdownMenuItem(
+                        value: 30, child: Text(tr('30 jours (1 mois)'))),
+                    DropdownMenuItem(
+                        value: 90, child: Text(tr('90 jours (3 mois)'))),
+                    DropdownMenuItem(
+                        value: 180, child: Text(tr('180 jours (6 mois)'))),
+                    DropdownMenuItem(
+                        value: 365, child: Text(tr('365 jours (1 an)'))),
+                  ],
+                  onChanged: (v) =>
+                      setDialogState(() => selectedDays = v ?? 30),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: noteCtrl,
+                  decoration: InputDecoration(
+                    labelText: tr('Client / Référence (optionnel)'),
+                    hintText: tr('Ex. Coopérative Salamat — reçu #142'),
                   ),
-                  const SizedBox(height: 10),
-                  TextField(
-                    controller: noteCtrl,
-                    decoration: InputDecoration(
-                      labelText: tr('Client / Référence (optionnel)'),
-                      hintText: tr('Ex. Coopérative Salamat — reçu #142'),
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(ctx, false),
-                child: Text(tr('Annuler')),
-              ),
-              ElevatedButton(
-                onPressed: () => Navigator.pop(ctx, true),
-                child: Text(tr('Générer')),
-              ),
-            ],
           ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(tr('Annuler')),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(tr('Générer')),
+            ),
+          ],
         ),
-      );
+      ),
+    );
+    try {
+      final confirmed = await Navigator.of(context).push<bool>(route);
+      await route.completed;
       if (confirmed != true || !mounted) return;
+      final noteText = noteCtrl.text.trim();
       final created = await widget.apiService.createAdminProKey(
         _token,
         durationDays: selectedDays,
-        note: noteCtrl.text.trim(),
+        note: noteText,
       );
       await _loadAll();
       if (!mounted) return;
@@ -150,6 +153,8 @@ extension _AdminScreenActions on _AdminScreenState {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(tr('Erreur : {v1}', {'v1': errText(e)}))));
+    } finally {
+      noteCtrl.dispose();
     }
   }
 

@@ -110,31 +110,33 @@ Widget _bullets(List<dynamic> items) {
 }
 
 Widget _statTile(String label, String value) {
-  return Container(
-    width: 150,
-    padding: const EdgeInsets.all(12),
-    decoration: BoxDecoration(
-      color: AppColors.canvasSoft,
-      borderRadius: BorderRadius.circular(10),
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: const TextStyle(
-              fontSize: AppText.caption, color: AppColors.subtle),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          value,
-          style: const TextStyle(
-            fontSize: AppText.heading,
-            fontWeight: FontWeight.w800,
-            color: AppColors.ink,
+  return ConstrainedBox(
+    constraints: const BoxConstraints(minWidth: 136, maxWidth: 185),
+    child: Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.canvasSoft,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: const TextStyle(
+                fontSize: AppText.caption, color: AppColors.subtle),
           ),
-        ),
-      ],
+          const SizedBox(height: 4),
+          Text(
+            value,
+            style: const TextStyle(
+              fontSize: AppText.heading,
+              fontWeight: FontWeight.w800,
+              color: AppColors.ink,
+            ),
+          ),
+        ],
+      ),
     ),
   );
 }
@@ -211,7 +213,10 @@ class MarketIntelScreen extends StatefulWidget {
   State<MarketIntelScreen> createState() => _MarketIntelScreenState();
 }
 
-class _MarketIntelScreenState extends State<MarketIntelScreen> {
+class _MarketIntelScreenState extends State<MarketIntelScreen>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
   String _product = 'millet';
   bool _loading = true;
   bool _loadingProSections = false;
@@ -471,6 +476,7 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     return Container(
       color: AppColors.canvas,
       child: ListView(
@@ -565,7 +571,7 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      tr('Prix de détail observés : ce bloc descriptif n’est ni une prévision ni un conseil d’investissement.'),
+                      tr('Prix de détail observés à titre informatif.'),
                       style: const TextStyle(
                         fontSize: AppText.caption,
                         color: AppColors.body,
@@ -577,15 +583,6 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
               ),
             ),
             const SizedBox(height: 14),
-            Text(
-              tr('Choisir un produit'),
-              style: const TextStyle(
-                fontSize: AppText.body,
-                fontWeight: FontWeight.w700,
-                color: AppColors.ink,
-              ),
-            ),
-            const SizedBox(height: 8),
             _productChips(),
           ],
         ),
@@ -622,23 +619,37 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
   }
 
   Widget _productChips() {
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: [
-        for (final p in _kProducts)
-          ChoiceChip(
-            label: Text(p[1]),
-            selected: _product == p[0],
-            onSelected: (_) {
-              setState(() {
-                _product = p[0];
-                _brief = null;
-              });
-              _load();
-            },
+    return DropdownButtonFormField<String>(
+      key: ValueKey(_product),
+      initialValue: _product,
+      isExpanded: true,
+      decoration: InputDecoration(
+        labelText: tr('Produit agricole'),
+        isDense: true,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: 12,
+        ),
+      ),
+      items: [
+        for (final product in _kProducts)
+          DropdownMenuItem<String>(
+            value: product[0],
+            child: Text(
+              product[1],
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
       ],
+      onChanged: (value) {
+        if (value == null || value == _product) return;
+        setState(() {
+          _product = value;
+          _brief = null;
+        });
+        _load();
+      },
     );
   }
 
@@ -686,9 +697,9 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
         description: tr(
             'Brief d’entrée marché (où, quand, risques), panier, contexte mondial et alertes.'),
         preview: [
-          FDPreviewRow(tr('Prix médian national'), '285 FCFA/kg'),
-          FDPreviewRow(tr('Sur 3 mois'), '+ 6 %'),
-          FDPreviewRow(tr('Mois d’entrée favorable'), tr('Octobre')),
+          FDPreviewRow(tr('Prix médian (exemple)'), '285 FCFA/kg'),
+          FDPreviewRow(tr('Variation 3 mois (exemple)'), '+ 6 %'),
+          FDPreviewRow(tr('Mois favorable (exemple)'), tr('Octobre')),
         ],
         onUnlock: widget.onRequestPro,
       ),
@@ -752,11 +763,67 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
 
   List<Widget> _proSections() {
     return [
-      ..._entrySection(),
-      ..._basketSection(),
-      ..._worldSection(),
-      ..._alertsSection(),
+      _collapsibleProSection(
+        title: tr('Brief d’entrée marché'),
+        icon: Icons.storefront_outlined,
+        content: _entrySection(),
+      ),
+      _collapsibleProSection(
+        title: tr('Panier de matières premières'),
+        icon: Icons.shopping_basket_outlined,
+        content: _basketSection(),
+      ),
+      _collapsibleProSection(
+        title: tr('Contexte mondial et intrants'),
+        icon: Icons.public_outlined,
+        content: _worldSection(),
+      ),
+      _collapsibleProSection(
+        title: tr('Alertes sur prix observés'),
+        icon: Icons.notifications_active_outlined,
+        content: _alertsSection(),
+      ),
     ];
+  }
+
+  Widget _collapsibleProSection({
+    required String title,
+    required IconData icon,
+    required List<Widget> content,
+  }) {
+    // Les titres sont portés par ExpansionTile : on évite de les répéter
+    // dans le contenu et les blocs détaillés restent accessibles à la demande.
+    return Card(
+      margin: const EdgeInsets.only(bottom: 8),
+      color: Colors.white,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: const BorderSide(color: AppColors.line),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: ExpansionTile(
+        key: PageStorageKey<String>('market-intel-$title'),
+        initiallyExpanded: false,
+        maintainState: true,
+        shape: const Border(),
+        collapsedShape: const Border(),
+        tilePadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+        childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+        leading: Icon(icon, color: AppColors.blue, size: 20),
+        title: Text(
+          title,
+          style: const TextStyle(
+            fontSize: AppText.body,
+            fontWeight: FontWeight.w700,
+            color: AppColors.ink,
+          ),
+        ),
+        children: [
+          if (content.length > 1) ...content.skip(1),
+        ],
+      ),
+    );
   }
 
   List<Widget> _entrySection() {
@@ -818,7 +885,9 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
             if (spread.isNotEmpty) ...[
               _row(tr('Écart brut entre marchés'),
                   _pct(spread['gross_gap_pct'])),
-              _note('${spread['note']}'),
+              if (spread['note'] != null &&
+                  spread['note'].toString().trim().isNotEmpty)
+                _note(_txt(spread['note'])),
             ],
             const SizedBox(height: 10),
             Text(
@@ -842,9 +911,12 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
                         'v2': _asMap(when['backtest'])['hit_rate_pct']
                       }),
                 ),
-              _note('${when['details']}'),
-            ] else
-              _note('${when['message']}'),
+              if (when['details'] != null &&
+                  when['details'].toString().trim().isNotEmpty)
+                _note(_txt(when['details'])),
+            ] else if (when['message'] != null &&
+                when['message'].toString().trim().isNotEmpty)
+              _note(_txt(when['message'])),
             if (arbitrage.isNotEmpty) ...[
               const SizedBox(height: 10),
               Text(
@@ -857,7 +929,7 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
                   '${_pct(a['spread_pct'])}',
                 ),
               _note(tr(
-                  'Écart brut hors transport et pertes : voir Marché PRO pour la marge nette.')),
+                  'Écart brut hors transport et pertes (voir Agriculture → Marchés & crédit pour la marge nette).')),
             ],
             const SizedBox(height: 10),
             Text(
@@ -909,7 +981,8 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
                 '${c['label_fr']}',
                 tr('{v1} sur 12 mois', {'v1': _pct(c['change_12m_pct'])}),
               ),
-            _note('${b['note']}'),
+            if (b['note'] != null && b['note'].toString().trim().isNotEmpty)
+              _note(_txt(b['note'])),
           ],
         ),
       ),
@@ -952,7 +1025,8 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
                 '${_txt(_asMap(inputs[key])['value'])} '
                 '(${_pct(_asMap(inputs[key])['yoy_pct'])})',
               ),
-            _note('${w['note']}'),
+            if (w['note'] != null && w['note'].toString().trim().isNotEmpty)
+              _note(_txt(w['note'])),
           ],
         ),
       ),
@@ -963,7 +1037,7 @@ class _MarketIntelScreenState extends State<MarketIntelScreen> {
     final a = _alerts;
     final rules = a == null ? <Map<String, dynamic>>[] : _asList(a['rules']);
     return [
-      _sectionTitle(tr('Alertes personnalisées · prix observés')),
+      _sectionTitle(tr('Alertes sur prix observés')),
       if (a == null && !_loadingProSections)
         Padding(
           padding: const EdgeInsets.only(bottom: 8),

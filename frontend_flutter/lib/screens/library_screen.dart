@@ -1,6 +1,9 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import '../core/theme/app_theme.dart';
-import 'package:flutter/services.dart';
+import '../core/utils/pdf_download.dart';
 import '../l10n/app_locale.dart';
 
 import '../core/fd_theme.dart';
@@ -163,12 +166,18 @@ class _LibraryScreenState extends State<LibraryScreen> {
       }
     }
 
-    Clipboard.setData(ClipboardData(text: buffer.toString()));
+    final cleaned = conv.title.replaceAll(RegExp(r'[^A-Za-z0-9À-ÿ _-]'), '');
+    final safeName = cleaned.trim().replaceAll(' ', '_');
+    triggerFileDownload(
+      Uint8List.fromList(utf8.encode(buffer.toString())),
+      '${safeName.isEmpty ? 'conversation' : safeName}.md',
+      'text/markdown',
+    );
+    final args = {'v1': conv.title};
+    final message = tr('Export Markdown téléchargé pour "{v1}" (.md)', args);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(tr(
-            'Export Markdown copié dans le presse-papiers pour "{v1}" (.md)',
-            {'v1': conv.title})),
+        content: Text(message),
         duration: const Duration(seconds: 2),
       ),
     );
@@ -224,10 +233,10 @@ class _LibraryScreenState extends State<LibraryScreen> {
                 children: [
                   Row(
                     children: [
-                      const Expanded(
+                      Expanded(
                         child: Text(
-                          'Bibliothèque',
-                          style: TextStyle(
+                          tr('Bibliothèque'),
+                          style: const TextStyle(
                             fontSize: 26,
                             fontWeight: FontWeight.w800,
                             color: FDTheme.ink,
@@ -404,15 +413,30 @@ class _LibraryScreenState extends State<LibraryScreen> {
                       child: FDEmptyState(
                         title: _showTrash
                             ? tr('Corbeille vide')
-                            : tr('Aucune conversation pour le moment'),
+                            : (_searchQuery.trim().isNotEmpty
+                                ? tr('Aucun résultat')
+                                : (_filterSavedOnly
+                                    ? tr('Aucun favori enregistré')
+                                    : tr(
+                                        'Aucune conversation pour le moment'))),
                         subtitle: _showTrash
                             ? tr(
                                 'Les conversations mises à la corbeille peuvent être restaurées ici.')
-                            : tr(
-                                'Vos échanges apparaîtront ici après votre première conversation avec l’IA.'),
+                            : (_searchQuery.trim().isNotEmpty
+                                ? tr(
+                                    'Essayez un autre mot-clé ou réinitialisez la recherche.')
+                                : (_filterSavedOnly
+                                    ? tr(
+                                        'Ajoutez vos discussions clés en favoris pour les retrouver rapidement ici.')
+                                    : tr(
+                                        'Vos échanges apparaîtront ici après votre première conversation avec l’IA.'))),
                         icon: _showTrash
                             ? Icons.delete_outline_rounded
-                            : Icons.history_rounded,
+                            : (_searchQuery.trim().isNotEmpty
+                                ? Icons.search_off_rounded
+                                : (_filterSavedOnly
+                                    ? Icons.bookmark_border_rounded
+                                    : Icons.history_rounded)),
                       ),
                     )
                   else

@@ -28,35 +28,35 @@ class _TrackRecordBanner extends StatelessWidget {
       fg = FDTheme.greenDark;
       icon = Icons.verified_outlined;
       title = tr(
-          'Fiabilité vérifiée ({v1} mois · {v2}) : +{v3} % plus précis que la référence naïve',
+          'Précision historique ({v1} mois · {v2}) : +{v3} % de mieux que le prix du mois précédent',
           {
             'v1': months,
             'v2': commodityLabel,
             'v3': vsNaive.abs().toStringAsFixed(0)
           });
       subtitle = tr(
-          'Exploitable pour calibrer vos achats, stocks et besoins de trésorerie B2B.');
+          'Repère indicatif pour préparer vos achats, stocks et trésorerie ; confirmez sur le terrain.');
     } else if (verdict == 'worse') {
-      bg = FDTheme.warning.withValues(alpha: 0.10);
-      border = FDTheme.warning.withValues(alpha: 0.35);
-      fg = FDTheme.warningDark;
-      icon = Icons.info_outline_rounded;
+      bg = FDTheme.blueSoft;
+      border = FDTheme.blue.withValues(alpha: 0.25);
+      fg = FDTheme.blueDark;
+      icon = Icons.insights_outlined;
       title = tr(
-          'Prudence modèle ({v1} mois · {v2}) : écart supérieur de {v3} % à la référence naïve',
+          'Écart historique ({v1} mois · {v2}) : ±{v3} % par rapport au mois précédent',
           {
             'v1': months,
             'v2': commodityLabel,
             'v3': vsNaive.abs().toStringAsFixed(0)
           });
       subtitle = tr(
-          'Privilégiez des engagements courts et croisez avec les cours locaux.');
+          'Marché à forte variabilité : croisez avec les cours locaux et les stocks.');
     } else {
       bg = FDTheme.blueSoft;
       border = FDTheme.blue.withValues(alpha: 0.25);
       fg = FDTheme.blueDark;
       icon = Icons.balance_outlined;
       title = tr(
-          'Fiabilité ({v1} mois · {v2}) : précision équivalente au prix du mois précédent',
+          'Précision historique ({v1} mois · {v2}) : proche du prix du mois précédent',
           {'v1': months, 'v2': commodityLabel});
       subtitle = tr(
           'Croisez la prévision avec les écarts inter-marchés et la saisonnalité.');
@@ -137,7 +137,7 @@ class _ChangeBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = positive ? FDTheme.green : const Color(0xFFB54745);
+    final color = positive ? FDTheme.greenDark : FDTheme.blue;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(

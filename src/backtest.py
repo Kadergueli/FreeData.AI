@@ -273,6 +273,6 @@ def track_record_by_commodity(res: pd.DataFrame, n_origins: int, min_n: int = 60
             "status": "track_record", "commodity": str(comm), "verdict": verdict,
             "mape_pct": round(mape, 1) if np.isfinite(mape) else None,
             "vs_naive_pct": round(-mean_d / naive_mae * 100.0, 1) if naive_mae else 0.0,
-            "n": int(n), "months": int(n_origins),
+            "n": int(n), "months": int(m["origin"].nunique()),
         })
     return out

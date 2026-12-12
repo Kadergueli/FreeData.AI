@@ -66,10 +66,12 @@ class _ChatScreenState extends State<ChatScreen> {
   // Flux de réponse en cours : permet d'arrêter la génération sans perdre le texte déjà reçu.
   StreamSubscription<Map<String, dynamic>>? _streamSub;
   Completer<void>? _streamDone;
+  Timer? _streamFlushTimer;
   bool _stopRequested = false;
   bool _uploadingDoc = false;
   List<Map<String, dynamic>> _userDocuments = const [];
   String? _documentsError;
+  String? _lastDocsScopeKey;
   String? _lastPrompt;
   Map<String, dynamic>? _initialStudyContext;
   String _selectedDomain = 'auto';
@@ -79,12 +81,6 @@ class _ChatScreenState extends State<ChatScreen> {
         {'id': 'auto', 'label': tr('Auto (Tchad)')},
         {'id': 'markets_and_prices', 'label': tr('Marchés & Prix')},
         {'id': 'agriculture', 'label': tr('Agriculture')},
-        {'id': 'economy', 'label': tr('Économie')},
-        {'id': 'health', 'label': tr('Santé')},
-        {'id': 'population', 'label': tr('Population')},
-        {'id': 'environment', 'label': tr('Environnement')},
-        {'id': 'infrastructure', 'label': tr('Infrastructures')},
-        {'id': 'transport', 'label': tr('Transport')},
       ];
 
   static List<_QuickAction> get _quickActions => [
@@ -92,6 +88,12 @@ class _ChatScreenState extends State<ChatScreen> {
           icon: Icons.show_chart_rounded,
           label: tr('Prévision Mil · N\'Djamena'),
           prompt: tr('Quelle est la prévision du prix du mil à N\'Djamena ?'),
+        ),
+        _QuickAction(
+          icon: Icons.eco_outlined,
+          label: tr('Climat & cultures · Moundou'),
+          prompt: tr(
+              'Analyse les conditions agro-climatiques actuelles autour de Moundou.'),
         ),
         _QuickAction(
           icon: Icons.shield_outlined,
@@ -103,12 +105,6 @@ class _ChatScreenState extends State<ChatScreen> {
           icon: Icons.warning_amber_rounded,
           label: tr('Alertes de hausse (>15%)'),
           prompt: tr('Quelles sont les alertes de hausse de prix actuelles ?'),
-        ),
-        _QuickAction(
-          icon: Icons.swap_horiz_rounded,
-          label: tr('Tendance Sorgho rouge'),
-          prompt:
-              tr('Quelle est la prévision du prix du sorgho rouge au Tchad ?'),
         ),
       ];
 
@@ -152,6 +148,11 @@ class _ChatScreenState extends State<ChatScreen> {
     return (pid != null && pid.trim().isNotEmpty) ? pid.trim() : null;
   }
 
+  String _computeDocsScopeKey() {
+    final uid = widget.apiService.authUser?['user_id']?.toString() ?? '';
+    return '${widget.apiService.isAuthenticated}|${widget.apiService.hasExplicitPremiumKey}|$uid|${_activeProjectId() ?? ''}';
+  }
+
   Future<void> _setSelectedDomain(String value) async {
     if (!_domainChoices.any((domain) => domain['id'] == value)) return;
     if (mounted) setState(() => _selectedDomain = value);
@@ -171,6 +172,7 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   Future<void> _loadUserDocuments() async {
+    _lastDocsScopeKey = _computeDocsScopeKey();
     if (!widget.apiService.isAuthenticated &&
         !widget.apiService.hasExplicitPremiumKey) {
       if (mounted && (_userDocuments.isNotEmpty || _documentsError != null)) {
@@ -384,10 +386,11 @@ class _ChatScreenState extends State<ChatScreen> {
             widget.initialPrompt != oldWidget.initialPrompt)) {
       _initialStudyContext = widget.initialStudyContext;
     }
-    _loadDefaultDomain();
-    _loadUserDocuments();
     if (oldWidget.conversationId != widget.conversationId) {
       _loadConversation(widget.conversationId);
+    }
+    if (_computeDocsScopeKey() != _lastDocsScopeKey) {
+      _loadUserDocuments();
     }
     if (widget.initialPrompt != null &&
         widget.initialPrompt!.isNotEmpty &&
@@ -403,6 +406,7 @@ class _ChatScreenState extends State<ChatScreen> {
 
   @override
   void dispose() {
+    _streamFlushTimer?.cancel();
     _streamSub?.cancel();
     _controller.dispose();
     _scrollController.dispose();
@@ -448,6 +452,9 @@ class _ChatScreenState extends State<ChatScreen> {
       if (found != null) {
         setState(() => _thread = found);
         _ensureProjectLoaded(found.projectId);
+        if (_computeDocsScopeKey() != _lastDocsScopeKey) {
+          _loadUserDocuments();
+        }
         _scrollToBottom();
       } else {
         _ensureProjectLoaded(activePid);
@@ -475,14 +482,24 @@ class _ChatScreenState extends State<ChatScreen> {
     _scrollToBottom();
   }
 
-  void _scrollToBottom() {
+  void _scrollToBottom({
+    bool animate = true,
+    bool onlyIfNearBottom = false,
+  }) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_scrollController.hasClients) {
+      if (!_scrollController.hasClients) return;
+      final pos = _scrollController.position;
+      if (onlyIfNearBottom && (pos.maxScrollExtent - pos.pixels) > 120) {
+        return;
+      }
+      if (animate) {
         _scrollController.animateTo(
-          _scrollController.position.maxScrollExtent,
+          pos.maxScrollExtent,
           duration: const Duration(milliseconds: 250),
           curve: Curves.easeOut,
         );
+      } else {
+        _scrollController.jumpTo(pos.maxScrollExtent);
       }
     });
   }
@@ -713,7 +730,28 @@ class _ChatScreenState extends State<ChatScreen> {
         Object? streamError;
         final done = Completer<void>();
         _streamDone = done;
-        _streamSub = widget.apiService
+        var lastFlushAt = 0;
+        void flushStreamText() {
+          _streamFlushTimer?.cancel();
+          _streamFlushTimer = null;
+          if (!mounted || _thread?.id != targetThreadId) return;
+          lastFlushAt = DateTime.now().millisecondsSinceEpoch;
+          final partialMsg = ChatMessage.assistant(
+            text: streamedBuffer.toString(),
+            sources: const [],
+            metadata: const {'streaming': true, 'error': false},
+          );
+          setState(() {
+            _thread = updatedThread.copyWith(
+              updatedAt: DateTime.now(),
+              messages: [...updatedMessages, partialMsg],
+            );
+          });
+          _scrollToBottom(animate: false, onlyIfNearBottom: true);
+        }
+
+        late final StreamSubscription<Map<String, dynamic>> sub;
+        sub = widget.apiService
             .streamChatMessage(
           trimmed,
           history: recentHistory,
@@ -730,34 +768,41 @@ class _ChatScreenState extends State<ChatScreen> {
                 evtData is Map &&
                 evtData['text'] != null) {
               streamedBuffer.write(evtData['text'].toString());
-              final partialMsg = ChatMessage.assistant(
-                text: streamedBuffer.toString(),
-                sources: const [],
-                metadata: const {'streaming': true, 'error': false},
-              );
-              setState(() {
-                _thread = updatedThread.copyWith(
-                  updatedAt: DateTime.now(),
-                  messages: [...updatedMessages, partialMsg],
-                );
-              });
-              _scrollToBottom();
+              if (_thread?.id == targetThreadId) {
+                final nowMs = DateTime.now().millisecondsSinceEpoch;
+                if (lastFlushAt == 0 || (nowMs - lastFlushAt) >= 60) {
+                  flushStreamText();
+                } else if (_streamFlushTimer == null ||
+                    !_streamFlushTimer!.isActive) {
+                  _streamFlushTimer = Timer(
+                    Duration(milliseconds: 60 - (nowMs - lastFlushAt)),
+                    flushStreamText,
+                  );
+                }
+              }
             } else if (evtName == 'done' && evtData is Map) {
               response = Map<String, dynamic>.from(evtData);
             }
           },
           onError: (Object err, StackTrace st) {
+            _streamFlushTimer?.cancel();
+            _streamFlushTimer = null;
             streamError = err;
             if (!done.isCompleted) done.complete();
           },
           onDone: () {
+            _streamFlushTimer?.cancel();
+            _streamFlushTimer = null;
             if (!done.isCompleted) done.complete();
           },
           cancelOnError: true,
         );
+        _streamSub = sub;
         await done.future;
-        _streamSub = null;
-        _streamDone = null;
+        _streamFlushTimer?.cancel();
+        _streamFlushTimer = null;
+        if (identical(_streamSub, sub)) _streamSub = null;
+        if (identical(_streamDone, done)) _streamDone = null;
         if (!mounted) return;
 
         final partialText = streamedBuffer.toString().trim();
@@ -1417,177 +1462,182 @@ class _ChatScreenState extends State<ChatScreen> {
                   ),
                 ),
                 const SizedBox(height: 6),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  crossAxisAlignment: WrapCrossAlignment.center,
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    // Bouton Joindre un document privé (PDF / CSV / TXT / MD / JSON)
-                    Tooltip(
-                      message:
-                          tr('Joindre un document privé (PDF, CSV, TXT, MD)'),
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(99),
-                        onTap: _uploadingDoc ? null : _handleAttachDocument,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 9, vertical: 6),
-                          decoration: BoxDecoration(
-                            color: _userDocuments.isNotEmpty
-                                ? FDTheme.blueSoft
-                                : FDTheme.canvasSoft,
-                            borderRadius: BorderRadius.circular(99),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              if (_uploadingDoc)
-                                const SizedBox(
-                                  width: 13,
-                                  height: 13,
-                                  child:
-                                      CircularProgressIndicator(strokeWidth: 2),
-                                )
-                              else
-                                Icon(
-                                  Icons.attach_file_rounded,
-                                  size: 15,
+                    Expanded(
+                      child: Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          // Bouton Joindre un document privé (PDF / CSV / TXT / MD / JSON)
+                          Tooltip(
+                            message: tr(
+                                'Joindre un document privé (PDF, CSV, TXT, MD)'),
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(99),
+                              onTap:
+                                  _uploadingDoc ? null : _handleAttachDocument,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 9, vertical: 6),
+                                decoration: BoxDecoration(
                                   color: _userDocuments.isNotEmpty
-                                      ? FDTheme.blue
-                                      : FDTheme.ink,
+                                      ? FDTheme.blueSoft
+                                      : FDTheme.canvasSoft,
+                                  borderRadius: BorderRadius.circular(99),
                                 ),
-                              if (_userDocuments.isNotEmpty) ...[
-                                const SizedBox(width: 3),
-                                Text(
-                                  '${_userDocuments.length}',
-                                  style: const TextStyle(
-                                    fontSize: AppText.caption,
-                                    fontWeight: FontWeight.w700,
-                                    color: FDTheme.blue,
-                                  ),
-                                ),
-                              ],
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    // Sélecteur de domaine compact (style ChatGPT / Claude)
-                    PopupMenuButton<String>(
-                      tooltip: tr('Choisir le domaine IA'),
-                      onSelected: _setSelectedDomain,
-                      itemBuilder: (_) => _domainChoices
-                          .map((d) => PopupMenuItem<String>(
-                                value: d['id']!,
                                 child: Row(
+                                  mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Icon(
-                                      _selectedDomain == d['id']
-                                          ? Icons.check_rounded
-                                          : Icons.circle_outlined,
-                                      size: 16,
-                                      color: _selectedDomain == d['id']
-                                          ? FDTheme.blue
-                                          : FDTheme.subtle,
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Text(d['label'] ?? tr('Auto')),
+                                    if (_uploadingDoc)
+                                      const SizedBox(
+                                        width: 13,
+                                        height: 13,
+                                        child: CircularProgressIndicator(
+                                            strokeWidth: 2),
+                                      )
+                                    else
+                                      Icon(
+                                        Icons.attach_file_rounded,
+                                        size: 15,
+                                        color: _userDocuments.isNotEmpty
+                                            ? FDTheme.blue
+                                            : FDTheme.ink,
+                                      ),
+                                    if (_userDocuments.isNotEmpty) ...[
+                                      const SizedBox(width: 3),
+                                      Text(
+                                        '${_userDocuments.length}',
+                                        style: const TextStyle(
+                                          fontSize: AppText.caption,
+                                          fontWeight: FontWeight.w700,
+                                          color: FDTheme.blue,
+                                        ),
+                                      ),
+                                    ],
                                   ],
                                 ),
-                              ))
-                          .toList(),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 6),
-                        decoration: BoxDecoration(
-                          color: FDTheme.canvasSoft,
-                          borderRadius: BorderRadius.circular(99),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(Icons.auto_awesome_outlined,
-                                size: 14, color: FDTheme.blue),
-                            const SizedBox(width: 5),
-                            Text(
-                              _selectedDomainLabel(),
-                              style: const TextStyle(
-                                  fontSize: AppText.body,
-                                  fontWeight: FontWeight.w600,
-                                  color: FDTheme.ink),
+                              ),
                             ),
-                            const SizedBox(width: 2),
-                            const Icon(Icons.keyboard_arrow_down_rounded,
-                                size: 16, color: FDTheme.muted),
-                          ],
-                        ),
+                          ),
+                          // Sélecteur de domaine compact (style ChatGPT / Claude)
+                          PopupMenuButton<String>(
+                            tooltip: tr('Choisir le domaine IA'),
+                            onSelected: _setSelectedDomain,
+                            itemBuilder: (_) => _domainChoices
+                                .map((d) => PopupMenuItem<String>(
+                                      value: d['id']!,
+                                      child: Row(
+                                        children: [
+                                          Icon(
+                                            _selectedDomain == d['id']
+                                                ? Icons.check_rounded
+                                                : Icons.circle_outlined,
+                                            size: 16,
+                                            color: _selectedDomain == d['id']
+                                                ? FDTheme.blue
+                                                : FDTheme.subtle,
+                                          ),
+                                          const SizedBox(width: 8),
+                                          Text(d['label'] ?? tr('Auto')),
+                                        ],
+                                      ),
+                                    ))
+                                .toList(),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 10, vertical: 6),
+                              decoration: BoxDecoration(
+                                color: FDTheme.canvasSoft,
+                                borderRadius: BorderRadius.circular(99),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(Icons.auto_awesome_outlined,
+                                      size: 14, color: FDTheme.blue),
+                                  const SizedBox(width: 5),
+                                  Text(
+                                    _selectedDomainLabel(),
+                                    style: const TextStyle(
+                                        fontSize: AppText.body,
+                                        fontWeight: FontWeight.w600,
+                                        color: FDTheme.ink),
+                                  ),
+                                  const SizedBox(width: 2),
+                                  const Icon(Icons.keyboard_arrow_down_rounded,
+                                      size: 16, color: FDTheme.muted),
+                                ],
+                              ),
+                            ),
+                          ),
+                          if (followUps.isNotEmpty)
+                            PopupMenuButton<String>(
+                              tooltip: tr('Suggestions de suite'),
+                              onSelected: _sendMessage,
+                              itemBuilder: (_) => followUps
+                                  .map((p) => PopupMenuItem<String>(
+                                        value: p,
+                                        child: Text(p,
+                                            maxLines: 2,
+                                            overflow: TextOverflow.ellipsis),
+                                      ))
+                                  .toList(),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 6),
+                                decoration: BoxDecoration(
+                                  color: FDTheme.canvasSoft,
+                                  borderRadius: BorderRadius.circular(99),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(Icons.lightbulb_outline_rounded,
+                                        size: 14, color: FDTheme.muted),
+                                    SizedBox(width: 4),
+                                    Text(tr('Suite'),
+                                        style: TextStyle(
+                                            fontSize: AppText.body,
+                                            fontWeight: FontWeight.w600,
+                                            color: FDTheme.ink)),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          if (canExportPdf)
+                            InkWell(
+                              borderRadius: BorderRadius.circular(99),
+                              onTap: () =>
+                                  _exportMarketStudyPdf(kp, instructions),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 6),
+                                decoration: BoxDecoration(
+                                  color: FDTheme.blueSoft,
+                                  borderRadius: BorderRadius.circular(99),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(Icons.picture_as_pdf_outlined,
+                                        size: 14, color: FDTheme.blue),
+                                    SizedBox(width: 4),
+                                    Text(tr('PDF PRO'),
+                                        style: TextStyle(
+                                            fontSize: AppText.body,
+                                            fontWeight: FontWeight.w700,
+                                            color: FDTheme.blue)),
+                                  ],
+                                ),
+                              ),
+                            ),
+                        ],
                       ),
                     ),
-                    if (followUps.isNotEmpty) ...[
-                      const SizedBox(width: 6),
-                      PopupMenuButton<String>(
-                        tooltip: tr('Suggestions de suite'),
-                        onSelected: _sendMessage,
-                        itemBuilder: (_) => followUps
-                            .map((p) => PopupMenuItem<String>(
-                                  value: p,
-                                  child: Text(p,
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis),
-                                ))
-                            .toList(),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 6),
-                          decoration: BoxDecoration(
-                            color: FDTheme.canvasSoft,
-                            borderRadius: BorderRadius.circular(99),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(Icons.lightbulb_outline_rounded,
-                                  size: 14, color: FDTheme.muted),
-                              SizedBox(width: 4),
-                              Text(tr('Suite'),
-                                  style: TextStyle(
-                                      fontSize: AppText.body,
-                                      fontWeight: FontWeight.w600,
-                                      color: FDTheme.ink)),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                    if (canExportPdf) ...[
-                      const SizedBox(width: 6),
-                      InkWell(
-                        borderRadius: BorderRadius.circular(99),
-                        onTap: () => _exportMarketStudyPdf(kp, instructions),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 6),
-                          decoration: BoxDecoration(
-                            color: FDTheme.blueSoft,
-                            borderRadius: BorderRadius.circular(99),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(Icons.picture_as_pdf_outlined,
-                                  size: 14, color: FDTheme.blue),
-                              SizedBox(width: 4),
-                              Text(tr('PDF PRO'),
-                                  style: TextStyle(
-                                      fontSize: AppText.body,
-                                      fontWeight: FontWeight.w700,
-                                      color: FDTheme.blue)),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
+                    const SizedBox(width: 8),
                     IconButton(
                       tooltip: _loading
                           ? tr('Arrêter la réponse')
@@ -1612,19 +1662,6 @@ class _ChatScreenState extends State<ChatScreen> {
                     ),
                   ],
                 ),
-                if (_selectedDomain != 'auto' &&
-                    _selectedDomain != 'markets_and_prices' &&
-                    _selectedDomain != 'agriculture') ...[
-                  const SizedBox(height: 4),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      tr('Domaine Tchad en préparation : analyse basée sur vos documents privés et les données Marchés & Prix disponibles.'),
-                      style: TextStyle(
-                          fontSize: AppText.caption, color: FDTheme.subtle),
-                    ),
-                  ),
-                ],
               ],
             ),
           ),
