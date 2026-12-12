@@ -116,6 +116,8 @@ def test_rest_loader_falls_back_to_legacy_view_without_failing(monkeypatch):
 
     def fake_get(*args, **kwargs):
         calls.append(kwargs["params"]["select"])
+        assert kwargs["headers"]["apikey"] == "server-only-test-key"
+        assert kwargs["headers"]["Authorization"] == "Bearer server-only-test-key"
         if len(calls) == 1:
             return FakeResponse(error=True)
         return FakeResponse(rows=[{
@@ -135,7 +137,7 @@ def test_rest_loader_falls_back_to_legacy_view_without_failing(monkeypatch):
         "settings",
         SimpleNamespace(
             supabase_url="https://example.supabase.co",
-            read_key="test-key",
+            source_read_key="server-only-test-key",
         ),
     )
     monkeypatch.setattr(data_loader.requests, "get", fake_get)
@@ -182,3 +184,24 @@ def test_sql_view_keeps_maize_indicators_unmapped_and_source_label():
     assert "WHEN 'Maize (Corn)'" not in sql
     assert "WHEN 'Maize Grain (White)'" not in sql
     assert "raw_commodity AS commodity_source_label" in sql
+
+
+
+def test_rest_loader_fails_closed_without_server_source_key(monkeypatch):
+    from types import SimpleNamespace
+    import pytest
+    from src import data_loader
+
+    monkeypatch.setattr(
+        data_loader,
+        "settings",
+        SimpleNamespace(supabase_url="https://example.supabase.co", source_read_key=""),
+    )
+
+    def unexpected_get(*args, **kwargs):
+        raise AssertionError("Supabase request must not be sent without the server-only key")
+
+    monkeypatch.setattr(data_loader.requests, "get", unexpected_get)
+
+    with pytest.raises(RuntimeError, match="clé serveur Supabase non configurée"):
+        data_loader._fetch_supabase_rest_view()

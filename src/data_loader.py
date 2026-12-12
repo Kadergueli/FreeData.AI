@@ -34,9 +34,12 @@ def _fetch_supabase_rest_view() -> pd.DataFrame:
     """Read v_clean_markets, including temporary compatibility with the old view schema."""
     base = settings.supabase_url.rstrip("/")
     endpoint = f"{base}/rest/v1/v_clean_markets"
+    key = settings.source_read_key
+    if not key:
+        raise RuntimeError("Lecture des marchés indisponible : clé serveur Supabase non configurée.")
     headers = {
-        "apikey": settings.read_key,
-        "Authorization": f"Bearer {settings.read_key}",
+        "apikey": key,
+        "Authorization": f"Bearer {key}",
         "Accept": "application/json",
     }
     all_rows = []
