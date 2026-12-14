@@ -95,7 +95,7 @@ Coverage is also unstable across forecast origins, not merely low in aggregate. 
 - XAF/l, horizon 2: 15.0% at June and 25.0% at July 2026.
 - XAF/l, horizon 4: 56.7% at April and 70.0% at May 2026.
 
-The benchmark now reports interval coverage by origin as well as by unit, family and horizon. The UI publication gate fails if an adequately sized later-origin group materially under-covers.
+The benchmark reports interval coverage by unit, family, horizon and origin. The fail-closed publication gate checks aggregate unit and family coverage, under-coverage at adequately sized origins, missing unit/family groups, and requires at least three adequately sized calibrated origins for each eligible family/horizon group. The three-origin minimum is an operational evidence floor, not a statistical guarantee.
 
 ## Market and product diagnostics
 
